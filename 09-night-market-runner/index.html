@@ -649,7 +649,7 @@ function update(dt){
     else if(e.k==='queue'){ if(S.py<2.0){ e.dead=true; if(!crash('排队的人')) return; } }
     else if(e.k==='group'){ if(S.py<2.0){ e.dead=true; if(!crash('游客团')) return; } } }
   S.ents=S.ents.filter(e=>!e.dead&&e.z+(e.len||0)-S.dist>(e.k==='cust'?-2:.6));
-  camX+=(S.px*.7-camX)*Math.min(1,dt*6); camY+=((CAMH+S.py*(S.py>2.5?.8:.35))-camY)*Math.min(1,dt*(S.py>2.5?3:5)); if(!isFinite(camY)) camY=CAMH; if(!isFinite(camX)) camX=0;
+  camX+=(S.px*.7-camX)*Math.min(1,dt*6); camY+=((CAMH+S.py*(S.py>2.5?1:.35))-camY)*Math.min(1,dt*(S.py>2.5?4:6)); { const s0=F/PZ, lo=S.py+(H-30-Y0)/s0, hi=S.py+(H-170-Y0)/s0; camY=Math.min(camY,lo); if(S.py>2.5) camY=Math.max(camY,Math.min(hi,lo)); } // keep the runner in the lower part of the screen, never off the bottom if(!isFinite(camY)) camY=CAMH; if(!isFinite(camX)) camX=0;
   checkMissions(); trailTick(dt); hud();
 }
 let lastH='';
