@@ -90,7 +90,7 @@ function makeBall() {
   var x = ball ? ball.position.x : crane.x, y = ball ? ball.position.y : JIB_Y + crane.len;
   var v = ball ? ball.velocity : { x: 0, y: 0 };
   if (ball) Composite.remove(world, ball);
-  ball = Bodies.circle(x, y, st.r, { density: st.dens, frictionAir: 0.008, restitution: 0.1, friction: 0.5, label: 'ball' });
+  ball = Bodies.circle(x, y, st.r, { density: st.dens, frictionAir: CTRL === 'sling' ? 0.0015 : 0.008, restitution: 0.1, friction: 0.5, label: 'ball' });
   ball.sleepThreshold = Infinity;
   Body.setVelocity(ball, v);
   Composite.add(world, ball);
@@ -264,7 +264,8 @@ function processHits() {
       if (blkB.label !== 'block' || !blkB.wt) continue;
       var B = blkB.wt.b;
       wakeBuilding(B);
-      if (rv > 1.2 && now - B.lastHit > 0.45) { B.hits++; B.lastHit = now; }
+      if (CTRL === 'sling') { if (rv > 1.2 && B.lastShot !== sling.shot) { B.hits++; B.lastShot = sling.shot; } }
+      else if (rv > 1.2 && now - B.lastHit > 0.45) { B.hits++; B.lastHit = now; }
       var dmg = rv * 1.0 * st.dmg;
       ballRv = Math.max(ballRv, rv);
       if (damage(blkB, dmg, null)) { ballBroke++; ballHard = Math.max(ballHard, HARD[blkB.wt.m]); }
@@ -463,7 +464,7 @@ function draw() {
   ctx.fillStyle = '#7cc35a'; ctx.fillRect(L, GROUND, R - L, 14);
   ctx.fillStyle = '#a77b52'; ctx.fillRect(L, GROUND + 14, R - L, 400);
   ctx.fillStyle = '#946a44'; for (var gx = Math.floor(L / 40) * 40; gx < R; gx += 40) ctx.fillRect(gx + ((gx / 40) % 2) * 20, GROUND + 30, 18, 6);
-  drawCrane();
+  if (CTRL === 'sling') drawSling(false); else drawCrane();
   bldgs.forEach(drawStars);
   bldgs.forEach(function (B) { B.blocks.forEach(drawBlock); });
   drawBall();
@@ -556,8 +557,9 @@ function drawAim() {
 function drawBall() {
   drawAim();
   var p = ball.position, r = stat().r, spd = Math.hypot(ball.velocity.x, ball.velocity.y);
+  var noRope = CTRL === 'sling';
   // rope
-  ctx.strokeStyle = '#2b2f3a'; ctx.lineWidth = 3;
+  ctx.strokeStyle = noRope ? 'rgba(0,0,0,0)' : '#2b2f3a'; ctx.lineWidth = 3;
   var d = Math.hypot(p.x - crane.x, p.y - JIB_Y - 14), slack = Math.max(0, crane.len - d);
   ctx.beginPath(); ctx.moveTo(crane.x, JIB_Y + 14);
   if (slack > 2) ctx.quadraticCurveTo((crane.x + p.x) / 2, (JIB_Y + 14 + p.y) / 2 + slack * 0.7, p.x, p.y);
@@ -581,6 +583,7 @@ function drawBall() {
   ctx.fillStyle = '#4a5162'; ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.15, r * 0.8, 0, 6.283); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.35, r * 0.28, 0, 6.283); ctx.fill();
   ctx.restore();
+  if (noRope) { drawSling(true); return; }
   // hook ring
   var ang = Math.atan2(p.y - JIB_Y, p.x - crane.x);
   ctx.strokeStyle = '#8d96a8'; ctx.lineWidth = 4;
@@ -654,7 +657,10 @@ var handEl = document.getElementById('hand');
 function drawHand() {
   if (S.tutDrag && !handTarget) { handEl.hidden = true; return; }
   var x, y;
-  if (!S.tutDrag && CTRL === 'grab') {
+  if (!S.tutDrag && CTRL === 'sling') {
+    var ph3 = (now * 0.55) % 1, k3 = clamp((ph3 - 0.15) / 0.55, 0, 1); k3 = k3 * k3 * (3 - 2 * k3);
+    x = view.ox + (SLING.x - k3 * 140) * view.s; y = view.oy + (SLING.y + k3 * 70) * view.s;
+  } else if (!S.tutDrag && CTRL === 'grab') {
     var ph2 = (now * 0.55) % 1, k2 = clamp((ph2 - 0.15) / 0.55, 0, 1); k2 = k2 * k2 * (3 - 2 * k2);
     var bx = ball.position.x, by = ball.position.y;
     x = view.ox + (bx - k2 * 230) * view.s; y = view.oy + (by - k2 * 150) * view.s;
@@ -674,17 +680,95 @@ function drawHand() {
 var input = { active: false, sx: 0, sy: 0, keys: {} };
 // control scheme: 'grab' = grab the ball, pull it back, let go (default); 'crane' = drive the trolley (previous version)
 var CTRL = 'grab';
-try { if (new URLSearchParams(location.search).get('ctrl') === 'crane') CTRL = 'crane'; } catch (e) {}
+try { var cq = new URLSearchParams(location.search).get('ctrl'); if (cq === 'crane' || cq === 'sling') CTRL = cq; } catch (e) {}
 var grab = { on: false, x: 0, y: 0, idleT: 0, pulled: 0 };
 function grabTarget() {
   var p = screenToWorld(input.sx, input.sy), px = crane.x, py = JIB_Y + 14;
-  var dx = p.x - px, dy = Math.max(10, p.y - py), d = Math.hypot(dx, dy);
+  var dx = Math.min(p.x - px, -20), dy = Math.max(10, p.y - py), d = Math.hypot(dx, dy);
   var L = clamp(d, ROPE_MIN, ropeMax());
   var tx = px + dx / d * L, ty = py + dy / d * L;
   var r = stat().r;
   if (ty > GROUND - r - 4) ty = GROUND - r - 4;
   return { x: tx, y: ty, L: Math.hypot(tx - px, ty - py) };
 }
+// ---------- slingshot mode ----------
+var SLING = { x: 215, y: GROUND - 165, maxPull: 175 };
+var sling = { state: 'ready', t: 0, still: 0, shot: 0, pull: { x: 0, y: 0 } };
+function slingK() { return 0.078 * (1 + 0.035 * lv('speed')); }
+function slingPocket() { return { x: SLING.x + sling.pull.x, y: SLING.y + sling.pull.y }; }
+function updateSling(dt) {
+  if (sling.state === 'ready' || sling.state === 'aim') {
+    if (input.active) {
+      sling.state = 'aim';
+      var dx = (input.sx - input.ax) / view.s, dy = (input.sy - input.ay) / view.s, d = Math.hypot(dx, dy);
+      if (d > SLING.maxPull) { dx *= SLING.maxPull / d; dy *= SLING.maxPull / d; }
+      // keep the pulled ball above the ground
+      var maxDy = GROUND - stat().r - 4 - SLING.y;
+      if (dy > maxDy) dy = maxDy;
+      sling.pull.x = dx; sling.pull.y = dy;
+    } else if (sling.state === 'aim') {
+      var pl = Math.hypot(sling.pull.x, sling.pull.y);
+      if (pl > 25) {
+        sling.state = 'fly'; sling.t = 0; sling.still = 0; sling.shot++;
+        var k = slingK();
+        Body.setVelocity(ball, { x: -sling.pull.x * k, y: -sling.pull.y * k });
+        if (pl > 60) S.tutDrag = true;
+        SFX.pop();
+        sling.pull.x = sling.pull.y = 0;
+        return;
+      }
+      sling.state = 'ready'; sling.pull.x = sling.pull.y = 0;
+    }
+    var pk = slingPocket();
+    Body.setPosition(ball, pk); Body.setVelocity(ball, { x: 0, y: 0 }); Body.setAngularVelocity(ball, 0);
+    return;
+  }
+  // flying: when the ball has come to rest, left the field or after a while, reload
+  sling.t += dt;
+  var spd = Math.hypot(ball.velocity.x, ball.velocity.y);
+  sling.still = spd < 0.8 ? sling.still + dt : 0;
+  var out = ball.position.x > W + 80 || ball.position.x < -80 || ball.position.y > H + 100;
+  if (sling.still > 0.5 || out || sling.t > 5) { sling.state = 'ready'; sling.reloadT = now; }
+}
+function trajectory() {
+  var k = slingK(), p = slingPocket(), vx = -sling.pull.x * k, vy = -sling.pull.y * k;
+  var g = engine.gravity.y * engine.gravity.scale * STEP * STEP, pts = [];
+  var x = p.x, y = p.y;
+  for (var i = 0; i < 240; i++) {
+    vy += g; vx *= 1 - ball.frictionAir; vy *= 1 - ball.frictionAir;
+    x += vx; y += vy;
+    if (i % 7 === 0) pts.push([x, y]);
+    if (y > GROUND || x > W) break;
+  }
+  return pts;
+}
+function drawSling(front) {
+  var bx = SLING.x, by = SLING.y, Y = '#f6b91b', YD = '#c98d00';
+  var lp = { x: bx - 26, y: by - 8 }, rp = { x: bx + 26, y: by - 8 };
+  var aiming = sling.state === 'aim' || sling.state === 'ready';
+  var p = aiming ? slingPocket() : { x: bx, y: by };
+  if (!front) {
+    // base and fork
+    ctx.fillStyle = '#5b6170'; ctx.fillRect(bx - 50, GROUND - 16, 100, 16);
+    ctx.strokeStyle = Y; ctx.lineWidth = 14; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(bx, GROUND - 16); ctx.lineTo(bx, by + 60); ctx.lineTo(lp.x, lp.y); ctx.moveTo(bx, by + 60); ctx.lineTo(rp.x, rp.y); ctx.stroke();
+    ctx.strokeStyle = YD; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(bx - 4, GROUND - 16); ctx.lineTo(bx - 4, by + 62); ctx.stroke();
+    ctx.lineCap = 'butt';
+    // back band
+    ctx.strokeStyle = '#3a2a22'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(rp.x, rp.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#4a3428'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(lp.x, lp.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    if (sling.state === 'aim') {
+      var pts = trajectory(), power = clamp(Math.hypot(sling.pull.x, sling.pull.y) / SLING.maxPull, 0, 1);
+      ctx.fillStyle = 'rgba(255,' + Math.round(240 - power * 170) + ',' + Math.round(200 - power * 180) + ',0.9)';
+      pts.forEach(function (q, i) { ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(2.5, 6 - i * 0.12), 0, 6.283); ctx.fill(); });
+    }
+  }
+}
+
 function nextTarget() {
   for (var i = 0; i < bldgs.length; i++) if (!bldgs[i].cleared && bldgs[i].blocks.length) return bldgs[i];
   return null;
@@ -694,6 +778,7 @@ function updateGrab(dt) {
   if (input.active) {
     var g = grabTarget();
     grab.on = true; grab.x = g.x; grab.y = g.y;
+    ball.collisionFilter.mask = 0;
     crane.len = crane.tlen = g.L;
     var vx = (g.x - ball.position.x) * 0.3, vy = (g.y - ball.position.y) * 0.3, vl = Math.hypot(vx, vy);
     if (vl > 16) { vx *= 16 / vl; vy *= 16 / vl; }
@@ -703,7 +788,7 @@ function updateGrab(dt) {
     grab.idleT = 0;
     return;
   }
-  if (grab.on) { grab.on = false; if (grab.pulled > 90) { S.tutDrag = true; } grab.pulled = 0; }
+  if (grab.on) { ball.collisionFilter.mask = 0xFFFFFFFF; grab.on = false; if (grab.pulled > 90) { S.tutDrag = true; } grab.pulled = 0; }
   // when the ball has settled, the trolley rolls over to just in front of the next building
   grab.idleT = spd < 1.2 ? grab.idleT + dt : 0;
   grab.auto = false;
@@ -722,6 +807,7 @@ function updateCrane(dt) {
   var st = stat();
   var RMAX = ropeMax();
   if (CTRL === 'grab') updateGrab(dt);
+  if (CTRL === 'sling') { updateSling(dt); return; }
   if (CTRL === 'crane' && input.active) {
     crane.tx = clamp(input.tx0 + (input.sx - input.ax) / view.s * 1.25, TROLLEY_MIN, TROLLEY_MAX);
     crane.tlen = clamp(input.len0 + (input.sy - input.ay) / view.s * 1.25, ROPE_MIN, RMAX);
@@ -886,7 +972,7 @@ function tick(rdt) {
   updateCrane(rdt);
   acc += rdt * 1000;
   var steps = 0;
-  while (acc >= STEP && steps < 6) { Engine.update(engine, STEP); ropeStep(); processHits(); processKills(); acc -= STEP; steps++; }
+  while (acc >= STEP && steps < 6) { Engine.update(engine, STEP); if (CTRL !== 'sling') ropeStep(); processHits(); processKills(); acc -= STEP; steps++; }
   if (steps >= 6) acc = 0;
   for (var q = queue.length - 1; q >= 0; q--) if (queue[q].t <= now) { var f = queue[q].fn; queue.splice(q, 1); f(); }
   processKills();
@@ -931,7 +1017,7 @@ function boot() {
 window.__WT = {
   get S() { return S; }, crane: crane, get ball() { return ball; }, get bldgs() { return bldgs; }, input: input, stat: stat,
   buy: function (id) { buy(UPG.filter(function (u) { return u.id === id; })[0]); }, cost: function (id) { return cost(UPG.filter(function (u) { return u.id === id; })[0]); },
-  get now() { return now; }, grab: grab, setCtrl: function (c) { CTRL = c; }, get siteState() { return siteState; }, w2s: function (x, y) { return { x: x * view.s + view.ox, y: y * view.s + view.oy }; }
+  get now() { return now; }, grab: grab, sling: sling, SLING: SLING, slingK: slingK, get ctrl() { return CTRL; }, setCtrl: function (c) { CTRL = c; }, get siteState() { return siteState; }, w2s: function (x, y) { return { x: x * view.s + view.ox, y: y * view.s + view.oy }; }
 };
 
 boot();
