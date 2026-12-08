@@ -76,13 +76,13 @@ function stat() {
   return {
     r: Math.min(70, 34 + 2.6 * lv('size')),
     dmg: Math.pow(1.25, lv('weight')),
-    dens: 0.03 * (1 + 0.06 * lv('weight')),
+    dens: 0.03 * Math.pow(1.17, lv('weight')),
     speed: 800 * (1 + 0.1 * lv('speed')),
     value: Math.pow(1.18, lv('value'))
   };
 }
 function cost(u) { return Math.ceil(u.base * Math.pow(u.mul, lv(u.id))); }
-function siteMul(s) { return { hp: Math.pow(1.5, s - 1), val: Math.pow(1.4, s - 1) }; }
+function siteMul(s) { return { hp: Math.pow(1.5, s - 1), val: Math.pow(1.4, s - 1), mass: Math.pow(1.22, s - 1) }; }
 
 // ---------- ball ----------
 function makeBall() {
@@ -90,20 +90,34 @@ function makeBall() {
   var x = ball ? ball.position.x : crane.x, y = ball ? ball.position.y : JIB_Y + crane.len;
   var v = ball ? ball.velocity : { x: 0, y: 0 };
   if (ball) Composite.remove(world, ball);
-  if (rope) Composite.remove(world, rope);
-  ball = Bodies.circle(x, y, st.r, { density: st.dens, frictionAir: 0.004, restitution: 0.15, friction: 0.2, label: 'ball' });
+  ball = Bodies.circle(x, y, st.r, { density: st.dens, frictionAir: 0.008, restitution: 0.1, friction: 0.5, label: 'ball' });
   ball.sleepThreshold = Infinity;
   Body.setVelocity(ball, v);
-  rope = Constraint.create({ pointA: { x: crane.x, y: JIB_Y + 14 }, bodyB: ball, length: crane.len, stiffness: 0.95, damping: 0.01 });
-  Composite.add(world, [ball, rope]);
+  Composite.add(world, ball);
 }
+// a real rope: it can only pull. When the ball is closer than the rope length the rope goes slack.
+var ropeTaut = true;
+function ropeStep() {
+  var ax = crane.x, ay = JIB_Y + 14, p = ball.position;
+  var dx = p.x - ax, dy = p.y - ay, d = Math.hypot(dx, dy) || 1;
+  ropeTaut = d >= crane.len - 0.5;
+  if (d <= crane.len) return;
+  var nx = dx / d, ny = dy / d;
+  Body.setPosition(ball, { x: ax + nx * crane.len, y: ay + ny * crane.len });
+  // trolley velocity in px/step, so a moving trolley drags the ball with it
+  var tvx = crane.vx * STEP / 1000;
+  var rvx = ball.velocity.x - tvx, rvy = ball.velocity.y;
+  var radial = rvx * nx + rvy * ny;
+  if (radial > 0) Body.setVelocity(ball, { x: ball.velocity.x - nx * radial, y: ball.velocity.y - ny * radial });
+}
+function ropeMax() { return GROUND - JIB_Y - 14 - stat().r - 4; }
 
 // ---------- buildings ----------
 function blk(B, x, y, w, h, m, opts) {
   var mm = siteMul(S.site), mat = MAT[m];
   var body = opts && opts.trap
-    ? Bodies.trapezoid(x, y, w, h, opts.trap, { density: mat.d, friction: 0.9, frictionStatic: 1.2, restitution: 0.02 })
-    : Bodies.rectangle(x, y, w, h, { density: mat.d, friction: 0.9, frictionStatic: 1.2, restitution: 0.02, chamfer: { radius: 1 } });
+    ? Bodies.trapezoid(x, y, w, h, opts.trap, { density: mat.d * 2.5 * mm.mass, friction: 0.9, frictionStatic: 1.4, restitution: 0.02 })
+    : Bodies.rectangle(x, y, w, h, { density: mat.d * 2.5 * mm.mass, friction: 0.9, frictionStatic: 1.4, restitution: 0.02, chamfer: { radius: 1 } });
   body.label = 'block';
   body.wt = { m: m, hp: mat.hp * mm.hp * (B.boss ? 1.8 : 1), mhp: 0, b: B, w: w, h: h, val: mat.val * mm.val, hitT: -9, col: (opts && opts.col) || mat.col, dark: (opts && opts.dark) || mat.dark, seed: Math.random() * 1000 };
   body.wt.mhp = body.wt.hp;
@@ -213,8 +227,8 @@ function buildSite() {
     B.total = B.blocks.length;
     B.top = Math.min.apply(null, B.blocks.map(function (b) { return b.bounds.min.y; }));
     B.value = 0;
-    B.blocks.forEach(function (b) { B.value += b.wt.val; b.wt.ox = b.position.x; b.wt.oy = b.position.y; Body.setStatic(b, true); });
-    B.solid = true;
+    B.blocks.forEach(function (b) { B.value += b.wt.val; b.wt.ox = b.position.x; b.wt.oy = b.position.y; Sleeping.set(b, true); });
+    B.solid = false;
     Composite.add(world, B.blocks);
     bldgs.push(B);
   });
@@ -531,7 +545,11 @@ function drawBall() {
   var p = ball.position, r = stat().r, spd = Math.hypot(ball.velocity.x, ball.velocity.y);
   // rope
   ctx.strokeStyle = '#2b2f3a'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(crane.x, JIB_Y + 14); ctx.lineTo(p.x, p.y); ctx.stroke();
+  var d = Math.hypot(p.x - crane.x, p.y - JIB_Y - 14), slack = Math.max(0, crane.len - d);
+  ctx.beginPath(); ctx.moveTo(crane.x, JIB_Y + 14);
+  if (slack > 2) ctx.quadraticCurveTo((crane.x + p.x) / 2, (JIB_Y + 14 + p.y) / 2 + slack * 0.7, p.x, p.y);
+  else ctx.lineTo(p.x, p.y);
+  ctx.stroke();
   // speed trail: shows power without words
   var heat = clamp((spd - 2.5) / 5, 0, 1);
   if (heat > 0.05) {
@@ -639,25 +657,29 @@ function drawHand() {
 var input = { active: false, sx: 0, sy: 0, keys: {} };
 function updateCrane(dt) {
   var st = stat();
+  var RMAX = ropeMax();
   if (input.active) {
-    var p = screenToWorld(input.sx, input.sy);
-    crane.tx = clamp(p.x, TROLLEY_MIN, TROLLEY_MAX);
-    crane.tlen = clamp(p.y - JIB_Y, ROPE_MIN, ROPE_MAX);
+    crane.tx = clamp(input.tx0 + (input.sx - input.ax) / view.s * 1.25, TROLLEY_MIN, TROLLEY_MAX);
+    crane.tlen = clamp(input.len0 + (input.sy - input.ay) / view.s * 1.25, ROPE_MIN, RMAX);
   }
   var kx = (input.keys.ArrowRight || input.keys.KeyD ? 1 : 0) - (input.keys.ArrowLeft || input.keys.KeyA ? 1 : 0);
   var ky = (input.keys.ArrowDown || input.keys.KeyS ? 1 : 0) - (input.keys.ArrowUp || input.keys.KeyW ? 1 : 0);
   if (kx) crane.tx = clamp(crane.x + kx * 400, TROLLEY_MIN, TROLLEY_MAX);
-  if (ky) crane.tlen = clamp(crane.len + ky * 60, ROPE_MIN, ROPE_MAX);
+  if (ky) crane.tlen = clamp(crane.len + ky * 60, ROPE_MIN, RMAX);
+  crane.tlen = Math.min(crane.tlen, RMAX);
   var dx = crane.tx - crane.x;
   var maxV = st.speed;
-  var want = clamp(dx * 8, -maxV, maxV);
-  crane.vx += (want - crane.vx) * Math.min(1, dt * 10);
+  // motor: limited acceleration, brakes in time to stop at the target
+  var brake = Math.sqrt(2 * 1600 * Math.abs(dx));
+  var want = clamp(Math.sign(dx) * Math.min(maxV, brake), -maxV, maxV);
+  if (Math.abs(dx) < 1 && Math.abs(crane.vx) < 30) { want = 0; crane.vx = 0; }
+  var accel = 1900 * (1 + 0.05 * lv('speed'));
+  crane.vx += clamp(want - crane.vx, -accel * dt, accel * dt);
   var ox = crane.x;
   crane.x = clamp(crane.x + crane.vx * dt, TROLLEY_MIN, TROLLEY_MAX);
   moved += Math.abs(crane.x - ox);
-  crane.len += clamp(crane.tlen - crane.len, -520 * dt, 520 * dt);
-  rope.pointA.x = crane.x;
-  rope.length = crane.len;
+  crane.len += clamp(crane.tlen - crane.len, -300 * dt, 300 * dt);
+  if (crane.x <= TROLLEY_MIN || crane.x >= TROLLEY_MAX) crane.vx = 0;
 }
 
 // ---------- HUD ----------
@@ -759,7 +781,8 @@ cv.addEventListener('pointerdown', function (e) {
   if (!$('modal').hidden) return;
   SFX.init();
   if (!started) { started = true; Platform.gameplayStart(); }
-  input.active = true; input.sx = e.clientX; input.sy = e.clientY;
+  input.active = true; input.sx = input.ax = e.clientX; input.sy = input.ay = e.clientY;
+  input.tx0 = crane.tx; input.len0 = crane.tlen;
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
   e.preventDefault();
 });
@@ -799,7 +822,7 @@ function tick(rdt) {
   updateCrane(rdt);
   acc += rdt * 1000;
   var steps = 0;
-  while (acc >= STEP && steps < 6) { Engine.update(engine, STEP); processHits(); processKills(); acc -= STEP; steps++; }
+  while (acc >= STEP && steps < 6) { Engine.update(engine, STEP); ropeStep(); processHits(); processKills(); acc -= STEP; steps++; }
   if (steps >= 6) acc = 0;
   for (var q = queue.length - 1; q >= 0; q--) if (queue[q].t <= now) { var f = queue[q].fn; queue.splice(q, 1); f(); }
   processKills();
