@@ -102,7 +102,26 @@ FF.STRINGS = {
     set_toys: 'Toy Box',
     set_travel: 'Travel',
     set_gold: 'Golden Set',
-    market_locked: 'Market closed',
+    market_locked: 'Not in stock yet',
+    comes_from: 'From: {name}',
+    sources: 'Sources',
+    src_flea: 'Flea Market',
+    src_warehouse: 'Junk Warehouse',
+    src_auction: 'Auction House',
+    src_overseas: 'Overseas Finds',
+    src_auction_d: 'Bid on mystery lots',
+    src_rare: 'Rare +{n}',
+    src_use: 'Use',
+    src_in_use: 'In use',
+    src_need_prev: 'Open the one before',
+    src_opened: 'New source: {name}',
+    src_ready: 'You can open a new source!',
+    auction_title: 'Auction House',
+    auction_hint: 'Sparkles hint at rare pieces. Pick a lot!',
+    auction_pass: 'Pass',
+    quality: 'Quality',
+    photo_found: 'Old photo hidden inside!',
+    rep_hint: 'Reputation opens new sources',
     market_open_for: 'Open',
     market_need: 'Need {n} stars',
     market_opened: 'New market: {name}',
@@ -118,7 +137,7 @@ FF.STRINGS = {
     gem_palm: 'Potted Palm',
     gem_decor_d: 'Decor: prices +5%',
     owned: 'Owned',
-    stars_hint: 'Stars open new markets',
+    stars_hint: 'Reputation opens new sources',
     gems_hint: 'Gems buy rare items and decor',
     set_reward: 'Reward: {c} coins, prices +{p}%',
     set_complete: 'Set complete!',
@@ -132,7 +151,7 @@ FF.STRINGS = {
     task_sell: 'Sell {n} items',
     task_shelf: 'Own {n} shelves',
     task_found: 'Fill {n} collection slots',
-    task_market: 'Open {n} new markets',
+    task_market: 'Open {n} new sources',
     task_set: 'Complete {n} sets',
     task_done: 'Task done!',
     milestone: 'Milestone!',
@@ -195,7 +214,7 @@ FF.t = function (key, vars) {
 //
 // and add 'item_clock' to js/strings.js. Items without images use `draw`
 // (a built-in vector drawing in js/art.js) as a placeholder.
-// `set` is also the market the item is bought from (see FF.MARKETS).
+// `set` is the collection theme; FF.SOURCES says which source sells each theme.
 window.FF = window.FF || {};
 
 // Cleaning steps (工序). layer = the dirt layer that gets removed; hp = how stubborn it is.
@@ -236,14 +255,24 @@ FF.ITEMS = [
   { id: 'globe',    name: 'item_globe',    set: 'travel', price: 175, unlockAt: 0, art: { draw: 'globe' },    steps: ['wash', 'scrape', 'paint', 'polish'] },
 ];
 
-// Markets (进货渠道). Opened with stars (★), which only come from progress:
-// new collection entries, milestone tasks and completed sets. Coins can't buy them.
+// Themes (collection pages). Each theme's items come from one source.
 FF.MARKETS = [
-  { id: 'street',  name: 'set_street',  stars: 0,  icon: 'bike' },
-  { id: 'parlor',  name: 'set_parlor',  stars: 0,  icon: 'radio' },
-  { id: 'kitchen', name: 'set_kitchen', stars: 8,  icon: 'kettle', newTool: 'sander' },
-  { id: 'toys',    name: 'set_toys',    stars: 22, icon: 'robot',  newTool: 'spray' },
-  { id: 'travel',  name: 'set_travel',  stars: 40, icon: 'camera' },
+  { id: 'street',  name: 'set_street',  icon: 'bike' },
+  { id: 'parlor',  name: 'set_parlor',  icon: 'radio' },
+  { id: 'kitchen', name: 'set_kitchen', icon: 'kettle', newTool: 'sander' },
+  { id: 'toys',    name: 'set_toys',    icon: 'robot',  newTool: 'spray' },
+  { id: 'travel',  name: 'set_travel',  icon: 'camera' },
+];
+
+// Sources (进货渠道). Opened in order with reputation (★), which only comes from
+// progress: new collection entries, 3-star restores, tasks, sets, every 10 restores.
+// Higher sources: bigger, pricier items with more steps and better rare odds.
+// `rare` = extra rare weight, `auction` = pick from mystery lots (eye for value).
+FF.SOURCES = [
+  { id: 'flea',      name: 'src_flea',      rep: 0,  sets: ['street', 'parlor'], rare: 0, icon: 'crate' },
+  { id: 'warehouse', name: 'src_warehouse', rep: 8,  sets: ['kitchen'],          rare: 3, icon: 'shop',  newTool: 'sander' },
+  { id: 'auction',   name: 'src_auction',   rep: 22, sets: ['toys'],             rare: 6, icon: 'gavel', newTool: 'spray', auction: true },
+  { id: 'overseas',  name: 'src_overseas',  rep: 40, sets: ['travel'],           rare: 9, icon: 'plane' },
 ];
 
 // Sets: collect every item of the set (any rarity) for a reward.
@@ -1039,6 +1068,27 @@ window.FF = window.FF || {};
     shape(c, '#f2b632', () => c.arc(0, 0, 14, 0, 7), 4);
     c.restore();
   };
+  I.gavel = function (c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s / 100, s / 100);
+    shape(c, '#a8663a', () => rr(c, -40, 26, 80, 16, 5), 5);
+    c.rotate(-0.7);
+    shape(c, '#c9862a', () => rr(c, -6, -10, 12, 60, 5), 5);
+    shape(c, '#8a5a3c', () => rr(c, -30, -34, 60, 26, 8), 6);
+    c.restore();
+  };
+  I.plane = function (c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s / 100, s / 100);
+    c.rotate(-0.4);
+    shape(c, '#3f9fb0', () => { c.moveTo(-10, -6); c.lineTo(-30, -40); c.lineTo(-14, -40); c.lineTo(14, -6); c.closePath(); }, 5);
+    shape(c, '#3f9fb0', () => { c.moveTo(-10, 6); c.lineTo(-30, 40); c.lineTo(-14, 40); c.lineTo(14, 6); c.closePath(); }, 5);
+    shape(c, '#f4efe2', () => rr(c, -44, -10, 90, 20, 10), 6);
+    shape(c, '#3f9fb0', () => { c.moveTo(-40, -8); c.lineTo(-48, -24); c.lineTo(-36, -24); c.lineTo(-30, -8); c.closePath(); }, 4);
+    c.restore();
+  };
   I.task = function (c, x, y, s) {
     c.save();
     c.translate(x, y);
@@ -1451,7 +1501,7 @@ window.FF = window.FF || {};
     return {
       v: 1, coins: 0, itemsDone: 0, sold: 0,
       up: { hose: 0, scraper: 0, buffer: 0, sander: 0, spray: 0, auto: 0, luck: 0 },
-      window: 0, win: null,
+      window: 0, win: null, sources: { flea: 1 }, src: 'flea', quality: {},
       stars: 0, gems: 0, markets: { street: 1, parlor: 1 }, decor: {}, task: 0, earned: 0, rareN: 0, legendN: 0,
       shelves: 1, tier: 0,
       shelf: [], stock: [], found: {}, sets: {}, seen: {},
@@ -1465,6 +1515,10 @@ window.FF = window.FF || {};
       S = Object.assign(freshState(), JSON.parse(raw));
       S.up = Object.assign(freshState().up, S.up);
       S.markets = Object.assign({ street: 1, parlor: 1 }, S.markets);
+      S.sources = S.sources || { flea: 1 };
+      FF.SOURCES.forEach((src) => { if (src.sets.every((x) => S.markets[x])) S.sources[src.id] = 1; });
+      S.quality = S.quality || {};
+      if (!S.sources[S.src]) S.src = 'flea';
       if (S.shelves > 8) { for (let i = 8; i < S.shelf.length; i++) if (S.shelf[i]) S.stock.push(S.shelf[i]); S.shelf.length = 8; S.shelves = 8; }
     }
   } catch (e) { /* storage blocked: play without saving */ }
@@ -1756,7 +1810,11 @@ window.FF = window.FF || {};
   function finishItem() {
     C.phase = 'done';
     C.t = 0;
-    C.price = priceOf(C.spec);
+    // quality: how fast you restored it (better tools make 3 stars easier)
+    const par = 10 * C.layers.length;
+    const wt = C.workT || 0;
+    C.quality = wt <= par ? 3 : wt <= par * 1.7 ? 2 : 1;
+    C.price = Math.round(priceOf(C.spec) * [0, 0.85, 1, 1.25][C.quality]);
     FF.Audio.shiny();
     FF.Ads.happytime();
     confetti(STAGE.cx, STAGE.cy + 40, 50);
@@ -1767,6 +1825,15 @@ window.FF = window.FF || {};
     if (C.isNew) { S.stars++; setTimeout(() => floatText('+1 \u2605', 520, 440, '#ffd23f', 30), 500); }
     if (C.spec.rarity === 'rare') S.rareN++;
     if (C.spec.rarity === 'legendary') S.legendN++;
+    const qk = C.spec.id + ':' + C.spec.rarity;
+    if (C.quality > (S.quality[qk] || 0)) {
+      if (C.quality === 3) { S.stars++; setTimeout(() => floatText('+1 \u2605', 520, 360, '#ffd23f', 30), 1100); }
+      S.quality[qk] = C.quality;
+    }
+    if (C.spec.rarity !== 'common' && Math.random() < 0.3) {
+      S.gems += 2;
+      setTimeout(() => { banner(t('photo_found'), '#c24a6a', '+2 \u25C6'); FF.Audio.gold(); }, 1300);
+    }
     if (C.spec.daily) { S.gems += 3; setTimeout(() => floatText('+3 \u25C6', 520, 400, '#5ec8f2', 30), 800); }
     checkSets();
     markSave();
@@ -1799,19 +1866,55 @@ window.FF = window.FF || {};
     if (S.itemsDone % 10 === 0) { S.stars++; floatText('+1 \u2605', 200, 60, '#ffd23f', 26); }
     onProgress();
     markSave();
+    if (!S.queue.length && curSource().auction && S.itemsDone >= FF.SCRIPTED.length) { startAuction(); return; }
     const next = nextSpec();
     if (S.itemsDone % 6 === 0) FF.Ads.showInterstitial(() => newJob(next));
     else newJob(next);
   }
+  // ---------- auction: pick one of three dirty lots, sparkles hint at rarity ----------
+  let lots = null;
+  function startAuction() {
+    const src = curSource();
+    const pool = ITEMS.filter((i) => src.sets.includes(i.set));
+    lots = [0, 1, 2].map(() => {
+      const def = pool[Math.floor(Math.random() * pool.length)];
+      const rarity = rollRarity(false, src.rare);
+      const hint = rarity === 'legendary' ? 3 : rarity === 'rare' ? 2 : Math.random() < 0.4 ? 1 : 0;
+      return { id: def.id, rarity, hint, cost: Math.round(def.price * 0.5 * tier().mult), img: dirtyThumb(def, (Math.random() * 1e9) | 0) };
+    });
+    C = null;
+    S.cur = null;
+    modal = 'auction';
+    FF.Audio.whoosh();
+  }
+  function pickLot(l) {
+    if (l && S.coins < l.cost) { FF.Audio.deny(); return; }
+    if (l) { S.coins -= l.cost; FF.Audio.buy(); }
+    lots = null;
+    modal = null;
+    newJob(l ? { id: l.id, rarity: l.rarity } : (() => { const p = ITEMS.filter((i) => i.set === 'street' || i.set === 'parlor'); const d = p[Math.floor(Math.random() * p.length)]; return { id: d.id, rarity: rollRarity() }; })());
+    markSave();
+  }
+  function dirtyThumb(def, seed) {
+    const c = mkCanvas(ART), x = c.getContext('2d');
+    FF.drawItem(x, def, 'common');
+    const R = rng(seed);
+    x.globalCompositeOperation = 'source-atop';
+    const cols = ['#6e4b2c', '#5a3c22', '#7f5a35', '#8b4513'];
+    for (let i = 0; i < 70; i++) { x.fillStyle = cols[Math.floor(R() * 4)]; x.beginPath(); x.arc(R() * ART, R() * ART, 20 + R() * 50, 0, 7); x.fill(); }
+    return c;
+  }
   function nextSpec() {
     if (S.queue.length) return S.queue.shift();
     if (S.itemsDone < FF.SCRIPTED.length) return Object.assign({}, FF.SCRIPTED[S.itemsDone]);
-    const pool = ITEMS.filter((i) => S.markets[i.set] && i.unlockAt <= S.itemsDone && i.id !== S.lastId);
+    const src = curSource();
+    let pool = ITEMS.filter((i) => src.sets.includes(i.set) && i.unlockAt <= S.itemsDone && i.id !== S.lastId);
+    if (!pool.length) pool = ITEMS.filter((i) => S.markets[i.set] && i.unlockAt <= S.itemsDone);
     const def = pool[Math.floor(Math.random() * pool.length)] || ITEMS[0];
-    return { id: def.id, rarity: rollRarity() };
+    return { id: def.id, rarity: rollRarity(false, src.rare) };
   }
-  function rollRarity(minRare) {
-    const w = { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + 4 * S.up.luck, legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck };
+  function rollRarity(minRare, bonus) {
+    const w = { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + 4 * S.up.luck + (bonus || 0), legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck };
     let r = Math.random() * (w.common + w.rare + w.legendary);
     for (const k of FF.RARITY_ORDER) { if ((r -= w[k]) < 0) return k; }
     return 'common';
@@ -1829,20 +1932,27 @@ window.FF = window.FF || {};
       }
     });
   }
-  // ---------- markets ----------
-  function nextMarket() { return FF.MARKETS.find((m) => !S.markets[m.id]); }
-  function openMarket(m) {
-    if (S.markets[m.id] || S.stars < m.stars || m !== nextMarket()) { FF.Audio.deny(); return; }
-    S.stars -= m.stars;
-    S.markets[m.id] = 1;
-    const first = ITEMS.find((i) => i.set === m.id);
-    if (first) S.queue.unshift({ id: first.id, rarity: 'common' });
+  // ---------- sources ----------
+  function curSource() { return FF.SOURCES.find((x) => x.id === S.src) || FF.SOURCES[0]; }
+  function nextSource() { return FF.SOURCES.find((x) => !S.sources[x.id]); }
+  function sourceOfSet(set) { return FF.SOURCES.find((x) => x.sets.includes(set)); }
+  function openSource(src) {
+    if (S.sources[src.id] || S.stars < src.rep || src !== nextSource()) { FF.Audio.deny(); return; }
+    S.stars -= src.rep;
+    S.sources[src.id] = 1;
+    src.sets.forEach((x) => { S.markets[x] = 1; });
+    S.src = src.id;
+    if (!src.auction) {
+      const first = ITEMS.find((i) => src.sets.includes(i.set));
+      if (first) S.queue.unshift({ id: first.id, rarity: 'common' });
+    }
     modal = null;
-    banner(t('market_opened', { name: t(m.name) }), '#36a98f');
+    banner(t('src_opened', { name: t(src.name) }), '#36a98f');
     FF.Audio.gold();
-    if (m.newTool) toast(t('new_tool', { name: t('step_' + (m.newTool === 'sander' ? 'sand' : 'paint')) }), m.newTool);
+    if (src.newTool) toast(t('new_tool', { name: t('step_' + (src.newTool === 'sander' ? 'sand' : 'paint')) }), src.newTool);
     markSave();
   }
+  function useSource(src) { if (!S.sources[src.id]) return; S.src = src.id; FF.Audio.click(); markSave(); }
 
   // ---------- milestone tasks ----------
   function upTotal() { let n = S.shelves - 1 + S.tier; for (const k in S.up) n += S.up[k]; return n; }
@@ -1856,7 +1966,7 @@ window.FF = window.FF || {};
       case 'sell': return S.sold;
       case 'shelf': return S.shelves;
       case 'found': return Object.keys(S.found).length;
-      case 'market': return Object.keys(S.markets).length - 2;
+      case 'market': return Object.keys(S.sources).length - 1;
       case 'set': return Object.keys(S.sets).length;
     }
     return 0;
@@ -2144,22 +2254,22 @@ window.FF = window.FF || {};
       FF.icon('robot', ctx, rx, ry, 54);
     }
     // item name
-    txt(t(C.def.name), 410, 82, 24, OL, 'center', { maxW: 330 });
+    txt(t(C.def.name), 356, 82, 24, OL, 'center', { maxW: 244 });
     if (C.revealed && C.spec.rarity !== 'common') {
       const rc = FF.RARITY[C.spec.rarity];
       ctx.font = 'bold 16px ' + FONT;
       const w = ctx.measureText(t(rc.name)).width + 24;
-      rrect(410 - w / 2, 98, w, 24, 12, rc.color, OL, 3);
-      txt(t(rc.name), 410, 110, 16, '#fff');
+      rrect(356 - w / 2, 98, w, 24, 12, rc.color, OL, 3);
+      txt(t(rc.name), 356, 110, 16, '#fff');
     }
     if (C.spec.daily) {
-      rrect(486, 98, 140, 26, 13, '#e2563f', OL, 3);
-      txt(t('daily'), 556, 111, 15, '#fff', 'center', { maxW: 128 });
+      rrect(486, 102, 140, 26, 13, '#e2563f', OL, 3);
+      txt(t('daily'), 556, 115, 15, '#fff', 'center', { maxW: 128 });
     }
   }
 
   function drawDonePanel(time) {
-    if (C.phase !== 'done') return;
+    if (!C || C.phase !== 'done') return;
     const k = easeOutBack(clamp(C.t / 0.4, 0, 1));
     ctx.save();
     ctx.translate(320, 140);
@@ -2178,6 +2288,19 @@ window.FF = window.FF || {};
       FF.icon('coin', ctx, -50, 0, 34);
       txt(fmt(price), 12, 1, 30, OL);
       ctx.restore();
+    }
+    // quality stars pop in one by one
+    for (let i = 0; i < 3; i++) {
+      const k = clamp((C.t - 0.35 - i * 0.18) / 0.25, 0, 1);
+      if (k <= 0) continue;
+      ctx.save();
+      ctx.translate(276 + i * 44, 380);
+      const sc = easeOutBack(k);
+      ctx.scale(sc, sc);
+      if (i < C.quality) FF.icon('star', ctx, 0, 0, 40);
+      else { ctx.globalAlpha = 0.35; FF.icon('star', ctx, 0, 0, 34); }
+      ctx.restore();
+      if (i < C.quality && !C['qs' + i] && k > 0.5) { C['qs' + i] = 1; FF.Audio.sparkle(); }
     }
     if (C.isNew && C.t > 0.5) {
       rrect(420, 395, 80, 30, 15, '#e2563f', OL, 3);
@@ -2443,7 +2566,7 @@ window.FF = window.FF || {};
     ctx.lineWidth = 6;
     ctx.stroke();
   }
-  function marketReady() { const m = nextMarket(); return has('collection') && m && S.stars >= m.stars; }
+  function marketReady() { const m = nextSource(); return has('collection') && m && S.stars >= m.rep; }
   function dot(x, y, time) {
     const s = 1 + 0.15 * Math.sin(time * 8);
     ctx.fillStyle = '#e2563f';
@@ -2681,10 +2804,7 @@ window.FF = window.FF || {};
     const f = modalFrame(t('collection'), 820, 446, '#c24a6a');
     const pages = FF.MARKETS.map((m) => t(m.name)).concat([t('set_gold')]);
     tabs(pages, colTab, f.x + 20, f.y + 36, 124, (i) => { colTab = i; }, '#c24a6a');
-    pages.forEach((_, i) => {
-      const m = FF.MARKETS[i];
-      if (m && !S.markets[m.id] && S.stars >= m.stars && m === nextMarket()) dot(f.x + 20 + i * 132 + 120, f.y + 38, perfNow);
-    });
+
     const foundN = Object.keys(S.found).length;
     const gy = f.y + 96;
     if (colTab === pages.length - 1) {
@@ -2722,17 +2842,24 @@ window.FF = window.FF || {};
         FF.icon(m.newTool, ctx, sx + 44, gy + 136, 40);
         txt(t('new_tool', { name: t('step_' + (m.newTool === 'sander' ? 'sand' : 'paint')) }), sx + 72, gy + 136, 15, '#6b5446', 'left', { maxW: sw - 84 });
       }
-      const ok = S.stars >= m.stars && m === nextMarket();
-      const dy = button(sx + 30, gy + 172, sw - 60, 54, ok ? '#36a98f' : '#b8aa98', () => openMarket(m), 'mk_' + m.id, !ok);
-      txt(t('market_open_for'), sx + 92, gy + 199 + dy, 20, '#fff', 'center');
-      FF.icon('star', ctx, sx + 146, gy + 198 + dy, 28);
-      txt(String(m.stars), sx + 176, gy + 199 + dy, 20, '#fff', 'center');
+      const so = sourceOfSet(m.id);
+      const dy = button(sx + 30, gy + 172, sw - 60, 54, '#ef8a3c', () => openModal('sources'), 'mk_' + m.id);
+      FF.icon(so.icon, ctx, sx + 62, gy + 199 + dy, 34);
+      txt(t('comes_from', { name: t(so.name) }), sx + 140, gy + 199 + dy, 15, '#fff', 'center', { maxW: 116 });
     }
     txt(t('found', { n: foundN, m: ITEMS.length * 3 }) + '   ·   ' + t('stars_hint'), f.x + f.w / 2, f.y + f.h - 22, 15, '#6b5446', 'center', { weight: 'normal', maxW: f.w - 40 });
   }
   function drawCell(id, r, got, x, y, w, h) {
     const sz = h - 8;
-    if (got) ctx.drawImage(thumb(id, r), x + w / 2 - sz / 2, y + 4, sz, sz);
+    if (got) {
+      ctx.drawImage(thumb(id, r), x + w / 2 - sz / 2, y + 4, sz, sz);
+      const q = S.quality[id + ':' + r] || 0;
+      for (let i = 0; i < 3; i++) {
+        ctx.globalAlpha = i < q ? 1 : 0.25;
+        FF.icon('star', ctx, x + w - 46 + i * 15, y + h - 12, 15);
+      }
+      ctx.globalAlpha = 1;
+    }
     else {
       ctx.save();
       ctx.globalAlpha = 0.18;
@@ -2759,6 +2886,75 @@ window.FF = window.FF || {};
     txt('+' + set.gems, x + 146, ry + 36, 17, OL, 'left');
     txt(t('price_bonus', { n: set.bonus }), x + w / 2, ry + 76, 17, '#36a98f', 'center', { maxW: w - 20 });
     if (done) FF.icon('check', ctx, x + w - 26, y + 26, 26);
+  }
+  function drawSourcePill(time) {
+    if (!has('collection') || !C || C.phase === 'fly') return;
+    const src = curSource();
+    const dy = button(486, 62, 142, 34, '#fff7e0', () => openModal('sources'), 'btn_src');
+    FF.icon(src.icon, ctx, 506, 79 + dy, 26);
+    txt(t(src.name), 568, 80 + dy, 14, OL, 'center', { maxW: 96 });
+    if (marketReady()) dot(626, 64, time);
+  }
+  function drawSources() {
+    const f = modalFrame(t('sources'), 780, 430, '#ef8a3c');
+    txt(t('rep_hint'), f.x + f.w / 2, f.y + 46, 15, '#6b5446', 'center', { weight: 'normal' });
+    const nxt = nextSource();
+    FF.SOURCES.forEach((src, i) => {
+      const x = f.x + 24 + (i % 2) * 372, y = f.y + 66 + Math.floor(i / 2) * 170;
+      const open = !!S.sources[src.id], using = S.src === src.id;
+      rrect(x, y, 356, 158, 16, using ? '#d7f0e4' : '#f3e3c3', using ? '#36a98f' : OL, 3);
+      rrect(x + 10, y + 10, 64, 64, 14, '#fff', OL, 3);
+      FF.icon(src.icon, ctx, x + 42, y + 42, 50);
+      txt(t(src.name), x + 86, y + 26, 20, OL, 'left', { maxW: 160 });
+      txt(src.auction ? t('src_auction_d') : (src.rare ? t('src_rare', { n: src.rare }) : ''), x + 86, y + 52, 14, '#6b5446', 'left', { weight: 'normal', maxW: 160 });
+      const its = ITEMS.filter((it) => src.sets.includes(it.set)).slice(0, 6);
+      its.forEach((it, k) => {
+        ctx.save();
+        if (!open) { ctx.globalAlpha = 0.2; ctx.filter = 'brightness(0)'; }
+        ctx.drawImage(thumb(it.id, 'common'), x + 12 + k * 38, y + 88, 40, 40);
+        ctx.restore();
+      });
+      const bx = x + 246, bw = 100;
+      if (open) {
+        if (using) { rrect(bx, y + 18, bw, 44, 14, '#36a98f', OL, 3); txt(t('src_in_use'), bx + bw / 2, y + 40, 16, '#fff', 'center', { maxW: 90 }); }
+        else { const dy = button(bx, y + 18, bw, 44, '#2f8fd8', () => useSource(src), 'use_' + src.id); txt(t('src_use'), bx + bw / 2, y + 40 + dy, 18, '#fff'); }
+      } else {
+        const ok = src === nxt && S.stars >= src.rep;
+        const dy = button(bx, y + 18, bw, 44, ok ? '#36a98f' : '#b8aa98', () => openSource(src), 'open_' + src.id, !ok);
+        FF.icon('star', ctx, bx + 26, y + 40 + dy, 24);
+        txt(String(src.rep), bx + 64, y + 41 + dy, 18, '#fff');
+        if (src !== nxt) txt(t('src_need_prev'), bx + bw / 2, y + 78, 12, '#8a7060', 'center', { weight: 'normal', maxW: bw + 10 });
+        if (src.newTool) { FF.icon(src.newTool, ctx, bx + 20, y + 120, 30); txt(t('step_' + (src.newTool === 'sander' ? 'sand' : 'paint')), bx + 40, y + 120, 14, '#6b5446', 'left', { maxW: 64 }); }
+      }
+    });
+  }
+  function drawAuction(time) {
+    hit(0, 0, W, H, () => {}, 'blocker');
+    ctx.fillStyle = 'rgba(30,20,14,0.6)';
+    ctx.fillRect(0, 0, W, H);
+    const fw = 780, fh = 420, fx = (W - fw) / 2, fy = 80;
+    rrect(fx, fy, fw, fh, 24, '#fff7e0', OL, 5);
+    rrect(fx + 20, fy - 22, fw - 40, 48, 18, '#8a5a3c', OL, 4);
+    txt(t('auction_title'), W / 2, fy + 2, 26, '#fff', 'center', { stroke: OL, sw: 5 });
+    txt(t('auction_hint'), W / 2, fy + 46, 16, '#6b5446', 'center', { weight: 'normal' });
+    lots.forEach((l, i) => {
+      const x = fx + 30 + i * 246, y = fy + 70;
+      rrect(x, y, 226, 250, 16, '#f3e3c3', OL, 3);
+      ctx.drawImage(l.img, x + 23, y + 10, 180, 180);
+      for (let k = 0; k < l.hint; k++) {
+        const a = time * 2 + k * 2.1 + i;
+        const sx = x + 113 + Math.cos(a) * 60, sy = y + 100 + Math.sin(a * 1.3) * 60;
+        ctx.globalAlpha = 0.8 + 0.2 * Math.sin(time * 6 + k);
+        FF.icon('star', ctx, sx, sy, 26 + 6 * Math.sin(time * 5 + k));
+        ctx.globalAlpha = 1;
+      }
+      const ok = S.coins >= l.cost;
+      const dy = button(x + 33, y + 196, 160, 44, ok ? '#36a98f' : '#b8aa98', () => pickLot(l), 'lot' + i, !ok);
+      FF.icon('coin', ctx, x + 60, y + 218 + dy, 24);
+      txt(fmt(l.cost), x + 124, y + 219 + dy, 20, '#fff');
+    });
+    const dy = button(W / 2 - 80, fy + fh - 74, 160, 48, '#d9c7a8', () => pickLot(null), 'lot_pass');
+    txt(t('auction_pass'), W / 2, fy + fh - 50 + dy, 19, OL);
   }
   function drawTaskCard(time) {
     const tk = curTask();
@@ -2848,6 +3044,7 @@ window.FF = window.FF || {};
     // update
     if (C) {
       C.t += dt;
+      if (C.phase === 'clean') C.workT = (C.workT || 0) + dt;
       C.idle += dt;
       if (C.phase === 'enter' && C.t > 0.45) { C.phase = 'clean'; C.t = 0; }
       if (C.phase === 'clean' && ptr.drag && !modal) {
@@ -2881,7 +3078,7 @@ window.FF = window.FF || {};
       }
       if (C.phase === 'done' && C.t > (FF.Ads.rewardedAvailable() && !C.doubled ? 4.5 : 2.6)) startFly();
       if (C.phase === 'fly' && C.t > 0.6) landItem();
-      if (C.toolPop < 1) C.toolPop = Math.min(1, C.toolPop + dt * 1.6);
+      if (C && C.toolPop < 1) C.toolPop = Math.min(1, C.toolPop + dt * 1.6);
     }
     rubLevel = Math.max(0, rubLevel - dt * 4);
     const L = curLayer();
@@ -2889,8 +3086,8 @@ window.FF = window.FF || {};
     updateShop(dt);
     checkTasks();
     taskPop = Math.max(0, taskPop - dt * 3);
-    const nm = nextMarket();
-    if (nm && has('collection') && S.stars >= nm.stars && !S.seen['mr_' + nm.id]) { S.seen['mr_' + nm.id] = 1; toast(t('market_ready'), 'lock'); markSave(); }
+    const nm = nextSource();
+    if (nm && has('collection') && S.stars >= nm.rep && !S.seen['sr_' + nm.id]) { S.seen['sr_' + nm.id] = 1; toast(t('src_ready'), nm.icon); markSave(); }
     displayCoins = displayCoins < S.coins ? Math.min(S.coins, displayCoins + Math.max(1, (S.coins - displayCoins) * dt * 6)) : S.coins;
     coinBump = Math.max(0, coinBump - dt * 4);
     flash = Math.max(0, flash - dt * 2.5);
@@ -2910,6 +3107,7 @@ window.FF = window.FF || {};
     drawShop(time);
     drawToolbar(time);
     drawTaskCard(time);
+    drawSourcePill(time);
     drawHint(time);
     if (C && C.phase === 'clean' && C.toolPop < 1) {
       const k = C.toolPop;
@@ -2930,6 +3128,8 @@ window.FF = window.FF || {};
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + flash * 0.6 + ')'; ctx.fillRect(0, 0, W, H); }
     if (modal === 'upgrades') drawUpgrades();
     else if (modal === 'collection') drawCollection();
+    else if (modal === 'sources') drawSources();
+    else if (modal === 'auction' && lots) drawAuction(time);
     else if (modal === 'daily') drawDaily(time);
     else if (modal === 'offline' && offline) drawOffline();
     if (FF.Ads._fakeShowing > 0) {
