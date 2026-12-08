@@ -541,7 +541,20 @@ function drawCrane() {
   ctx.fillStyle = '#23262f'; ctx.beginPath(); ctx.arc(crane.x - 12, JIB_Y - 4, 5, 0, 6.283); ctx.arc(crane.x + 12, JIB_Y - 4, 5, 0, 6.283); ctx.fill();
 }
 
+function drawAim() {
+  if (!grab.on) return;
+  var px = crane.x, py = JIB_Y + 14, p = ball.position;
+  var L = Math.hypot(p.x - px, p.y - py), a = Math.atan2(p.y - py, p.x - px);
+  var b = Math.PI - a, left = p.x < px;
+  var power = clamp((GROUND - p.y) / 450 + Math.abs(p.x - px) / 600, 0, 1);
+  ctx.save();
+  ctx.setLineDash([10, 12]); ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(255,' + Math.round(240 - power * 170) + ',' + Math.round(200 - power * 180) + ',0.9)';
+  ctx.beginPath(); ctx.arc(px, py, L, a, b, left); ctx.stroke();
+  ctx.restore();
+}
 function drawBall() {
+  drawAim();
   var p = ball.position, r = stat().r, spd = Math.hypot(ball.velocity.x, ball.velocity.y);
   // rope
   ctx.strokeStyle = '#2b2f3a'; ctx.lineWidth = 3;
@@ -641,7 +654,11 @@ var handEl = document.getElementById('hand');
 function drawHand() {
   if (S.tutDrag && !handTarget) { handEl.hidden = true; return; }
   var x, y;
-  if (!S.tutDrag) {
+  if (!S.tutDrag && CTRL === 'grab') {
+    var ph2 = (now * 0.55) % 1, k2 = clamp((ph2 - 0.15) / 0.55, 0, 1); k2 = k2 * k2 * (3 - 2 * k2);
+    var bx = ball.position.x, by = ball.position.y;
+    x = view.ox + (bx - k2 * 230) * view.s; y = view.oy + (by - k2 * 150) * view.s;
+  } else if (!S.tutDrag) {
     var ph = (now * 0.6) % 1, k = Math.sin(ph * Math.PI * 2);
     var p = { x: view.ox + (360 + k * 160) * view.s, y: view.oy + (JIB_Y + 330) * view.s };
     x = p.x; y = p.y;
@@ -655,10 +672,57 @@ function drawHand() {
 
 // ---------- crane control ----------
 var input = { active: false, sx: 0, sy: 0, keys: {} };
+// control scheme: 'grab' = grab the ball, pull it back, let go (default); 'crane' = drive the trolley (previous version)
+var CTRL = 'grab';
+try { if (new URLSearchParams(location.search).get('ctrl') === 'crane') CTRL = 'crane'; } catch (e) {}
+var grab = { on: false, x: 0, y: 0, idleT: 0, pulled: 0 };
+function grabTarget() {
+  var p = screenToWorld(input.sx, input.sy), px = crane.x, py = JIB_Y + 14;
+  var dx = p.x - px, dy = Math.max(10, p.y - py), d = Math.hypot(dx, dy);
+  var L = clamp(d, ROPE_MIN, ropeMax());
+  var tx = px + dx / d * L, ty = py + dy / d * L;
+  var r = stat().r;
+  if (ty > GROUND - r - 4) ty = GROUND - r - 4;
+  return { x: tx, y: ty, L: Math.hypot(tx - px, ty - py) };
+}
+function nextTarget() {
+  for (var i = 0; i < bldgs.length; i++) if (!bldgs[i].cleared && bldgs[i].blocks.length) return bldgs[i];
+  return null;
+}
+function updateGrab(dt) {
+  var spd = Math.hypot(ball.velocity.x, ball.velocity.y);
+  if (input.active) {
+    var g = grabTarget();
+    grab.on = true; grab.x = g.x; grab.y = g.y;
+    crane.len = crane.tlen = g.L;
+    var vx = (g.x - ball.position.x) * 0.3, vy = (g.y - ball.position.y) * 0.3, vl = Math.hypot(vx, vy);
+    if (vl > 16) { vx *= 16 / vl; vy *= 16 / vl; }
+    Body.setVelocity(ball, { x: vx, y: vy });
+    Body.setAngularVelocity(ball, 0);
+    grab.pulled = Math.max(grab.pulled, Math.abs(ball.position.x - crane.x));
+    grab.idleT = 0;
+    return;
+  }
+  if (grab.on) { grab.on = false; if (grab.pulled > 90) { S.tutDrag = true; } grab.pulled = 0; }
+  // when the ball has settled, the trolley rolls over to just in front of the next building
+  grab.idleT = spd < 1.2 ? grab.idleT + dt : 0;
+  grab.auto = false;
+  {
+    var B = nextTarget();
+    if (B) {
+      var left = Infinity;
+      B.blocks.forEach(function (b) { left = Math.min(left, b.bounds.min.x); });
+      crane.tx = clamp(left - stat().r - 10, TROLLEY_MIN, TROLLEY_MAX);
+      grab.auto = true;
+      crane.tlen = ropeMax();
+    }
+  }
+}
 function updateCrane(dt) {
   var st = stat();
   var RMAX = ropeMax();
-  if (input.active) {
+  if (CTRL === 'grab') updateGrab(dt);
+  if (CTRL === 'crane' && input.active) {
     crane.tx = clamp(input.tx0 + (input.sx - input.ax) / view.s * 1.25, TROLLEY_MIN, TROLLEY_MAX);
     crane.tlen = clamp(input.len0 + (input.sy - input.ay) / view.s * 1.25, ROPE_MIN, RMAX);
   }
@@ -668,7 +732,7 @@ function updateCrane(dt) {
   if (ky) crane.tlen = clamp(crane.len + ky * 60, ROPE_MIN, RMAX);
   crane.tlen = Math.min(crane.tlen, RMAX);
   var dx = crane.tx - crane.x;
-  var maxV = st.speed;
+  var maxV = (CTRL === 'grab' && grab.auto) ? 220 : st.speed;
   // motor: limited acceleration, brakes in time to stop at the target
   var brake = Math.sqrt(2 * 1600 * Math.abs(dx));
   var want = clamp(Math.sign(dx) * Math.min(maxV, brake), -maxV, maxV);
@@ -678,7 +742,7 @@ function updateCrane(dt) {
   var ox = crane.x;
   crane.x = clamp(crane.x + crane.vx * dt, TROLLEY_MIN, TROLLEY_MAX);
   moved += Math.abs(crane.x - ox);
-  crane.len += clamp(crane.tlen - crane.len, -300 * dt, 300 * dt);
+  if (!grab.on) crane.len += clamp(crane.tlen - crane.len, -300 * dt, 300 * dt);
   if (crane.x <= TROLLEY_MIN || crane.x >= TROLLEY_MAX) crane.vx = 0;
 }
 
@@ -832,7 +896,7 @@ function tick(rdt) {
   comboT -= rdt; if (comboT <= 0) comboN = 0;
   popT -= rdt;
   if (popAcc > 0 && popT <= 0) { pops.push({ x: popX, y: popY - 30, text: '+' + fmt(Math.max(1, popAcc)), c: '#ffe066', size: 26 + Math.min(16, Math.log10(popAcc + 1) * 5), t: 0, life: 0.9, vy: -60 }); popAcc = 0; popT = 0.3; }
-  if (!S.tutDrag && moved > 500) { S.tutDrag = true; save(); }
+  if (CTRL === 'crane' && !S.tutDrag && moved > 500) { S.tutDrag = true; save(); }
   checkT -= rdt;
   if (checkT <= 0) { checkT = 0.25; sweepRubble(0.25); if (siteState === 'play') checkBuildings(); }
   if (siteState === 'done' && now >= siteTimer && !debris.length) nextSite();
@@ -853,9 +917,10 @@ function boot() {
   S = load();
   SFX.setMuted(!!S.muted); setMuteIcon();
   buildUpgrades();
-  crane.x = crane.tx = 300; crane.len = crane.tlen = 260;
-  makeBall();
+  crane.x = crane.tx = 300; crane.len = crane.tlen = 380;
   buildSite();
+  if (CTRL === 'grab') { crane.x = crane.tx = SLOTS[0] - 115 - stat().r - 10; crane.len = crane.tlen = ropeMax(); }
+  makeBall();
   var away = (Date.now() - (S.lastSeen || Date.now())) / 1000;
   if (away > 60 && S.rate > 0) { var amt = S.rate * 0.25 * Math.min(away, 7200); if (amt >= 1) showOffline(amt); }
   updateHud(true);
@@ -866,7 +931,7 @@ function boot() {
 window.__WT = {
   get S() { return S; }, crane: crane, get ball() { return ball; }, get bldgs() { return bldgs; }, input: input, stat: stat,
   buy: function (id) { buy(UPG.filter(function (u) { return u.id === id; })[0]); }, cost: function (id) { return cost(UPG.filter(function (u) { return u.id === id; })[0]); },
-  get now() { return now; }, get siteState() { return siteState; }, w2s: function (x, y) { return { x: x * view.s + view.ox, y: y * view.s + view.oy }; }
+  get now() { return now; }, grab: grab, setCtrl: function (c) { CTRL = c; }, get siteState() { return siteState; }, w2s: function (x, y) { return { x: x * view.s + view.ox, y: y * view.s + view.oy }; }
 };
 
 boot();
