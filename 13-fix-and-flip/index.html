@@ -224,6 +224,18 @@ FF.STRINGS = {
     daily_take: 'Clean it next!',
     daily_queued: "Today's Find is next!",
     daily_done: 'Come back tomorrow for a new one!',
+    daily_tomorrow: 'Tomorrow',
+    daily_tomorrow_title: "Tomorrow's Find",
+    daily_tomorrow_desc: 'A new special piece arrives in {h}h.\nCome back to clean it!',
+    // check-in
+    checkin_title: 'Daily Gifts',
+    checkin_day: 'Day {n}',
+    checkin_claim: 'Claim',
+    checkin_hint: 'Come back every day for a bigger gift!',
+    checkin_tomorrow: 'Tomorrow',
+    unlock_checkin: 'Daily gifts unlocked',
+    tut_upgrade: 'Buy an upgrade!',
+    upgraded: 'Upgraded!',
     // offline
     welcome_back: 'Welcome back!',
     offline_earned: 'While you were away, your shop earned',
@@ -1208,6 +1220,23 @@ window.FF = window.FF || {};
     shape(c, '#f2c14e', () => rr(c, -8, -14, 16, 20, 3), 4);
     c.restore();
   };
+  I.calendar = function (c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s / 100, s / 100);
+    shape(c, '#fff7e0', () => rr(c, -38, -32, 76, 72, 8), 6);
+    shape(c, '#e2563f', () => rr(c, -38, -32, 76, 22, 8), 6);
+    c.fillStyle = OL;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) c.fillRect(-24 + i * 18, -2 + j * 13, 10, 8);
+    c.restore();
+  };
+  I.arrow = function (c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s / 100, s / 100);
+    shape(c, '#ffd23f', () => { c.moveTo(-16, -50); c.lineTo(16, -50); c.lineTo(16, 0); c.lineTo(34, 0); c.lineTo(0, 40); c.lineTo(-34, 0); c.lineTo(-16, 0); c.closePath(); }, 7);
+    c.restore();
+  };
   I.task = function (c, x, y, s) {
     c.save();
     c.translate(x, y);
@@ -1614,7 +1643,8 @@ window.FF = window.FF || {};
     { key: 'upgrades', at: 1, text: 'unlock_upgrades', icon: 'wrench' },
     { key: 'collection', at: 3, text: 'unlock_collection', icon: 'book' },
     { key: 'shelf', at: 4, text: 'unlock_shelf', icon: 'shelf' },
-    { key: 'daily', at: 5, text: 'unlock_daily', icon: 'gift' },
+    { key: 'daily', at: 3, text: 'unlock_daily', icon: 'gift' },
+    { key: 'checkin', at: 2, text: 'unlock_checkin', icon: 'calendar' },
     { key: 'window', at: 6, text: 'unlock_window', icon: 'window' },
     { key: 'auto', at: 7, text: 'unlock_auto', icon: 'robot' },
     { key: 'shop', at: 9, text: 'unlock_shop', icon: 'shop' },
@@ -1635,6 +1665,7 @@ window.FF = window.FF || {};
       v: 1, coins: 0, itemsDone: 0, sold: 0,
       up: { hose: 0, scraper: 0, buffer: 0, sander: 0, spray: 0, auto: 0, luck: 0, sign: 0, tags: 0, storage: 0 },
       staff: {}, crew: {}, chests: { wood: 0, gold: 0 }, chestCount: 0, xp: {}, order: null, orderT: 20,
+      login: { last: '', n: 0 },
       window: 0, win: null, sources: { flea: 1 }, src: 'flea', quality: {},
       stars: 0, gems: 0, markets: { street: 1, parlor: 1 }, decor: {}, task: 0, earned: 0, rareN: 0, legendN: 0,
       shelves: 1, tier: 0,
@@ -1905,7 +1936,7 @@ window.FF = window.FF || {};
     const L = curLayer();
     if (!L || C.phase !== 'clean' || L.done) return;
     const tool = TOOLS[L.st.tool];
-    const r = tool.r(), power = tool.power() * (has('skills') ? 1 + 0.05 * skillLv(L.stepKey) : 1);
+    const r = tool.r(), power = tool.power() * (has('skills') ? 1 + 0.05 * skillLv(L.stepKey) : 1) * (S.itemsDone === 0 ? 1.8 : 1);
     const s = STAGE.s;
     const lx0 = (x0 - OX()) / s, ly0 = (y0 - OY()) / s, lx1 = (x1 - OX()) / s, ly1 = (y1 - OY()) / s;
     const dist = Math.hypot(lx1 - lx0, ly1 - ly0);
@@ -1951,7 +1982,7 @@ window.FF = window.FF || {};
       else { banner(t('surprise_rare'), '#2f8fd8'); FF.Audio.gold(); confetti(STAGE.cx, STAGE.cy, 35); }
       flash = 0.6;
     }
-    if (p >= 0.96) completeStep();
+    if (p >= (S.itemsDone === 0 ? 0.92 : 0.96)) completeStep();
   }
   function completeStep() {
     const L = curLayer();
@@ -2409,6 +2440,7 @@ window.FF = window.FF || {};
     }
     FF.Audio.buy();
     sparkleBurst(480, 280, 20, 200);
+    floatText(t('upgraded'), 480, 260, '#ffe066', 30);
     markSave();
   }
   function anyAffordable() { return has('upgrades') && UPG.some((u) => canBuy(u)); }
@@ -2422,8 +2454,9 @@ window.FF = window.FF || {};
 
   // ---------- daily / offline ----------
   function dailyAvailable() { return has('daily') && S.daily !== todayStr() && !S.queue.some((q) => q.daily) && !(C && C.spec.daily); }
-  function dailySpec() {
-    const h = hashStr(todayStr());
+  function tomorrowStr() { const d = new Date(Date.now() + 86400000); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  function dailySpec(dateStr) {
+    const h = hashStr(dateStr || todayStr());
     const pool = ITEMS.filter((i) => S.markets[i.set] && i.unlockAt <= S.itemsDone);
     const def = pool[h % pool.length];
     return { id: def.id, rarity: (h >> 4) % 4 === 0 ? 'legendary' : 'rare', daily: true };
@@ -2870,6 +2903,11 @@ window.FF = window.FF || {};
       FF.icon('wrench', ctx, 674, by + 24 + dy, 34);
       txt(t('upgrades'), 732, by + 24 + dy, 17, '#fff', 'center', { maxW: 104 });
       if (anyAffordable() || staffAnyReady() || !S.seen.upgrades) dot(792, by + 4, time);
+      if (!S.seen.upgrades && S.coins >= 25 && !modal) {
+        const ay = by - 40 + Math.sin(time * 8) * 8;
+        FF.icon('arrow', ctx, 722, ay, 46);
+        txt(t('tut_upgrade'), 722, ay - 40, 17, '#fff', 'center', { stroke: OL, sw: 5 });
+      }
     }
     if (has('collection')) {
       const dy = button(804, by, 150, 48, '#c24a6a', () => openModal('collection'), 'btn_col');
@@ -2934,15 +2972,16 @@ window.FF = window.FF || {};
     const dy = button(904, 6, 48, 40, '#5a4436', () => { S.mute = !S.mute; FF.Audio.setMuted(S.mute); markSave(); }, 'btn_mute');
     FF.icon('speaker', ctx, 925, 26 + dy, 30, !S.mute);
     let x = 896;
-    if (dailyAvailable()) {
+    if (has('daily')) {
+      const avail = dailyAvailable();
       x -= 176;
-      const d2 = button(x, 6, 168, 40, '#e2563f', () => openModal('daily'), 'btn_daily');
+      const d2 = button(x, 6, 168, 40, avail ? '#e2563f' : '#6b5446', () => openModal(avail ? 'daily' : 'tomorrow'), 'btn_daily');
       ctx.save();
       ctx.translate(x + 22, 26 + d2);
       ctx.rotate(Math.sin(time * 6) * 0.15);
       FF.icon('gift', ctx, 0, 0, 30);
       ctx.restore();
-      txt(t('daily'), x + 98, 26 + d2, 17, '#fff', 'center', { maxW: 116 });
+      txt(avail ? t('daily') : t('daily_tomorrow'), x + 98, 26 + d2, 17, '#fff', 'center', { maxW: 116 });
     }
     if (FF.Ads.rewardedAvailable() && has('upgrades') && !S.queue.some((q) => q.ad)) {
       x -= 176;
@@ -3190,6 +3229,8 @@ window.FF = window.FF || {};
         const dy = button(bx, y + 18, bw, 48, ok ? '#36a98f' : '#b8aa98', () => buy(u), 'buy_' + u.id);
         FF.icon('coin', ctx, bx + 22, y + 42 + dy, 24);
         txt(fmt(upCost(u)), bx + 66, y + 43 + dy, 20, '#fff', 'center', { maxW: 72 });
+        // first time: point at the cheapest upgrade
+        if (upTotal() === 0 && i === 0 && ok) FF.icon('arrow', ctx, bx + bw / 2, y - 6 + Math.sin(perfNow * 8) * 6, 34);
       }
     });
   }
@@ -3398,6 +3439,65 @@ window.FF = window.FF || {};
     }, 'daily_take');
     txt(t('daily_take'), W / 2, f.y + 313 + dy, 21, '#fff', 'center', { maxW: 200 });
   }
+  function hoursToMidnight() { const d = new Date(); return Math.max(1, 24 - d.getHours()); }
+  function drawTomorrow(time) {
+    const f = modalFrame(t('daily_tomorrow_title'), 520, 340, '#6b5446');
+    const spec = dailySpec(tomorrowStr());
+    ctx.save();
+    ctx.filter = 'brightness(0.15)';
+    ctx.globalAlpha = 0.8 + 0.2 * Math.sin(time * 3);
+    ctx.drawImage(thumb(spec.id, 'common'), W / 2 - 75, f.y + 45, 150, 150);
+    ctx.restore();
+    txt('?', W / 2, f.y + 120, 64, '#fff', 'center', { stroke: OL, sw: 8 });
+    t('daily_tomorrow_desc', { h: hoursToMidnight() }).split('\n').forEach((line, i) => txt(line, W / 2, f.y + 228 + i * 26, 19, OL, 'center', { weight: 'normal' }));
+  }
+  // ---------- 7-day check-in (never resets; day 7 then loops) ----------
+  const CHECKIN = [
+    { coins: 100 }, { gems: 2 }, { chest: 'wood' }, { coins: 400 }, { gems: 5 }, { chest: 'wood' }, { chest: 'gold', shards: { id: 'mei', n: 10 } },
+  ];
+  function checkinAvailable() { return has('checkin') && S.login.last !== todayStr(); }
+  function claimCheckin() {
+    if (!checkinAvailable()) return;
+    const day = S.login.n % 7;
+    const r = CHECKIN[day];
+    if (r.coins) S.coins += Math.round(r.coins * tier().mult);
+    if (r.gems) S.gems += r.gems;
+    if (r.chest) giveChest(r.chest);
+    if (r.shards) { const c = S.crew[r.shards.id] || (S.crew[r.shards.id] = { star: 0, shards: 0 }); c.shards += r.shards.n; }
+    S.login.n++;
+    S.login.last = todayStr();
+    FF.Audio.gold();
+    confetti(480, 300, 40);
+    modal = null;
+    markSave();
+  }
+  function drawCheckin(time) {
+    const f = modalFrame(t('checkin_title'), 800, 380, '#36a98f');
+    const cur = S.login.n % 7, avail = checkinAvailable();
+    CHECKIN.forEach((r, i) => {
+      const w = 102, x = f.x + 22 + i * (w + 6), y = f.y + 50;
+      const done = i < cur || (i === cur && !avail);
+      const today = i === cur && avail;
+      const big = i === 6;
+      rrect(x, y, w, 200, 14, done ? '#d7f0e4' : today ? '#fff' : '#f3e3c3', today ? '#e2563f' : big ? '#c79a2a' : OL, today ? 5 : 3);
+      txt(t('checkin_day', { n: i + 1 }), x + w / 2, y + 22, 16, OL, 'center', { maxW: w - 8 });
+      const bob = today ? Math.sin(time * 5) * 4 : 0;
+      if (r.coins) { FF.icon('coin', ctx, x + w / 2, y + 90 + bob, 48); txt(fmt(Math.round(r.coins * tier().mult)), x + w / 2, y + 150, 17, OL); }
+      if (r.gems) { FF.icon('gem', ctx, x + w / 2, y + 90 + bob, 48); txt('+' + r.gems, x + w / 2, y + 150, 17, OL); }
+      if (r.chest) {
+        ctx.save(); if (r.chest === 'gold') { ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 18; }
+        FF.icon('chest', ctx, x + w / 2, y + 88 + bob, 56); ctx.restore();
+        txt(t('chest_' + r.chest), x + w / 2, y + 150, 13, OL, 'center', { maxW: w - 8 });
+      }
+      if (r.shards) { FF.icon('staff', ctx, x + w / 2, y + 178, 30, '#7b58c8'); }
+      if (done) FF.icon('check', ctx, x + w - 18, y + 20, 22);
+    });
+    txt(t('checkin_hint'), W / 2, f.y + 278, 17, '#6b5446', 'center', { weight: 'normal' });
+    if (avail) {
+      const dy = button(W / 2 - 110, f.y + 300, 220, 54, '#e2563f', claimCheckin, 'checkin_claim');
+      txt(t('checkin_claim'), W / 2, f.y + 327 + dy, 22, '#fff');
+    }
+  }
   function drawOffline() {
     const f = modalFrame(t('welcome_back'), 520, 300, '#36a98f');
     txt(t('offline_earned'), W / 2, f.y + 64, 19, OL, 'center', { weight: 'normal', maxW: 470 });
@@ -3488,6 +3588,7 @@ window.FF = window.FF || {};
     coinBump = Math.max(0, coinBump - dt * 4);
     flash = Math.max(0, flash - dt * 2.5);
     if (!modal && offline) modal = 'offline';
+    if (!modal && checkinAvailable() && C && C.phase === 'clean' && C.t > 0.5 && !(S.itemsDone === 1)) modal = 'checkin';
 
     // draw
     hits = [];
@@ -3526,6 +3627,8 @@ window.FF = window.FF || {};
     if (modal === 'upgrades') drawUpgrades();
     else if (modal === 'collection') drawCollection();
     else if (modal === 'sources') drawSources();
+    else if (modal === 'checkin') drawCheckin(time);
+    else if (modal === 'tomorrow') drawTomorrow(time);
     else if (modal === 'chest' && chestView) drawChest(time);
     else if (modal === 'auction' && lots) drawAuction(time);
     else if (modal === 'daily') drawDaily(time);
