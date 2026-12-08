@@ -104,6 +104,35 @@ FF.STRINGS = {
     up_guard: 'Night Guard',
     up_guard_d: 'Offline coins +50%',
     tab_staff: 'Staff',
+    staff_pip: 'Pip',
+    staff_rosa: 'Rosa',
+    staff_bo: 'Bo',
+    staff_mei: 'Mei',
+    staff_otto: 'Otto',
+    staff_lulu: 'Lulu',
+    staff_gus: 'Gus',
+    staff_vera: 'Vera',
+    role_wash: 'Washes for you',
+    role_scrape: 'Scrapes for you',
+    role_sales: 'Sells faster, +{n}% price',
+    role_guard: 'Offline coins +{n}%',
+    role_appraise: 'Spots rare items',
+    role_tips: 'Tips +{n}% per sale',
+    role_master: '3-star easier +{n}%',
+    role_lucky: 'More gold items',
+    rarity_epic: 'Epic',
+    staff_hire: 'Hire',
+    staff_up: 'Star up',
+    chests: 'Chests',
+    chest_wood: 'Wooden Chest',
+    chest_gold: 'Golden Chest',
+    chest_open: 'Tap to open!',
+    chest_collect: 'Collect',
+    chest_next: 'Next chest',
+    shards: '+{n} shards',
+    staff_hired: '{name} joined your shop!',
+    staff_starred: '{name} is now {n} stars!',
+    staff_hint: 'Open chests to find staff shards',
     tab_skills: 'Skills',
     req_items: 'After {n} items',
     req_source: 'Needs {name}',
@@ -350,6 +379,32 @@ FF.SCRIPTED = [
   { id: 'teapot', rarity: 'legendary' }, // first "it's gold!" moment
   { id: 'bike', rarity: 'rare' },
 ];
+
+// STAFF (店员). Unlocked and starred up with shards from chests.
+// role: wash / scrape (helps clean), sales (sell faster, +price), guard (offline coins),
+// appraise (spot rare early), tips (+coins per sale), master (3-star restores easier), lucky (more gold items).
+FF.STAFF_RARITY = {
+  common: { shards: 10, color: '#8a7f73', coin: 1 },
+  rare:   { shards: 20, color: '#2f8fd8', coin: 2 },
+  epic:   { shards: 30, color: '#9b4fd1', coin: 4 },
+};
+FF.STAFF = [
+  { id: 'pip',  name: 'staff_pip',  rarity: 'common', role: 'wash',     color: '#3f9fb0' },
+  { id: 'rosa', name: 'staff_rosa', rarity: 'common', role: 'sales',    color: '#e2563f' },
+  { id: 'bo',   name: 'staff_bo',   rarity: 'common', role: 'guard',    color: '#2b4f9e' },
+  { id: 'mei',  name: 'staff_mei',  rarity: 'rare',   role: 'appraise', color: '#7b58c8' },
+  { id: 'otto', name: 'staff_otto', rarity: 'rare',   role: 'scrape',   color: '#a8663a' },
+  { id: 'lulu', name: 'staff_lulu', rarity: 'rare',   role: 'tips',     color: '#36a98f' },
+  { id: 'gus',  name: 'staff_gus',  rarity: 'epic',   role: 'master',   color: '#5e3720' },
+  { id: 'vera', name: 'staff_vera', rarity: 'epic',   role: 'lucky',    color: '#c79a2a' },
+];
+FF.STAFF_MAX_STAR = 5;
+
+// Chests: wood (orders, daily find, every 12 restores) and gold (milestones, sets).
+FF.CHESTS = {
+  wood: { coins: [80, 200], gems: [0, 1], drops: 2, shards: [3, 5], weights: { common: 70, rare: 25, epic: 5 } },
+  gold: { coins: [300, 600], gems: [2, 4], drops: 3, shards: [5, 8], weights: { common: 45, rare: 40, epic: 15 } },
+};
 
 </script>
 <script>
@@ -1046,13 +1101,17 @@ window.FF = window.FF || {};
     c.restore();
   };
   I.sander = function (c, x, y, s) {
+    // orbital sander: sandpaper pad, yellow housing, round grip
     c.save();
     c.translate(x, y);
     c.scale(s / 100, s / 100);
-    c.rotate(-0.35);
-    shape(c, '#f2c14e', () => rr(c, -42, -6, 84, 34, 8), 6);
-    shape(c, '#d9c7a8', () => rr(c, -46, 24, 92, 14, 4), 5);
-    shape(c, '#3a7bd5', () => rr(c, -26, -40, 52, 36, 14), 6);
+    c.rotate(-0.2);
+    shape(c, '#d9a35f', () => rr(c, -46, 12, 92, 22, 6), 6);
+    c.fillStyle = 'rgba(90,60,30,0.45)';
+    for (let k = 0; k < 14; k++) { c.beginPath(); c.arc(-40 + ((k * 37) % 80), 18 + ((k * 13) % 12), 2, 0, 7); c.fill(); }
+    shape(c, '#f2c14e', () => { c.moveTo(-40, 14); c.quadraticCurveTo(-36, -24, 0, -26); c.quadraticCurveTo(36, -24, 40, 14); c.closePath(); }, 6);
+    shape(c, '#3a3f47', () => c.arc(0, -30, 15, 0, 7), 6);
+    shape(c, '#e2563f', () => rr(c, 18, -10, 14, 10, 3), 4);
     c.restore();
   };
   I.spray = function (c, x, y, s) {
@@ -1159,7 +1218,11 @@ window.FF = window.FF || {};
     c.beginPath(); c.moveTo(-16, 2); c.lineTo(-4, 14); c.lineTo(18, -12); c.stroke();
     c.restore();
   };
+  // To use AI-drawn icons, add entries like  hose: 'assets/icons/hose.png'  (square, transparent PNG).
+  FF.ICON_FILES = {};
   FF.icon = function (name, c, x, y, s, extra) {
+    const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
+    if (im && name !== 'staff') { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
     (I[name] || I.coin)(c, x, y, s, extra);
   };
 
@@ -1546,10 +1609,6 @@ window.FF = window.FF || {};
     { id: 'shop', icon: 'shop', tab: 1, costs: [400, 1800, 6000] },
     { id: 'luck', icon: 'eye', tab: 1, costs: [250, 600, 1300, 2600, 5000, 10000, 20000] },
     { id: 'storage', icon: 'crate', tab: 1, costs: geo(500, 4) },
-    { id: 'apprentice', icon: 'staff', color: '#3f9fb0', tab: 2, staff: true, feat: 'staff', costs: geo(400, 5) },
-    { id: 'sales', icon: 'staff', color: '#e2563f', tab: 2, staff: true, feat: 'staff', costs: geo(600, 5) },
-    { id: 'appraiser', icon: 'staff', color: '#7b58c8', tab: 2, staff: true, feat: 'staff', costs: [800, 2500, 6000] },
-    { id: 'guard', icon: 'staff', color: '#2b4f9e', tab: 2, staff: true, feat: 'staff', costs: [1000, 3000, 9000] },
   ];
   const FEATURES = [
     { key: 'upgrades', at: 1, text: 'unlock_upgrades', icon: 'wrench' },
@@ -1575,7 +1634,7 @@ window.FF = window.FF || {};
     return {
       v: 1, coins: 0, itemsDone: 0, sold: 0,
       up: { hose: 0, scraper: 0, buffer: 0, sander: 0, spray: 0, auto: 0, luck: 0, sign: 0, tags: 0, storage: 0 },
-      staff: { apprentice: 0, sales: 0, appraiser: 0, guard: 0 }, xp: {}, order: null, orderT: 20,
+      staff: {}, crew: {}, chests: { wood: 0, gold: 0 }, chestCount: 0, xp: {}, order: null, orderT: 20,
       window: 0, win: null, sources: { flea: 1 }, src: 'flea', quality: {},
       stars: 0, gems: 0, markets: { street: 1, parlor: 1 }, decor: {}, task: 0, earned: 0, rareN: 0, legendN: 0,
       shelves: 1, tier: 0,
@@ -1589,7 +1648,14 @@ window.FF = window.FF || {};
     if (raw) {
       S = Object.assign(freshState(), JSON.parse(raw));
       S.up = Object.assign(freshState().up, S.up);
-      S.staff = Object.assign(freshState().staff, S.staff);
+      S.crew = S.crew || {};
+      S.chests = Object.assign({ wood: 0, gold: 0 }, S.chests);
+      // older saves bought staff with coins: turn those levels into stars
+      const old = S.staff || {};
+      [['apprentice', 'pip'], ['sales', 'rosa'], ['appraiser', 'mei'], ['guard', 'bo']].forEach(([a, b]) => {
+        if (old[a] > 0 && !S.crew[b]) S.crew[b] = { star: Math.min(5, old[a]), shards: 0 };
+      });
+      S.staff = {};
       S.xp = S.xp || {};
       S.markets = Object.assign({ street: 1, parlor: 1 }, S.markets);
       S.sources = S.sources || { flea: 1 };
@@ -1615,12 +1681,15 @@ window.FF = window.FF || {};
   const has = (key) => { const f = FEATURES.find((x) => x.key === key); return !f || S.itemsDone >= f.at; };
   const tier = () => TIERS[S.tier];
   function setBonus() { let b = 0; FF.SETS.forEach((s) => { if (S.sets[s.id]) b += s.bonus; }); return b; }
+  // ---------- crew (staff) ----------
+  function crewStar(id) { return (S.crew && S.crew[id] && S.crew[id].star) || 0; }
+  function roleStar(role) { let n = 0; FF.STAFF.forEach((st) => { if (st.role === role) n += crewStar(st.id); }); return n; }
   const milestones = () => Math.floor(S.task / 3);
   const decorCount = () => Object.keys(S.decor).length;
   function priceOf(spec) {
     const def = itemById(spec.id);
     let p = def.price * FF.RARITY[spec.rarity].mult * tier().mult * (1 + setBonus() / 100) * (1 + 0.1 * milestones()) * (1 + 0.05 * decorCount());
-    p *= (1 + 0.05 * S.up.tags) * (1 + skillPriceBonus()) * (1 + 0.05 * S.staff.sales);
+    p *= (1 + 0.05 * S.up.tags) * (1 + skillPriceBonus()) * (1 + 0.05 * roleStar('sales')) * (1 + 0.04 * roleStar('tips'));
     if (has('theme') && def.set === themeSet()) p *= 1.5;
     if (spec.daily) p *= 2;
     return Math.round(p);
@@ -1679,7 +1748,7 @@ window.FF = window.FF || {};
     sander: { r: () => 32 + 1.5 * S.up.sander, power: () => 0.24 * (1 + 0.2 * S.up.sander), hold: () => formOn('sander') },
     spray: { r: () => (36 + 1.5 * S.up.spray) * (formOn('spray') ? 1.4 : 1), power: () => 0.3 * (1 + 0.2 * S.up.spray) },
   };
-  function helperLevel(tool) { return tool === 'buffer' ? S.up.auto : tool === 'hose' ? S.staff.apprentice * 0.8 : 0; }
+  function helperLevel(tool) { return tool === 'buffer' ? S.up.auto : tool === 'hose' ? roleStar('wash') * 0.8 : tool === 'scraper' ? roleStar('scrape') * 0.8 : 0; }
   function formOn(tool) { return S.up[tool] >= 5; }
   const thumbCache = {};
   function thumb(id, rarity) {
@@ -1876,7 +1945,7 @@ window.FF = window.FF || {};
     if (!L || L.done) return;
     const p = progress();
     // the surprise: rarity shows up while you scrape
-    if (!C.revealed && ((S.staff.appraiser > 0 && p > 0) || (C.step >= C.layers.length - 2 && p >= 0.35))) {
+    if (!C.revealed && ((roleStar('appraise') > 0 && p > 0) || (C.step >= C.layers.length - 2 && p >= 0.35))) {
       C.revealed = true;
       if (C.spec.rarity === 'legendary') { banner(t('surprise_legendary'), '#f2b632'); FF.Audio.gold(); confetti(STAGE.cx, STAGE.cy, 60); }
       else { banner(t('surprise_rare'), '#2f8fd8'); FF.Audio.gold(); confetti(STAGE.cx, STAGE.cy, 35); }
@@ -1903,7 +1972,7 @@ window.FF = window.FF || {};
     C.phase = 'done';
     C.t = 0;
     // quality: how fast you restored it (better tools make 3 stars easier)
-    const par = 10 * C.layers.length;
+    const par = 10 * C.layers.length * (1 + 0.15 * roleStar('master'));
     const wt = C.workT || 0;
     C.quality = wt <= par ? 3 : wt <= par * 1.7 ? 2 : 1;
     C.price = Math.round(priceOf(C.spec) * [0, 0.85, 1, 1.25][C.quality]);
@@ -1927,7 +1996,7 @@ window.FF = window.FF || {};
       setTimeout(() => { banner(t('photo_found'), '#c24a6a', '+2 \u25C6'); FF.Audio.gold(); }, 1300);
     }
     checkOrder();
-    if (C.spec.daily) { S.gems += 3; setTimeout(() => floatText('+3 \u25C6', 520, 400, '#5ec8f2', 30), 800); }
+    if (C.spec.daily) { giveChest('wood'); S.gems += 3; setTimeout(() => floatText('+3 \u25C6', 520, 400, '#5ec8f2', 30), 800); }
     checkSets();
     markSave();
   }
@@ -1956,6 +2025,7 @@ window.FF = window.FF || {};
     S.itemsDone++;
     S.cur = null;
     // steady reputation: every 10 restored items earns a star, so markets never stall
+    if (S.itemsDone % 12 === 0 || S.itemsDone === 10) giveChest(S.itemsDone === 10 ? 'gold' : 'wood');
     if (S.itemsDone % 10 === 0) { S.stars++; floatText('+1 \u2605', 200, 60, '#ffd23f', 26); }
     onProgress();
     markSave();
@@ -1972,7 +2042,7 @@ window.FF = window.FF || {};
     lots = [0, 1, 2].map(() => {
       const def = pool[Math.floor(Math.random() * pool.length)];
       const rarity = rollRarity(false, src.rare);
-      const hint = rarity === 'legendary' ? 3 : rarity === 'rare' ? 2 : !S.staff.appraiser && Math.random() < 0.4 ? 1 : 0;
+      const hint = rarity === 'legendary' ? 3 : rarity === 'rare' ? 2 : !roleStar('appraise') && Math.random() < 0.4 ? 1 : 0;
       return { id: def.id, rarity, hint, cost: Math.round(def.price * 0.5 * tier().mult), img: dirtyThumb(def, (Math.random() * 1e9) | 0) };
     });
     C = null;
@@ -2008,7 +2078,7 @@ window.FF = window.FF || {};
     return { id: def.id, rarity: rollRarity(false, src.rare) };
   }
   function rollRarity(minRare, bonus) {
-    const w = { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + 4 * S.up.luck + (bonus || 0) + 3 * Math.max(0, S.staff.appraiser - 1), legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck };
+    const w = { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + 4 * S.up.luck + (bonus || 0) + 3 * roleStar('appraise'), legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck + roleStar('lucky') };
     let r = Math.random() * (w.common + w.rare + w.legendary);
     for (const k of FF.RARITY_ORDER) { if ((r -= w[k]) < 0) return k; }
     return 'common';
@@ -2022,6 +2092,7 @@ window.FF = window.FF || {};
         S.coins += set.coins;
         S.stars += set.stars;
         S.gems += set.gems;
+        giveChest('gold');
         setTimeout(() => { banner(t('set_complete'), '#36a98f', t(set.name) + '  +' + set.coins + '  +' + set.stars + '\u2605  +' + set.gems + '\u25C6'); FF.Audio.gold(); coinsFly(480, 270, 12); }, 1200);
       }
     });
@@ -2044,17 +2115,127 @@ window.FF = window.FF || {};
     S.order = null;
     S.orderT = 45;
     setTimeout(() => { banner(t('order_done'), '#2f8fd8', '+' + fmt(o.coins) + '  +' + o.rep + '\u2605'); FF.Audio.gold(); coinsFly(120, 140, 10); }, 900);
-    if (o.chest) setTimeout(openChest, 2600);
+    if (o.chest) giveChest('wood');
   }
-  function openChest() {
-    const coins = Math.round(rand(80, 250) * tier().mult * (1 + 0.1 * S.itemsDone / 10));
-    const gems = 1 + Math.floor(Math.random() * 3);
-    const repB = Math.random() < 0.3 ? 1 : 0;
-    S.coins += coins; S.gems += gems; S.stars += repB;
-    banner(t('chest'), '#c9862a', '+' + fmt(coins) + '  +' + gems + '\u25C6' + (repB ? '  +1\u2605' : ''));
-    FF.Audio.gold();
-    confetti(320, 220, 30);
+  function giveChest(kind) {
+    S.chests[kind] = (S.chests[kind] || 0) + 1;
+    toast(t('chest_' + kind), 'chest');
     markSave();
+  }
+  function openChest() { giveChest('wood'); }
+  let chestView = null; // { kind, t, rewards }
+  function rollChest(kind) {
+    const def = FF.CHESTS[kind];
+    const rewards = { coins: Math.round(rand(def.coins[0], def.coins[1]) * tier().mult), gems: def.gems[0] + Math.floor(Math.random() * (def.gems[1] - def.gems[0] + 1)), shards: [] };
+    const first = !S.chestCount;
+    for (let i = 0; i < def.drops; i++) {
+      let st;
+      if (first && i === 0) st = FF.STAFF[0];
+      else {
+        const w = def.weights;
+        let r = Math.random() * (w.common + w.rare + w.epic);
+        const rar = (r -= w.common) < 0 ? 'common' : (r -= w.rare) < 0 ? 'rare' : 'epic';
+        const pool = FF.STAFF.filter((x) => x.rarity === rar);
+        st = pool[Math.floor(Math.random() * pool.length)];
+      }
+      let n = def.shards[0] + Math.floor(Math.random() * (def.shards[1] - def.shards[0] + 1));
+      if (first && i === 0) n = FF.STAFF_RARITY.common.shards;
+      const ex = rewards.shards.find((q) => q.id === st.id);
+      if (ex) ex.n += n; else rewards.shards.push({ id: st.id, n });
+    }
+    return rewards;
+  }
+  function openNextChest() {
+    const kind = S.chests.gold > 0 ? 'gold' : S.chests.wood > 0 ? 'wood' : null;
+    if (!kind) { chestView = null; modal = null; return; }
+    S.chests[kind]--;
+    const rewards = rollChest(kind);
+    S.chestCount++;
+    S.coins += rewards.coins;
+    S.gems += rewards.gems;
+    rewards.shards.forEach((q) => {
+      const c = S.crew[q.id] || (S.crew[q.id] = { star: 0, shards: 0 });
+      c.shards += q.n;
+    });
+    chestView = { kind, t: 0, rewards };
+    modal = 'chest';
+    FF.Audio.whoosh();
+    markSave();
+  }
+  function staffNeed(st) { const c = S.crew[st.id] || { star: 0 }; return FF.STAFF_RARITY[st.rarity].shards * Math.max(1, c.star); }
+  function staffCoin(st) { const c = S.crew[st.id] || { star: 0 }; return c.star ? 150 * FF.STAFF_RARITY[st.rarity].coin * c.star * c.star : 0; }
+  function staffCanUp(st) {
+    const c = S.crew[st.id] || { star: 0, shards: 0 };
+    return c.star < FF.STAFF_MAX_STAR && c.shards >= staffNeed(st) && S.coins >= staffCoin(st);
+  }
+  function staffUp(st) {
+    if (!staffCanUp(st)) { FF.Audio.deny(); return; }
+    const c = S.crew[st.id] || (S.crew[st.id] = { star: 0, shards: 0 });
+    c.shards -= staffNeed(st);
+    S.coins -= staffCoin(st);
+    c.star++;
+    if (c.star === 1) banner(t('staff_hired', { name: t(st.name) }), FF.STAFF_RARITY[st.rarity].color);
+    else banner(t('staff_starred', { name: t(st.name), n: c.star }), FF.STAFF_RARITY[st.rarity].color);
+    FF.Audio.gold();
+    confetti(480, 200, 30);
+    markSave();
+  }
+  function staffAnyReady() { return FF.STAFF.some((st) => staffCanUp(st)); }
+  function roleText(st) {
+    const n = Math.max(1, crewStar(st.id));
+    const v = { sales: 5 * n, guard: 50 * n, tips: 4 * n, master: 15 * n }[st.role];
+    return t('role_' + st.role, { n: v });
+  }
+  function drawChest(time) {
+    const cv0 = chestView;
+    hit(0, 0, W, H, () => {}, 'blocker');
+    ctx.fillStyle = 'rgba(30,20,14,0.75)';
+    ctx.fillRect(0, 0, W, H);
+    cv0.t += 1 / 60;
+    const opened = cv0.t > 0.9;
+    // chest
+    ctx.save();
+    ctx.translate(W / 2, opened ? 130 : 230);
+    const shake = opened ? 0 : Math.sin(cv0.t * 40) * 0.06 * Math.min(1, cv0.t * 2);
+    ctx.rotate(shake);
+    const sc = opened ? 1 : 1.6 + 0.1 * Math.sin(cv0.t * 12);
+    ctx.scale(sc, sc);
+    if (cv0.kind === 'gold') { ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 30; }
+    FF.icon('chest', ctx, 0, 0, 110);
+    ctx.restore();
+    txt(t('chest_' + cv0.kind), W / 2, opened ? 60 : 340, 26, '#fff', 'center', { stroke: OL, sw: 6 });
+    if (!opened) {
+      if (!cv0.burst && cv0.t > 0.85) { cv0.burst = 1; sparkleBurst(W / 2, 230, 50, 420); confetti(W / 2, 230, 50); FF.Audio.gold(); }
+      return;
+    }
+    const r = cv0.rewards;
+    const items = [];
+    items.push({ icon: 'coin', text: '+' + fmt(r.coins) });
+    if (r.gems) items.push({ icon: 'gem', text: '+' + r.gems });
+    r.shards.forEach((q) => items.push({ staff: FF.STAFF.find((x) => x.id === q.id), text: t('shards', { n: q.n }) }));
+    const cw = 150, gap = 14, total = items.length * cw + (items.length - 1) * gap;
+    items.forEach((it, i) => {
+      const k = easeOutBack(clamp((cv0.t - 1 - i * 0.15) / 0.3, 0, 1));
+      if (k <= 0) return;
+      const x = W / 2 - total / 2 + i * (cw + gap), y = 200;
+      ctx.save();
+      ctx.translate(x + cw / 2, y + 80);
+      ctx.scale(k, k);
+      const col = it.staff ? FF.STAFF_RARITY[it.staff.rarity].color : '#c9862a';
+      rrect(-cw / 2, -80, cw, 170, 16, '#fff7e0', col, 5);
+      if (it.staff) {
+        FF.icon('staff', ctx, 0, -30, 76, it.staff.color);
+        txt(t(it.staff.name), 0, 26, 18, OL);
+        txt(t('rarity_' + it.staff.rarity), 0, 46, 13, col);
+      } else FF.icon(it.icon, ctx, 0, -20, 64);
+      txt(it.text, 0, 70, 18, OL, 'center', { maxW: cw - 12 });
+      ctx.restore();
+    });
+    if (cv0.t > 1.2 + items.length * 0.15) {
+      const more = S.chests.gold + S.chests.wood;
+      const dy = button(W / 2 - 100, 420, 200, 54, more ? '#ef8a3c' : '#36a98f', () => { FF.Audio.click(); openNextChest(); }, 'chest_btn');
+      txt(more ? t('chest_next') + ' (' + more + ')' : t('chest_collect'), W / 2, 447 + dy, 20, '#fff', 'center', { maxW: 180 });
+    }
   }
   function drawOrderCard() {
     const o = S.order;
@@ -2122,6 +2303,7 @@ window.FF = window.FF || {};
     floatText('+' + coinsR + '  +1\u2605', 130, 120, '#ffe066', 22);
     if (S.task % 3 === 0) {
       S.gems += 5;
+      giveChest('gold');
       banner(t('milestone'), '#7b58c8', t('milestone_sub') + '  +5\u25C6');
       FF.Audio.gold();
       confetti(320, 200, 40);
@@ -2177,7 +2359,7 @@ window.FF = window.FF || {};
         cu.face = -1;
         if (cu.x <= cu.tx) { cu.x = cu.tx; cu.state = 'look'; cu.t = 0; }
       } else if (cu.state === 'look') {
-        if (cu.t > 1.0 / (1 + 0.3 * S.staff.sales)) { sell(cu.slot); cu.state = 'out'; cu.t = 0; }
+        if (cu.t > 1.0 / (1 + 0.3 * roleStar('sales'))) { sell(cu.slot); cu.state = 'out'; cu.t = 0; }
       } else {
         cu.x += 210 * dt;
         cu.face = 1;
@@ -2202,7 +2384,7 @@ window.FF = window.FF || {};
   }
 
   // ---------- upgrades ----------
-  function upLevel(u) { if (u.staff) return S.staff[u.id]; return u.id === 'shelf' ? S.shelves - 1 : u.id === 'shop' ? S.tier : u.id === 'window' ? S.window : S.up[u.id]; }
+  function upLevel(u) { return u.id === 'shelf' ? S.shelves - 1 : u.id === 'shop' ? S.tier : u.id === 'window' ? S.window : S.up[u.id]; }
   function upMax(u) { return u.id === 'shelf' ? 7 : u.costs.length; }
   function upCost(u) { const l = upLevel(u); return u.id === 'shelf' ? SHELF_COST[l] : u.costs[l]; }
   function upBlocked(u) { return u.id === 'shelf' && S.shelves >= tier().maxShelves && S.shelves < 8; }
@@ -2221,7 +2403,6 @@ window.FF = window.FF || {};
     if (u.id === 'shelf') S.shelves++;
     else if (u.id === 'shop') S.tier++;
     else if (u.id === 'window') S.window++;
-    else if (u.staff) S.staff[u.id]++;
     else {
       S.up[u.id]++;
       if (u.form && S.up[u.id] === 5) { banner(t('new_form'), '#ef8a3c', t(u.form)); FF.Audio.gold(); }
@@ -2252,7 +2433,7 @@ window.FF = window.FF || {};
     const away = Math.min((8 + 4 * ((S.up && S.up.storage) || 0)) * 3600, (Date.now() - (S.lastSeen || Date.now())) / 1000);
     if (away < 90 || S.itemsDone < 1) return;
     const mins = away / 60;
-    let coins = Math.floor(mins * S.shelves * (2 + 2 * S.tier) * (1 + 0.25 * (S.up.storage || 0)) * (1 + 0.5 * ((S.staff && S.staff.guard) || 0)));
+    let coins = Math.floor(mins * S.shelves * (2 + 2 * S.tier) * (1 + 0.25 * (S.up.storage || 0)) * (1 + 0.5 * roleStar('guard')));
     const canSell = Math.floor(mins * 1.5 * S.shelves);
     let n = 0;
     if (S.win && n < canSell) { coins += slotPrice(WIN, S.win); S.win = null; n++; }
@@ -2393,7 +2574,7 @@ window.FF = window.FF || {};
     if (C.phase === 'clean' && L && helperLevel(L.st.tool)) {
       const rx = STAGE.cx + Math.sin(C.autoT * 1.3) * 120, ry = STAGE.cy + Math.sin(C.autoT * 2.1 + 1) * 110;
       if (L.st.tool === 'buffer') FF.icon('robot', ctx, rx, ry, 54);
-      else FF.icon('staff', ctx, rx, ry, 50, '#3f9fb0');
+      else FF.icon('staff', ctx, rx, ry, 50, L.st.tool === 'hose' ? '#3f9fb0' : '#a8663a');
     }
     // item name
     txt(t(C.def.name), 356, 82, 24, OL, 'center', { maxW: 244 });
@@ -2688,7 +2869,7 @@ window.FF = window.FF || {};
       const dy = button(648, by, 150, 48, '#ef8a3c', () => openModal('upgrades'), 'btn_up');
       FF.icon('wrench', ctx, 674, by + 24 + dy, 34);
       txt(t('upgrades'), 732, by + 24 + dy, 17, '#fff', 'center', { maxW: 104 });
-      if (anyAffordable() || !S.seen.upgrades) dot(792, by + 4, time);
+      if (anyAffordable() || staffAnyReady() || !S.seen.upgrades) dot(792, by + 4, time);
     }
     if (has('collection')) {
       const dy = button(804, by, 150, 48, '#c24a6a', () => openModal('collection'), 'btn_col');
@@ -2742,6 +2923,12 @@ window.FF = window.FF || {};
       const m = FF.MARKETS.find((x) => x.id === themeSet());
       rrect(372, 10, 188, 32, 16, '#7b58c8', '#fff', 2);
       txt(t('theme_week', { name: t(m.name) }), 466, 27, 15, '#fff', 'center', { maxW: 176 });
+    }
+    const nChest = (S.chests.wood || 0) + (S.chests.gold || 0);
+    if (nChest) {
+      const dc = button(574, 6, 96, 40, '#c9862a', () => { FF.Audio.click(); openNextChest(); }, 'btn_chest');
+      ctx.save(); ctx.translate(602, 26 + dc); ctx.rotate(Math.sin(perfNow * 7) * 0.12); FF.icon('chest', ctx, 0, 0, 34); ctx.restore();
+      txt('x' + nChest, 644, 27 + dc, 18, '#fff');
     }
     // right side
     const dy = button(904, 6, 48, 40, '#5a4436', () => { S.mute = !S.mute; FF.Audio.setMuted(S.mute); markSave(); }, 'btn_mute');
@@ -2951,6 +3138,37 @@ window.FF = window.FF || {};
         txt(t('skill_perk'), x + 291, y + 62, 11, '#6b5446', 'center', { weight: 'normal', maxW: 112 });
       });
       txt(t('skills_hint'), f.x + f.w / 2, f.y + f.h - 24, 15, '#6b5446', 'center', { weight: 'normal' });
+      return;
+    }
+    if (upTab === 2) {
+      FF.STAFF.forEach((st, i) => {
+        const { x, y } = pos(i);
+        const c = S.crew[st.id] || { star: 0, shards: 0 };
+        const rc = FF.STAFF_RARITY[st.rarity];
+        rrect(x, y, 356, 84, 16, c.star ? '#f3e3c3' : '#ece0c8', rc.color, 3);
+        rrect(x + 8, y + 8, 68, 68, 14, '#fff', rc.color, 3);
+        ctx.save();
+        if (!c.star) { ctx.globalAlpha = 0.35; ctx.filter = 'grayscale(1)'; }
+        FF.icon('staff', ctx, x + 42, y + 46, 58, st.color);
+        ctx.restore();
+        txt(t(st.name), x + 86, y + 20, 19, OL, 'left', { maxW: 80 });
+        txt(t('rarity_' + st.rarity), x + 170, y + 21, 12, rc.color, 'left', { maxW: 60 });
+        for (let k = 0; k < FF.STAFF_MAX_STAR; k++) { ctx.globalAlpha = k < c.star ? 1 : 0.2; FF.icon('star', ctx, x + 94 + k * 17, y + 44, 15); }
+        ctx.globalAlpha = 1;
+        txt(roleText(st), x + 86, y + 68, 13, '#6b5446', 'left', { weight: 'normal', maxW: 144 });
+        const bx = x + 236, bw = 110;
+        if (!has('staff')) { lockedOver(x, y, t('req_items', { n: FEATURES.find((q) => q.key === 'staff').at })); return; }
+        if (c.star >= FF.STAFF_MAX_STAR) { rrect(bx, y + 18, bw, 48, 14, '#36a98f', OL, 3); txt(t('max'), bx + bw / 2, y + 42, 20, '#fff'); return; }
+        const need = staffNeed(st);
+        rrect(bx, y + 8, bw, 18, 9, '#e6d6b8', OL, 2);
+        if (c.shards) rrect(bx, y + 8, Math.max(18, (bw * Math.min(1, c.shards / need))), 18, 9, rc.color, OL, 2);
+        txt(c.shards + '/' + need, bx + bw / 2, y + 17, 12, OL);
+        const ok = staffCanUp(st);
+        const dy = button(bx, y + 32, bw, 44, ok ? '#36a98f' : '#b8aa98', () => staffUp(st), 'st_' + st.id, !ok);
+        if (c.star) { FF.icon('coin', ctx, bx + 18, y + 54 + dy, 20); txt(fmt(staffCoin(st)), bx + 66, y + 55 + dy, 16, '#fff', 'center', { maxW: 80 }); }
+        else txt(t('staff_hire'), bx + bw / 2, y + 55 + dy, 18, '#fff');
+        if (ok) dot(bx + bw - 2, y + 34, perfNow);
+      });
       return;
     }
     const list = UPG.filter((u) => u.tab === upTab);
@@ -3308,6 +3526,7 @@ window.FF = window.FF || {};
     if (modal === 'upgrades') drawUpgrades();
     else if (modal === 'collection') drawCollection();
     else if (modal === 'sources') drawSources();
+    else if (modal === 'chest' && chestView) drawChest(time);
     else if (modal === 'auction' && lots) drawAuction(time);
     else if (modal === 'daily') drawDaily(time);
     else if (modal === 'offline' && offline) drawOffline();
