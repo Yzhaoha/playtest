@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 .icobtn{width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);border-radius:calc(var(--u)*1.2);background:var(--ui);box-shadow:0 3px 0 rgba(0,0,0,.25);display:grid;place-items:center;padding:0}
 .icobtn svg{width:60%;height:60%}
 #boost{background:#7b3fe4;font-size:calc(var(--u)*1.5);padding:0 var(--u);height:calc(var(--u)*4.4);border-radius:calc(var(--u)*1.2);box-shadow:0 3px 0 rgba(0,0,0,.25)}
-#upgrades{bottom:calc(env(safe-area-inset-bottom,0px) + var(--u));left:0;right:0;display:flex;justify-content:center;gap:calc(var(--u)*.8);padding:0 var(--u)}
+#upgrades{z-index:7;bottom:calc(env(safe-area-inset-bottom,0px) + var(--u));left:0;right:0;display:flex;justify-content:center;gap:calc(var(--u)*.8);padding:0 var(--u)}
 .upg{pointer-events:auto;position:relative;flex:0 1 calc(var(--u)*13.5);min-width:0;height:calc(var(--u)*6.8);border-radius:calc(var(--u)*1.3);background:var(--ui);box-shadow:0 calc(var(--u)*.45) 0 #0b0f1c;display:grid;grid-template-columns:calc(var(--u)*4.6) 1fr;align-items:center;padding:calc(var(--u)*.5) calc(var(--u)*.7);text-align:left;transition:transform .06s,background .15s}
 .upg:active{transform:translateY(calc(var(--u)*.35));box-shadow:0 calc(var(--u)*.1) 0 #0b0f1c}
 .upg .ic{width:calc(var(--u)*4.2);height:calc(var(--u)*4.2);border-radius:calc(var(--u)*.9);display:grid;place-items:center}
@@ -122,6 +122,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 <script src="js/platform.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/lib/matter.min.js"></script>
-<script src="js/crane.js"></script>
+<script>
+(function () {
+  var q = location.search, f = /[?&](mode=crane|ctrl=)/.test(q) ? 'js/crane.js' : 'js/runner.js';
+  var s = document.createElement('script'); s.src = f; document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>

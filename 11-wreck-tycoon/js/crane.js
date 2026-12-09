@@ -266,7 +266,7 @@ function processHits() {
       wakeBuilding(B);
       if (CTRL === 'sling') { if (rv > 1.2 && B.lastShot !== sling.shot) { B.hits++; B.lastShot = sling.shot; } }
       else if (rv > 1.2 && now - B.lastHit > 0.45) { B.hits++; B.lastHit = now; }
-      var dmg = rv * 1.0 * st.dmg;
+      var dmg = rv * (CTRL === 'sling' ? 0.6 : 1.0) * st.dmg;
       ballRv = Math.max(ballRv, rv);
       if (damage(blkB, dmg, null)) { ballBroke++; ballHard = Math.max(ballHard, HARD[blkB.wt.m]); }
       else if (rv > 1) { SFX.thud(); trauma = Math.min(1, trauma + 0.08); }
@@ -692,9 +692,9 @@ function grabTarget() {
   return { x: tx, y: ty, L: Math.hypot(tx - px, ty - py) };
 }
 // ---------- slingshot mode ----------
-var SLING = { x: 215, y: GROUND - 165, maxPull: 175 };
+var SLING = { x: 215, y: GROUND - 165, maxPull: 195 };
 var sling = { state: 'ready', t: 0, still: 0, shot: 0, pull: { x: 0, y: 0 } };
-function slingK() { return 0.078 * (1 + 0.035 * lv('speed')); }
+function slingK() { return 0.11 * (1 + 0.03 * lv('speed')); }
 function slingPocket() { return { x: SLING.x + sling.pull.x, y: SLING.y + sling.pull.y }; }
 function updateSling(dt) {
   if (sling.state === 'ready' || sling.state === 'aim') {
