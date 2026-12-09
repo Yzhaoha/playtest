@@ -32,6 +32,7 @@ var CHARS = {
   kiddo:{ head: 'head-f', sad: 'head-f-sad', shirt: '#f4f0ea', shirt2: '#cfc8bc', pants: '#4f9a4a', skin: '#f6c9a0', apron: '#ff8a3a', spd: 1.12, wt: 0.75, pow: 0.9, jumps: 2, sup: 'dash', unlock: 10 },
 };
 var CHAR_ORDER = ['hero', 'dad', 'mei', 'ace', 'kiddo'];
+var SWING_SLOW = 1.3; // swings take longer so the eye can follow them
 // Weapons: very different feels. style arc = swing, thrust = poke, throw = projectile, spray = hold to spray.
 var WEAPONS = {
   fist:    { len: 4,  rad: 7,  mass: 0.42, style: 'thrust', swing: 0.09, cool: 0.10, lunge: 160, dur: 0,  reach: 46 },
@@ -43,6 +44,7 @@ var WEAPONS = {
   cracker: { len: 10, rad: 8,  mass: 1,    style: 'throw',  swing: 0.16, cool: 0.2,  lunge: 0,   dur: 2,  reach: 300, unlock: 8 },
   chili:   { len: 22, rad: 6,  mass: 1,    style: 'spray',  swing: 0.1,  cool: 0.1,  lunge: 0,   dur: 14, reach: 140, unlock: 12 },
 };
+for (var wq in WEAPONS) WEAPONS[wq].swing *= SWING_SLOW;
 // Random round rules
 var MODS = ['lowgrav', 'bighead', 'oil', 'fishonly', 'durianrain', 'heavy', 'wind', 'supercharge'];
 // Street Tour: opponents get harder; every 4th is a Street Boss
@@ -104,7 +106,7 @@ var BONES = [[0, 1, TORSO], [1, 2, NECK], [1, 3, UA], [3, 4, FA], [1, 5, UA], [5
 function makeFighter(id, x, face, chId, ctrl, opts) {
   opts = opts || {};
   var ch = CHARS[chId];
-  var f = { id: id, chId: chId, ch: ch, ctrl: ctrl, face: face, hp: opts.boss ? 150 : 100, maxHp: opts.boss ? 150 : 100, boss: !!opts.boss, pts: [], weapon: 'fist', dur: 0,
+  var f = { id: id, team: opts.team || 0, chId: chId, ch: ch, ctrl: ctrl, face: face, hp: opts.boss ? 150 : 100, maxHp: opts.boss ? 150 : 100, boss: !!opts.boss, pts: [], weapon: 'fist', dur: 0,
     rag: 0, ground: false, coyote: 0, dropT: 0, phase: 0, atk: { st: 'idle', t: 0, charge: 0, hit: false }, ko: false, out: false,
     inp: { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0 }, prevAtk: 0, prevJump: 0, prevSup: 0, flash: 0, hits: 0, lastTip: null, tip: { x: 0, y: 0, dx: 1, dy: 0 }, tipV: { x: 0, y: 0 },
     ai: ctrl === 'cpu' ? { t: 0, want: 0.5, back: 0, jumpT: 0, rest: 0 } : null, wins: 0, recover: 0, armor: 0, meter: 0, sup: null, burn: 0, airJump: 0,
@@ -115,6 +117,13 @@ function makeFighter(id, x, face, chId, ctrl, opts) {
   return f;
 }
 function P(f, i) { return f.pts[i]; }
+function alive(f) { return !f.out && !f.ko; }
+function nearestFoe(f) {
+  var best = null, bd = 1e9, p0 = P(f, 0);
+  game.f.forEach(function (o) { if (o.team === f.team || !alive(o)) return; var d = Math.abs(P(o, 0).x - p0.x) + Math.abs(P(o, 0).y - p0.y) * 0.5; if (d < bd) { bd = d; best = o; } });
+  return best;
+}
+function teamDown(t) { var any = false, all = true; game.f.forEach(function (o) { if (o.team !== t) return; any = true; if (alive(o)) all = false; }); return any && all; }
 function radOf(f, i) { return i === 2 ? f.headR : RAD[i]; }
 function vel(p) { return { x: (p.x - p.px) / DT, y: (p.y - p.py) / DT }; }
 function addVel(p, vx, vy) { p.px -= vx * DT; p.py -= vy * DT; }
@@ -162,7 +171,7 @@ function stepFighter(f, foe) {
     var vy0 = (pel.y - pel.py) / DT;
     f.ground = !!gr && vy0 > -120;
     if (f.ground) { f.coyote = 0.08; f.airJump = C.jumps; if (gr.move) { pel.x += gr.dx; pel.px += gr.dx; } } else f.coyote -= DT;
-    var spd = (f.atk.st === 'wind' || f.atk.st === 'spray' ? 190 : 290) * C.spd;
+    var spd = (f.atk.st === 'wind' || f.atk.st === 'spray' ? 170 : 250) * C.spd;
     if (f.flinch > 0) spd *= 0.4;
     var slip = game.mod === 'oil';
     var vx0 = (pel.x - pel.px) / DT, ax = f.ground ? (slip ? 0.05 : 0.3) : 0.16;
@@ -183,11 +192,11 @@ function stepFighter(f, foe) {
     }
     var a = f.atk;
     var lean = clamp(nvx / 900, -0.35, 0.35) + (a.st === 'swing' ? 0.25 * f.face : 0) + (a.st === 'wind' ? -0.12 * f.face : 0);
-    var k = f.recover > 0 ? 0.15 : 0.38;
+    var k = f.recover > 0 ? 0.2 : 0.55; // stiffer: stands like a person, not a puppet
     ch.x += (pel.x + Math.sin(lean) * TORSO - ch.x) * k;
     ch.y += (pel.y - Math.cos(lean) * TORSO - ch.y) * k;
-    hd.x += (ch.x + Math.sin(lean * 1.3) * NECK - hd.x) * k * 0.6;
-    hd.y += (ch.y - NECK - hd.y) * k * 0.6;
+    hd.x += (ch.x + Math.sin(lean * 1.3) * NECK - hd.x) * k * 0.8;
+    hd.y += (ch.y - NECK - hd.y) * k * 0.8;
     var fl = P(f, 8), fr = P(f, 10);
     if (f.ground) {
       f.phase += Math.abs(nvx) * DT * 0.075;
@@ -231,6 +240,9 @@ function stepFighter(f, foe) {
   for (i = 0; i < 11; i++) collidePoint(f.pts[i], radOf(f, i), ragdoll || i === 2 || i === 1 || i === 4 || i === 6, f.dropT > 0);
   var prevTip = f.lastTip;
   f.tip = weaponTip(f);
+  var swingOn = f.atk.st === 'swing' || (f.atk.st === 'recover' && f.atk.t < 0.08) || (f.sup && (f.sup.type === 'spin' || f.sup.type === 'dash'));
+  f.trail = f.trail || [];
+  if (swingOn) { f.trail.push({ x: f.tip.x, y: f.tip.y, t: 0 }); if (f.trail.length > 14) f.trail.shift(); }
   if (prevTip) f.tipV = { x: (f.tip.x - prevTip.x) / DT, y: (f.tip.y - prevTip.y) / DT };
   f.lastTip = { x: f.tip.x, y: f.tip.y };
   if (!f.out && outOfBounds(pel)) { f.out = true; onOut(f); }
@@ -347,7 +359,7 @@ function stepSuper(f, foe, nvx) {
 function superHit(att, def, dmg, dir, kb, stun) {
   dmg *= att.pow;
   gainMeter(att, def, dmg);
-  hurt(def, dmg, dir, Math.min(1700, kb * 0.75 / def.wt * kbBoost(def, dmg)), stun, 1);
+  hurt(def, dmg * 0.8, dir, Math.min(1500, kb * 0.65 / def.wt * kbBoost(def, dmg)), stun, 1);
   if (!stun) { def.flinch = 0.2; }
   pop(T('super'), P(def, 2).x, P(def, 2).y - 40, '#ffd75e', 34);
   sparks(P(def, 1).x, P(def, 1).y, '#ffd75e', 20); sfx('bonk', 1);
@@ -359,7 +371,7 @@ function gainMeter(att, def, dmg) {
   if (att && !att.sup) att.meter = Math.min(100, att.meter + dmg * 1.1 * m);
   if (def) def.meter = Math.min(100, def.meter + dmg * 0.8 * m);
 }
-function kbBoost(def, dmg) { return (0.3 + Math.pow((def.maxHp - Math.max(0, def.hp - dmg)) / def.maxHp, 1.7) * 2.0) * (game.mod === 'heavy' ? 1.5 : 1) * (game.mod === 'lowgrav' ? 0.6 : 1); }
+function kbBoost(def, dmg) { return (0.22 + Math.pow((def.maxHp - Math.max(0, def.hp - dmg)) / def.maxHp, 2.2) * 2.1) * (game.mod === 'heavy' ? 1.5 : 1) * (game.mod === 'lowgrav' ? 0.6 : 1); }
 
 // ───────────────────────── melee hits ─────────────────────────
 function segDist(px, py, ax, ay, bx, by) {
@@ -383,7 +395,7 @@ function checkHits(att, def) {
     var qv = vel(q), rv = Math.hypot(att.tipV.x - qv.x, att.tipV.y - qv.y);
     var power = Math.max(380, rv) * W8.mass * (1 + 0.35 * (a.power || 0));
     var sweet = att.weapon !== 'fist' && sd.t > 0.65 && (a.power || 0) > 0.75;
-    var dmg = power / 205 * (pi === 2 ? (game.mod === 'bighead' ? 1.5 : 1.25) : 1) * (sweet ? 1.3 : 1) * att.pow;
+    var dmg = power / 290 * (pi === 2 ? (game.mod === 'bighead' ? 1.5 : 1.25) : 1) * (sweet ? 1.3 : 1) * att.pow;
     dmg = clamp(dmg, 1.5, 36);
     a.hit = true; att.flailCd = 0.3;
     var blocked = def.weapon === 'wok' && def.rag <= 0 && def.atk.st === 'idle' && !def.sup && sign(P(att, 0).x - P(def, 0).x) === def.face;
@@ -400,15 +412,16 @@ function checkHits(att, def) {
     var stun = big ? clamp(0.25 + dmg * 0.025, 0.3, 0.9) : 0;
     if (!big) { def.flinch = 0.2; def.atk.st = 'idle'; def.atk.t = 0; }
     gainMeter(att, def, dmg);
-    hurt(def, dmg, dir, Math.min(2000, power * 0.16 * kbBoost(def, dmg) * (big ? 1 : 0.6) * (W8.kb || 1) / def.wt), stun, pi);
+    hurt(def, dmg, dir, Math.min(1800, power * 0.14 * kbBoost(def, dmg) * (big ? 1 : 0.6) * (W8.kb || 1) / def.wt), stun, pi);
     att.hits++;
     wearWeapon(att, 1);
     if (dmg >= 14 && def.weapon !== 'fist' && Math.random() < 0.5) dropWeapon(def, dir);
     var word = sweet ? T('crit') : att.weapon === 'wok' ? (pi === 2 ? T('bonk') : T('wham')) : att.weapon === 'skewer' ? T('poke') : att.weapon === 'fish' ? T('splat') : T('smack');
     pop(word, q.x, q.y - 40, sweet ? '#ffd75e' : '#fff', 18 + dmg * 0.9);
-    sparks(q.x, q.y, att.weapon === 'fish' ? '#9fe7ff' : att.weapon === 'wok' ? '#ffd75e' : '#ff9a7a', 6 + dmg | 0);
+    sparks(q.x, q.y, att.weapon === 'fish' ? '#9fe7ff' : att.weapon === 'wok' ? '#ffd75e' : '#ff9a7a', 4 + dmg * 0.5 | 0);
+    crumbs(q.x, q.y, att.weapon, 6 + dmg | 0, dir);
     sfx(att.weapon === 'wok' ? 'bonk' : att.weapon === 'skewer' ? 'poke' : att.weapon === 'fish' ? 'splat' : 'smack', dmg / 30);
-    game.freeze = 0.035 + dmg * 0.0035; game.shake = Math.min(1, dmg / 22);
+    game.freeze = 0.06 + dmg * 0.004; game.shake = Math.min(0.8, dmg / 26);
     if (dmg > (game.best ? game.best.dmg : 0)) game.best = { dmg: Math.round(dmg), by: att.id, w: att.weapon };
     return;
   }
@@ -418,7 +431,12 @@ function hurt(f, dmg, dir, kb, stun, part) {
   f.lastHitT = game.time; f.lastKb = Math.round(kb);
   if (game.log && dmg > 0) game.log.push([Math.round(game.time * 10) / 10, f.id, Math.round(dmg), Math.round(kb), (new Error().stack.split('\n')[2] || '').trim().split(' ')[1]]);
   for (var i = 0; i < 11; i++) addVel(f.pts[i], dir.x * kb * (i === part ? 1.3 : 1), dir.y * kb * (i === part ? 1.3 : 1));
-  if (stun) { f.rag = Math.max(f.rag, stun); f.atk.st = 'idle'; f.sup = null; }
+  if (stun) { f.rag = Math.max(f.rag, stun); f.atk.st = 'idle'; f.sup = null;
+    if (kb > 500) { // cartwheel: head and feet spin opposite ways so big hits tumble
+      var sp = Math.min(kb, 1400) * 0.45 * (Math.random() < 0.5 ? 1 : -1);
+      addVel(f.pts[2], -dir.y * sp, dir.x * sp); addVel(f.pts[8], dir.y * sp, -dir.x * sp); addVel(f.pts[10], dir.y * sp, -dir.x * sp);
+      if (kb > 900) sfx('ouch');
+    } }
   if (f.hp <= 0 && !f.ko) { f.ko = true; onKO(f); }
 }
 function wearWeapon(f, n) {
@@ -449,12 +467,14 @@ function explode(x, y, owner) {
   sfx('explode'); game.shake = 0.8; game.freeze = 0.05;
   game.rings.push({ x: x, y: y, r: 10, max: 95, t: 0 });
   sparks(x, y, '#ffb13b', 22); sparks(x, y, '#ff5a3a', 12);
+  game.props.forEach(function (pr) { var d = Math.hypot(pr.x - x, pr.y - y); if (d < 140) kickProp(pr, (pr.x - x) * 6, -500); });
   game.f.forEach(function (f) {
     if (f.out || f.ko || f.armor > 0) return;
     var c = P(f, 1), d = Math.hypot(c.x - x, c.y - y);
     if (d > 100) return;
     var k = 1 - d / 100, dmg = 6 + 9 * k;
     var att = owner >= 0 ? game.f[owner] : null;
+    if (att && att !== f && att.team === f.team) return;
     if (att && att !== f) gainMeter(att, f, dmg);
     hurt(f, dmg, norm(c.x - x, c.y - y - 40), Math.min(1500, (450 + 600 * k) / f.wt * kbBoost(f, dmg)), 0.6, 1);
     pop(T('boom'), c.x, c.y - 50, '#ffb13b', 30);
@@ -478,9 +498,9 @@ function stepProjs() {
     }
     if (q.fuse) { q.fuse -= DT; if (q.fuse <= 0) { explode(q.x, q.y, q.owner); dead = true; } }
     // fighters
-    for (var n = 0; n < 2 && !dead; n++) {
-      var f = game.f[n];
-      if (f.out || f.ko || f.armor > 0 || (f.id === q.owner && q.t < 0.25)) continue;
+    for (var n = 0; n < game.f.length && !dead; n++) {
+      var f = game.f[n], own = q.owner >= 0 ? game.f[q.owner] : null;
+      if (f.out || f.ko || f.armor > 0 || (f.id === q.owner && q.t < 0.25) || (own && own !== f && own.team === f.team)) continue;
       for (var pi = 0; pi < 3 && !dead; pi++) {
         var pt = P(f, pi);
         if (Math.hypot(pt.x - q.x, pt.y - q.y) > radOf(f, pi) + r) continue;
@@ -505,7 +525,7 @@ function stepProjs() {
   for (i = game.fires.length - 1; i >= 0; i--) {
     var fr = game.fires[i]; fr.t += DT;
     if (fr.t > 2.2) { game.fires.splice(i, 1); continue; }
-    game.f.forEach(function (f) { if (f.out || f.ko || f.id === fr.owner) return; var ft = Math.max(P(f, 8).y, P(f, 10).y); if (Math.abs(P(f, 0).x - fr.x) < 18 && Math.abs(ft - fr.y) < 16) f.burn = Math.max(f.burn, 0.6); });
+    game.f.forEach(function (f) { var own = fr.owner >= 0 ? game.f[fr.owner] : null; if (f.out || f.ko || f.id === fr.owner || (own && own.team === f.team)) return; var ft = Math.max(P(f, 8).y, P(f, 10).y); if (Math.abs(P(f, 0).x - fr.x) < 18 && Math.abs(ft - fr.y) < 16) f.burn = Math.max(f.burn, 0.6); });
   }
 }
 
@@ -533,7 +553,7 @@ function stepItems() {
     }
     if (it.y > H + 60) { game.items.splice(i, 1); continue; }
     if (it.cool > 0) continue;
-    for (var f = 0; f < 2; f++) {
+    for (var f = 0; f < game.f.length; f++) {
       var fi = game.f[f];
       if (fi.weapon !== 'fist' || fi.rag > 0 || fi.ko || fi.sup) continue;
       var pel = P(fi, 0), hand = P(fi, 4);
@@ -544,6 +564,29 @@ function stepItems() {
       }
     }
   }
+}
+var PROP_SPOTS = {
+  counter: [['bowl', 160], ['cup', 205], ['stool', 470], ['bowl', 520], ['box', 780], ['cup', 820]],
+  rooftop: [['bucket', 110], ['box', 380], ['bucket', 590], ['box', 850]],
+  kitchen: [['pot', 150], ['bowl', 200], ['cup', 410], ['bowl', 560], ['pot', 800]],
+};
+function setupProps() {
+  game.props = (PROP_SPOTS[game.stage] || []).map(function (d) { return { type: d[0], x: d[1], y: groundY(d[1]) - 8, vx: 0, vy: 0, ang: 0, va: 0, rest: true, hitT: 0 }; });
+}
+function kickProp(pr, vx, vy) { pr.rest = false; pr.vx = clamp(vx, -900, 900); pr.vy = Math.min(-250, vy); pr.va = rnd(-18, 18); if (pr.hitT <= 0) { sfx('clatter'); crumbs(pr.x, pr.y, pr.type === 'bowl' || pr.type === 'pot' ? 'wok' : 'pin', 6, norm(vx, -1)); } pr.hitT = 0.3; }
+function stepProps() {
+  game.props.forEach(function (pr) {
+    if (pr.hitT > 0) pr.hitT -= DT;
+    if (!pr.rest) {
+      pr.vy += game.grav * DT; pr.x += pr.vx * DT; pr.y += pr.vy * DT; pr.ang += pr.va * DT;
+      game.plats.forEach(function (pl) { if (pr.x > pl.x0 && pr.x < pl.x1 && pr.y > pl.y - 8 && pr.y - pr.vy * DT <= pl.y - 8 && pr.vy > 0) { pr.y = pl.y - 8; pr.vy *= -0.35; pr.vx *= 0.6; pr.va *= 0.5; if (Math.abs(pr.vy) < 60) { pr.vy = 0; pr.rest = true; pr.ang = 0; } } });
+    }
+    if (pr.y > H + 80) return;
+    game.f.forEach(function (f) {
+      for (var i = 0; i < 11; i++) { var q = f.pts[i], v = vel(q), sp = Math.hypot(v.x, v.y);
+        if (sp > 260 && Math.abs(q.x - pr.x) < 20 && Math.abs(q.y - pr.y) < 22) { kickProp(pr, v.x * 0.9, v.y * 0.6 - 300); break; } }
+    });
+  });
 }
 function stepPlats() {
   game.plats.forEach(function (pl) {
@@ -563,7 +606,7 @@ function stepHazards(dt) {
       var low = Math.max(P(f, 8).y, P(f, 10).y, P(f, 0).y + 10);
       if (P(f, 0).x > oil.x0 && P(f, 0).x < oil.x1 && low > oil.y - 14) {
         f.oilCd = 0.8; f.burn = 1.5;
-        hurt(f, 8, norm(sign(P(f, 0).x - 480 || 1) * 0.35, -1), 1000 / f.wt, 0.5, 0);
+        hurt(f, 7, norm(sign(P(f, 0).x - 480 || 1) * 0.15, -1), 760 / f.wt, 0.5, 0);
         pop(T('hot'), P(f, 0).x, P(f, 0).y - 70, '#ff8a3a', 32); sfx('sizzle'); sfx('bonk', 0.2); game.shake = 0.6;
         for (var i = 0; i < 14; i++) game.fx.push({ x: rnd(oil.x0, oil.x1), y: oil.y, vx: rnd(-60, 60), vy: rnd(-420, -200), t: 0, life: 0.6, color: '#ffd75e', star: false });
       }
@@ -659,7 +702,7 @@ function thinkCPU(me, foe, dt) {
 
 // ───────────────────────── match flow ─────────────────────────
 var game = { state: 'title', mode: 'demo', time: 0, f: [], items: [], projs: [], fires: [], rings: [], fx: [], texts: [], freeze: 0, shake: 0, slow: 1, round: 1, roundT: 60,
-  banner: null, itemT: 3, scooterT: 15, scooter: null, cpuSkill: 0.6, best: null, plats: [], stage: 'counter', mod: 'none', grav: BASE_GRAV, wind: 0, wins: [0, 0], opp: null };
+  banner: null, itemT: 3, scooterT: 15, scooter: null, cpuSkill: 0.6, best: null, plats: [], stage: 'counter', mod: 'none', grav: BASE_GRAV, wind: 0, wins: [0, 0], opp: null, props: [], cam: { x: 480, y: 270, z: 1, t: 0, tx: 480, ty: 270 }, picks: ['hero', 'dad'] };
 function pickStage() {
   if (game.force && game.force.stage) return game.force.stage;
   if (game.mode === 'demo') return pick(STAGE_ORDER);
@@ -679,35 +722,44 @@ function setupRound() {
   game.plats = STAGES[game.stage].plats.map(function (p) { var q = {}; for (var k in p) q[k] = p[k]; q.dir = 1; q.dx = 0; return q; });
   bg = null;
   var sp = STAGES[game.stage].spawn, p1ch = game.mode === 'demo' ? pick(CHAR_ORDER) : SAVE.ch;
-  var p2ch = game.mode === 'pvp' ? (game.p2ch || 'dad') : game.mode === 'demo' ? pick(CHAR_ORDER) : game.opp.ch;
-  if (p2ch === p1ch && game.mode !== 'pvp') p2ch = p1ch === 'dad' ? 'hero' : 'dad';
-  game.f = [makeFighter(0, sp[0], 1, p1ch, game.mode === 'demo' ? 'cpu' : 'p1'),
-            makeFighter(1, sp[1], -1, p2ch, game.mode === 'pvp' ? 'p2' : 'cpu', { boss: game.opp && game.opp.boss && game.mode !== 'demo' })];
-  game.f[0].wins = game.wins[0]; game.f[1].wins = game.wins[1];
+  var p2ch = game.mode === 'demo' || game.mode === 'pvp' ? pick(CHAR_ORDER) : game.opp.ch;
+  if (p2ch === p1ch && game.mode !== 'pvp' && game.mode !== 'coop') p2ch = p1ch === 'dad' ? 'hero' : 'dad';
+  if (game.mode === 'coop' && game.picks.indexOf(p2ch) >= 0) p2ch = CHAR_ORDER.filter(function (c) { return game.picks.indexOf(c) < 0; })[0] || p2ch;
+  if (game.mode === 'pvp' || game.mode === 'coop') { p1ch = game.picks[0]; p2ch = game.mode === 'pvp' ? game.picks[1] : p2ch; }
+  game.f = [makeFighter(0, sp[0], 1, p1ch, game.mode === 'demo' ? 'cpu' : 'p1', { team: 0 })];
+  if (game.mode === 'coop') {
+    game.f.push(makeFighter(1, sp[0] + 70, 1, game.picks[1], 'p2', { team: 0 }));
+    game.f.push(makeFighter(2, sp[1], -1, p2ch, 'cpu', { team: 1, boss: game.opp.boss }));
+    var side = pick(CHAR_ORDER.filter(function (c) { return c !== p2ch && game.picks.indexOf(c) < 0; }).concat([]).length ? CHAR_ORDER.filter(function (c) { return c !== p2ch && game.picks.indexOf(c) < 0; }) : CHAR_ORDER);
+    game.f.push(makeFighter(3, sp[1] - 70, -1, side, 'cpu', { team: 1 }));
+  } else game.f.push(makeFighter(1, sp[1], -1, p2ch, game.mode === 'pvp' ? 'p2' : 'cpu', { team: 1, boss: game.opp && game.opp.boss && game.mode !== 'demo' }));
+  game.f.forEach(function (f) { f.wins = game.wins[f.team]; });
   game.items = []; game.projs = []; game.fires = []; game.rings = []; game.fx = []; game.texts = []; game.scooter = null; game.scooterT = rnd(12, 16); game.itemT = 1.2;
   game.roundT = 60; game.slow = 1;
   game.state = 'intro'; game.banner = { text: T('round', game.round), t: 0, sub: game.mod !== 'none' ? T('mod_' + game.mod) : (game.round === 1 && game.opp && game.opp.boss ? T('bossFight') : null) };
+  setupProps();
   spawnItem();
   if (game.mod === 'fishonly') spawnItem();
 }
 function startMatch(mode, opp) {
   game.mode = mode; game.round = 1; game.wins = [0, 0]; game.best = null; game.reward = null;
-  game.opp = opp || (mode === 'tour' ? tourOpp() : mode === 'quick' ? { ch: pick(CHAR_ORDER.filter(function (c) { return c !== SAVE.ch; })), skill: 0.55 } : null);
+  game.opp = opp || (mode === 'tour' || mode === 'coop' ? tourOpp() : mode === 'quick' ? { ch: pick(CHAR_ORDER.filter(function (c) { return c !== SAVE.ch; })), skill: 0.55 } : null);
   game.cpuSkill = mode === 'demo' ? 0.7 : game.opp ? game.opp.skill : 0.6;
   setupRound(); sfx('bell');
   if (mode !== 'demo') ADS.gameplayStart();
 }
 function tourOpp() { var o = TOUR[SAVE.tour % TOUR.length], lap = SAVE.laps || 0; return { ch: o.ch, skill: Math.min(1.1, o.skill + lap * 0.1), boss: o.boss, idx: SAVE.tour % TOUR.length }; }
-function onKO(f) { if (game.state !== 'fight') return; game.slow = 0.25; endRound(1 - f.id, T('ko')); sfx('cheer'); }
-function onOut(f) { if (game.state !== 'fight') return; game.slow = 0.4; endRound(1 - f.id, T('ringOut')); sfx('fall'); sfx('cheer'); game.shake = 0.6; }
+function onKO(f) { sfx('ouch'); if (game.state !== 'fight' || !teamDown(f.team)) return; finalBlow(f, 0.22); endRound(1 - f.team, T('ko')); sfx('cheer'); }
+function onOut(f) { sfx('fall'); if (game.state !== 'fight' || !teamDown(f.team)) return; finalBlow(f, 0.35); endRound(1 - f.team, T('ringOut')); sfx('cheer'); game.shake = 0.6; }
+function finalBlow(f, slow) { game.slow = slow; var c = P(f, 1); game.cam.tx = clamp(c.x, 200, 760); game.cam.ty = clamp(c.y, 160, 400); game.cam.t = 1.3; }
 function endRound(winner, why) {
   game.state = 'roundEnd'; game.endT = 0;
   if (winner >= 0) game.wins[winner]++;
-  game.f[0].wins = game.wins[0]; game.f[1].wins = game.wins[1];
+  game.f.forEach(function (f) { f.wins = game.wins[f.team]; });
   game.banner = { text: why, t: 0, sub: winner >= 0 ? T('roundWin', nameOf(winner)) : T('draw') };
   game.lastWinner = winner;
 }
-function nameOf(i) { if (game.mode === 'pvp') return i ? T('p2') : T('p1'); return i ? T('cpu') : T('you'); }
+function nameOf(i) { if (game.mode === 'pvp') return i ? T('p2') : T('p1'); if (game.mode === 'coop') return i ? T('cpu') : T('team'); return i ? T('cpu') : T('you'); }
 function afterRound() {
   if (game.wins[0] >= 2 || game.wins[1] >= 2 || game.round >= 5) {
     if (game.mode === 'demo') { startMatch('demo'); game.state = 'title'; return; }
@@ -724,7 +776,7 @@ function finishMatch(won) {
   if (game.mode !== 'pvp') {
     if (won) {
       SAVE.wins++; SAVE.trophies++; r.trophy = 1;
-      if (game.mode === 'tour') { SAVE.tour++; if (SAVE.tour % TOUR.length === 0) { SAVE.laps = (SAVE.laps || 0) + 1; r.champion = true; } }
+      if (game.mode === 'tour' || game.mode === 'coop') { SAVE.tour++; if (SAVE.tour % TOUR.length === 0) { SAVE.laps = (SAVE.laps || 0) + 1; r.champion = true; } }
       ROAD.forEach(function (u) { if (u.at === SAVE.trophies) r.unlocks.push(u); });
     }
   }
@@ -734,11 +786,11 @@ function finishMatch(won) {
 }
 function stepGame(dt) {
   game.time += dt;
-  if (game.state === 'intro') { game.banner.t += dt; if (game.banner.t > (game.banner.sub ? 2 : 1.5)) { game.state = 'fight'; game.banner = { text: T('fight'), t: 0, short: true }; sfx('bell'); } }
+  if (game.state === 'intro') { game.banner.t += dt; if (game.banner.t > (game.banner.sub ? 1.6 : game.round > 1 ? 0.9 : 1.2)) { game.state = 'fight'; game.banner = { text: T('fight'), t: 0, short: true }; sfx('bell'); } }
   if (game.banner && game.banner.short) { game.banner.t += dt; if (game.banner.t > 0.8) game.banner = null; }
   if (game.state === 'fight') {
     game.roundT -= dt;
-    if (game.roundT <= 0) { var a = game.f[0].hp / game.f[0].maxHp, b = game.f[1].hp / game.f[1].maxHp; endRound(a === b ? -1 : a > b ? 0 : 1, T('timeUp')); }
+    if (game.roundT <= 0) { var hs = [0, 0]; game.f.forEach(function (f) { if (alive(f)) hs[f.team] += f.hp / f.maxHp; }); endRound(Math.abs(hs[0] - hs[1]) < 0.01 ? -1 : hs[0] > hs[1] ? 0 : 1, T('timeUp')); }
   }
   if (game.state === 'fight' || game.state === 'title') {
     game.itemT -= dt;
@@ -747,24 +799,25 @@ function stepGame(dt) {
   if (game.state === 'roundEnd') {
     game.endT += dt; game.banner.t += dt;
     if (game.endT > 0.9) game.slow = Math.min(1, game.slow + dt);
-    if (game.endT > 2.6) afterRound();
+    if (game.endT > 2.2) afterRound();
   }
-  if (game.state === 'title' && game.f.length && (game.f[0].out || game.f[1].out || game.f[0].ko || game.f[1].ko)) {
+  if (game.state === 'title' && game.f.length && (teamDown(0) || teamDown(1))) {
     game.titleT = (game.titleT || 0) + dt; if (game.titleT > 2) { game.titleT = 0; game.round = 1; game.wins = [0, 0]; setupRound(); game.state = 'title'; }
   }
   if (game.state === 'matchEnd' || !game.f.length) return;
   var live = game.state === 'fight' || game.state === 'title';
   game.f.forEach(function (f, i) {
     if (!live) { f.inp = { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0 }; return; }
-    if (f.ctrl === 'cpu') thinkCPU(f, game.f[1 - i], dt);
+    f.foe = nearestFoe(f);
+    if (f.ctrl === 'cpu') { if (f.foe) thinkCPU(f, f.foe, dt); else f.inp = { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0 }; }
     else readInput(f);
   });
   if (game.state === 'intro') return;
   stepPlats();
-  stepFighter(game.f[0], game.f[1]); stepFighter(game.f[1], game.f[0]);
-  game.f.forEach(function (f) { if (f.flailCd > 0) f.flailCd -= dt; });
-  pushApart(game.f[0], game.f[1]);
-  checkHits(game.f[0], game.f[1]); checkHits(game.f[1], game.f[0]);
+  game.f.forEach(function (f) { stepFighter(f, f.foe); if (f.flailCd > 0) f.flailCd -= dt; });
+  for (var a1 = 0; a1 < game.f.length; a1++) for (var b1 = a1 + 1; b1 < game.f.length; b1++) pushApart(game.f[a1], game.f[b1]);
+  game.f.forEach(function (att) { game.f.forEach(function (def) { if (att.team !== def.team) checkHits(att, def); }); });
+  stepProps();
   stepItems(); stepProjs();
   if (game.state === 'fight' || game.state === 'title') stepHazards(dt);
 }
@@ -776,12 +829,21 @@ function pushApart(a, b) {
 }
 
 // ───────────────────────── effects ─────────────────────────
+// food crumbs: every weapon sprays its own bits
+var CRUMB = { fist: ['#fff3a0', '#ffd75e'], wok: ['#fff7e0', '#ffd75e', '#e8c07a'], skewer: ['#a8572a', '#d9772e', '#3fa34a'], fish: ['#c8e4f8', '#9fe7ff', '#ffffff'],
+  pin: ['#ffffff', '#f4ead8'], durian: ['#7aa83a', '#d8c86a'], cracker: ['#e8453c', '#ffd75e'], chili: ['#d62a1c', '#ff7a3a'], super: ['#ffd75e', '#fff3a0'] };
+function crumbs(x, y, kind, n, dir) {
+  var cols = CRUMB[kind] || CRUMB.fist; dir = dir || { x: 0, y: -1 };
+  for (var i = 0; i < n; i++) { var a = Math.atan2(dir.y, dir.x) + rnd(-1.1, 1.1), sp = rnd(160, 560);
+    game.fx.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 160, t: 0, life: rnd(0.5, 0.9), color: pick(cols), crumb: kind === 'wok' && Math.random() < 0.3 ? 'noodle' : 'bit', rot: rnd(0, 6), vr: rnd(-14, 14), sz: rnd(3, 6) }); }
+}
 function pop(text, x, y, color, size) { game.texts.push({ text: text, x: x, y: y, color: color, size: size || 24, t: 0 }); }
 function sparks(x, y, color, n) {
   for (var i = 0; i < n; i++) { var a = rnd(0, 6.28), s = rnd(120, 520); game.fx.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 120, t: 0, life: rnd(0.3, 0.6), color: color, star: Math.random() < 0.4 }); }
 }
 function stepFx(dt) {
-  for (var i = game.fx.length - 1; i >= 0; i--) { var p = game.fx[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; if (p.t > p.life) game.fx.splice(i, 1); }
+  for (var i = game.fx.length - 1; i >= 0; i--) { var p = game.fx[i]; p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; if (p.rot !== undefined) p.rot += p.vr * dt; if (p.t > p.life) game.fx.splice(i, 1); }
+  game.f.forEach(function (f) { if (!f.trail) return; f.trail.forEach(function (q) { q.t += dt; }); while (f.trail.length && f.trail[0].t > 0.12) f.trail.shift(); });
   for (i = game.texts.length - 1; i >= 0; i--) { var t = game.texts[i]; t.t += dt; t.y -= 40 * dt; if (t.t > 0.9) game.texts.splice(i, 1); }
   for (i = game.rings.length - 1; i >= 0; i--) { var r = game.rings[i]; r.t += dt; r.r = lerp(10, r.max, Math.min(1, r.t / 0.25)); if (r.t > 0.35) game.rings.splice(i, 1); }
   if (game.flashT > 0) game.flashT -= dt;
@@ -831,6 +893,8 @@ var SFX = {
   super: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.15, 'square', 0.06, 0, i * 0.05); }); },
   unlock: function () { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, 0.25, 'triangle', 0.12, 0, i * 0.09); }); },
   ui: function () { tone(700, 0.06, 'triangle', 0.1); },
+  ouch: function () { tone(520 + Math.random() * 200, 0.28, 'sawtooth', 0.06, 0.45); tone(260, 0.2, 'triangle', 0.08, 0.6, 0.05); },
+  clatter: function () { tone(1800, 0.05, 'square', 0.04, 0.7); tone(1300, 0.07, 'square', 0.04, 0.7, 0.04); noise(0.08, 0.12, 2600); },
 };
 function sfx(n, a) { if (game.mode === 'demo') return; if (SFX[n]) SFX[n](a || 0); }
 
@@ -840,14 +904,17 @@ window.addEventListener('keydown', function (e) {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(e.code) >= 0) e.preventDefault();
   keys[e.code] = true; audio();
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
+  if (game.state === 'lobby' && !e.repeat) { lobbyKey(e.code); return; }
   if (e.code === 'Enter' && game.state === 'title') { startMatch('tour'); }
+  if (game.state === 'matchEnd' && !e.repeat && game.endT > 0.5 && ['Space', 'Enter', 'KeyR', 'KeyJ', 'KeyF', 'KeyL'].indexOf(e.code) >= 0) playAgain();
+  if (game.state === 'matchEnd' && e.code === 'Escape') toTitle();
 });
 window.addEventListener('keyup', function (e) { keys[e.code] = false; });
 window.addEventListener('blur', function () { keys = {}; mouseAtk = mouseSup = false; });
 function k() { for (var i = 0; i < arguments.length; i++) if (keys[arguments[i]]) return 1; return 0; }
 function readInput(f) {
   var i = f.inp;
-  if (game.mode === 'pvp') {
+  if (game.mode === 'pvp' || game.mode === 'coop') {
     if (f.ctrl === 'p1') { i.l = k('KeyA'); i.r = k('KeyD'); i.jump = k('KeyW'); i.down = k('KeyS'); i.atk = k('KeyF'); i.sup = k('KeyG'); }
     else { i.l = k('ArrowLeft'); i.r = k('ArrowRight'); i.jump = k('ArrowUp'); i.down = k('ArrowDown'); i.atk = k('KeyL', 'Numpad1'); i.sup = k('KeyK', 'Numpad2'); }
   } else {
@@ -863,9 +930,11 @@ function togglePause() { if (inFight()) paused = !paused; }
 document.addEventListener('visibilitychange', function () { if (document.hidden && inFight()) paused = true; });
 
 var UI = {
-  tour: { x: 330, y: 318, w: 300, h: 74 },
-  quick: { x: 330, y: 404, w: 145, h: 50 },
-  pvp: { x: 485, y: 404, w: 145, h: 50 },
+  tour: { x: 150, y: 318, w: 330, h: 74 },
+  quick: { x: 150, y: 404, w: 330, h: 46 },
+  pvp: { x: 500, y: 318, w: 150, h: 132 },
+  coop: { x: 660, y: 318, w: 150, h: 132 },
+  lback: { x: 30, y: 470, w: 150, h: 50 },
   next: { x: 300, y: 430, w: 170, h: 62 },
   menu: { x: 490, y: 430, w: 170, h: 62 },
   pause: { x: 484, y: 70, w: 44, h: 36 },
@@ -915,17 +984,19 @@ cv.addEventListener('pointerup', endPtr);
 cv.addEventListener('pointercancel', endPtr);
 cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 function clickUI(p) {
+  if (game.state === 'lobby') { lobbyClick(p); return true; }
   if (game.state === 'title') {
-    for (var i = 0; i < CHAR_ORDER.length; i++) if (inside(charBox(i), p)) { if (has('char', CHAR_ORDER[i])) { SAVE.ch = CHAR_ORDER[i]; save(); sfx2('ui'); } else sfx2('no'); return true; }
-    if (inside(UI.tour, p)) { startMatch('tour'); return true; }
-    if (inside(UI.quick, p)) { startMatch('quick'); return true; }
-    if (!isTouch && inside(UI.pvp, p)) { game.p2ch = pick(CHAR_ORDER.filter(function (c) { return c !== SAVE.ch; })); startMatch('pvp'); return true; }
+    for (var i = 0; i < CHAR_ORDER.length; i++) if (UI['ch' + i] && inside(UI['ch' + i], p)) { if (has('char', CHAR_ORDER[i])) { SAVE.ch = CHAR_ORDER[i]; save(); sfx2('ui'); } else sfx2('no'); return true; }
+    if (inside(UI.tourNow || UI.tour, p)) { startMatch('tour'); return true; }
+    if (inside(UI.quickNow || UI.quick, p)) { startMatch('quick'); return true; }
+    if (!isTouch && inside(UI.pvp, p)) { openLobby('pvp'); return true; }
+    if (!isTouch && inside(UI.coop, p)) { openLobby('coop'); return true; }
     if (inside(UI.tmute, p)) { toggleMute(); return true; }
     return true;
   }
   if (game.state === 'matchEnd') {
-    if (game.endT < 0.8) return true;
-    if (inside(UI.next, p)) { startMatch(game.mode === 'tour' ? 'tour' : game.mode); return true; }
+    if (game.endT < 0.5) return true;
+    if (inside(UI.next, p)) { playAgain(); return true; }
     if (inside(UI.menu, p)) { toTitle(); return true; }
     return true;
   }
@@ -936,6 +1007,7 @@ function clickUI(p) {
 }
 function sfx2(n) { if (SFX[n]) SFX[n](0); }
 SFX.no = function () { tone(180, 0.15, 'square', 0.06); };
+function playAgain() { var m = game.mode; startMatch(m); }
 function toggleMute() { muted = !muted; try { localStorage.setItem('nmb_muted', muted ? '1' : '0'); } catch (e) {} }
 function toTitle() { ADS.gameplayStop(); startMatch('demo'); game.state = 'title'; }
 
@@ -972,8 +1044,8 @@ function drawTrophy(c, x, y, s) {
   c.restore();
 }
 function buildBg() {
-  var b = document.createElement('canvas'); b.width = W * scale * dpr; b.height = H * scale * dpr;
-  var c = b.getContext('2d'); c.scale(scale * dpr, scale * dpr);
+  var BR = scale * dpr * 1.4, b = document.createElement('canvas'); b.width = W * BR; b.height = H * BR;
+  var c = b.getContext('2d'); c.scale(BR, BR);
   var st = game.stage;
   c.fillStyle = grad(c, 0, 0, 0, H, st === 'kitchen' ? '#2a1a3a' : '#1a1440', st === 'rooftop' ? '#5a3a6a' : '#3d2a66'); c.fillRect(0, 0, W, H);
   var seed = 11; function sr() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
@@ -1088,19 +1160,28 @@ function drawFighter(c, f) {
   if (gr && !f.out) { var dd = clamp((gr.y - pel.y) / 300, 0, 1); c.fillStyle = 'rgba(0,0,0,' + (0.3 * (1 - dd)) + ')'; c.beginPath(); c.ellipse(pel.x, gr.y + 2, 26 * (1 - dd * 0.5), 6, 0, 0, 7); c.fill(); }
   if (f.sup || (f.meter >= 100 && game.state === 'fight')) { var gl = c.createRadialGradient(ch.x, ch.y, 6, ch.x, ch.y, 70); gl.addColorStop(0, f.sup ? 'rgba(255,215,94,.55)' : 'rgba(255,215,94,.25)'); gl.addColorStop(1, 'rgba(255,215,94,0)'); c.fillStyle = gl; c.beginPath(); c.arc(ch.x, ch.y, 70, 0, 7); c.fill(); }
   if (f.boss) { c.strokeStyle = 'rgba(255,80,80,.5)'; c.lineWidth = 3; c.beginPath(); c.ellipse(pel.x, pel.y + LEG, 34, 8, 0, 0, 7); c.stroke(); }
-  limb(c, ch, P(f, 5), P(f, 6), 10, C.shirt2);
-  c.fillStyle = C.skin; c.beginPath(); c.arc(P(f, 6).x, P(f, 6).y, 6.5, 0, 7); c.fill();
-  limb(c, pel, P(f, 9), P(f, 10), 12, C.pants);
-  limb(c, pel, P(f, 7), P(f, 8), 12, C.pants);
+  var tc = colOf(f), live = !f.out && game.state !== 'title' && game.state !== 'lobby';
+  // team colour ring on the ground
+  if (gr && live) { c.strokeStyle = tc; c.lineWidth = 4; c.globalAlpha = alpha * 0.9; c.beginPath(); c.ellipse(pel.x, gr.y + 2, 30, 8, 0, 0, 7); c.stroke(); c.globalAlpha = alpha; }
+  // swing trail so attacks are easy to read
+  if (f.trail && f.trail.length > 1) { for (var tr = 1; tr < f.trail.length; tr++) { var q0 = f.trail[tr - 1], q1 = f.trail[tr], k1 = tr / f.trail.length; c.strokeStyle = 'rgba(255,255,255,' + (0.7 * k1) + ')'; c.lineWidth = 4 + 12 * k1; c.lineCap = 'round'; c.beginPath(); c.moveTo(q0.x, q0.y); c.lineTo(q1.x, q1.y); c.stroke(); } }
+  // thick team-coloured outline behind the whole body
+  var OL = live ? tc : '#1a1030';
+  [[ch, P(f, 5), P(f, 6), 17], [pel, P(f, 9), P(f, 10), 19], [pel, P(f, 7), P(f, 8), 19], [pel, ch, null, 46], [ch, P(f, 3), P(f, 4), 17]].forEach(function (L) { limb(c, L[0], L[1], L[2], L[3], OL); });
+  c.fillStyle = OL; c.beginPath(); c.arc(hd.x, hd.y, 25 * (f.headR / 19), 0, 7); c.fill();
+  limb(c, ch, P(f, 5), P(f, 6), 12, C.shirt2);
+  c.fillStyle = C.skin; c.beginPath(); c.arc(P(f, 6).x, P(f, 6).y, 7, 0, 7); c.fill();
+  limb(c, pel, P(f, 9), P(f, 10), 14, C.pants);
+  limb(c, pel, P(f, 7), P(f, 8), 14, C.pants);
   [8, 10].forEach(function (i) { var q = P(f, i); c.fillStyle = '#f4f0ea'; c.beginPath(); c.ellipse(q.x + fa * 3, q.y + 2, 9, 5.5, 0, 0, 7); c.fill(); c.fillStyle = '#c8ccd6'; c.fillRect(q.x + fa * 3 - 9, q.y + 4, 18, 2.5); });
-  limb(c, pel, ch, null, 34, C.shirt);
+  limb(c, pel, ch, null, 40, C.shirt);
   var ax = (pel.x + ch.x) / 2, ay = (pel.y + ch.y) / 2, ang = Math.atan2(ch.y - pel.y, ch.x - pel.x);
   c.save(); c.translate(ax, ay); c.rotate(ang + Math.PI / 2);
   c.fillStyle = C.apron; rr(c, -11, -6, 22, 26, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-11, -6, 22, 3);
   c.restore();
   var hang = Math.atan2(hd.y - ch.y, hd.x - ch.x) + Math.PI / 2;
   var hurtFace = f.rag > 0 || f.ko || f.flash > 0;
-  var won = (game.state === 'roundEnd' || game.state === 'matchEnd') && game.lastWinner === f.id;
+  var won = (game.state === 'roundEnd' || game.state === 'matchEnd') && game.lastWinner === f.team;
   var im = img(won && C.win ? C.win : hurtFace ? C.sad : C.head);
   var hs = f.headR / 19;
   c.save(); c.translate(hd.x, hd.y); c.rotate(hang); c.scale(fa * hs, hs);
@@ -1111,7 +1192,7 @@ function drawFighter(c, f) {
   c.restore();
   if (f.rag > 0 || f.ko) for (var i = 0; i < 3; i++) { var a = game.time * 6 + i * 2.1; drawStar(c, hd.x + Math.cos(a) * 22 * hs, hd.y - 26 * hs + Math.sin(a) * 6, 5, '#ffd75e'); }
   if (f.burn > 0) for (i = 0; i < 3; i++) { c.fillStyle = 'rgba(255,' + (120 + i * 40) + ',40,.7)'; c.beginPath(); c.ellipse(ch.x + Math.sin(game.time * 20 + i * 2) * 8, ch.y - 10 - i * 8, 6 - i, 10 - i * 2, 0, 0, 7); c.fill(); }
-  limb(c, ch, P(f, 3), P(f, 4), 10, C.shirt);
+  limb(c, ch, P(f, 3), P(f, 4), 12, C.shirt);
   drawWeaponAt(c, f);
   if ((f.atk.st === 'wind') && f.atk.charge > 0.05) {
     c.strokeStyle = 'rgba(255,215,94,' + (0.3 + f.atk.charge * 0.6) + ')'; c.lineWidth = 3 + f.atk.charge * 3;
@@ -1119,13 +1200,16 @@ function drawFighter(c, f) {
     if (f.atk.charge >= 1) drawStar(c, f.tip.x, f.tip.y, 8 + Math.sin(game.time * 30) * 2, '#fff3a0');
   }
   if (!f.out && game.state !== 'title') {
-    var tag = game.mode === 'pvp' ? (f.id ? T('p2') : T('p1')) : (f.ctrl === 'cpu' ? (f.boss ? T('boss') : T('cpu')) : T('you'));
-    var col = f.id ? '#4a8ef0' : '#ff5a4a', ty = Math.min(hd.y, ch.y) - 48 * hs;
-    c.fillStyle = col; c.beginPath(); c.moveTo(hd.x - 6, ty + 10); c.lineTo(hd.x + 6, ty + 10); c.lineTo(hd.x, ty + 16); c.fill();
-    fitText(c, tag, hd.x, ty, 15, 70, '#fff', 'center', col);
+    var tag = tagOf(f), col = colOf(f), human = f.ctrl !== 'cpu', ty = Math.min(hd.y, ch.y) - 52 * hs - (human ? 6 + Math.abs(Math.sin(game.time * 4)) * 5 : 0);
+    c.fillStyle = col; c.beginPath(); c.moveTo(hd.x - 9, ty + 12); c.lineTo(hd.x + 9, ty + 12); c.lineTo(hd.x, ty + 22); c.fill();
+    c.font = '700 ' + (human ? 18 : 14) + 'px ' + FONT; var tw = c.measureText(tag).width + 16;
+    c.fillStyle = col; rr(c, hd.x - tw / 2, ty - 12, tw, 24, 12); c.fill();
+    text(c, tag, hd.x, ty, human ? 18 : 14, '#fff', 'center', false);
   }
   c.globalAlpha = 1;
 }
+function tagOf(f) { return f.ctrl === 'p1' ? (game.mode === 'pvp' || game.mode === 'coop' ? T('p1') : T('you')) : f.ctrl === 'p2' ? T('p2') : f.boss ? T('boss') : T('cpu'); }
+function colOf(f) { return f.ctrl === 'p1' ? '#ff4d3d' : f.ctrl === 'p2' ? (game.mode === 'coop' ? '#2fc45a' : '#2f86ff') : game.mode === 'demo' ? (f.team ? '#2f86ff' : '#ff4d3d') : '#9a5bff'; }
 function drawItem(c, it) {
   c.save(); c.translate(it.x, it.y);
   if (it.chute) {
@@ -1136,6 +1220,17 @@ function drawItem(c, it) {
   c.strokeStyle = 'rgba(255,215,94,' + (0.4 + Math.sin(game.time * 6) * 0.3) + ')'; c.lineWidth = 3; c.beginPath(); c.arc(0, -6, 26, 0, 7); c.stroke();
   c.rotate(it.chute ? 0.2 : it.ang - 0.3); c.translate(-20, -4);
   drawWeaponShape(c, it.type);
+  c.restore();
+}
+function drawProp(c, pr) {
+  c.save(); c.translate(pr.x, pr.y + 8); c.rotate(pr.ang);
+  var t = pr.type;
+  if (t === 'bowl') { c.fillStyle = '#f4f0ea'; c.beginPath(); c.moveTo(-13, -10); c.lineTo(13, -10); c.quadraticCurveTo(11, 0, 0, 0); c.quadraticCurveTo(-11, 0, -13, -10); c.fill(); c.fillStyle = '#e8453c'; c.fillRect(-12, -8, 24, 2); c.fillStyle = '#f2c46a'; c.beginPath(); c.ellipse(0, -10, 12, 3, 0, 0, 7); c.fill(); }
+  else if (t === 'cup') { c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(-7, -22); c.lineTo(7, -22); c.lineTo(5, 0); c.lineTo(-5, 0); c.fill(); c.fillStyle = '#c99566'; c.fillRect(-6, -15, 12, 14); c.strokeStyle = '#ff5f9e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(1, -14); c.lineTo(4, -30); c.stroke(); }
+  else if (t === 'stool') { c.fillStyle = '#e8453c'; rr(c, -14, -26, 28, 7, 3); c.fill(); c.fillRect(-12, -20, 4, 20); c.fillRect(8, -20, 4, 20); c.fillStyle = '#c0322a'; c.fillRect(-10, -10, 20, 3); }
+  else if (t === 'box') { c.fillStyle = '#f2e4c8'; c.beginPath(); c.moveTo(-11, -20); c.lineTo(11, -20); c.lineTo(9, 0); c.lineTo(-9, 0); c.fill(); c.strokeStyle = '#c0322a'; c.lineWidth = 2; c.strokeRect(-6, -14, 12, 8); }
+  else if (t === 'bucket') { c.fillStyle = '#5a8ad0'; c.beginPath(); c.moveTo(-11, -20); c.lineTo(11, -20); c.lineTo(8, 0); c.lineTo(-8, 0); c.fill(); c.strokeStyle = '#9ab'; c.lineWidth = 2; c.beginPath(); c.arc(0, -20, 10, Math.PI, 0); c.stroke(); }
+  else if (t === 'pot') { c.fillStyle = '#8a8f9a'; rr(c, -15, -18, 30, 18, 5); c.fill(); c.fillStyle = '#5a5f6a'; c.fillRect(-19, -14, 5, 4); c.fillRect(14, -14, 5, 4); c.fillStyle = '#c0c4cc'; c.fillRect(-15, -20, 30, 4); }
   c.restore();
 }
 function drawProj(c, q) {
@@ -1157,28 +1252,36 @@ function drawScooter(c) {
   c.restore();
 }
 function drawHud(c) {
-  if (game.state === 'title' || !game.f.length) return;
-  [0, 1].forEach(function (i) {
-    var f = game.f[i], x = i ? W - 30 : 30, dir = i ? -1 : 1, bw = 300, by = 20, bx = i ? x - bw : x;
-    c.fillStyle = 'rgba(15,8,35,.8)'; rr(c, bx - 6, by - 6, bw + 12, 34, 12); c.fill();
-    var hp = Math.max(0, f.hp) / f.maxHp, col = i ? '#4a8ef0' : '#ff5a4a';
-    c.fillStyle = 'rgba(255,255,255,.12)'; rr(c, bx, by, bw, 22, 8); c.fill();
-    if (f.shownHp === undefined) f.shownHp = hp;
-    f.shownHp = Math.max(hp, f.shownHp - 0.006);
-    c.fillStyle = '#fff3a0'; var sw = bw * f.shownHp; rr(c, i ? bx + bw - sw : bx, by, Math.max(8, sw), 22, 8); c.fill();
-    c.fillStyle = hp > 0.3 ? col : '#ff3030'; var w2 = bw * hp; if (w2 > 0) { rr(c, i ? bx + bw - w2 : bx, by, Math.max(8, w2), 22, 8); c.fill(); }
-    // super meter
-    var my = by + 28, mw = 160, mx = i ? x - mw : x, full = f.meter >= 100;
-    c.fillStyle = 'rgba(15,8,35,.8)'; rr(c, mx - 3, my - 3, mw + 6, 14, 6); c.fill();
-    c.fillStyle = full ? (Math.sin(game.time * 12) > 0 ? '#fff3a0' : '#ffd75e') : '#c9a64a'; var mw2 = mw * f.meter / 100; if (mw2 > 1) { rr(c, i ? mx + mw - mw2 : mx, my, mw2, 8, 4); c.fill(); }
-    if (full && f.ctrl !== 'cpu') fitText(c, isTouch ? T('superReadyTouch') : game.mode === 'pvp' ? (i ? T('superKeyP2') : T('superKeyP1')) : T('superKey'), mx + (i ? -8 : mw + 8), my + 4, 14, 200, '#ffd75e', i ? 'right' : 'left');
-    var im = img(f.ch.head);
-    if (im) { c.save(); c.translate(x - dir * 2, by + 62); c.scale(dir, 1); var s = 40 / im.width; c.drawImage(im, -20, -im.height * s / 2, 40, im.height * s); c.restore(); }
-    var name = game.mode === 'pvp' ? (i ? T('p2') : T('p1')) : (i ? (f.boss ? T('boss') : T('cpu')) : T('you'));
-    text(c, name, x + dir * 30, by + 62, 17, '#fff', i ? 'right' : 'left', col);
-    for (var w = 0; w < 2; w++) { c.fillStyle = w < f.wins ? '#ffd75e' : 'rgba(255,255,255,.2)'; c.beginPath(); c.arc(x + dir * (100 + w * 20), by + 62, 7, 0, 7); c.fill(); }
-    if (f.weapon !== 'fist') { c.save(); c.translate(x + dir * 150, by + 62); c.rotate(-0.4); c.translate(-18, 0); drawWeaponShape(c, f.weapon); c.restore();
-      var max = WEAPONS[f.weapon].dur; for (var d = 0; d < max; d++) { c.fillStyle = d < f.dur ? '#fff' : 'rgba(255,255,255,.2)'; c.fillRect(x + dir * (186 + d * 5), by + 66, 3, 6); } }
+  if (game.state === 'title' || game.state === 'lobby' || !game.f.length) return;
+  [0, 1].forEach(function (team) {
+    var mem = game.f.filter(function (f) { return f.team === team; }), two = mem.length > 1;
+    mem.forEach(function (f, row) {
+      var right = team === 1, x = right ? W - 24 : 24, dir = right ? -1 : 1, bw = two ? 250 : 300, bh = two ? 16 : 22, by = 14 + row * 50, bx = right ? x - bw : x;
+      var hp = Math.max(0, f.hp) / f.maxHp, col = colOf(f);
+      c.globalAlpha = alive(f) ? 1 : 0.45;
+      c.fillStyle = 'rgba(15,8,35,.8)'; rr(c, bx - 5, by - 5, bw + 10, bh + 10, 10); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.12)'; rr(c, bx, by, bw, bh, 7); c.fill();
+      if (f.shownHp === undefined) f.shownHp = hp;
+      f.shownHp = Math.max(hp, f.shownHp - 0.006);
+      c.fillStyle = '#fff3a0'; var sw = bw * f.shownHp; rr(c, right ? bx + bw - sw : bx, by, Math.max(8, sw), bh, 7); c.fill();
+      c.fillStyle = hp > 0.3 ? col : '#ff3030'; var w2 = bw * hp; if (w2 > 0) { rr(c, right ? bx + bw - w2 : bx, by, Math.max(8, w2), bh, 7); c.fill(); }
+      var my = by + bh + 5, mw = two ? 120 : 160, mx = right ? x - mw : x, full = f.meter >= 100;
+      c.fillStyle = 'rgba(15,8,35,.8)'; rr(c, mx - 3, my - 2, mw + 6, 11, 5); c.fill();
+      c.fillStyle = full ? (Math.sin(game.time * 12) > 0 ? '#fff3a0' : '#ffd75e') : '#c9a64a'; var m2 = mw * f.meter / 100; if (m2 > 1) { rr(c, right ? mx + mw - m2 : mx, my, m2, 7, 3); c.fill(); }
+      if (full && f.ctrl !== 'cpu') fitText(c, isTouch ? T('superReadyTouch') : f.ctrl === 'p2' ? T('superKeyP2') : (game.mode === 'pvp' || game.mode === 'coop') ? T('superKeyP1') : T('superKey'), mx + (right ? -8 : mw + 8), my + 4, 13, 170, '#ffd75e', right ? 'right' : 'left');
+      var im = img(f.ch.head), hy = two ? by + bh / 2 : by + 52;
+      if (!two) {
+        if (im) { c.save(); c.translate(x - dir * 2, hy); c.scale(dir, 1); var s1 = 40 / im.width; c.drawImage(im, -20, -im.height * s1 / 2, 40, im.height * s1); c.restore(); }
+        text(c, tagOf(f), x + dir * 30, hy, 17, '#fff', right ? 'right' : 'left', col);
+      } else { text(c, tagOf(f), bx + (right ? bw - 8 : 8), by + bh / 2 + 1, 12, '#fff', right ? 'right' : 'left', col); }
+      if (f.weapon !== 'fist') {
+        var wx = two ? x + dir * (mw + 46) : x + dir * 150, wy = two ? my + 4 : hy;
+        c.save(); c.translate(wx, wy); c.rotate(-0.4); c.scale(two ? 0.7 : 1, two ? 0.7 : 1); c.translate(-18, 0); drawWeaponShape(c, f.weapon); c.restore();
+      }
+      c.globalAlpha = 1;
+    });
+    var wx2 = team ? W - 24 - (two ? 0 : 100) : 24 + (two ? 0 : 100), wy2 = two ? 116 : 66;
+    for (var w = 0; w < 2; w++) { c.fillStyle = w < game.wins[team] ? '#ffd75e' : 'rgba(255,255,255,.2)'; c.beginPath(); c.arc(wx2 + (team ? -1 : 1) * (two ? 8 + w * 20 : w * 20), wy2, 7, 0, 7); c.fill(); }
   });
   var tt = Math.ceil(Math.max(0, game.roundT));
   c.fillStyle = 'rgba(15,8,35,.85)'; c.beginPath(); c.arc(480, 34, 28, 0, 7); c.fill();
@@ -1245,37 +1348,102 @@ function drawRoad(c, x, y, w) {
 function drawTitle(c) {
   c.fillStyle = 'rgba(10,5,25,.45)'; c.fillRect(0, 0, W, H);
   var bob = Math.sin(game.time * 2.5) * 4;
-  text(c, T('title'), 480, 92 + bob, 64, '#ffd75e', 'center', '#4a1a3a');
-  text(c, T('tagline'), 480, 148, 22, '#fff');
-  // vendor select
-  text(c, T('pickVendor'), 480, 200, 17, '#d8c8f0', 'center', false);
+  text(c, T('title'), 480, 86 + bob, 62, '#ffd75e', 'center', '#4a1a3a');
+  text(c, T('tagline'), 480, 140, 22, '#fff');
+  var tb = isTouch ? { x: 315, y: 318, w: 330, h: 74 } : UI.tour, qb = isTouch ? { x: 315, y: 404, w: 330, h: 46 } : UI.quick;
+  UI.tourNow = tb; UI.quickNow = qb;
+  var cx0 = tb.x + tb.w / 2 - (CHAR_ORDER.length * 66) / 2;
+  text(c, T('pickVendor'), tb.x + tb.w / 2, 190, 16, '#d8c8f0', 'center', false);
   CHAR_ORDER.forEach(function (id, i) {
-    var b = charBox(i), ok = has('char', id), sel = SAVE.ch === id;
+    var b = { x: cx0 + i * 66, y: 208, w: 60, h: 92 }; UI['ch' + i] = b;
+    var ok = has('char', id), sel = SAVE.ch === id;
     c.fillStyle = sel ? 'rgba(255,215,94,.35)' : 'rgba(25,14,48,.75)'; rr(c, b.x, b.y, b.w, b.h, 12); c.fill();
     if (sel) { c.strokeStyle = '#ffd75e'; c.lineWidth = 3; rr(c, b.x, b.y, b.w, b.h, 12); c.stroke(); }
     var im = img(CHARS[id].head);
     c.globalAlpha = ok ? 1 : 0.25;
-    if (im) { var s = 50 / im.width; c.drawImage(im, b.x + 7, b.y + 6, 50, im.height * s); }
+    if (im) { var s1 = 48 / im.width; c.drawImage(im, b.x + 6, b.y + 8, 48, im.height * s1); }
     c.globalAlpha = 1;
-    if (!ok) { drawTrophy(c, b.x + 22, b.y + 58, 0.7); text(c, String(CHARS[id].unlock), b.x + 40, b.y + 59, 15, '#ffd75e', 'center'); }
-    else fitText(c, T('c_' + id), b.x + b.w / 2, b.y + 64, 13, b.w - 6, '#fff');
+    if (!ok) { drawTrophy(c, b.x + 20, b.y + 74, 0.7); text(c, String(CHARS[id].unlock), b.x + 38, b.y + 75, 15, '#ffd75e', 'center'); }
+    else fitText(c, T('c_' + id), b.x + b.w / 2, b.y + 78, 13, b.w - 6, '#fff');
   });
-  var tl = T('tourBtn', (SAVE.tour % TOUR.length) + 1, TOUR.length);
-  drawButton(c, UI.tour, '#ff7a3a', '#a8401a', tl, 26);
-  drawButton(c, UI.quick, '#8b5bd6', '#55308f', T('quick'), 20);
-  if (!isTouch) drawButton(c, UI.pvp, '#4a8ef0', '#25549c', T('play2'), 20);
-  else { var qb = { x: 330, y: 404, w: 300, h: 50 }; UI.quick = qb; }
-  drawRoad(c, 270, 486, 420);
-  if (!isTouch) text(c, T('keys1'), 480, 528, 13, 'rgba(255,255,255,.8)', 'center', false);
+  drawButton(c, tb, '#ff7a3a', '#a8401a', T('onePlayer') + ' · ' + T('tourBtn', (SAVE.tour % TOUR.length) + 1, TOUR.length), 24);
+  drawButton(c, qb, '#8b5bd6', '#55308f', T('quick'), 20);
+  if (!isTouch) {
+    text(c, T('twoPlayers'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 196, 22, '#9fe7ff');
+    text(c, T('oneKeyboard'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 222, 14, '#d8c8f0', 'center', false);
+    [['pvp', '#4a8ef0', '#25549c', T('versus')], ['coop', '#3fc46a', '#227a3a', T('coop')]].forEach(function (d) {
+      var b = UI[d[0]]; drawButton(c, b, d[1], d[2], '', 20);
+      var hA = img(CHARS.hero.head), hB = img(CHARS.dad.head), cyy = b.y + 48;
+      if (hA) c.drawImage(hA, b.x + 22, cyy - 22, 44, 44 * hA.height / hA.width);
+      if (hB) { c.save(); c.translate(b.x + b.w - 22, cyy - 22); c.scale(-1, 1); c.drawImage(hB, 0, 0, 44, 44 * hB.height / hB.width); c.restore(); }
+      text(c, d[0] === 'pvp' ? 'VS' : '+', b.x + b.w / 2, cyy, 22, '#fff');
+      fitText(c, d[3], b.x + b.w / 2, b.y + 104, 22, b.w - 16, '#fff', 'center', 'rgba(20,10,40,.5)');
+    });
+  }
+  drawRoad(c, 270, 482, 420);
+  if (!isTouch) text(c, T('keys1'), 480, 526, 13, 'rgba(255,255,255,.8)', 'center', false);
   btnIcon(c, UI.tmute, speaker);
+}
+// ── 2-player vendor pick (one keyboard): P1 A/D + F, P2 ←/→ + L
+function openLobby(mode) { game.state = 'lobby'; game.lobby = { mode: mode, sel: [CHAR_ORDER.indexOf(SAVE.ch) < 0 ? 0 : CHAR_ORDER.indexOf(SAVE.ch), 1], ready: [false, false], t: 0 }; sfx2('ui'); }
+function lobbyKey(code) {
+  var L = game.lobby; if (!L) return;
+  var n = CHAR_ORDER.length;
+  if (code === 'KeyA') { L.sel[0] = (L.sel[0] + n - 1) % n; L.ready[0] = false; sfx2('ui'); }
+  if (code === 'KeyD') { L.sel[0] = (L.sel[0] + 1) % n; L.ready[0] = false; sfx2('ui'); }
+  if (code === 'ArrowLeft') { L.sel[1] = (L.sel[1] + n - 1) % n; L.ready[1] = false; sfx2('ui'); }
+  if (code === 'ArrowRight') { L.sel[1] = (L.sel[1] + 1) % n; L.ready[1] = false; sfx2('ui'); }
+  if (code === 'KeyF' || code === 'KeyW' || code === 'KeyG') { L.ready[0] = true; sfx2('pickup'); }
+  if (code === 'KeyL' || code === 'ArrowUp' || code === 'KeyK' || code === 'Numpad1') { L.ready[1] = true; sfx2('pickup'); }
+  if (code === 'Escape') { game.state = 'title'; game.lobby = null; return; }
+  if (L.ready[0] && L.ready[1]) startLobby();
+}
+function startLobby() { var L = game.lobby; game.picks = [CHAR_ORDER[L.sel[0]], CHAR_ORDER[L.sel[1]]]; game.lobby = null; startMatch(L.mode); }
+function lobbyBox(i) { return { x: i ? 500 : 140, y: 120, w: 320, h: 300 }; }
+function lobbyClick(p) {
+  var L = game.lobby;
+  for (var i = 0; i < 2; i++) {
+    var b = lobbyBox(i);
+    if (inside({ x: b.x, y: b.y + 60, w: 60, h: 100 }, p)) { lobbyKey(i ? 'ArrowLeft' : 'KeyA'); return; }
+    if (inside({ x: b.x + b.w - 60, y: b.y + 60, w: 60, h: 100 }, p)) { lobbyKey(i ? 'ArrowRight' : 'KeyD'); return; }
+    if (inside({ x: b.x + 40, y: b.y + b.h - 64, w: b.w - 80, h: 50 }, p)) { lobbyKey(i ? 'KeyL' : 'KeyF'); return; }
+  }
+  if (inside(UI.lback, p)) lobbyKey('Escape');
+}
+function drawLobby(c) {
+  var L = game.lobby; if (!L) return;
+  c.fillStyle = 'rgba(10,5,25,.7)'; c.fillRect(0, 0, W, H);
+  text(c, L.mode === 'pvp' ? T('versus') : T('coopTitle'), 480, 62, 44, '#ffd75e', 'center', '#4a1a3a');
+  if (L.mode === 'coop') text(c, T('coopSub'), 480, 100, 17, '#d8c8f0', 'center', false);
+  text(c, L.mode === 'pvp' ? 'VS' : '+', 480, 270, 48, '#fff');
+  for (var i = 0; i < 2; i++) {
+    var b = lobbyBox(i), id = CHAR_ORDER[L.sel[i]], C = CHARS[id], col = i ? (L.mode === 'coop' ? '#3fc46a' : '#4a8ef0') : '#ff5a4a';
+    c.fillStyle = 'rgba(25,14,48,.92)'; rr(c, b.x, b.y, b.w, b.h, 22); c.fill();
+    c.strokeStyle = L.ready[i] ? '#7dff7a' : col; c.lineWidth = 4; rr(c, b.x, b.y, b.w, b.h, 22); c.stroke();
+    text(c, i ? T('p2') : T('p1'), b.x + 24, b.y + 26, 22, '#fff', 'left', col);
+    fitText(c, i ? T('keys2p2') : T('keys2p1'), b.x + b.w - 16, b.y + 26, 12, 230, '#d8c8f0', 'right', false);
+    var im = img(C.head);
+    if (im) { c.save(); c.translate(b.x + b.w / 2, b.y + 112); if (i) c.scale(-1, 1); var s1 = 110 / im.width; c.drawImage(im, -55, -im.height * s1 / 2, 110, im.height * s1); c.restore(); }
+    [[b.x + 30, -1], [b.x + b.w - 30, 1]].forEach(function (a) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(a[0] + a[1] * 12, b.y + 112); c.lineTo(a[0] - a[1] * 8, b.y + 96); c.lineTo(a[0] - a[1] * 8, b.y + 128); c.fill(); });
+    fitText(c, T('c_' + id), b.x + b.w / 2, b.y + 168, 26, b.w - 40, '#fff');
+    fitText(c, T('sup_' + C.sup), b.x + b.w / 2, b.y + 192, 15, b.w - 40, '#ffd75e', 'center', false);
+    [['statSpd', C.spd / 1.15], ['statPow', C.pow / 1.15], ['statWt', C.wt / 1.4]].forEach(function (st, k) {
+      var y = b.y + 208;
+      var sx = b.x + 40 + k * 84; text(c, T(st[0]), sx + 34, y, 12, '#d8c8f0', 'center', false);
+      c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, sx, y + 9, 68, 7, 3); c.fill(); c.fillStyle = col; rr(c, sx, y + 9, 68 * clamp(st[1], 0.2, 1), 7, 3); c.fill();
+    });
+    var rb = { x: b.x + 40, y: b.y + b.h - 64, w: b.w - 80, h: 50 };
+    drawButton(c, rb, L.ready[i] ? '#4cc96a' : '#5a4a8a', L.ready[i] ? '#227a3a' : '#2c2050', L.ready[i] ? T('ready') : T(i ? 'pressReadyP2' : 'pressReadyP1'), 20);
+  }
+  drawButton(c, UI.lback, '#5a4a8a', '#2c2050', T('back'), 20);
 }
 function drawMatchEnd(c) {
   c.fillStyle = 'rgba(10,5,25,' + Math.min(0.75, game.endT) + ')'; c.fillRect(0, 0, W, H);
   var r = game.reward || {}, won = game.wins[0] > game.wins[1];
-  var title = game.mode === 'pvp' ? T('matchWin', won ? T('p1') : T('p2')) : r.champion ? T('champion') : won ? T('youWin') : T('youLose');
+  var title = game.mode === 'pvp' ? T('matchWin', won ? T('p1') : T('p2')) : r.champion ? T('champion') : won ? (game.mode === 'coop' ? T('teamWin') : T('youWin')) : (game.mode === 'coop' ? T('teamLose') : T('youLose'));
   text(c, title, 480, 90, 58, won || game.mode === 'pvp' ? '#ffd75e' : '#ff9a8a', 'center', '#4a1a3a');
   text(c, game.wins[0] + ' : ' + game.wins[1], 480, 150, 36, '#fff');
-  if (game.best) text(c, T('bestHit') + ': ' + (game.best.by ? (game.mode === 'pvp' ? T('p2') : T('cpu')) : (game.mode === 'pvp' ? T('p1') : T('you'))) + ' · ' + (game.best.w === 'super' ? T('super') : game.best.w === 'fist' ? T('smack') : T('w_' + game.best.w)) + ' · ' + game.best.dmg, 480, 194, 20, '#9fe7ff');
+  if (game.best) text(c, T('bestHit') + ': ' + tagOf(game.f[game.best.by] || game.f[0]) + ' · ' + (game.best.w === 'super' ? T('super') : game.best.w === 'fist' ? T('smack') : T('w_' + game.best.w)) + ' · ' + game.best.dmg, 480, 194, 20, '#9fe7ff');
   if (game.mode !== 'pvp') {
     if (r.trophy) { drawTrophy(c, 440, 240, 1.6); text(c, '+1', 470, 242, 30, '#ffd75e', 'left'); }
     if (r.unlocks && r.unlocks.length) {
@@ -1289,7 +1457,8 @@ function drawMatchEnd(c) {
     } else drawRoad(c, 270, 320, 420);
   }
   if (game.endT > 0.8) {
-    var nextLabel = game.mode === 'tour' ? (won ? T('nextOpp') : T('retry')) : T('rematch');
+    var nextLabel = game.mode === 'tour' || game.mode === 'coop' ? (won ? T('nextOpp') : T('retry')) : T('rematch');
+    if (!isTouch) text(c, T('againKey'), 480, 516, 16, '#ffd75e', 'center');
     drawButton(c, UI.next, '#ff7a3a', '#a8401a', nextLabel, 24); drawButton(c, UI.menu, '#5a4a8a', '#2c2050', T('menu'), 24);
   }
 }
@@ -1305,25 +1474,29 @@ function render() {
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#120a26'; c.fillRect(0, 0, cv.width, cv.height);
   if (!bg || bgStage !== game.stage) bg = buildBg();
   var sx = 0, sy = 0; if (game.shake > 0) { sx = rnd(-10, 10) * game.shake; sy = rnd(-8, 8) * game.shake; }
-  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.drawImage(bg, offX + sx * scale, offY + sy * scale, W * scale, H * scale);
+  var cam = game.cam;
   c.setTransform(scale * dpr, 0, 0, scale * dpr, (offX + sx * scale) * dpr, (offY + sy * scale) * dpr);
-  c.save(); c.beginPath(); c.rect(-20, -20, W + 40, H + 40); c.clip();
+  c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+  c.translate(W / 2, H / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
+  c.drawImage(bg, 0, 0, W, H);
   drawDynamicStage(c);
   game.fires.forEach(function (fr) { var a = 1 - fr.t / 2.2; c.fillStyle = 'rgba(255,' + (120 + Math.sin(game.time * 30 + fr.x) * 40 | 0) + ',40,' + a + ')'; c.beginPath(); c.ellipse(fr.x, fr.y - 6, 10, 8 + Math.sin(game.time * 20 + fr.x) * 3, 0, 0, 7); c.fill(); });
+  game.props.forEach(function (pr) { drawProp(c, pr); });
   game.items.forEach(function (it) { drawItem(c, it); });
   game.f.forEach(function (f) { drawFighter(c, f); });
   game.projs.forEach(function (q) { drawProj(c, q); });
   if (game.stage === 'counter') drawScooter(c);
   game.rings.forEach(function (r) { c.strokeStyle = 'rgba(255,215,94,' + (1 - r.t / 0.35) + ')'; c.lineWidth = 6; c.beginPath(); c.ellipse(r.x, r.y, r.r, r.r * 0.45, 0, 0, 7); c.stroke(); });
-  game.fx.forEach(function (p) { c.globalAlpha = Math.max(0, 1 - p.t / p.life); if (p.star) drawStar(c, p.x, p.y, 5, p.color); else { c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, 3, 0, 7); c.fill(); } });
+  game.fx.forEach(function (p) { c.globalAlpha = Math.max(0, 1 - p.t / p.life); if (p.star) drawStar(c, p.x, p.y, 5, p.color); else if (p.crumb) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; if (p.crumb === 'noodle') { c.strokeStyle = p.color; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-7, 0); c.quadraticCurveTo(0, -6, 7, 0); c.stroke(); } else rr(c, -p.sz / 2, -p.sz / 2, p.sz, p.sz * 0.8, 1.5), c.fill(); c.restore(); } else { c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, 3, 0, 7); c.fill(); } });
   c.globalAlpha = 1;
   game.texts.forEach(function (t) { var k = t.t < 0.1 ? 1 + (0.1 - t.t) * 5 : 1; c.globalAlpha = Math.max(0, 1 - Math.max(0, t.t - 0.6) / 0.3); c.save(); c.translate(t.x, t.y); c.scale(k, k); c.rotate(-0.08); text(c, t.text, 0, 0, t.size, t.color, 'center', '#2a1030'); c.restore(); });
   c.globalAlpha = 1;
-  if (game.flashT > 0) { c.fillStyle = 'rgba(255,240,180,' + game.flashT + ')'; c.fillRect(0, 0, W, H); }
   c.restore();
+  if (game.flashT > 0) { c.fillStyle = 'rgba(255,240,180,' + game.flashT + ')'; c.fillRect(0, 0, W, H); }
   c.setTransform(scale * dpr, 0, 0, scale * dpr, offX * dpr, offY * dpr);
   drawHud(c); drawTouch(c); drawBanner(c);
   if (game.state === 'title') drawTitle(c);
+  if (game.state === 'lobby') drawLobby(c);
   if (game.state === 'matchEnd') drawMatchEnd(c);
   if (paused) drawPause(c);
   else if (!isTouch && !hasFocus() && inFight()) { c.fillStyle = 'rgba(10,5,25,.6)'; c.fillRect(0, 0, W, H); drawButton(c, { x: 300, y: 220, w: 360, h: 80 }, '#ff7a3a', '#a8401a', T('clickToPlay'), 28); }
@@ -1331,6 +1504,23 @@ function render() {
   if (window.innerHeight > window.innerWidth * 1.1) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.font = '700 20px ' + FONT; c.fillStyle = '#ffd75e'; c.textAlign = 'center'; c.fillText(T('rotate'), window.innerWidth / 2, Math.max(40, offY / 2)); }
 }
 
+function stepCam(dt) {
+  var cam = game.cam, tz = 1, tx = W / 2, ty = H / 2;
+  if (cam.t > 0) { cam.t -= dt; tz = 1.65; tx = cam.tx; ty = cam.ty; }
+  else if (inFight() && game.f.length) {
+    var xs = [], ys = [];
+    game.f.forEach(function (f) { if (alive(f)) { xs.push(P(f, 0).x); ys.push(P(f, 2).y); ys.push(P(f, 0).y + LEG); } });
+    if (xs.length) {
+      var x0 = Math.min.apply(null, xs) - 170, x1 = Math.max.apply(null, xs) + 170, y0 = Math.min.apply(null, ys) - 120, y1 = Math.max.apply(null, ys) + 90;
+      tz = clamp(Math.min(W / (x1 - x0), H / (y1 - y0)), 1, 1.35); tx = (x0 + x1) / 2; ty = (y0 + y1) / 2;
+    }
+  }
+  var k = Math.min(1, dt * (cam.t > 0 ? 6 : 3));
+  cam.z += (tz - cam.z) * k;
+  var hw = W / 2 / cam.z, hh = H / 2 / cam.z;
+  cam.x += (clamp(tx, hw, W - hw) - cam.x) * k; cam.y += (clamp(ty, hh, H - hh) - cam.y) * k;
+  cam.x = clamp(cam.x, hw, W - hw); cam.y = clamp(cam.y, hh, H - hh);
+}
 // ───────────────────────── loop ─────────────────────────
 var last = 0, acc = 0;
 function frame(ts) {
@@ -1343,6 +1533,7 @@ function frame(ts) {
     stepFx(dt);
     if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 2.5);
     if (game.state === 'matchEnd') game.endT += dt;
+    stepCam(dt);
   }
   render();
   requestAnimationFrame(frame);
