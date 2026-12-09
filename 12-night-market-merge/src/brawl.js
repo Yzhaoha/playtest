@@ -20,7 +20,7 @@ function rnd(a, b) { return a + Math.random() * (b - a); }
 function pick(a) { return a[(Math.random() * a.length) | 0]; }
 function sign(v) { return v < 0 ? -1 : 1; }
 function norm(x, y) { var l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; }
-var DT = 1 / 120, BASE_GRAV = 2300;
+var DT = 1 / 120, BASE_GRAV = 2300, GAME_SPEED = 0.8; // < 1 slows everything down for readability
 
 // ───────────────────────── content ─────────────────────────
 // Vendors: different bodies and one super move each.
@@ -147,6 +147,8 @@ function stepFighter(f, foe) {
   if (f.dropT > 0) f.dropT -= DT;
   if (f.armor > 0) f.armor -= DT;
   if (f.flinch > 0) f.flinch -= DT;
+  if (f.jumpT > 0) f.jumpT -= DT;
+  if (f.liftT > 0) f.liftT -= DT;
   if (f.burn > 0) { f.burn -= DT; f.burnTick = (f.burnTick || 0) - DT; if (f.burnTick <= 0) { f.burnTick = 0.25; hurt(f, 0.9, { x: 0, y: -1 }, 30, 0, 1); if (Math.random() < 0.6) game.fx.push({ x: ch.x + rnd(-10, 10), y: ch.y, vx: rnd(-30, 30), vy: -120, t: 0, life: 0.4, color: '#ff8a3a', star: false }); } }
   var ragdoll = f.rag > 0 || f.ko;
   if (f.rag > 0) { f.rag -= DT; if (f.rag <= 0) f.recover = 0.18; }
@@ -169,7 +171,7 @@ function stepFighter(f, foe) {
     if (!f.sup && (f.atk.st === 'idle' || f.atk.st === 'wind' || f.atk.st === 'spray')) { if (foe && !foe.out) f.face = sign(P(foe, 0).x - pel.x); else if (move) f.face = move; }
     var gr = groundUnder(pel.x, pel.y, LEG + 14, f.dropT > 0);
     var vy0 = (pel.y - pel.py) / DT;
-    f.ground = !!gr && vy0 > -120;
+    f.ground = !!gr && (vy0 > -120 || (!(f.jumpT > 0) && !(f.liftT > 0) && !f.sup));
     if (f.ground) { f.coyote = 0.08; f.airJump = C.jumps; if (gr.move) { pel.x += gr.dx; pel.px += gr.dx; } } else f.coyote -= DT;
     var spd = (f.atk.st === 'wind' || f.atk.st === 'spray' ? 170 : 250) * C.spd;
     if (f.flinch > 0) spd *= 0.4;
@@ -185,9 +187,10 @@ function stepFighter(f, foe) {
     } else setVel(pel, nvx, (pel.y - pel.py) / DT);
     if (jumpPress && !f.sup && (f.coyote > 0 || f.airJump > 0)) {
       if (f.coyote > 0) f.coyote = 0; else { f.airJump--; sparks(pel.x, pel.y + 30, '#fff', 6); }
-      f.ground = false;
-      setVel(pel, nvx, -780);
-      [1, 2, 3, 4, 5, 6].forEach(function (k) { var q = P(f, k); setVel(q, vel(q).x, -700); });
+      f.ground = false; f.jumpT = 0.3;
+      var JV = -1020 * Math.sqrt(game.grav / BASE_GRAV);
+      setVel(pel, nvx, JV);
+      for (var jq = 1; jq < 11; jq++) { var q = P(f, jq); setVel(q, vel(q).x, JV); }
       sfx('jump');
     }
     var a = f.atk;
@@ -237,6 +240,11 @@ function stepFighter(f, foe) {
     for (var b = 0; b < BONES.length; b++) solve(f, BONES[b][0], BONES[b][1], BONES[b][2]);
     if (ragdoll) { minDist(f, 0, 2, TORSO + NECK * 0.7); minDist(f, 8, 2, 50); minDist(f, 10, 2, 50); }
   }
+  if (!ragdoll && !(f.sup && f.sup.air)) {
+    var g2 = groundUnder(pel.x, pel.y, LEG + 14, f.dropT > 0), vyNow = (pel.y - pel.py) / DT;
+    if (f.ground && g2 && !(f.jumpT > 0)) { var ty2 = g2.y - LEG; pel.y = ty2 + (pel.y - ty2) * 0.3; pel.py = pel.y; }
+    else if (!(f.jumpT > 0) && !(f.liftT > 0) && vyNow < -80) pel.py = pel.y + 80 * DT;
+  }
   for (i = 0; i < 11; i++) collidePoint(f.pts[i], radOf(f, i), ragdoll || i === 2 || i === 1 || i === 4 || i === 6, f.dropT > 0);
   var prevTip = f.lastTip;
   f.tip = weaponTip(f);
@@ -267,7 +275,7 @@ function driveArms(f, W8) {
     else if (a.st === 'recover') { tx = sx + f.face * R * 0.8; ty = sy + 6; }
     else { tx = sx + f.face * 14; ty = sy + 18 + Math.sin(game.time * 3 + f.id) * 2; }
   }
-  hand.x += (tx - hand.x) * k; hand.y += (ty - hand.y) * k;
+  var hx = (tx - hand.x) * k, hy = (ty - hand.y) * k; hand.x += hx; hand.y += hy; hand.px += hx; hand.py += hy;
   bh.x += (ch.x - f.face * 12 + Math.sin(f.phase) * 6 - bh.x) * 0.12; bh.y += (ch.y + 26 - bh.y) * 0.12;
   P(f, 3).y += 0.6; P(f, 5).y += 0.6;
 }
@@ -312,9 +320,9 @@ function collidePoint(p, r, active, dropping) {
 function startSuper(f) {
   f.meter = 0; f.armor = 0.9;
   var type = f.ch.sup;
-  f.sup = { type: type, t: 0, hit: false, n: 0, air: type === 'slam' };
+  f.sup = { type: type, t: 0, hit: false, n: 0, air: type === 'slam' }; f.liftT = 1.6;
   f.atk.st = 'idle';
-  if (type === 'slam') { setVel(P(f, 0), 0, -1050); }
+  if (type === 'slam') { f.pts.forEach(function (q) { setVel(q, 0, -1000); }); }
   pop(T('sup_' + type), P(f, 2).x, P(f, 2).y - 50, '#ffd75e', 30);
   game.flashT = 0.25; sfx('super');
 }
@@ -428,7 +436,7 @@ function checkHits(att, def) {
 }
 function hurt(f, dmg, dir, kb, stun, part) {
   if (dmg > 0) { f.hp = Math.max(0, f.hp - dmg); f.flash = 0.12; }
-  f.lastHitT = game.time; f.lastKb = Math.round(kb);
+  f.lastHitT = game.time; f.lastKb = Math.round(kb); if (kb > 150) f.liftT = 0.7;
   if (game.log && dmg > 0) game.log.push([Math.round(game.time * 10) / 10, f.id, Math.round(dmg), Math.round(kb), (new Error().stack.split('\n')[2] || '').trim().split(' ')[1]]);
   for (var i = 0; i < 11; i++) addVel(f.pts[i], dir.x * kb * (i === part ? 1.3 : 1), dir.y * kb * (i === part ? 1.3 : 1));
   if (stun) { f.rag = Math.max(f.rag, stun); f.atk.st = 'idle'; f.sup = null;
@@ -1529,7 +1537,7 @@ function frame(ts) {
   if (unfocused) keys = {};
   if (!paused && !unfocused) {
     if (game.freeze > 0) game.freeze -= dt;
-    else { acc += dt * game.slow; var n = 0; while (acc >= DT && n < 8) { stepGame(DT); acc -= DT; n++; } }
+    else { acc += dt * game.slow * GAME_SPEED; var n = 0; while (acc >= DT && n < 8) { stepGame(DT); acc -= DT; n++; } }
     stepFx(dt);
     if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 2.5);
     if (game.state === 'matchEnd') game.endT += dt;
