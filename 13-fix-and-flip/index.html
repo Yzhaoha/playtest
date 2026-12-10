@@ -37,6 +37,21 @@ FF.STRINGS = {
     item_suitcase: 'Old Suitcase',
     item_camera: 'Film Camera',
     item_globe: 'Desk Globe',
+    item_wcan: 'Watering Can',
+    item_gnome: 'Garden Gnome',
+    item_birdhouse: 'Birdhouse',
+    item_oilcan: 'Oil Can',
+    item_toolbox: 'Toolbox',
+    item_desklamp: 'Desk Lamp',
+    item_alarm: 'Alarm Clock',
+    item_mantel: 'Mantel Clock',
+    item_cuckoo: 'Cuckoo Clock',
+    item_trumpet: 'Trumpet',
+    item_drum: 'Snare Drum',
+    item_gramophone: 'Gramophone',
+    item_toaster: 'Toaster',
+    item_fan: 'Desk Fan',
+    item_tv: 'Old TV',
     // rarity
     rarity_common: 'Common',
     rarity_rare: 'Rare',
@@ -47,6 +62,11 @@ FF.STRINGS = {
     step_polish: 'Polish',
     step_sand: 'Sand',
     step_paint: 'Paint',
+    step_dust: 'Dust',
+    step_unstick: 'Peel',
+    step_fix: 'Glue',
+    step_dent: 'Dents',
+    tap_hint: 'Tap the dents!',
     // cleaning moments
     shiny: 'Shiny!',
     surprise_rare: 'Rare find!',
@@ -80,6 +100,14 @@ FF.STRINGS = {
     up_sander_d: 'Sand faster',
     up_spray: 'Spray Gun',
     up_spray_d: 'Paint faster',
+    up_duster: 'Feather Duster',
+    up_duster_d: 'Sweep wider',
+    up_heatgun: 'Heat Gun',
+    up_heatgun_d: 'Stickers pop off sooner',
+    up_glue: 'Glue Syringe',
+    up_glue_d: 'Fill cracks faster',
+    up_mallet: 'Rubber Mallet',
+    up_mallet_d: 'Fewer taps per dent',
     up_window: 'Shop Window',
     up_window_d: 'Sells for +{n}%',
     new_form: 'Tool upgraded!',
@@ -141,6 +169,10 @@ FF.STRINGS = {
     skill_name_sand: 'Sanding',
     skill_name_paint: 'Painting',
     skill_name_polish: 'Polishing',
+    skill_name_dust: 'Dusting',
+    skill_name_unstick: 'Peeling',
+    skill_name_fix: 'Gluing',
+    skill_name_dent: 'Dent Fixing',
     skill_d: 'Speed +{p}%',
     skill_perk: 'Every 5 Lv: prices +5%',
     skill_up: '{name} Lv {n}!',
@@ -162,6 +194,11 @@ FF.STRINGS = {
     set_kitchen: 'Kitchen',
     set_toys: 'Toy Box',
     set_travel: 'Travel',
+    set_garden: 'Garden',
+    set_workshop: 'Workshop',
+    set_clocks: 'Clocks',
+    set_music: 'Music',
+    set_electric: 'Appliances',
     set_gold: 'Golden Set',
     market_locked: 'Not in stock yet',
     comes_from: 'From: {name}',
@@ -304,6 +341,11 @@ FF.STEPS = {
   sand:   { tool: 'sander',  layer: 'peel',   hp: 1.6, name: 'step_sand' },
   paint:  { tool: 'spray',   layer: 'primer', hp: 1.2, name: 'step_paint' },
   polish: { tool: 'buffer',  layer: 'haze',   hp: 1.4, name: 'step_polish' },
+  // v3 "little troubles": one new feel per source
+  dust:    { tool: 'duster',  layer: 'web',     hp: 0.7, name: 'step_dust' },    // flea market: big light sweeps
+  unstick: { tool: 'heatgun', layer: 'sticker', hp: 1.3, name: 'step_unstick', chunk: true }, // warehouse: whole stickers pop off
+  fix:     { tool: 'glue',    layer: 'crack',   hp: 1.0, name: 'step_fix', minCover: 3 },     // auction: trace the cracks
+  dent:    { tool: 'mallet',  layer: 'dent',    hp: 2.0, name: 'step_dent', tap: true },      // overseas: tap the dents out
 };
 
 FF.RARITY = {
@@ -321,38 +363,64 @@ FF.ITEMS = [
   { id: 'sign',     name: 'item_sign',     set: 'street', price: 50, unlockAt: 4, art: { draw: 'sign' },     steps: ['wash', 'scrape', 'polish'] },
   { id: 'lantern',  name: 'item_lantern',  set: 'parlor', price: 75, unlockAt: 6, art: { draw: 'lantern' },  steps: ['wash', 'scrape', 'polish'] },
   { id: 'mailbox',  name: 'item_mailbox',  set: 'street', price: 60, unlockAt: 8, art: { draw: 'mailbox' },  steps: ['wash', 'scrape', 'polish'] },
+  // Garden (flea market): introduces dusting off cobwebs
+  { id: 'wcan',     name: 'item_wcan',     set: 'garden', price: 55, unlockAt: 11, art: { draw: 'wcan' },     steps: ['dust', 'wash', 'scrape', 'polish'] },
+  { id: 'gnome',    name: 'item_gnome',    set: 'garden', price: 65, unlockAt: 17, art: { draw: 'gnome' },    steps: ['dust', 'wash', 'polish'] },
+  { id: 'birdhouse', name: 'item_birdhouse', set: 'garden', price: 80, unlockAt: 24, art: { draw: 'birdhouse' }, steps: ['dust', 'wash', 'scrape', 'polish'] },
   // Kitchen market: introduces sanding
   { id: 'kettle',   name: 'item_kettle',   set: 'kitchen', price: 80,  unlockAt: 0, art: { draw: 'kettle' },  steps: ['wash', 'sand', 'polish'] },
   { id: 'pan',      name: 'item_pan',      set: 'kitchen', price: 65,  unlockAt: 0, art: { draw: 'pan' },     steps: ['wash', 'scrape', 'sand', 'polish'] },
   { id: 'grinder',  name: 'item_grinder',  set: 'kitchen', price: 95,  unlockAt: 0, art: { draw: 'grinder' }, steps: ['wash', 'sand', 'scrape', 'polish'] },
+  // Workshop (warehouse): introduces peeling old stickers with a heat gun
+  { id: 'oilcan',   name: 'item_oilcan',   set: 'workshop', price: 90,  unlockAt: 0, art: { draw: 'oilcan' },  steps: ['unstick', 'wash', 'scrape', 'polish'] },
+  { id: 'toolbox',  name: 'item_toolbox',  set: 'workshop', price: 105, unlockAt: 0, art: { draw: 'toolbox' }, steps: ['unstick', 'wash', 'sand', 'polish'] },
+  { id: 'desklamp', name: 'item_desklamp', set: 'workshop', price: 120, unlockAt: 20, art: { draw: 'desklamp' }, steps: ['unstick', 'wash', 'scrape', 'polish'] },
   // Toy market: introduces spray painting
   { id: 'robot',    name: 'item_robot',    set: 'toys', price: 120, unlockAt: 0, art: { draw: 'robot' },    steps: ['wash', 'scrape', 'paint', 'polish'] },
   { id: 'car',      name: 'item_car',      set: 'toys', price: 110, unlockAt: 0, art: { draw: 'car' },      steps: ['wash', 'sand', 'paint', 'polish'] },
   { id: 'top',      name: 'item_top',      set: 'toys', price: 90,  unlockAt: 0, art: { draw: 'top' },      steps: ['wash', 'paint', 'polish'] },
+  // Clocks (auction): introduces gluing cracks
+  { id: 'alarm',    name: 'item_alarm',    set: 'clocks', price: 130, unlockAt: 0, art: { draw: 'alarm' },    steps: ['wash', 'fix', 'paint', 'polish'] },
+  { id: 'mantel',   name: 'item_mantel',   set: 'clocks', price: 150, unlockAt: 0, art: { draw: 'mantel' },   steps: ['unstick', 'fix', 'sand', 'polish'] },
+  { id: 'cuckoo',   name: 'item_cuckoo',   set: 'clocks', price: 170, unlockAt: 32, art: { draw: 'cuckoo' },   steps: ['dust', 'wash', 'fix', 'polish'] },
   // Travel market: everything together
   { id: 'suitcase', name: 'item_suitcase', set: 'travel', price: 160, unlockAt: 0, art: { draw: 'suitcase' }, steps: ['wash', 'sand', 'paint', 'polish'] },
   { id: 'camera',   name: 'item_camera',   set: 'travel', price: 190, unlockAt: 0, art: { draw: 'camera' },   steps: ['wash', 'scrape', 'sand', 'polish'] },
   { id: 'globe',    name: 'item_globe',    set: 'travel', price: 175, unlockAt: 0, art: { draw: 'globe' },    steps: ['wash', 'scrape', 'paint', 'polish'] },
+  // Instruments + Appliances (overseas): introduce tapping out dents
+  { id: 'trumpet',  name: 'item_trumpet',  set: 'music', price: 210, unlockAt: 0, art: { draw: 'trumpet' },  steps: ['wash', 'dent', 'scrape', 'polish'] },
+  { id: 'drum',     name: 'item_drum',     set: 'music', price: 225, unlockAt: 0, art: { draw: 'drum' },     steps: ['unstick', 'dent', 'paint', 'polish'] },
+  { id: 'gramophone', name: 'item_gramophone', set: 'music', price: 260, unlockAt: 70, art: { draw: 'gramophone' }, steps: ['dust', 'dent', 'fix', 'polish'] },
+  { id: 'toaster',  name: 'item_toaster',  set: 'electric', price: 200, unlockAt: 0, art: { draw: 'toaster' },  steps: ['wash', 'dent', 'sand', 'polish'] },
+  { id: 'fan',      name: 'item_fan',      set: 'electric', price: 235, unlockAt: 0, art: { draw: 'fan' },      steps: ['dust', 'dent', 'scrape', 'polish'] },
+  { id: 'tv',       name: 'item_tv',       set: 'electric', price: 290, unlockAt: 80, art: { draw: 'tv' },       steps: ['wash', 'fix', 'dent', 'paint', 'polish'] },
 ];
 
 // Themes (collection pages). Each theme's items come from one source.
+// `newStep` = the cleaning step this theme introduces (shown on locked pages).
 FF.MARKETS = [
-  { id: 'street',  name: 'set_street',  icon: 'bike' },
-  { id: 'parlor',  name: 'set_parlor',  icon: 'radio' },
-  { id: 'kitchen', name: 'set_kitchen', icon: 'kettle', newTool: 'sander' },
-  { id: 'toys',    name: 'set_toys',    icon: 'robot',  newTool: 'spray' },
-  { id: 'travel',  name: 'set_travel',  icon: 'camera' },
+  { id: 'street',   name: 'set_street',   icon: 'bike' },
+  { id: 'parlor',   name: 'set_parlor',   icon: 'radio' },
+  { id: 'garden',   name: 'set_garden',   icon: 'wcan',    newStep: 'dust' },
+  { id: 'kitchen',  name: 'set_kitchen',  icon: 'kettle',  newStep: 'sand' },
+  { id: 'workshop', name: 'set_workshop', icon: 'toolbox', newStep: 'unstick' },
+  { id: 'toys',     name: 'set_toys',     icon: 'robot',   newStep: 'paint' },
+  { id: 'clocks',   name: 'set_clocks',   icon: 'alarm',   newStep: 'fix' },
+  { id: 'travel',   name: 'set_travel',   icon: 'camera' },
+  { id: 'music',    name: 'set_music',    icon: 'trumpet', newStep: 'dent' },
+  { id: 'electric', name: 'set_electric', icon: 'tv',      newStep: 'dent' },
 ];
 
 // Sources (进货渠道). Opened in order with reputation (★), which only comes from
 // progress: new collection entries, 3-star restores, tasks, sets, every 10 restores.
 // Higher sources: bigger, pricier items with more steps and better rare odds.
 // `rare` = extra rare weight, `auction` = pick from mystery lots (eye for value).
+// `newSteps` = cleaning steps (new tools) this source brings.
 FF.SOURCES = [
-  { id: 'flea',      name: 'src_flea',      rep: 0,  sets: ['street', 'parlor'], rare: 0, icon: 'crate' },
-  { id: 'warehouse', name: 'src_warehouse', rep: 8,  sets: ['kitchen'],          rare: 3, icon: 'shop',  newTool: 'sander' },
-  { id: 'auction',   name: 'src_auction',   rep: 22, sets: ['toys'],             rare: 6, icon: 'gavel', newTool: 'spray', auction: true },
-  { id: 'overseas',  name: 'src_overseas',  rep: 40, sets: ['travel'],           rare: 9, icon: 'plane' },
+  { id: 'flea',      name: 'src_flea',      rep: 0,  sets: ['street', 'parlor', 'garden'], rare: 0, icon: 'crate', newSteps: ['dust'] },
+  { id: 'warehouse', name: 'src_warehouse', rep: 12,  sets: ['kitchen', 'workshop'],        rare: 3, icon: 'shop',  newSteps: ['sand', 'unstick'] },
+  { id: 'auction',   name: 'src_auction',   rep: 40, sets: ['toys', 'clocks'],             rare: 6, icon: 'gavel', newSteps: ['paint', 'fix'], auction: true },
+  { id: 'overseas',  name: 'src_overseas',  rep: 90, sets: ['travel', 'music', 'electric'], rare: 9, icon: 'plane', newSteps: ['dent'] },
 ];
 
 // Sets: collect every item of the set (any rarity) for a reward.
@@ -363,6 +431,11 @@ FF.SETS = [
   { id: 'kitchen', name: 'set_kitchen', items: ['kettle', 'pan', 'grinder'],    coins: 500,  bonus: 10, stars: 4, gems: 5 },
   { id: 'toys',    name: 'set_toys',    items: ['robot', 'car', 'top'],         coins: 900,  bonus: 15, stars: 5, gems: 8 },
   { id: 'travel',  name: 'set_travel',  items: ['suitcase', 'camera', 'globe'], coins: 1500, bonus: 15, stars: 6, gems: 10 },
+  { id: 'garden',   name: 'set_garden',   items: ['wcan', 'gnome', 'birdhouse'],       coins: 350,  bonus: 10, stars: 3, gems: 5 },
+  { id: 'workshop', name: 'set_workshop', items: ['oilcan', 'toolbox', 'desklamp'],    coins: 650,  bonus: 10, stars: 4, gems: 6 },
+  { id: 'clocks',   name: 'set_clocks',   items: ['alarm', 'mantel', 'cuckoo'],        coins: 1100, bonus: 15, stars: 5, gems: 8 },
+  { id: 'music',    name: 'set_music',    items: ['trumpet', 'drum', 'gramophone'],    coins: 1800, bonus: 15, stars: 6, gems: 10 },
+  { id: 'electric', name: 'set_electric', items: ['toaster', 'fan', 'tv'],             coins: 2000, bonus: 15, stars: 6, gems: 10 },
   { id: 'gold',    name: 'set_gold', rarity: 'legendary', items: FF.ITEMS.map((i) => i.id), coins: 20000, bonus: 50, stars: 10, gems: 50 },
 ];
 
@@ -382,6 +455,9 @@ FF.TASKS = [
   ['legend', 10], ['clean', 100], ['set', 4],
   ['earn', 50000], ['found', 38], ['set', 5],
   ['clean', 160], ['legend', 15], ['found', 45],
+  ['set', 7], ['found', 55], ['earn', 120000],
+  ['clean', 220], ['legend', 20], ['set', 9],
+  ['found', 70], ['clean', 300], ['found', 90],
 ];
 
 // The first few items are scripted so every new player gets the same good start.
@@ -840,6 +916,196 @@ window.FF = window.FF || {};
     },
   });
 
+  // ---- v3 items: garden, workshop, clocks, music, electric ----
+  Object.assign(PAL, {
+    wcan: { common: { main: '#5f9e6e', accent: '#f2c14e', metal: '#b9c2c9', dark: '#2f5a3a', soft: '#a9d6b2' }, rare: { main: '#3f7cc4', accent: '#f4efe2', metal: '#e4ebef', dark: '#1f3f6e', soft: '#bcd6f2' }, legendary: GOLD },
+    gnome: { common: { main: '#d9483b', accent: '#3f7cc4', metal: '#f6d0a8', dark: '#5a3b2a', soft: '#f4efe2' }, rare: { main: '#7b58c8', accent: '#36a98f', metal: '#f6d0a8', dark: '#43307a', soft: '#f4efe2' }, legendary: GOLD },
+    birdhouse: { common: { main: '#c98d4f', accent: '#d9483b', metal: '#8a5a3c', dark: '#5e3720', soft: '#f1dcb8' }, rare: { main: '#7fb6d9', accent: '#f4efe2', metal: '#2b4f9e', dark: '#1a2f61', soft: '#e3f1fa' }, legendary: GOLD },
+    oilcan: { common: { main: '#c94a3a', accent: '#f2c14e', metal: '#b9c2c9', dark: '#6e2a20', soft: '#f0a08f' }, rare: { main: '#2f6f5e', accent: '#f4efe2', metal: '#e7d3a0', dark: '#1f4a3e', soft: '#9fd0bf' }, legendary: GOLD },
+    toolbox: { common: { main: '#d9483b', accent: '#b9c2c9', metal: '#8f8a84', dark: '#6e2a20', soft: '#f28b7f' }, rare: { main: '#2b4f9e', accent: '#f2c14e', metal: '#e4ebef', dark: '#1a2f61', soft: '#8fb0ea' }, legendary: GOLD },
+    desklamp: { common: { main: '#3f9fb0', accent: '#fff3a8', metal: '#b9c2c9', dark: '#24606b', soft: '#9fd8e0' }, rare: { main: '#e2563f', accent: '#fff3a8', metal: '#f4efe2', dark: '#7a2a1c', soft: '#f7b8a8' }, legendary: GOLD },
+    alarm: { common: { main: '#e2563f', accent: '#f4efe2', metal: '#c9d3da', dark: '#7a2a1c', soft: '#fff7e0' }, rare: { main: '#36a98f', accent: '#f4efe2', metal: '#f2c14e', dark: '#24584c', soft: '#fff7e0' }, legendary: GOLD },
+    mantel: { common: { main: '#8a5a3c', accent: '#f4efe2', metal: '#e7c27a', dark: '#4a2e1c', soft: '#b98a62' }, rare: { main: '#3a3f47', accent: '#f4efe2', metal: '#c9d3da', dark: '#1e2126', soft: '#6b727d' }, legendary: GOLD },
+    cuckoo: { common: { main: '#a8663a', accent: '#f4efe2', metal: '#e7c27a', dark: '#5e3720', soft: '#5f9e6e' }, rare: { main: '#c24a6a', accent: '#f4efe2', metal: '#f2c14e', dark: '#6e2238', soft: '#3f9fb0' }, legendary: GOLD },
+    trumpet: { common: { main: '#d9a84a', accent: '#fff0b0', metal: '#b98a2a', dark: '#7a5212', soft: '#f2d48a' }, rare: { main: '#c9d3da', accent: '#ffffff', metal: '#8f9aa5', dark: '#4f5a66', soft: '#eef3f6' }, legendary: GOLD },
+    drum: { common: { main: '#d9483b', accent: '#f4efe2', metal: '#c9d3da', dark: '#6e2a20', soft: '#f6efe0' }, rare: { main: '#2b4f9e', accent: '#f2c14e', metal: '#e4ebef', dark: '#1a2f61', soft: '#f6efe0' }, legendary: GOLD },
+    gramophone: { common: { main: '#8a5a3c', accent: '#e7c27a', metal: '#d9a84a', dark: '#4a2e1c', soft: '#3a2a22' }, rare: { main: '#2f6f5e', accent: '#e7d3a0', metal: '#c9d3da', dark: '#1f4a3e', soft: '#3a2a22' }, legendary: GOLD },
+    toaster: { common: { main: '#c9d3da', accent: '#d9a35f', metal: '#7d8a94', dark: '#4f5a66', soft: '#eef3f6' }, rare: { main: '#f28bb0', accent: '#d9a35f', metal: '#f4efe2', dark: '#8a3a5a', soft: '#fde3ee' }, legendary: GOLD },
+    fan: { common: { main: '#6fb5a8', accent: '#f4efe2', metal: '#b9c2c9', dark: '#2f5f58', soft: '#c9ebe4' }, rare: { main: '#f2c14e', accent: '#3a2a22', metal: '#f4efe2', dark: '#8a6a12', soft: '#fff0b0' }, legendary: GOLD },
+    tv: { common: { main: '#a8663a', accent: '#c9d3da', metal: '#3a3f47', dark: '#5e3720', soft: '#d9b98c', glass: '#7fa8b8' }, rare: { main: '#e2563f', accent: '#f4efe2', metal: '#3a3f47', dark: '#7a2a1c', soft: '#f7b8a8', glass: '#9fd8e0' }, legendary: Object.assign({}, GOLD, { glass: '#fff5c4' }) },
+  });
+  Object.assign(DRAW, {
+    wcan(c, p) {
+      thickLine(c, p.main, [[110, 230], [40, 120]], 22);
+      shape(c, p.accent, () => c.ellipse(38, 112, 30, 18, -0.9, 0, 7), 7);
+      arcStroke(c, p.dark, 235, 170, 80, Math.PI * 1.05, Math.PI * 1.95, 16);
+      shape(c, p.main, () => { c.moveTo(110, 170); c.lineTo(330, 170); c.lineTo(310, 350); c.lineTo(130, 350); c.closePath(); }, 9);
+      shape(c, p.soft, () => rr(c, 140, 230, 150, 22, 10), 5);
+      shape(c, p.metal, () => c.ellipse(220, 170, 112, 16, 0, 0, 7), 6);
+      gloss(c, [[150, 190], [160, 330]], 8);
+    },
+    gnome(c, p) {
+      shape(c, p.dark, () => { rr(c, 130, 330, 64, 34, 14); rr(c, 206, 330, 64, 34, 14); }, 7);
+      shape(c, p.accent, () => { c.moveTo(118, 340); c.quadraticCurveTo(110, 230, 200, 222); c.quadraticCurveTo(290, 230, 282, 340); c.closePath(); }, 9);
+      shape(c, p.dark, () => rr(c, 120, 286, 160, 18, 6), 5);
+      shape(c, p.soft, () => { c.moveTo(140, 200); c.quadraticCurveTo(200, 330, 260, 200); c.closePath(); }, 8);
+      shape(c, p.metal, () => c.ellipse(200, 186, 56, 44, 0, 0, 7), 8);
+      shape(c, '#f0a08f', () => c.arc(200, 196, 14, 0, 7), 5);
+      c.fillStyle = OL; c.beginPath(); c.arc(180, 178, 6, 0, 7); c.arc(220, 178, 6, 0, 7); c.fill();
+      shape(c, p.main, () => { c.moveTo(136, 160); c.quadraticCurveTo(200, 120, 264, 160); c.quadraticCurveTo(250, 80, 214, 34); c.quadraticCurveTo(190, 70, 136, 160); c.closePath(); }, 9);
+      gloss(c, [[170, 130], [200, 80]], 7);
+    },
+    birdhouse(c, p) {
+      shape(c, p.dark, () => rr(c, 186, 270, 28, 110, 5), 7);
+      shape(c, p.main, () => { c.moveTo(110, 280); c.lineTo(110, 160); c.lineTo(200, 90); c.lineTo(290, 160); c.lineTo(290, 280); c.closePath(); }, 9);
+      shape(c, p.accent, () => { c.moveTo(84, 172); c.lineTo(200, 66); c.lineTo(316, 172); c.lineTo(296, 186); c.lineTo(200, 100); c.lineTo(104, 186); c.closePath(); }, 8);
+      shape(c, p.dark, () => c.arc(200, 190, 30, 0, 7), 7);
+      thickLine(c, p.metal, [[200, 238], [200, 252]], 10);
+      shape(c, p.soft, () => rr(c, 100, 272, 200, 20, 6), 6);
+      gloss(c, [[128, 190], [128, 260]], 7);
+    },
+    oilcan(c, p) {
+      thickLine(c, p.metal, [[226, 150], [360, 52]], 12);
+      shape(c, p.main, () => { c.moveTo(80, 330); c.lineTo(80, 260); c.quadraticCurveTo(90, 200, 200, 140); c.quadraticCurveTo(310, 200, 320, 260); c.lineTo(320, 330); c.closePath(); }, 9);
+      shape(c, p.dark, () => rr(c, 70, 318, 260, 34, 12), 8);
+      shape(c, p.accent, () => rr(c, 96, 262, 208, 34, 10), 6);
+      shape(c, p.metal, () => rr(c, 184, 118, 32, 30, 6), 6);
+      thickLine(c, p.dark, [[300, 250], [350, 240], [346, 300], [318, 304]], 10);
+      gloss(c, [[110, 250], [150, 200]], 8);
+    },
+    toolbox(c, p) {
+      thickLine(c, p.metal, [[150, 140], [150, 100], [250, 100], [250, 140]], 14);
+      shape(c, p.main, () => rr(c, 50, 175, 300, 175, 16), 9);
+      shape(c, p.main, () => { c.moveTo(60, 180); c.lineTo(80, 132); c.lineTo(320, 132); c.lineTo(340, 180); c.closePath(); }, 9);
+      shape(c, p.dark, () => rr(c, 50, 200, 300, 16, 4), 5);
+      shape(c, p.accent, () => { rr(c, 92, 206, 38, 34, 6); rr(c, 270, 206, 38, 34, 6); }, 5);
+      shape(c, p.soft, () => rr(c, 140, 260, 120, 50, 10), 5);
+      gloss(c, [[72, 240], [72, 330]], 7);
+    },
+    desklamp(c, p) {
+      shape(c, p.dark, () => c.ellipse(140, 350, 96, 22, 0, 0, 7), 8);
+      thickLine(c, p.metal, [[140, 340], [110, 210], [240, 120]], 14);
+      shape(c, p.main, () => c.arc(110, 210, 16, 0, 7), 6);
+      shape(c, p.accent, () => c.arc(282, 198, 32, 0, 7), 6);
+      shape(c, p.main, () => { c.moveTo(220, 90); c.lineTo(262, 70); c.lineTo(352, 190); c.lineTo(230, 236); c.closePath(); }, 9);
+      shape(c, p.soft, () => c.arc(240, 112, 14, 0, 7), 5);
+      gloss(c, [[244, 90], [300, 160]], 7);
+    },
+    alarm(c, p) {
+      thickLine(c, p.dark, [[120, 300], [90, 360]], 16);
+      thickLine(c, p.dark, [[280, 300], [310, 360]], 16);
+      shape(c, p.metal, () => c.arc(110, 100, 46, Math.PI, 0), 8);
+      shape(c, p.metal, () => c.arc(290, 100, 46, Math.PI, 0), 8);
+      thickLine(c, p.dark, [[200, 70], [200, 96]], 12);
+      shape(c, p.main, () => c.arc(200, 215, 130, 0, 7), 9);
+      shape(c, p.soft, () => c.arc(200, 215, 100, 0, 7), 7);
+      c.fillStyle = OL;
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; c.beginPath(); c.arc(200 + Math.cos(a) * 84, 215 + Math.sin(a) * 84, i % 3 ? 4 : 7, 0, 7); c.fill(); }
+      thickLine(c, p.dark, [[200, 215], [200, 150]], 8);
+      thickLine(c, p.dark, [[200, 215], [250, 236]], 8);
+      shape(c, p.accent, () => c.arc(200, 215, 10, 0, 7), 4);
+      gloss(c, [[110, 180], [140, 130]], 9);
+    },
+    mantel(c, p) {
+      shape(c, p.dark, () => rr(c, 40, 320, 320, 40, 10), 8);
+      shape(c, p.main, () => { c.moveTo(60, 325); c.lineTo(60, 200); c.quadraticCurveTo(60, 120, 140, 110); c.quadraticCurveTo(200, 50, 260, 110); c.quadraticCurveTo(340, 120, 340, 200); c.lineTo(340, 325); c.closePath(); }, 9);
+      shape(c, p.metal, () => c.arc(200, 200, 82, 0, 7), 8);
+      shape(c, p.accent, () => c.arc(200, 200, 66, 0, 7), 6);
+      c.fillStyle = OL;
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; c.fillRect(200 + Math.cos(a) * 54 - 3, 200 + Math.sin(a) * 54 - 3, 6, 6); }
+      thickLine(c, p.dark, [[200, 200], [236, 170]], 6);
+      thickLine(c, p.dark, [[200, 200], [200, 152]], 6);
+      shape(c, p.soft, () => { rr(c, 80, 290, 70, 18, 6); rr(c, 250, 290, 70, 18, 6); }, 5);
+      gloss(c, [[90, 200], [110, 150]], 8);
+    },
+    cuckoo(c, p) {
+      thickLine(c, p.metal, [[170, 300], [170, 360]], 5);
+      thickLine(c, p.metal, [[230, 300], [230, 340]], 5);
+      shape(c, p.dark, () => { c.ellipse(170, 366, 14, 24, 0, 0, 7); }, 6);
+      shape(c, p.dark, () => { c.ellipse(230, 346, 14, 24, 0, 0, 7); }, 6);
+      shape(c, p.main, () => { c.moveTo(100, 300); c.lineTo(100, 160); c.lineTo(200, 90); c.lineTo(300, 160); c.lineTo(300, 300); c.closePath(); }, 9);
+      shape(c, p.soft, () => { c.moveTo(70, 176); c.lineTo(200, 60); c.lineTo(330, 176); c.lineTo(310, 190); c.lineTo(200, 96); c.lineTo(90, 190); c.closePath(); }, 8);
+      shape(c, p.dark, () => rr(c, 180, 118, 40, 36, 5), 6);
+      shape(c, p.accent, () => c.arc(200, 128, 9, 0, 7), 4);
+      shape(c, p.accent, () => c.arc(200, 225, 56, 0, 7), 7);
+      thickLine(c, OL, [[200, 225], [200, 186]], 4);
+      thickLine(c, OL, [[200, 225], [228, 236]], 4);
+      shape(c, p.soft, () => { c.moveTo(120, 294); c.quadraticCurveTo(200, 270, 280, 294); c.lineTo(280, 300); c.lineTo(120, 300); c.closePath(); }, 5);
+      gloss(c, [[118, 200], [118, 280]], 7);
+    },
+    trumpet(c, p) {
+      thickLine(c, p.main, [[60, 200], [240, 200]], 24);
+      thickLine(c, p.main, [[110, 250], [250, 250], [270, 225], [250, 200]], 18);
+      shape(c, p.main, () => { c.moveTo(236, 186); c.quadraticCurveTo(300, 180, 350, 120); c.lineTo(360, 280); c.quadraticCurveTo(300, 222, 236, 214); c.closePath(); }, 9);
+      shape(c, p.soft, () => c.ellipse(355, 200, 14, 80, 0, 0, 7), 6);
+      shape(c, p.metal, () => rr(c, 40, 186, 26, 28, 6), 6);
+      [130, 165, 200].forEach((x) => { shape(c, p.metal, () => rr(c, x - 12, 150, 24, 110, 6), 6); shape(c, p.accent, () => c.ellipse(x, 140, 18, 8, 0, 0, 7), 5); });
+      gloss(c, [[80, 192], [220, 192]], 5);
+    },
+    drum(c, p) {
+      thickLine(c, p.dark, [[90, 90], [200, 150]], 10);
+      thickLine(c, p.dark, [[320, 80], [220, 150]], 10);
+      shape(c, p.main, () => { c.moveTo(60, 170); c.lineTo(60, 300); c.ellipse(200, 300, 140, 46, 0, Math.PI, 0, true); c.lineTo(340, 170); c.closePath(); }, 9);
+      c.strokeStyle = p.accent; c.lineWidth = 6;
+      c.beginPath();
+      for (let i = 0; i <= 8; i++) { const x = 70 + i * 32.5; c.lineTo(x, i % 2 ? 300 : 186); }
+      c.stroke();
+      shape(c, p.metal, () => rr(c, 56, 288, 288, 20, 8), 5);
+      shape(c, p.soft, () => c.ellipse(200, 170, 140, 46, 0, 0, 7), 8);
+      shape(c, p.metal, () => c.ellipse(200, 170, 140, 46, 0, 0, 7), 0.1);
+      shape(c, p.soft, () => c.ellipse(200, 170, 124, 36, 0, 0, 7), 4);
+      gloss(c, [[90, 210], [90, 280]], 7);
+    },
+    gramophone(c, p) {
+      shape(c, p.main, () => rr(c, 60, 270, 220, 90, 12), 9);
+      shape(c, p.accent, () => rr(c, 80, 290, 180, 14, 5), 4);
+      shape(c, p.soft, () => c.ellipse(170, 266, 96, 18, 0, 0, 7), 6);
+      thickLine(c, p.metal, [[220, 262], [230, 210], [200, 180]], 12);
+      shape(c, p.metal, () => { c.moveTo(186, 196); c.quadraticCurveTo(210, 150, 240, 60); c.quadraticCurveTo(360, 70, 380, 190); c.quadraticCurveTo(290, 170, 206, 214); c.closePath(); }, 9);
+      c.strokeStyle = p.dark; c.lineWidth = 3;
+      [[210, 190, 280, 72], [215, 196, 330, 110], [215, 200, 370, 170]].forEach(([a, b, x, y]) => { c.beginPath(); c.moveTo(a, b); c.lineTo(x, y); c.stroke(); });
+      shape(c, p.dark, () => rr(c, 290, 300, 16, 40, 5), 5);
+      gloss(c, [[78, 300], [78, 340]], 6);
+    },
+    toaster(c, p) {
+      shape(c, p.accent, () => { rr(c, 116, 92, 66, 90, 14); rr(c, 218, 92, 66, 90, 14); }, 7);
+      shape(c, p.main, () => rr(c, 60, 140, 280, 200, 60), 9);
+      shape(c, p.dark, () => { rr(c, 110, 132, 86, 22, 8); rr(c, 204, 132, 86, 22, 8); }, 5);
+      shape(c, p.soft, () => rr(c, 90, 250, 220, 24, 12), 5);
+      shape(c, p.metal, () => rr(c, 330, 200, 34, 20, 6), 6);
+      shape(c, p.dark, () => { rr(c, 90, 330, 40, 20, 6); rr(c, 270, 330, 40, 20, 6); }, 6);
+      gloss(c, [[84, 200], [92, 170]], 9);
+    },
+    fan(c, p) {
+      shape(c, p.dark, () => c.ellipse(200, 352, 100, 22, 0, 0, 7), 8);
+      thickLine(c, p.metal, [[200, 345], [200, 250]], 18);
+      shape(c, p.soft, () => c.arc(200, 160, 120, 0, 7), 9);
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI * 2 - 0.3;
+        shape(c, p.main, () => c.ellipse(200 + Math.cos(a) * 56, 160 + Math.sin(a) * 56, 54, 30, a, 0, 7), 6);
+      }
+      shape(c, p.accent, () => c.arc(200, 160, 22, 0, 7), 6);
+      c.strokeStyle = OL; c.lineWidth = 3;
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; c.beginPath(); c.moveTo(200 + Math.cos(a) * 26, 160 + Math.sin(a) * 26); c.lineTo(200 + Math.cos(a) * 116, 160 + Math.sin(a) * 116); c.stroke(); }
+      gloss(c, [[118, 120], [150, 74]], 8);
+    },
+    tv(c, p) {
+      thickLine(c, p.metal, [[200, 92], [140, 30]], 6);
+      thickLine(c, p.metal, [[200, 92], [270, 36]], 6);
+      shape(c, p.metal, () => c.ellipse(200, 96, 30, 14, 0, 0, 7), 6);
+      thickLine(c, p.dark, [[100, 320], [80, 370]], 14);
+      thickLine(c, p.dark, [[300, 320], [320, 370]], 14);
+      shape(c, p.main, () => rr(c, 40, 100, 320, 230, 26), 9);
+      shape(c, p.dark, () => rr(c, 62, 122, 210, 186, 30), 7);
+      shape(c, p.glass, () => rr(c, 74, 134, 186, 162, 28), 5);
+      shape(c, p.accent, () => c.arc(314, 160, 20, 0, 7), 6);
+      shape(c, p.accent, () => c.arc(314, 220, 20, 0, 7), 6);
+      c.fillStyle = OL;
+      for (let i = 0; i < 4; i++) c.fillRect(296, 258 + i * 12, 36, 5);
+      gloss(c, [[96, 170], [120, 150]], 9);
+    },
+  });
+
   const imgCache = {};
   function getImg(src) {
     if (!src) return null;
@@ -1247,6 +1513,68 @@ window.FF = window.FF || {};
     c.beginPath(); c.moveTo(-16, 2); c.lineTo(-4, 14); c.lineTo(18, -12); c.stroke();
     c.restore();
   };
+  // v3 tools. Like the hose and scraper, the working end points down-left.
+  I.duster = function (c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s / 100, s / 100);
+    c.rotate(Math.PI * 0.75);
+    c.scale(1, -1);
+    shape(c, '#a8663a', () => rr(c, -54, -7, 50, 14, 6), 5);
+    const cols = ['#f2c14e', '#e2563f', '#f4efe2', '#3f9fb0'];
+    for (let i = 0; i < 7; i++) {
+      const a = -0.75 + i * 0.25;
+      shape(c, cols[i % 4], () => c.ellipse(-4 + Math.cos(a) * 26, Math.sin(a) * 26, 26, 9, a, 0, 7), 4);
+    }
+    c.restore();
+  };
+  I.heatgun = function (c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s / 100, s / 100);
+    c.rotate(Math.PI * 0.75);
+    c.scale(1, -1);
+    shape(c, '#3a3f47', () => rr(c, -26, 6, 22, 44, 7), 5);
+    shape(c, '#ef8a3c', () => rr(c, -44, -18, 66, 32, 12), 6);
+    shape(c, '#b9c2c9', () => { c.moveTo(20, -12); c.lineTo(46, -9); c.lineTo(46, 9); c.lineTo(20, 12); c.closePath(); }, 5);
+    c.fillStyle = OL;
+    for (let i = 0; i < 3; i++) c.fillRect(-36 + i * 10, -8, 5, 12);
+    c.restore();
+  };
+  I.glue = function (c, x, y, s) {
+    c.save();
+    c.translate(x, y);
+    c.scale(s / 100, s / 100);
+    c.rotate(Math.PI * 0.75);
+    c.scale(1, -1);
+    shape(c, '#b9c2c9', () => rr(c, -56, -4, 18, 8, 3), 4);
+    shape(c, '#f4efe2', () => rr(c, -40, -14, 58, 28, 8), 6);
+    shape(c, '#f2c14e', () => rr(c, -10, -10, 26, 20, 5), 0.1);
+    shape(c, '#e2a21b', () => { c.moveTo(18, -9); c.lineTo(46, -3); c.lineTo(46, 3); c.lineTo(18, 9); c.closePath(); }, 5);
+    c.restore();
+  };
+  I.mallet = function (c, x, y, s) {
+    // rubber mallet; the head sits on the hit point (down-left)
+    c.save();
+    c.translate(x, y);
+    c.scale(s / 100, s / 100);
+    shape(c, '#c98d4f', () => { c.moveTo(-6, -2); c.lineTo(44, -52); c.lineTo(54, -42); c.lineTo(4, 8); c.closePath(); }, 5);
+    c.translate(-14, 14);
+    c.rotate(Math.PI * 0.25);
+    shape(c, '#3a3f47', () => rr(c, -36, -18, 72, 36, 10), 6);
+    shape(c, '#5d6873', () => rr(c, -30, -12, 18, 24, 5), 0.1);
+    c.restore();
+  };
+  I.arrowL = function (c, x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
+    shape(c, '#fff', () => { c.moveTo(30, -40); c.lineTo(-30, 0); c.lineTo(30, 40); c.closePath(); }, 8);
+    c.restore();
+  };
+  I.arrowR = function (c, x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
+    shape(c, '#fff', () => { c.moveTo(-30, -40); c.lineTo(30, 0); c.lineTo(-30, 40); c.closePath(); }, 8);
+    c.restore();
+  };
   // To use AI-drawn icons, add entries like  hose: 'assets/icons/hose.png'  (square, transparent PNG).
   FF.ICON_FILES = {};
   FF.icon = function (name, c, x, y, s, extra) {
@@ -1358,6 +1686,25 @@ window.FF = window.FF || {};
     } else if (kind === 'spray') {
       f.type = 'highpass';
       f.frequency.value = 3500;
+    } else if (kind === 'duster') {
+      f.type = 'bandpass';
+      f.frequency.value = 2200;
+      f.Q.value = 0.4;
+    } else if (kind === 'glue') {
+      f.type = 'bandpass';
+      f.frequency.value = 600;
+      f.Q.value = 3;
+    } else if (kind === 'heatgun') {
+      f.type = 'lowpass';
+      f.frequency.value = 1800;
+      osc = ac.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = 140;
+      const og = ac.createGain();
+      og.gain.value = 0.18;
+      osc.connect(og);
+      og.connect(g);
+      osc.start();
     } else if (kind === 'sander') {
       f.type = 'bandpass';
       f.frequency.value = 900;
@@ -1410,6 +1757,13 @@ window.FF = window.FF || {};
         L.f.frequency.setTargetAtTime(2600 + Math.random() * 1400, t, 0.02);
       } else if (kind === 'spray') {
         L.g.gain.setTargetAtTime(0.04 + v * 0.16, t, 0.03);
+      } else if (kind === 'duster') {
+        L.g.gain.setTargetAtTime(v > 0.02 ? 0.03 + v * 0.14 : 0, t, 0.06);
+        L.f.frequency.setTargetAtTime(1600 + v * 1400, t, 0.06);
+      } else if (kind === 'glue') {
+        L.g.gain.setTargetAtTime(v > 0.02 ? 0.04 + v * 0.12 : 0, t, 0.04);
+      } else if (kind === 'heatgun') {
+        L.g.gain.setTargetAtTime(0.07 + v * 0.1, t, 0.05);
       } else if (kind === 'sander') {
         L.g.gain.setTargetAtTime(0.06 + v * 0.2, t, 0.03);
         L.osc.frequency.setTargetAtTime(90 + v * 40, t, 0.05);
@@ -1435,6 +1789,8 @@ window.FF = window.FF || {};
       tone(1976, 0.25, 'square', 0.07, 0.07);
     },
     pop() { tone(400, 0.12, 'sine', 0.2, 0, 900); },
+    peel() { noiseBurst(0.18, 2500, 1.5, 0.2); tone(700, 0.14, 'sine', 0.14, 0.05, 1400); },
+    knock(hit) { tone(hit ? 140 : 110, 0.12, 'sine', 0.35, 0, 70); noiseBurst(0.06, 900, 1, hit ? 0.22 : 0.12); if (hit) tone(880, 0.1, 'triangle', 0.06, 0.05); },
     click() { tone(660, 0.06, 'triangle', 0.15); },
     deny() { tone(200, 0.15, 'square', 0.08, 0, 150); },
     whoosh() { noiseBurst(0.35, 900, 0.8, 0.18); },
@@ -1628,9 +1984,13 @@ window.FF = window.FF || {};
     { id: 'hose', icon: 'hose', tab: 0, costs: geo(25, 10), form: 'form_hose' },
     { id: 'scraper', icon: 'scraper', tab: 0, costs: geo(35, 10), form: 'form_scraper' },
     { id: 'buffer', icon: 'buffer', tab: 0, costs: geo(45, 10), form: 'form_buffer' },
-    { id: 'sander', icon: 'sander', tab: 0, market: 'kitchen', costs: geo(150, 10), form: 'form_sander' },
-    { id: 'spray', icon: 'spray', tab: 0, market: 'toys', costs: geo(300, 10), form: 'form_spray' },
     { id: 'auto', icon: 'robot', tab: 0, costs: [250, 800, 2200, 6000, 15000] },
+    { id: 'duster', icon: 'duster', tab: 0, step: 'dust', costs: geo(60, 10) },
+    { id: 'sander', icon: 'sander', tab: 0, step: 'sand', costs: geo(150, 10), form: 'form_sander' },
+    { id: 'heatgun', icon: 'heatgun', tab: 0, step: 'unstick', costs: geo(200, 10) },
+    { id: 'spray', icon: 'spray', tab: 0, step: 'paint', costs: geo(300, 10), form: 'form_spray' },
+    { id: 'glue', icon: 'glue', tab: 0, step: 'fix', costs: geo(400, 10) },
+    { id: 'mallet', icon: 'mallet', tab: 0, step: 'dent', costs: geo(600, 10) },
     { id: 'shelf', icon: 'shelf', tab: 1 },
     { id: 'sign', icon: 'star', tab: 1, costs: geo(120, 5) },
     { id: 'tags', icon: 'coin', tab: 1, costs: geo(200, 8) },
@@ -1663,11 +2023,12 @@ window.FF = window.FF || {};
   function freshState() {
     return {
       v: 1, coins: 0, itemsDone: 0, sold: 0,
-      up: { hose: 0, scraper: 0, buffer: 0, sander: 0, spray: 0, auto: 0, luck: 0, sign: 0, tags: 0, storage: 0 },
+      up: { hose: 0, scraper: 0, buffer: 0, sander: 0, spray: 0, auto: 0, luck: 0, sign: 0, tags: 0, storage: 0, duster: 0, heatgun: 0, glue: 0, mallet: 0 },
+      stepsSeen: null,
       staff: {}, crew: {}, chests: { wood: 0, gold: 0 }, chestCount: 0, xp: {}, order: null, orderT: 20,
       login: { last: '', n: 0 },
       window: 0, win: null, sources: { flea: 1 }, src: 'flea', quality: {},
-      stars: 0, gems: 0, markets: { street: 1, parlor: 1 }, decor: {}, task: 0, earned: 0, rareN: 0, legendN: 0,
+      stars: 0, gems: 0, markets: { street: 1, parlor: 1, garden: 1 }, decor: {}, task: 0, earned: 0, rareN: 0, legendN: 0,
       shelves: 1, tier: 0,
       shelf: [], stock: [], found: {}, sets: {}, seen: {},
       daily: '', queue: [], cur: null, mute: false, lastSeen: Date.now(), lastId: '',
@@ -1688,9 +2049,11 @@ window.FF = window.FF || {};
       });
       S.staff = {};
       S.xp = S.xp || {};
-      S.markets = Object.assign({ street: 1, parlor: 1 }, S.markets);
+      S.markets = Object.assign({ street: 1, parlor: 1, garden: 1 }, S.markets);
       S.sources = S.sources || { flea: 1 };
-      FF.SOURCES.forEach((src) => { if (src.sets.every((x) => S.markets[x])) S.sources[src.id] = 1; });
+      FF.SOURCES.forEach((src) => { if (src.sets.some((x) => S.markets[x])) S.sources[src.id] = 1; });
+      // v3 added themes to existing sources: an open source opens all its themes
+      FF.SOURCES.forEach((src) => { if (S.sources[src.id]) src.sets.forEach((x) => { S.markets[x] = 1; }); });
       S.quality = S.quality || {};
       if (!S.sources[S.src]) S.src = 'flea';
       if (S.shelves > 8) { for (let i = 8; i < S.shelf.length; i++) if (S.shelf[i]) S.stock.push(S.shelf[i]); S.shelf.length = 8; S.shelves = 8; }
@@ -1708,6 +2071,7 @@ window.FF = window.FF || {};
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); FF.Audio.tool(null, 0); } });
   if (location.search.includes('reset=1')) { S = freshState(); save(); }
   FF.Audio.setMuted(S.mute);
+  checkNewSteps('load');
 
   const has = (key) => { const f = FEATURES.find((x) => x.key === key); return !f || S.itemsDone >= f.at; };
   const tier = () => TIERS[S.tier];
@@ -1726,7 +2090,25 @@ window.FF = window.FF || {};
     return Math.round(p);
   }
   // ---------- skills (mastery): each step levels up as you work ----------
-  const SKILL_KEYS = ['wash', 'scrape', 'sand', 'paint', 'polish'];
+  const SKILL_KEYS = ['wash', 'scrape', 'polish', 'dust', 'sand', 'unstick', 'paint', 'fix', 'dent'];
+  // a cleaning step is "open" once some item that needs it can show up
+  function stepOpen(k) { return ['wash', 'scrape', 'polish'].includes(k) || ITEMS.some((i) => i.steps.includes(k) && S.markets[i.set] && i.unlockAt <= S.itemsDone); }
+  function stepReq(k) {
+    const its = ITEMS.filter((i) => i.steps.includes(k));
+    const inOpen = its.filter((i) => S.markets[i.set]);
+    if (inOpen.length) return t('req_items', { n: Math.min.apply(null, inOpen.map((i) => i.unlockAt)) });
+    const src = FF.SOURCES.find((x) => its.some((i) => x.sets.includes(i.set)));
+    return t('req_source', { name: t(src.name) });
+  }
+  function checkNewSteps(quiet) {
+    if (quiet === 'load') { if (!S.stepsSeen) S.stepsSeen = {}; quiet = true; }
+    if (!S.stepsSeen) { S.stepsSeen = {}; quiet = true; }
+    Object.keys(FF.STEPS).forEach((k) => {
+      if (S.stepsSeen[k] || !stepOpen(k)) return;
+      S.stepsSeen[k] = 1;
+      if (!quiet) toast(t('new_tool', { name: t('step_' + k) }), FF.STEPS[k].tool);
+    });
+  }
   const skillLv = (k) => Math.min(20, Math.floor(Math.sqrt((S.xp[k] || 0) / 400)));
   function skillPriceBonus() { let b = 0; SKILL_KEYS.forEach((k) => { b += Math.floor(skillLv(k) / 5); }); return 0.05 * b; }
   function gainXp(k) {
@@ -1778,6 +2160,12 @@ window.FF = window.FF || {};
     buffer: { r: () => (36 + 1.5 * S.up.buffer) * (formOn('buffer') ? 1.25 : 1), power: () => 0.2 * (1 + 0.2 * S.up.buffer), hold: () => formOn('buffer') },
     sander: { r: () => 32 + 1.5 * S.up.sander, power: () => 0.24 * (1 + 0.2 * S.up.sander), hold: () => formOn('sander') },
     spray: { r: () => (36 + 1.5 * S.up.spray) * (formOn('spray') ? 1.4 : 1), power: () => 0.3 * (1 + 0.2 * S.up.spray) },
+    // v3 tools: feather duster (huge light sweeps), heat gun (stickers pop off whole),
+    // glue syringe (small, trace the cracks), mallet (tap to knock dents out)
+    duster: { r: () => 48 + 2.5 * S.up.duster, power: () => 0.3 * (1 + 0.15 * S.up.duster) },
+    heatgun: { r: () => 30 + 2 * S.up.heatgun, power: () => 0.2 * (1 + 0.2 * S.up.heatgun) },
+    glue: { r: () => 20 + 1.5 * S.up.glue, power: () => 0.5 * (1 + 0.2 * S.up.glue) },
+    mallet: { r: () => 44 + 2 * S.up.mallet, power: () => 0.05 * (1 + 0.2 * S.up.mallet), tap: () => 1.5 * (1 + 0.18 * S.up.mallet) },
   };
   function helperLevel(tool) { return tool === 'buffer' ? S.up.auto : tool === 'hose' ? roleStar('wash') * 0.8 : tool === 'scraper' ? roleStar('scrape') * 0.8 : 0; }
   function formOn(tool) { return S.up[tool] >= 5; }
@@ -1794,6 +2182,7 @@ window.FF = window.FF || {};
 
   function makeLayer(stepKey, def, baseCv, seed) {
     const st = FF.STEPS[stepKey];
+    let pieces = null;
     const cnv = mkCanvas(ART), c = cnv.getContext('2d');
     const R = rng(seed);
     const blobs = (n, rmin, rmax, cols) => {
@@ -1839,6 +2228,80 @@ window.FF = window.FF || {};
         c.stroke();
       }
       blobs(40, 4, 10, ['#9c937e']);
+    } else if (st.layer === 'web') {
+      // dust haze + cobwebs
+      blobs(60, 30, 80, ['rgba(196,188,172,0.62)', 'rgba(182,174,160,0.62)', 'rgba(206,199,186,0.62)']);
+      blobs(120, 1.5, 4, ['rgba(120,110,98,0.7)']);
+      c.lineCap = 'round';
+      for (let w = 0; w < 4; w++) {
+        const cx = 40 + R() * 320, cy = 40 + R() * 320, rad = 60 + R() * 60, n = 7 + Math.floor(R() * 3);
+        c.strokeStyle = 'rgba(250,250,248,0.95)';
+        c.lineWidth = 3;
+        for (let k = 0; k < n; k++) {
+          const a = (k / n) * Math.PI * 2;
+          c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); c.stroke();
+        }
+        c.lineWidth = 2.2;
+        for (let ring = 1; ring <= 4; ring++) {
+          const rr0 = (rad * ring) / 4.4;
+          c.beginPath();
+          for (let k = 0; k <= n; k++) {
+            const a = (k / n) * Math.PI * 2;
+            const x = cx + Math.cos(a) * rr0, y = cy + Math.sin(a) * rr0;
+            k ? c.quadraticCurveTo(cx + Math.cos(a - Math.PI / n) * rr0 * 0.8, cy + Math.sin(a - Math.PI / n) * rr0 * 0.8, x, y) : c.moveTo(x, y);
+          }
+          c.stroke();
+        }
+      }
+    } else if (st.layer === 'sticker') {
+      // old price stickers and tape: each piece comes off whole
+      const cols = [['#ffe14d', '#e2a21b'], ['#ff9f6b', '#d9653b'], ['#ffffff', '#c9c2b4'], ['#9fe0b0', '#4f9f6a'], ['#e8d6a8', '#b8a477']];
+      pieces = [];
+      for (let i = 0; i < 9; i++) {
+        const tape = R() < 0.3;
+        const w = tape ? 110 + R() * 60 : 60 + R() * 50, h = tape ? 30 : 44 + R() * 30;
+        const p = { x: 60 + R() * 280, y: 60 + R() * 280, w, h, a: (R() - 0.5) * 1.2, col: tape ? ['rgba(226,206,160,0.92)', '#b8a477'] : cols[Math.floor(R() * cols.length)], tape, cells: [], dmg: 0, hp: 0, gone: false };
+        pieces.push(p);
+        c.save();
+        c.translate(p.x, p.y); c.rotate(p.a);
+        c.fillStyle = p.col[0]; c.strokeStyle = p.col[1]; c.lineWidth = 3;
+        c.beginPath(); FF.rr(c, -w / 2, -h / 2, w, h, tape ? 2 : 8); c.fill(); c.stroke();
+        if (!tape) {
+          c.fillStyle = p.col[1];
+          c.fillRect(-w / 2 + 10, -8, w * 0.55, 5);
+          c.fillRect(-w / 2 + 10, 4, w * 0.35, 5);
+          c.font = 'bold 18px sans-serif'; c.textAlign = 'right'; c.textBaseline = 'middle';
+          c.fillText('$' + (1 + Math.floor(R() * 9)), w / 2 - 8, 0);
+        }
+        c.restore();
+      }
+    } else if (st.layer === 'crack') {
+      // cracks to glue: thick dark lines that branch
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      for (let k = 0; k < 6; k++) {
+        let x = 70 + R() * 260, y = 70 + R() * 260, a = R() * Math.PI * 2;
+        const pts = [[x, y]];
+        for (let j = 0; j < 6; j++) { a += (R() - 0.5) * 1.3; x += Math.cos(a) * 24; y += Math.sin(a) * 24; pts.push([x, y]); }
+        [[11, '#2a1d17'], [4, '#5e4a3c']].forEach(([lw, col]) => {
+          c.strokeStyle = col; c.lineWidth = lw;
+          c.beginPath(); pts.forEach((q, j) => (j ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke();
+        });
+        const b = pts[2 + Math.floor(R() * 3)];
+        c.strokeStyle = '#2a1d17'; c.lineWidth = 8;
+        c.beginPath(); c.moveTo(b[0], b[1]); c.lineTo(b[0] + (R() - 0.5) * 70, b[1] + (R() - 0.5) * 70); c.stroke();
+      }
+    } else if (st.layer === 'dent') {
+      // dents: dark dimples with a bright rim
+      for (let k = 0; k < 9; k++) {
+        const x = 50 + R() * 300, y = 50 + R() * 300, r = 26 + R() * 22;
+        const g = c.createRadialGradient(x - r * 0.25, y - r * 0.25, 2, x, y, r);
+        g.addColorStop(0, 'rgba(40,30,24,0.85)');
+        g.addColorStop(0.7, 'rgba(70,55,45,0.6)');
+        g.addColorStop(1, 'rgba(255,255,255,0.55)');
+        c.fillStyle = g;
+        c.beginPath(); c.ellipse(x, y, r, r * 0.8, R() * 3, 0, 7); c.fill();
+      }
     } else if (st.layer === 'primer') {
       // bare grey primer waiting for paint
       c.fillStyle = '#aaa59c';
@@ -1869,9 +2332,23 @@ window.FF = window.FF || {};
       for (let yy = 1; yy < CELL; yy += 3) for (let xx = 1; xx < CELL; xx += 3) {
         if (d[((gy * CELL + yy) * ART + gx * CELL + xx) * 4 + 3] > 60) n++;
       }
-      if (n >= 6) { hp[gy * GN + gx] = st.hp; total++; }
+      if (n >= (st.minCover || 6)) { hp[gy * GN + gx] = st.hp; total++; }
     }
-    return { cv: cnv, c, hp, total, cleared: 0, st, stepKey, done: false, fade: 1 };
+    let pieceOf = null;
+    if (pieces) {
+      // which sticker owns each cell (the one drawn last is on top)
+      pieceOf = new Int16Array(GN * GN).fill(-1);
+      for (let i = 0; i < GN * GN; i++) {
+        if (hp[i] <= 0) continue;
+        const px = (i % GN) * CELL + 5, py = Math.floor(i / GN) * CELL + 5;
+        for (let k = pieces.length - 1; k >= 0; k--) {
+          const p = pieces[k], dx = px - p.x, dy = py - p.y;
+          const u = dx * Math.cos(-p.a) - dy * Math.sin(-p.a), v = dx * Math.sin(-p.a) + dy * Math.cos(-p.a);
+          if (Math.abs(u) <= p.w / 2 + 3 && Math.abs(v) <= p.h / 2 + 3) { pieceOf[i] = k; p.cells.push(i); p.hp += st.hp; break; }
+        }
+      }
+    }
+    return { cv: cnv, c, hp, total, cleared: 0, st, stepKey, done: false, fade: 1, pieces, pieceOf };
   }
 
   let C = null; // current job
@@ -1895,7 +2372,7 @@ window.FF = window.FF || {};
 
   function dab(L, lx, ly, r, power) {
     const c = L.c;
-    const a = clamp((power / L.st.hp) * 1.5, 0.05, 1);
+    const a = clamp((power / L.st.hp) * 1.5, 0.05, 1) * (L.pieces ? 0.12 : 1);
     c.globalCompositeOperation = 'destination-out';
     const g = c.createRadialGradient(lx, ly, 0, lx, ly, r);
     g.addColorStop(0, 'rgba(0,0,0,' + a + ')');
@@ -1918,6 +2395,13 @@ window.FF = window.FF || {};
       const before = L.hp[i];
       L.hp[i] -= power * f;
       removed += Math.min(before, power * f);
+      if (L.pieceOf && L.pieceOf[i] >= 0) {
+        const pc = L.pieces[L.pieceOf[i]];
+        pc.dmg += Math.min(before, power * f);
+        if (L.hp[i] <= 0) L.hp[i] = 0.001; // stickers come off whole, not cell by cell
+        if (!pc.gone && pc.dmg >= pc.hp * 0.55) popPiece(L, pc);
+        continue;
+      }
       if (L.hp[i] <= 0) {
         L.cleared++;
         gainXp(L.stepKey);
@@ -1930,6 +2414,42 @@ window.FF = window.FF || {};
     c.globalCompositeOperation = 'source-over';
     return removed;
   }
+
+  function popPiece(L, pc) {
+    pc.gone = true;
+    const c = L.c;
+    c.save();
+    c.globalCompositeOperation = 'destination-out';
+    c.translate(pc.x, pc.y); c.rotate(pc.a);
+    c.fillStyle = '#000';
+    c.beginPath(); FF.rr(c, -pc.w / 2 - 6, -pc.h / 2 - 6, pc.w + 12, pc.h + 12, 10); c.fill();
+    c.restore();
+    pc.cells.forEach((i) => { if (L.hp[i] > 0) { L.hp[i] = 0; L.cleared++; gainXp(L.stepKey); } });
+    const sx = OX() + pc.x * STAGE.s, sy = OY() + pc.y * STAGE.s;
+    addPart({ kind: 'sticker', x: sx, y: sy, vx: rand(-160, 160), vy: rand(-380, -240), g: 900, life: 1.1, max: 1.1, w: pc.w * STAGE.s, h: pc.h * STAGE.s, rot: pc.a, vr: rand(-6, 6), color: pc.col[0], edge: pc.col[1] });
+    FF.Audio.peel();
+  }
+  // mallet: each tap knocks out the dents under it
+  function tapAt(x, y) {
+    const L = curLayer();
+    if (!L || C.phase !== 'clean' || L.done) return;
+    const tool = TOOLS[L.st.tool];
+    if (!tool.tap) return;
+    const power = tool.tap() * (has('skills') ? 1 + 0.05 * skillLv(L.stepKey) : 1);
+    const removed = dab(L, (x - OX()) / STAGE.s, (y - OY()) / STAGE.s, tool.r(), power);
+    C.tapT = 0.18;
+    C.taps = (C.taps || 0) + 1;
+    C.idle = 0;
+    bump = 0.12;
+    FF.Audio.knock(removed > 0.05);
+    for (let i = 0; i < 6; i++) {
+      const a = Math.random() * Math.PI * 2;
+      addPart({ kind: 'star', x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, life: 0.35, size: rand(5, 9), color: removed > 0.05 ? '#fff7c2' : '#d9c7a8' });
+    }
+    C.rubRemoved = (C.rubRemoved || 0) + removed;
+    checkStep();
+  }
+  let bump = 0;
 
   let rubLevel = 0;
   function rub(x0, y0, x1, y1) {
@@ -1958,6 +2478,14 @@ window.FF = window.FF || {};
       }
     } else if (L.st.tool === 'sander') {
       if (removed > 0.02) for (let i = 0; i < 2; i++) addPart({ kind: 'dot', x: x1 + rand(-14, 14), y: y1 + rand(-14, 14), vx: rand(-90, 90), vy: rand(-90, 10), g: 200, life: rand(0.5, 1), size: rand(2, 5), color: ['#e8e1cc', '#c4bba0'][i] });
+    } else if (L.st.tool === 'duster') {
+      if (removed > 0.02) for (let i = 0; i < 3; i++) addPart({ kind: 'dot', x: x1 + rand(-r, r) * s * 0.6, y: y1 + rand(-r, r) * s * 0.6, vx: rand(-60, 60), vy: rand(-70, -10), g: -20, life: rand(0.6, 1.2), size: rand(5, 11), color: ['rgba(210,204,192,0.7)', 'rgba(240,238,232,0.8)', 'rgba(170,162,150,0.6)'][i] });
+    } else if (L.st.tool === 'heatgun') {
+      for (let i = 0; i < 2; i++) addPart({ kind: 'dot', x: x1 + rand(-10, 10), y: y1 + rand(-10, 10), vx: rand(-30, 30), vy: rand(-140, -60), g: -40, life: rand(0.3, 0.6), size: rand(3, 7), color: ['rgba(255,140,40,0.8)', 'rgba(255,210,90,0.8)'][i] });
+    } else if (L.st.tool === 'glue') {
+      if (removed > 0.02 && Math.random() < 0.5) addPart({ kind: 'dot', x: x1 + rand(-5, 5), y: y1 + rand(-5, 5), vx: rand(-20, 20), vy: rand(10, 40), g: 300, life: rand(0.3, 0.5), size: rand(3, 5), color: 'rgba(255,236,170,0.95)' });
+    } else if (L.st.tool === 'mallet') {
+      // dragging does almost nothing: tap!
     } else if (L.st.tool === 'spray') {
       const lx = clamp(Math.round(lx1), 0, ART - 1), ly = clamp(Math.round(ly1), 0, ART - 1);
       const k = (ly * ART + lx) * 4, d = C.baseData;
@@ -2069,7 +2597,7 @@ window.FF = window.FF || {};
   let lots = null;
   function startAuction() {
     const src = curSource();
-    const pool = ITEMS.filter((i) => src.sets.includes(i.set));
+    const pool = ITEMS.filter((i) => src.sets.includes(i.set) && i.unlockAt <= S.itemsDone);
     lots = [0, 1, 2].map(() => {
       const def = pool[Math.floor(Math.random() * pool.length)];
       const rarity = rollRarity(false, src.rare);
@@ -2292,13 +2820,13 @@ window.FF = window.FF || {};
     src.sets.forEach((x) => { S.markets[x] = 1; });
     S.src = src.id;
     if (!src.auction) {
-      const first = ITEMS.find((i) => src.sets.includes(i.set));
+      const first = ITEMS.find((i) => src.sets.includes(i.set) && i.unlockAt <= S.itemsDone);
       if (first) S.queue.unshift({ id: first.id, rarity: 'common' });
     }
     modal = null;
     banner(t('src_opened', { name: t(src.name) }), '#36a98f');
     FF.Audio.gold();
-    if (src.newTool) toast(t('new_tool', { name: t('step_' + (src.newTool === 'sander' ? 'sand' : 'paint')) }), src.newTool);
+    checkNewSteps();
     markSave();
   }
   function useSource(src) { if (!S.sources[src.id]) return; S.src = src.id; FF.Audio.click(); markSave(); }
@@ -2344,7 +2872,13 @@ window.FF = window.FF || {};
 
   function onProgress() {
     FEATURES.forEach((f) => { if (S.itemsDone === f.at) toast(t(f.text), f.icon); });
-    ITEMS.forEach((it) => { if (it.unlockAt > 0 && it.unlockAt === S.itemsDone) toast(t('unlock_item', { name: t(it.name) }), 'item:' + it.id); });
+    ITEMS.forEach((it) => {
+      if (!(it.unlockAt > 0 && it.unlockAt === S.itemsDone) || !S.markets[it.set]) return;
+      toast(t('unlock_item', { name: t(it.name) }), 'item:' + it.id);
+      // the new item comes next, whatever source is in use
+      if (!S.queue.some((q) => q.id === it.id)) S.queue.push({ id: it.id, rarity: 'common' });
+    });
+    checkNewSteps();
   }
 
   // ---------- shop ----------
@@ -2421,7 +2955,7 @@ window.FF = window.FF || {};
   function upBlocked(u) { return u.id === 'shelf' && S.shelves >= tier().maxShelves && S.shelves < 8; }
   function featOf(u) { return u.feat || (u.id === 'hose' || u.id === 'scraper' || u.id === 'buffer' ? 'upgrades' : u.id); }
   function upReq(u) {
-    if (u.market && !S.markets[u.market]) return t('req_source', { name: t(sourceOfSet(u.market).name) });
+    if (u.step && !stepOpen(u.step)) return stepReq(u.step);
     const f = FEATURES.find((x) => x.key === featOf(u));
     if (f && S.itemsDone < f.at) return t('req_items', { n: f.at });
     return null;
@@ -2499,7 +3033,7 @@ window.FF = window.FF || {};
     if (b) { pressedHit = b; pressedKey = b.key; return; }
     if (modal) return;
     if (C && C.phase === 'done' && inWork(p)) { startFly(); return; }
-    if (C && C.phase === 'clean' && inWork(p)) ptr.drag = true;
+    if (C && C.phase === 'clean' && inWork(p)) { ptr.drag = true; tapAt(p.x, p.y); }
   });
   cv.addEventListener('pointermove', (e) => {
     if (ptr.down && e.pointerId !== ptr.primaryId) return;
@@ -2547,6 +3081,7 @@ window.FF = window.FF || {};
 
     let ox = 0, sc = 1;
     if (C.phase === 'enter') { const k = easeOutCubic(clamp(C.t / 0.45, 0, 1)); ox = (1 - k) * -520; }
+    if (bump > 0) ox += Math.sin(time * 120) * bump * 40;
     if (C.phase === 'fly') return;
     // golden rays behind a finished / revealed special item
     if (C.phase === 'done' || (C.revealed && C.spec.rarity !== 'common')) {
@@ -2723,6 +3258,16 @@ window.FF = window.FF || {};
     if (!C || C.phase !== 'clean' || modal) return;
     const L = curLayer();
     const firstTime = S.itemsDone === 0;
+    if (L.st.tool === 'mallet' && (C.taps || 0) < 2 && C.idle > 1) {
+      // show a tapping hand, not a rubbing one
+      const k = (time * 1.6) % 1, up = Math.abs(Math.sin(k * Math.PI)) * 30;
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      FF.icon('hand', ctx, STAGE.cx + 24, STAGE.cy + 30 - up, 70);
+      ctx.restore();
+      txt(t('tap_hint'), STAGE.cx, STAGE.cy + 110, 22, '#fff', 'center', { stroke: OL, sw: 5 });
+      return;
+    }
     if (!(firstTime && C.idle > 1.2) && !(C.idle > 6)) return;
     const k = (time * 0.9) % 1;
     const hx = STAGE.cx - 120 + Math.sin(k * Math.PI * 2) * 120 + 120 * 0;
@@ -2768,6 +3313,24 @@ window.FF = window.FF || {};
     } else if (L.st.tool === 'sander') {
       const j = ptr.drag ? 2.5 : 0;
       FF.icon('sander', ctx, ptr.x + rand(-j, j), ptr.y + rand(-j, j), 64);
+    } else if (L.st.tool === 'mallet') {
+      // the head swings down when you tap
+      const sw = C.tapT > 0 ? Math.sin((C.tapT / 0.18) * Math.PI) * 0.9 : 0;
+      ctx.save();
+      ctx.translate(ptr.x + 26, ptr.y - 26);
+      ctx.rotate(-sw);
+      FF.icon('mallet', ctx, 0, 0, 72);
+      ctx.restore();
+      if ((C.taps || 0) < 3) txt(t('tap_hint'), ptr.x, ptr.y + r + 18, 15, '#fff', 'center', { stroke: OL, sw: 4 });
+    } else if (L.st.tool === 'heatgun') {
+      ctx.save();
+      ctx.globalAlpha = ptr.drag ? 0.35 + 0.1 * Math.sin(perfNow * 30) : 0.12;
+      const g = ctx.createRadialGradient(ptr.x, ptr.y, 2, ptr.x, ptr.y, r);
+      g.addColorStop(0, '#ffb347'); g.addColorStop(1, 'rgba(255,120,40,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(ptr.x, ptr.y, r, 0, 7); ctx.fill();
+      ctx.restore();
+      FF.icon('heatgun', ctx, ptr.x + 28, ptr.y - 28, 64);
     } else if (L.st.tool === 'spray') {
       ctx.save();
       ctx.globalAlpha = ptr.drag ? 0.35 : 0.15;
@@ -3042,6 +3605,15 @@ window.FF = window.FF || {};
         ctx.quadraticCurveTo(p.x, p.y, p.x - s, p.y);
         ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - s);
         ctx.fill();
+      } else if (p.kind === 'sticker') {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.edge;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); FF.rr(ctx, -p.w / 2, -p.h / 2, p.w, p.h, 6); ctx.fill(); ctx.stroke();
+        ctx.restore();
       } else if (p.kind === 'text') {
         txt(p.text, p.x, p.y, p.size, p.color, 'center', { stroke: OL, sw: 5 });
       }
@@ -3137,8 +3709,23 @@ window.FF = window.FF || {};
   function drawUpgrades() {
     const f = modalFrame(t('upgrades'), 780, 452, '#ef8a3c');
     const tabNames = [t('tab_tools'), t('tab_shop'), t('tab_staff'), t('tab_skills'), t('tab_gems')];
-    tabs(tabNames, upTab, f.x + 24, f.y + 34, 138, (i) => { upTab = i; }, '#ef8a3c');
-    const pos = (i) => ({ x: f.x + 24 + (i % 2) * 372, y: f.y + 84 + Math.floor(i / 2) * 88 });
+    tabs(tabNames, upTab, f.x + 24, f.y + 34, 138, (i) => { if (upTab !== i) upPage = 0; upTab = i; }, '#ef8a3c');
+    const pos0 = (i) => ({ x: f.x + 24 + (i % 2) * 372, y: f.y + 84 + Math.floor(i / 2) * 88 });
+    // long lists (tools, skills) show 6 cards per page
+    const pager = (n, dotOther) => {
+      const pages = Math.ceil(n / 6);
+      if (pages < 2) return;
+      if (upPage >= pages) upPage = pages - 1;
+      const cx = f.x + f.w / 2, y = f.y + 352;
+      const d1 = button(cx - 110, y, 64, 38, upPage > 0 ? '#ef8a3c' : '#d9c7a8', () => { if (upPage > 0) { upPage--; FF.Audio.click(); } }, 'pg_prev');
+      FF.icon('arrowL', ctx, cx - 78, y + 19 + d1, 24);
+      txt((upPage + 1) + ' / ' + pages, cx, y + 20, 18, OL);
+      const d2 = button(cx + 46, y, 64, 38, upPage < pages - 1 ? '#ef8a3c' : '#d9c7a8', () => { if (upPage < pages - 1) { upPage++; FF.Audio.click(); } }, 'pg_next');
+      FF.icon('arrowR', ctx, cx + 78, y + 19 + d2, 24);
+      if (dotOther) dot(upPage === 0 ? cx + 108 : cx - 48, y + 2, perfNow);
+    };
+    const pos = (i) => pos0(i - upPage * 6);
+    const onPage = (i) => Math.floor(i / 6) === upPage;
     if (upTab === 4) {
       GEM_ITEMS.forEach((g, i) => {
         const { x, y } = pos(i);
@@ -3159,14 +3746,16 @@ window.FF = window.FF || {};
       return;
     }
     if (upTab === 3) {
+      pager(SKILL_KEYS.length);
       SKILL_KEYS.forEach((k, i) => {
+        if (!onPage(i)) return;
         const { x, y } = pos(i);
         const st = FF.STEPS[k];
         const lv = skillLv(k);
         card(x, y, st.tool, t('skill_name_' + k), t('skill_d', { p: lv * 5 }), t('level', { n: lv }));
-        const avail = has('skills') && (k !== 'sand' || S.markets.kitchen) && (k !== 'paint' || S.markets.toys);
+        const avail = has('skills') && stepOpen(k);
         if (!avail) {
-          const req = !has('skills') ? t('req_items', { n: FEATURES.find((q) => q.key === 'skills').at }) : t('req_source', { name: t(sourceOfSet(k === 'sand' ? 'kitchen' : 'toys').name) });
+          const req = !has('skills') ? t('req_items', { n: FEATURES.find((q) => q.key === 'skills').at }) : stepReq(k);
           lockedOver(x, y, req);
           return;
         }
@@ -3211,7 +3800,9 @@ window.FF = window.FF || {};
       return;
     }
     const list = UPG.filter((u) => u.tab === upTab);
+    pager(list.length, list.some((u, i) => !onPage(i) && canBuy(u)));
     list.forEach((u, i) => {
+      if (!onPage(i)) return;
       const { x, y } = pos(i);
       const lvl = upLevel(u), mx = upMax(u);
       card(x, y, u.icon, t('up_' + u.id), upDesc(u), t('level', { n: lvl + (u.id === 'shelf' ? 1 : 0) }), u.color);
@@ -3234,26 +3825,40 @@ window.FF = window.FF || {};
       }
     });
   }
-  let colTab = 0;
+  let colTab = 0, upPage = 0;
   function drawCollection() {
     const f = modalFrame(t('collection'), 820, 446, '#c24a6a');
-    const pages = FF.MARKETS.map((m) => t(m.name)).concat([t('set_gold')]);
-    tabs(pages, colTab, f.x + 20, f.y + 36, 124, (i) => { colTab = i; }, '#c24a6a');
+    // one small picture tab per theme, plus the golden set
+    const nTabs = FF.MARKETS.length + 1, tw = (f.w - 40 - (nTabs - 1) * 6) / nTabs;
+    for (let i = 0; i < nTabs; i++) {
+      const bx = f.x + 20 + i * (tw + 6), on = i === colTab;
+      const mk = FF.MARKETS[i];
+      const dy = button(bx, f.y + 30, tw, 48, on ? '#c24a6a' : '#d9c7a8', () => { colTab = i; FF.Audio.click(); }, 'ctab_' + i);
+      if (mk) {
+        ctx.save();
+        if (!S.markets[mk.id]) { ctx.globalAlpha = 0.35; ctx.filter = 'brightness(0)'; }
+        ctx.drawImage(thumb(mk.icon, 'common'), bx + tw / 2 - 20, f.y + 34 + dy, 40, 40);
+        ctx.restore();
+        if (S.sets[mk.id]) FF.icon('check', ctx, bx + tw - 8, f.y + 34 + dy, 16);
+      } else ctx.drawImage(thumb('teapot', 'legendary'), bx + tw / 2 - 20, f.y + 34 + dy, 40, 40);
+    }
 
     const foundN = Object.keys(S.found).length;
-    const gy = f.y + 96;
-    if (colTab === pages.length - 1) {
+    const gy = f.y + 116;
+    if (colTab === nTabs - 1) {
       const set = FF.SETS.find((x) => x.id === 'gold');
+      txt(t('set_gold'), f.x + 20, f.y + 96, 20, OL, 'left');
       ITEMS.forEach((it, i) => {
-        const x = f.x + 24 + (i % 5) * 110, y = gy + Math.floor(i / 5) * 84;
+        const x = f.x + 20 + (i % 6) * 92, y = gy - 8 + Math.floor(i / 6) * 54;
         const got = S.found[it.id + ':legendary'];
-        rrect(x, y, 102, 76, 12, got ? '#fff' : '#e6d6b8', got ? '#e2a21b' : '#c9b48f', 3);
-        drawCell(it.id, 'legendary', got, x, y, 102, 76);
+        rrect(x, y, 86, 50, 10, got ? '#fff' : '#e6d6b8', got ? '#e2a21b' : '#c9b48f', 3);
+        drawCell(it.id, 'legendary', got, x, y, 86, 50);
       });
       setCard(set, f.x + 584, gy, 216, 244);
       return;
     }
     const m = FF.MARKETS[colTab];
+    txt(t(m.name), f.x + 20, f.y + 96, 20, OL, 'left');
     const open = !!S.markets[m.id];
     const items = ITEMS.filter((i) => i.set === m.id);
     const cw = 136, chh = 76, gx = f.x + 110;
@@ -3273,9 +3878,9 @@ window.FF = window.FF || {};
       rrect(sx, gy, sw, 244, 16, '#f3e3c3', OL, 3);
       FF.icon('lock', ctx, sx + sw / 2, gy + 46, 56);
       txt(t('market_locked'), sx + sw / 2, gy + 96, 19, OL, 'center', { maxW: sw - 20 });
-      if (m.newTool) {
-        FF.icon(m.newTool, ctx, sx + 44, gy + 136, 40);
-        txt(t('new_tool', { name: t('step_' + (m.newTool === 'sander' ? 'sand' : 'paint')) }), sx + 72, gy + 136, 15, '#6b5446', 'left', { maxW: sw - 84 });
+      if (m.newStep) {
+        FF.icon(FF.STEPS[m.newStep].tool, ctx, sx + 44, gy + 136, 40);
+        txt(t('new_tool', { name: t('step_' + m.newStep) }), sx + 72, gy + 136, 15, '#6b5446', 'left', { maxW: sw - 84 });
       }
       const so = sourceOfSet(m.id);
       const dy = button(sx + 30, gy + 172, sw - 60, 54, '#ef8a3c', () => openModal('sources'), 'mk_' + m.id);
@@ -3342,11 +3947,12 @@ window.FF = window.FF || {};
       FF.icon(src.icon, ctx, x + 42, y + 42, 50);
       txt(t(src.name), x + 86, y + 26, 20, OL, 'left', { maxW: 160 });
       txt(src.auction ? t('src_auction_d') : (src.rare ? t('src_rare', { n: src.rare }) : ''), x + 86, y + 52, 14, '#6b5446', 'left', { weight: 'normal', maxW: 160 });
-      const its = ITEMS.filter((it) => src.sets.includes(it.set)).slice(0, 6);
+      const its = ITEMS.filter((it) => src.sets.includes(it.set));
+      const gap = Math.min(38, 196 / Math.max(1, its.length - 1));
       its.forEach((it, k) => {
         ctx.save();
         if (!open) { ctx.globalAlpha = 0.2; ctx.filter = 'brightness(0)'; }
-        ctx.drawImage(thumb(it.id, 'common'), x + 12 + k * 38, y + 88, 40, 40);
+        ctx.drawImage(thumb(it.id, 'common'), x + 12 + k * gap, y + 88 + (its.length > 6 ? (k % 2) * 22 - 8 : 0), 40, 40);
         ctx.restore();
       });
       const bx = x + 246, bw = 100;
@@ -3359,7 +3965,7 @@ window.FF = window.FF || {};
         FF.icon('star', ctx, bx + 26, y + 40 + dy, 24);
         txt(String(src.rep), bx + 64, y + 41 + dy, 18, '#fff');
         if (src !== nxt) txt(t('src_need_prev'), bx + bw / 2, y + 78, 12, '#8a7060', 'center', { weight: 'normal', maxW: bw + 10 });
-        if (src.newTool) { FF.icon(src.newTool, ctx, bx + 20, y + 120, 30); txt(t('step_' + (src.newTool === 'sander' ? 'sand' : 'paint')), bx + 40, y + 120, 14, '#6b5446', 'left', { maxW: 64 }); }
+        (src.newSteps || []).forEach((k, j) => { FF.icon(FF.STEPS[k].tool, ctx, bx + 20, y + 106 + j * 30, 28); txt(t('step_' + k), bx + 40, y + 106 + j * 30, 14, '#6b5446', 'left', { maxW: 64 }); });
       }
     });
   }
@@ -3576,8 +4182,10 @@ window.FF = window.FF || {};
       if (C && C.toolPop < 1) C.toolPop = Math.min(1, C.toolPop + dt * 1.6);
     }
     rubLevel = Math.max(0, rubLevel - dt * 4);
+    bump = Math.max(0, bump - dt);
+    if (C && C.tapT > 0) C.tapT = Math.max(0, C.tapT - dt);
     const L = curLayer();
-    FF.Audio.tool(C && C.phase === 'clean' && ptr.drag && L ? L.st.tool : null, rubLevel);
+    FF.Audio.tool(C && C.phase === 'clean' && ptr.drag && L && L.st.tool !== 'mallet' ? L.st.tool : null, rubLevel);
     updateShop(dt);
     checkTasks();
     if (has('orders') && !S.order) { S.orderT -= dt; if (S.orderT <= 0) makeOrder(); }
@@ -3665,7 +4273,7 @@ window.FF = window.FF || {};
   else newJob(nextSpec());
   FF.Ads.gameplayStart();
   // debug helpers for testing in the console
-  FF.debug = { job: () => C && { phase: C.phase, step: C.step, n: C.layers.length, id: C.spec.id, tool: curLayer().st.tool }, state: () => S, addCoins: (n) => { S.coins += n; markSave(); }, skip: skipStep, reset: () => { S = freshState(); save(); location.reload(); } };
+  FF.debug = { job: () => C && { phase: C.phase, step: C.step, n: C.layers.length, id: C.spec.id, tool: curLayer().st.tool }, state: () => S, addCoins: (n) => { S.coins += n; markSave(); }, skip: skipStep, start: (id, rarity) => { modal = null; newJob({ id, rarity: rarity || 'common' }); }, tap: (x, y) => tapAt(x, y), layer: () => curLayer(), stage: () => ({ ox: OX(), oy: OY(), s: STAGE.s }), rub: (a, b, c2, d) => rub(a, b, c2, d), modal: (m) => { modal = m; }, reset: () => { S = freshState(); save(); location.reload(); } };
   requestAnimationFrame(frame);
 })();
 
