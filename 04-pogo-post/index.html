@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Pogo Post</title>
-<!--POKISDK-->
+
 <style>
 :root{--ink:#2b2340;--o:#ff6b4a;--y:#ffc23d;--b:#3d7bff;--g:#3fbf88;--card:#fffdf8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -234,7 +234,7 @@ html:lang(zh) #title .tb small:empty{display:none}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const BUILD='test';
+const BUILD='web';
 const TOPPAD=(BUILD==='poki'&&matchMedia('(hover:none)').matches)?46:0;
 /* ================= text ================= */
 const TXT={
@@ -285,7 +285,7 @@ pt:{firstHold:"Mantém até ao ✓ e larga",firstRelease:"✓ Larga para saltar"
 ru:{firstHold:"Держи до ✓, затем отпусти",firstRelease:"✓ Отпусти для прыжка",name:"Pogo Post",shop:"Магазин",tag:"Прыгай. Держи равновесие. Доставляй. Ничего не урони!",play:"ИГРАТЬ",levels:"Уровни",back:"Назад",how:"Удерживай — заряд · отпусти — прыжок · удерживай в воздухе — наклон вперёд",lvN:"Уровень {n}",chapN:"Глава {n}",ch1:"Солнечная улица",ch2:"Ветреный причал",ch3:"Дождливая ночь",ch4:"Закатные крыши",ch5:"Снежный городок",ch6:"Туманная гавань",ch7:"Порывистые крыши",ch8:"Грозовая ночь",ch9:"Причал в метель",ch10:"Башни в дымке",ch11:"Штормовые доки",ch12:"Безумная погода",ch13:"Неон под дождём",ch14:"Замёрзшая гавань",ch15:"Последняя доставка",soon:"Скоро",paused:"Пауза",resume:"Продолжить",retry:"Заново",next:"Следующий уровень",allDone:"Скоро появятся новые улицы!",win:"Доставлено!",fail:"Ой!",st1:"Доставлено",st2:"Ничего не упало",st3:"Быстрее {n} с",time:"{n} с",revive:"📺 Продолжить отсюда",skip:"📺 Пропустить уровень",adTest:"Здесь будет реклама (в тестовой версии пропускается)",adNo:"Сейчас реклама недоступна. Попробуй позже.",t1:"Удерживай, чтобы сжать пружину…",t2:"…отпусти, чтобы прыгнуть!",t3:"Дольше держишь — дальше прыгаешь",t4:"Заваливаешься назад? Удерживай в воздухе, чтобы наклониться вперёд!",balKey:"Держи ПРОБЕЛ, чтобы удержать равновесие",balMouse:"Держи кнопку мыши, чтобы удержать равновесие",balScreen:"Держи палец на экране, чтобы удержать равновесие",spaceKey:"ПРОБЕЛ",holdMouse:"Держи кнопку",holdScreen:"Держи палец",again:"Ещё раз!",dailyT:"Ежедневный подарок",dailyGot:"+{n} монет · {d} дн. подряд",dailyNext:"Заходи завтра: +{n} монет",claim:"Забрать",skinNext:"Ещё {n} монет до нового наряда",skinReady:"Можно купить новый наряд!",tabSkin:"Наряды",tabPogo:"Пого-стики",tabTrail:"Шлейфы",tabBox:"Коробки",tabItem:"Предметы",itTape:"Скотч",itTapeD:"Спасает одну посылку один раз",itScope:"Прицел",itScopeD:"Отмечает место приземления",useOn:"Включено",useOff:"Выключено",tapeSave:"Скотч спас посылку!",have:"Есть: {n}",holdAir:"Держи!",faceTip:"Совет: удерживай в воздухе, чтобы наклониться вперёд и приземлиться ровно.",t5:"Приземляйся ровно. Доберись до двери!",t_tramp:"Батуты подбрасывают очень высоко!",t_frag:"Хрупкое! Приземляйся мягко и ровно.",t_rope:"Бельевые верёвки цепляют посылки. Прыгай ниже!",t_dog:"Подожди собаку, потом перепрыгни.",t_cake:"Сверху торт! Держи его ровно.",t_wind:"Попутный ветер: летишь дальше.",t_head:"Встречный ветер: заряжай дольше.",t_fan:"Вентиляторы несут тебя по воздуху.",t_long:"Длинные посылки сильнее ловят ветер.",t_chick:"Курица хлопает крыльями. Приземляйся мягко!",t_rain:"Мокрые крыши! После приземления скользишь.",t_move:"Платформы двигаются. Прыгай вовремя!",t_snow:"Обледенелые крыши! После приземления скользишь гораздо дальше.",t_fog:"Густой туман! Далеко не видно.",t_gust:"Ветер всё время меняется! Следи за указателем.",t_storm:"Гроза! Мокрые крыши и переменчивый ветер.",t_bull:"Попади в красную мишень — получишь монеты. Серии дают больше!",pts:"{n} очк.",best:"рекорд {n}",endless:"Бесконечный забег",newBest:"Новый рекорд!",deliv:"Доставлено +{n}",t_endless:"Попадай в мишени подряд и доставляй к каждой двери!",gift1:"🎁 Подарок: звёздный след — уже надет!",upNext:"Дальше:",woof:"ГАВ!",perfect:"ИДЕАЛЬНО!",nice:"Хорошо",wobbly:"Шатается!",crack:"Хрясь!",q_fall:["Получатель: дно переулка.", "Это был не порог.", "Гравитация 1, Курьер 0."],q_face:["Доставлено… лицом вперёд.", "Нужна была подпись. Получен отпечаток лица.", "Приземление: творческое. Очки: ноль."],q_wall:["Стена ничего не заказывала.", "Стена: по-прежнему непобедима.", "Тук-тук. Стена победила."],q_sea:["Плюх! Посылки искупались.", "Море ничего не заказывало.", "Доставлено рыбам."],q_dog:["Собака расписалась за ваши посылки.", "Хороший пёс. Плохая доставка.", "Гав значит «нет»."],q_rope:["Ваши посылки сушатся на верёвке.", "Верёвка 1, Курьер 0.", "Бельё отличное. Доставка ужасная."],q_empty:["Прогноз на сегодня: 100% дождь из посылок.", "Всё доставлено… на улицу.", "Посылки покинули здание."],q_win:["Подписано, запечатано, доставлено!", "Пятизвёздочный курьер!", "Ни царапины. Наверное.", "Динь-дон, посылка!"],q_drop:["Доставлено! (В основном.)", "Требуется небольшая сборка.", "Они никогда не узнают."]}
 };
 const LANGS=[['en','English'],['fr','Français'],['it','Italiano'],['de','Deutsch'],['es','Español'],['tr','Türkçe'],['zh','中文'],['ja','日本語'],['ko','한국어'],['pt','Português'],['ru','Русский']];
-const MEM=new URLSearchParams(location.search).has('new')?{}:null; // ?new : play as a brand-new player without touching the saved progress
+const MEM=null; // ?new : play as a brand-new player without touching the saved progress
 const store={get(k,d){if(MEM)return k in MEM?JSON.parse(MEM[k]):d;try{const v=localStorage.getItem('pp_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){if(MEM){MEM[k]=JSON.stringify(v);return}try{localStorage.setItem('pp_'+k,JSON.stringify(v))}catch(e){}}};
 const QS=new URLSearchParams(location.search);
 const quickRetryLimit=BUILD==='test'&&['8','15'].includes(QS.get('quickRetry'))?Number(QS.get('quickRetry')):0;
@@ -765,7 +765,7 @@ function paintFrame(c,key,x,y,w,h){
 function riderName(q){return q.names[LANG==='zh'?0:1]}
 // Browser playtests keep their spending balance separate from release builds.
 const coinKey=BUILD==='test'?'playtestCoins':'coins';
-let COINS=store.get(coinKey,BUILD==='test'?100000:0),OWN=store.get('own',[1]),SKI=store.get('skin',0),SK=SKINS[SKI]||SKINS[0];
+let COINS=store.get(coinKey,0),OWN=store.get('own',[1]),SKI=store.get('skin',0),SK=SKINS[SKI]||SKINS[0];
 // more things to buy: pogo sticks (k 0 = the outfit's own colour), jump trails, box styles, consumable items
 const POGOS=[{c:0},{c:80,col:'#2b2340'},{c:100,col:'#3fd0c9'},{c:120,col:'#ff8fc7'},{c:180,col:'#c9d3e6'},{c:250,col:'#9cff57'},{c:300,col:'#ffc23d'},{c:800,rb:1}];
 const TRAILS=[{c:0},{c:120,k:'bub'},{c:150,k:'star'},{c:200,k:'heart'},{c:250,k:'conf'},{c:400,k:'spark'},{c:600,k:'rb'}];
@@ -2242,96 +2242,7 @@ function hud(c){const s=GS.s,L=GS.L;const sz=Math.max(1,Math.min(1.25,S*1.1)); /
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(!GS.manual){if(GS.mode!=='paused')update(dt);render()}requestAnimationFrame(frame)}
 
-/*TEST*/
-// test hooks: window.__pp
-window.__pp={GS,LEVELS,step,newState,DT,startLevel,LP,store,snap,mkEndless,ensure,startEndless,CHARGE_T,
- solve:function(i,opt){return solveLevel(typeof i==='object'?i:LEVELS[i],opt||{})},prep:prepLevel,
- setHold:v=>{GS.hold=v}};
-function cloneS(s){const o=JSON.parse(JSON.stringify(s));o.ev=[];return o}
-function trial(s0,L,wait,c,hs,hd){const s=cloneS(s0);let f=0;const W=Math.round(wait/DT),C=Math.max(1,Math.round(c*CHARGE_T/DT));
- for(let i=0;i<W;i++){step(s,L,false);if(s.dead)return s}
- for(let i=0;i<C;i++)step(s,L,true);step(s,L,false);
- const H0=Math.round(hs/DT),H1=Math.round((hs+hd)/DT);
- while(s.on<0&&!s.dead&&!s.won&&f<600){step(s,L,f>=H0&&f<H1&&hd>0);f++}
- // settle on ground a little to see wobble outcome
- for(let i=0;i<50&&!s.dead&&!s.won;i++)step(s,L,false);
- if(s.on<0&&!s.dead&&!s.won)s.dead='slip'; // slid off a wet roof
- s.ev=[];return s}
-// opt.all: only keep runs that can still hit every bullseye
-function missed(r,L){for(let k=1;k<=r.lastP;k++){const b=L.bull[k];if(b!=null&&!r.claim[k]&&(k<r.lastP||r.won||r.x>b+(L.plats[k][4]||0)+BULL_R))return true}return false}
-function solveLevel(L,opt){const B=opt.beam||5;let beam=[{s:newState(L,1234+L.i*77),plan:[]}];const waits=L.dogs.length?[0,0.3,0.6,1,1.5,2,2.6,3.3]:L.plats.some(p=>p[4])||L.gust?[0,0.4,0.8,1.2,1.7,2.3,3]:[0];
- for(let depth=0;depth<40;depth++){const cand=[];
-  for(const node of beam){const s=node.s;if(s.won){cand.push({s,plan:node.plan,sc:1e9-s.t*10-s.lost*1000+(opt.bull?s.hits*3000:0)});continue}
-   for(const w of waits)for(let c=0;c<=1.0001;c+=(opt.all?0.0125:0.025))for(const hs of [0,0.05,0.1,0.15,0.2,0.3,0.4,0.5])for(const hd of (hs===0?[0,0.05,0.1,0.15,0.2,0.3]:[0.05,0.1,0.15,0.2,0.3])){
-    const r=trial(s,L,w,c,hs,hd);if(r.dead)continue;if(r.x<=s.x+5&&!r.won)continue;if(opt.all&&missed(r,L))continue;
-    let sc=r.won?1e9-r.t*10-r.lost*1000:r.x-r.lost*2000-Math.abs(r.psi)*300-r.t*20;if(opt.bull)sc+=r.hits*(r.won?3000:1500)-(r.won?0:r.lastP*0)+(r.won?0:-(r.lastP-r.hits)*1500);
-    if(!r.won&&r.on>=0){const p=L.plats[r.on];const m=Math.min(r.x-p[0],p[0]+p[1]-r.x);if(m<18)sc-=300}
-    cand.push({s:r,sc,plan:node.plan.concat([{w,c:+c.toFixed(3),hs,hd,x:Math.round(r.x),lost:r.lost-s.lost}])})}}
-  if(!cand.length)return{ok:false,plan:beam[0].plan,at:beam[0].s.x};
-  cand.sort((a,b)=>b.sc-a.sc);const seen=new Set();beam=[];
-  for(const c of cand){const key=(c.s.won?'won':Math.round(c.s.x/25)+'_'+c.s.lost)+(opt.bull?'_'+c.s.hits:'');if(seen.has(key))continue;seen.add(key);beam.push(c);if(beam.length>=B)break}
-  if(beam[0].s.won)break}
- const s=beam[0].s;return{ok:s.won,plan:beam[0].plan,time:+s.t.toFixed(2),lost:s.lost,at:s.x,hits:s.hits,nb:L.nb,score:s.score}}
-function robust(i,plan,noise,N){const L=typeof i==='object'?i:LEVELS[i];let s=newState(L,1234+L.i*77);const per=[];
- const g=()=>{let u=0;for(let k=0;k<6;k++)u+=Math.random();return(u-3)/1.4};
- for(const q of plan){let ok=0,lost=0;for(let k=0;k<N;k++){const r=trial(s,L,Math.max(0,q.w+g()*0.15),Math.min(1,Math.max(0,q.c+g()*noise)),Math.max(0,q.hs+g()*0.06),Math.max(0,q.hd+g()*0.06));
-   if(!r.dead&&(r.x>s.x+5||r.won)){ok++;if(r.lost>s.lost)lost++}}
-  per.push({ok:ok/N,lost:lost/N});s=trial(s,L,q.w,q.c,q.hs,q.hd)}
- return per}
-window.__pp.robust=robust;
-// video capture: stop the real-time loop and advance frame by frame
-window.__pp.tick=function(dt){GS.manual=true;update(dt);render()};
-// replay a solver plan through the real game loop (same input sequence as trial())
-window.__pp.autoplay=function(plan){let j=0,ph='wait',k=0,f=0;
- GS.autoFn=function(s){for(;;){const q=plan[j];if(!q)return false;
-  if(ph==='wait'){if(k<Math.round(q.w/DT)){k++;return false}ph='charge';k=0}
-  if(ph==='charge'){if(k<Math.max(1,Math.round(q.c*CHARGE_T/DT))){k++;return true}ph='rel';k=0;return false}
-  if(ph==='rel'){ph='air';f=0;return false}
-  if(ph==='air'){if(s.on<0&&f<600){const h=f>=Math.round(q.hs/DT)&&f<Math.round((q.hs+q.hd)/DT)&&q.hd>0;f++;return h}ph='settle';k=0}
-  if(ph==='settle'){if(k<50){k++;return false}j++;ph='wait';k=0;continue}}}};
 
-// ?auto=1 : replay the solver plan with real input timing
-if(QS.get('lvl')!=null){setTimeout(()=>{
- const v=QS.get('lvl');
- if(v==='menu'){goTitle();return}
- if(v==='shop'){goTitle();$('giftL').hidden=true;openShop();return}
- if(v==='ninja'&&MEM){
-  SKI=4;SK=SKINS[4];COS.box.sel=5;COS.pogo.sel=5;
-  failures[1]=QS.get('attempt')==='7'?7:0;startLevel(1);return
- }
- if(v==='ending'&&MEM){
-  const outfit=Number(QS.get('outfit'));
-  if(QS.has('outfit')&&Number.isInteger(outfit)&&SKINS[outfit]){SKI=outfit;SK=SKINS[SKI]}
-  const i=LEVELS.length-1;startLevel(i);
-  const L=GS.L,p=L.plats[L.goal],s=GS.s;
-  s.x=p[0]+p[1]*.34;s.y=p[2]+4;s.on=-1;s.vy=-190;s.t=L.par-1;
-  GS.cam.x=s.x+65;GS.cam.y=p[2];
-  return
- }
- if(v==='receipt'&&MEM){
-  startLevel(1);GS.mode='win';COINS=141;
-  GS.result={st:3,lost:0,time:23.7,coins:96,hits:11,nb:11};
-  showWin();clearInterval(GS.anT);$('wNext').textContent=T('next');return
- }
- if(v==='endless'||v==='endless-flag'||v==='endless-post-flag'||v==='endless-night'||v==='endless-night-edge'||v==='endless-pier'){
-  const L=mkEndless(20261126);ensure(L,0);GS.thw=[1,0,0];startLevel(100,false,L);
-  const at=v==='endless-flag'?89:v==='endless-post-flag'?41:v==='endless-night-edge'?35:v==='endless-night'?25:v==='endless-pier'?16:0;
-  if(at){
-   while(L.plats.length<=at+6)genNext(L);
-   const p=L.plats[at],s=GS.s;s.x=p[0]+p[1]*0.5;s.y=p[2];s.on=s.lastP=at;snap(s,L);
-   GS.cam.x=s.x+145;GS.cam.y=s.y;GS.backdropOrigin=GS.cam.x;GS.thw=[0,0,0];GS.thw[p[3]]=1;
-  }
- }else{
-  if(MEM&&QS.get('failures')==='7')failures[+v]=7;
-  startLevel(+v);
-  if(QS.get('section')==='roof'&&GS.L.precisionStart!=null){
-   const L=GS.L,i=L.precisionStart,p=L.plats[i],s=GS.s;
-   s.x=p[0]+p[1]-64;s.y=p[2];s.on=s.lastP=i;snap(s,L);
-   GS.cam.x=s.x+125;GS.cam.y=s.y;
-  }
- }
-},50)}
-/*ENDTEST*/
 
 /* ================= boot ================= */
 window.__ppHost={setPlatMute(v){platMute=!!v;if(platMute)chargeSnd(false)},setLang(k){k=String(k||'').toLowerCase().slice(0,2);if(TXT[k]&&QS.get('lang')==null&&store.get('lang',null)==null){LANG=k;applyText()}}};
@@ -2339,7 +2250,7 @@ applyText();
 GS.L=LEVELS[0];GS.s=newState(GS.L,1);GS.cam.x=200;GS.cam.y=100;
 requestAnimationFrame(frame);
 // open & play: first visit drops straight into level 1 (the tutorial); gameplay starts only after the SDK reports loading finished
-let booted=false;function boot(){if(booted)return;booted=true;try{window.PokiSDK&&PokiSDK.gameLoadingFinished()}catch(e){}if(QS.get('lvl')==null){if(!LP[0])startLevel(0);else goTitle()}}
+let booted=false;function boot(){if(booted)return;booted=true;try{window.PokiSDK&&PokiSDK.gameLoadingFinished()}catch(e){}if(true){if(!LP[0])startLevel(0);else goTitle()}}
 try{if(window.PokiSDK){PokiSDK.init().then(boot,boot);setTimeout(boot,4000)}else boot()}catch(e){boot()}
 })();
 </script>
