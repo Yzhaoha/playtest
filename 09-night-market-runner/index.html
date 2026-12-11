@@ -61,7 +61,7 @@ body{margin:0;height:100%;background:var(--night);color:var(--ink);font-family:v
 .dot{position:relative} .dot::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#ff3b3b;border:2px solid #fff}
 .mis div button{border:0;border-radius:6px;padding:2px 6px;font:900 11px var(--f-body);background:#2a3466;color:#8fdcff;cursor:pointer}
 .rar0{color:#c9d1ff}.rar1{color:#5fc8ff}.rar2{color:#d08bff}
-.chestbox{font-size:60px;line-height:1;animation:pop .5s ease-out} @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.chestbox{font-size:60px;line-height:1;animation:pop .5s ease-out} @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}} .box.bump{animation:bump .35s ease-out} @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
 #lang{position:absolute;top:10px;right:10px;background:#26306a;color:var(--ink);border:0;border-radius:8px;padding:4px 6px;font:700 13px var(--f-body);max-width:110px}
 .tut{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:min(92%,520px);background:rgba(10,14,40,.82);border:2px solid var(--lantern);border-radius:14px;padding:10px 14px;text-align:center;font-size:18px;line-height:1.45;font-weight:700;color:#fff;pointer-events:none;z-index:3;animation:pop .35s ease-out} .tut b{color:var(--lantern)}
 .loot{display:flex;flex-direction:column;gap:6px;font-size:16px;font-weight:900}
@@ -229,7 +229,7 @@ const PEOPLE=[ {top:'#3a7bd5',bot:'#2b2f45',hair:'#1b1b24',hs:0,bag:'#ffb703'},{
 
 /* ---------- projection ---------- */
 const H=540, LANE=3.4, ROADW=5.1, PZ=3.0, FAR=52, ROOF=0.85; let F=340, CAMH=2.7, Y0=150, HS=1.15;
-const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage'); let DPR=1,SC=1,VW=800; const CAMT=/[?&]cam=new/.test(location.search)?{y0:40,yl:60,cap:.22}:{y0:40,yl:150,cap:.3}; // ?cam=new: preview of a landscape camera like the phone portrait one (higher horizon, slightly smaller runner), waiting for the user's call // phone portrait: horizon high (camera looks down more) so the stalls fill the top of a tall screen instead of empty sky
+const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage'); let DPR=1,SC=1,VW=800; const CAMT={y0:40,yl:60,cap:.22}; // camera: horizon height on the narrowest phone (y0) and on wide screens (yl), runner size cap; high horizon everywhere so the road ahead and the stalls fill the screen (12/11, user's call) // phone portrait: horizon high (camera looks down more) so the stalls fill the top of a tall screen instead of empty sky
 // iPad / phone Safari can leave the page scrolled after rotating (HUD half under the toolbar): snap back to the top
 addEventListener('orientationchange',()=>setTimeout(()=>{ scrollTo(0,0); resize(); },300));
 // pop-up cards taller than the screen (end screen in landscape) are shrunk to fit instead of being cut off; the shop keeps its own scroll
@@ -609,7 +609,17 @@ function throwTo(sd){ if(!live()) return; let c=target(sd);
   if(!c){ addFloat(sd<0?L('左边没人要','No order on the left'):L('右边没人要','No order on the right'),'#9aa3d1'); return; }
   const k=S.hands.indexOf(c.want); if(k<0){ addFloat(L(`他要的是${MENU[c.want].sign}`,`They want ${MENU[c.want].en}`),'#ff8a7a'); sfx(240,.1,'sawtooth'); return; }
   S.hands.splice(k,1); S.throws.push({i:c.want,c,t:0}); sfx(700,.06,'triangle'); }
-function deliver(c){ buzz(15); c.state='happy'; S.combo++; S.best=Math.max(S.best,S.combo); S.served++; const tip=5*mult(); S.coins+=tip; S.score+=50*mult()*META.lvl;
+// delivery reward you can see: coins burst out of the customer and fly up into the coin counter, a big "+20" pops up, the counter bumps
+const FX=[]; function rewardFx(c,tip){ const now=performance.now()/1000, p=P(c.side*(ROADW+.2),1.6,Math.max(c.z-S.dist,PZ+1)), x=clamp(p[0],40,VW-40), y=clamp(p[1],60,H-80);
+  const r=cv.getBoundingClientRect(), hb=$('hCoins').getBoundingClientRect(), tx=(hb.left+hb.width/2-r.left)/SC, ty=(hb.top+hb.height/2-r.top)/SC;
+  for(let k=0;k<8;k++){ const a=-Math.PI/2+(k-3.5)*.32; FX.push({k:'coin',t0:now+k*.035,x,y,vx:Math.cos(a)*(70+40*Math.random()),vy:Math.sin(a)*(90+40*Math.random()),tx,ty}); }
+  FX.push({k:'pop',t0:now,x,y:y-30,s:'+'+tip}); setTimeout(()=>{ const b=$('hCoins').parentNode; b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); },650); }
+function drawFx(tm){ for(let i=FX.length-1;i>=0;i--){ const f=FX[i], u=tm-f.t0; if(u<0) continue;
+  if(f.k==='pop'){ if(u>1.1){ FX.splice(i,1); continue; } const sc=u<.15?.6+u/.15*.5:1.1-Math.min(.1,(u-.15)), y=f.y-u*40; ctx.save(); ctx.globalAlpha=u>.8?(1.1-u)/.3:1; ctx.translate(f.x,y); ctx.scale(sc,sc); ctx.font=BF(44); ctx.textAlign='center'; ctx.lineWidth=7; ctx.strokeStyle='rgba(60,20,0,.85)'; ctx.strokeText(f.s,0,0); ctx.fillStyle='#ffd23f'; ctx.fillText(f.s,0,0); ctx.restore(); continue; }
+  if(u>.75){ FX.splice(i,1); continue; }
+  let x,y; if(u<.25){ x=f.x+f.vx*u; y=f.y+f.vy*u+200*u*u; } else { const v=(u-.25)/.5, e=v*v, bx=f.x+f.vx*.25, by=f.y+f.vy*.25+12.5; x=lerp(bx,f.tx,e); y=lerp(by,f.ty,e); }
+  const w=22, img=art('coin')||coinSpr(Math.floor(tm*12)%8); ctx.drawImage(img,x-w/2,y-w/2,w,w); } }
+function deliver(c){ buzz(15); c.state='happy'; S.combo++; S.best=Math.max(S.best,S.combo); S.served++; const tip=20*mult(); rewardFx(c,tip); S.coins+=tip; S.score+=50*mult()*META.lvl;
   addFloat(L(`送到了！+${tip} 金币`,`Delivered! +${tip} coins`),'#7dffa0'); if(S.combo%3===0&&mult()>1) bigMsg(L(`连送 ${S.combo} · 倍率 ×${mult()}`,`${S.combo} in a row · ×${mult()}`)); sfx(988,.08,'triangle'); setTimeout(()=>sfx(1318,.12,'triangle'),80); }
 function crash(what){ if(S.inv>0) return true; if(S.tut!=null&&S.tut<6){ S.inv=1.2; S.flash=.3; S.shake=.3; buzz(40); sfx(200,.18,'sawtooth'); addFloat(L('没关系，继续跑！','No worries, keep going!'),'#ffc93c'); return true; } if(S.guard>0){ S.guard--; S.inv=1.5+.4*chLv(); S.flash=.3; S.shake=.4; buzz(40); addFloat(L('烧烤大叔扛住了！','BBQ Uncle took the hit!'),'#ffc93c'); sfx(260,.2,'sawtooth'); return true; }
   if(S.pw.scooter>0){ if(--S.shield<=0) S.pw.scooter=0; S.inv=1.6; S.flash=.3; S.shake=.4; addFloat(L('平衡车挡了一下！','Hoverboard saved you!'),'#ffc93c'); sfx(260,.2,'sawtooth'); return true; }
@@ -754,6 +764,7 @@ function render(tm){
   { const yh=P(0,0,FAR)[1], y30=P(0,0,30)[1]; const fg=ctx.createLinearGradient(0,yh-50,0,y30); fg.addColorStop(0,'rgba(70,36,72,0)'); fg.addColorStop(.35,'rgba(70,36,72,.7)'); fg.addColorStop(1,'rgba(70,36,72,0)'); ctx.fillStyle=fg; ctx.fillRect(-20,yh-50,VW+40,y30-yh+50); }
   // vignette pulls the eye to the road
   { const key='vig'+Math.round(VW); let v=SPR.get(key); if(!v){ v=plain(key,Math.round(VW/2)+20,H/2,(g,W,Hh)=>{ const vg=g.createRadialGradient(W/2,Hh*.62,Hh*.35,W/2,Hh*.62,Math.max(W,Hh)*.8); vg.addColorStop(0,'rgba(0,0,10,0)'); vg.addColorStop(1,'rgba(0,0,10,.5)'); g.fillStyle=vg; g.fillRect(0,0,W,Hh); }); } ctx.drawImage(v,-20,0,VW+40,H); }
+  drawFx(tm);
   // throws flying to customers
   for(const th of S.throws){ const c=th.c, u=clamp(th.t,0,1); const a=P(S.px,S.py+1.2,PZ), b=P(c.side*(ROADW+.2),1.6,c.z-d); const x=lerp(a[0],b[0],u), y=lerp(a[1],b[1],u)-Math.sin(u*Math.PI)*60; icon(ctx,x,y,14,th.i); }
   // throw prompts: big side arrows when a customer is in reach
