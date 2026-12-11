@@ -145,7 +145,7 @@ function makeFighter(id, x, face, chId, ctrl, opts) {
   var ch = CHARS[chId];
   var f = { id: id, team: opts.team || 0, chId: chId, ch: ch, ctrl: ctrl, face: face, hp: opts.hp || (opts.boss ? 150 : 100), maxHp: opts.hp || (opts.boss ? 150 : 100), boss: !!opts.boss, pts: [], weapon: 'fist', dur: 0,
     rag: 0, ground: false, coyote: 0, dropT: 0, phase: 0, atk: { st: 'idle', t: 0, charge: 0, hit: false }, ko: false, out: false,
-    inp: { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0 }, prevAtk: 0, prevJump: 0, prevSup: 0, flash: 0, hits: 0, lastTip: null, tip: { x: 0, y: 0, dx: 1, dy: 0 }, tipV: { x: 0, y: 0 },
+    inp: { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0, toss: 0 }, prevAtk: 0, prevJump: 0, prevSup: 0, prevToss: 0, flash: 0, hits: 0, lastTip: null, tip: { x: 0, y: 0, dx: 1, dy: 0 }, tipV: { x: 0, y: 0 },
     ai: ctrl === 'cpu' ? { t: 0, want: 0.5, back: 0, jumpT: 0, rest: 0 } : null, wins: 0, recover: 0, armor: 0, meter: 0, sup: null, burn: 0, airJump: 0,
     headR: game.mod === 'bighead' ? 30 : 19, wt: ch.wt * (opts.boss ? 1.35 : 1), pow: ch.pow * (opts.boss ? 1.1 : 1) };
   var y = groundY(x) - LEG;
@@ -155,7 +155,7 @@ function makeFighter(id, x, face, chId, ctrl, opts) {
 }
 function P(f, i) { return f.pts[i]; }
 var FALL_DMG = 22;
-var CEIL = 36; // highest a body part may go (screen top is 0)
+var CEIL = 96; // highest a body point may go (screen top is 0): keeps the whole head AND the name tag on screen
 function respawn(f) {
   f.hp -= FALL_DMG; f.flash = 0.2; f.lastHitT = game.time; sfx('fall'); game.shake = 0.4;
   var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = 100 - p0.y;
@@ -213,6 +213,8 @@ function stepFighter(f, foe) {
   var atkPress = inp.atk && !f.prevAtk, atkRelease = !inp.atk && f.prevAtk; f.prevAtk = inp.atk;
   var supPress = inp.sup && !f.prevSup; f.prevSup = inp.sup;
   if (supPress && f.meter >= 100 && !ragdoll && !f.sup) startSuper(f);
+  var tossPress = inp.toss && !f.prevToss; f.prevToss = inp.toss;
+  if (tossPress && !ragdoll && !f.sup && f.weapon !== 'fist') tossWeapon(f);
 
   if (!ragdoll) {
     // players: you face where you press (never auto-turn); CPUs still turn toward their target
@@ -528,6 +530,15 @@ function wearWeapon(f, n) {
   f.dur -= n;
   if (f.dur <= 0) { sparks(f.tip.x, f.tip.y, '#cfc6b8', 14); if (WEAPONS[f.weapon].style !== 'throw') sfx('break'); f.weapon = 'fist'; f.atk.st = 'idle'; }
 }
+// throw away what you hold: it flies forward spinning, can bonk whoever it hits, then lands as a pick-up again
+function tossWeapon(f) {
+  var w = f.weapon, h = P(f, 4), pv = vel(P(f, 0));
+  if (WEAPONS[w].style === 'throw') { throwIt(f, 0.7); if (f.weapon === w) { /* still has ammo */ } return; }
+  spawnProj(w, f, h.x + f.face * 14, h.y - 8, f.face * 820 + pv.x * 0.4, -330);
+  var q = game.projs[game.projs.length - 1]; q.tossed = true; q.dur = f.dur;
+  f.weapon = 'fist'; f.dur = 0; f.atk.st = 'idle'; f.atk.t = 0;
+  sfx('whoosh', 0.8); pop(T('toss'), P(f, 2).x, P(f, 2).y - 60, '#9fe7ff', 22);
+}
 function dropWeapon(f, dir) {
   var t = f.tip;
   game.items.push({ type: f.weapon, dur: f.dur, x: t.x, y: t.y, vx: dir.x * 400 + rnd(-80, 80), vy: -500, ang: 0, va: rnd(-14, 14), cool: 0.6 });
@@ -570,14 +581,14 @@ function stepProjs() {
     var fire = q.type === 'fire';
     q.vy += game.grav * DT * (fire ? 0.15 : 1); q.vx += game.wind * DT * 0.5;
     q.x += q.vx * DT; q.y += q.vy * DT; q.ang += (fire ? 0 : 12) * DT * sign(q.vx);
-    var r = fire ? 8 : q.type === 'durian' ? 14 : 9, dead = q.t > q.life || q.y > H + 60;
+    var r = fire ? 8 : q.type === 'durian' ? 14 : q.tossed ? 13 : 9, dead = q.t > q.life || q.y > H + 60;
     // platforms
     for (var k = 0; k < game.plats.length && !dead; k++) {
       var pl = game.plats[k];
       if (q.x > pl.x0 && q.x < pl.x1 && q.y + r > pl.y && q.y - q.vy * DT + r <= pl.y + 2 && q.vy > 0) {
         if (fire) { dead = true; if (Math.random() < 0.25 && game.fires.length < 30) game.fires.push({ x: q.x, y: pl.y, t: 0, owner: q.owner }); }
         else if (q.type === 'cracker') { q.y = pl.y - r; q.vy = 0; q.vx *= 0.7; if (!q.fuse) q.fuse = 0.5; }
-        else { q.y = pl.y - r; q.vy *= -0.45; q.vx *= 0.7; q.bounces++; if (q.bounces > 2) dead = true; }
+        else { q.y = pl.y - r; q.vy *= -0.45; q.vx *= 0.7; q.bounces++; if (q.bounces > (q.tossed ? 1 : 2)) dead = true; }
       }
     }
     if (q.fuse) { q.fuse -= DT; if (q.fuse <= 0) { explode(q.x, q.y, q.owner); dead = true; } }
@@ -595,15 +606,16 @@ function stepProjs() {
           hurt(f, 0.8, norm(q.vx, -60), 60, 0, pi); f.burn = 1.2; f.flinch = 0.1; if (att) gainMeter(att, f, 0.8); dead = true; break;
         }
         // durian
-        var spd = Math.hypot(q.vx, q.vy), dmg = clamp(spd / 70, 6, 16) * (att ? att.pow : 1);
+        var spd = Math.hypot(q.vx, q.vy), dmg = clamp(spd / 70, 6, 16) * (att ? att.pow : 1) * (q.tossed ? 0.6 + WEAPONS[q.type].mass * 0.5 : 1);
         if (att) gainMeter(att, f, dmg);
         hurt(f, dmg, norm(q.vx, -260), Math.min(1600, spd * 0.6 * kbBoost(f, dmg) / f.wt), dmg >= 9 ? 0.5 : 0, pi);
-        pop(T('thud'), pt.x, pt.y - 40, '#b8ff7a', 26); sparks(q.x, q.y, '#9ad04a', 12); sfx('smack', 0.5);
+        pop(T('thud'), pt.x, pt.y - 40, '#b8ff7a', 26); sparks(q.x, q.y, '#9ad04a', 12); sfx(q.tossed && q.type === 'wok' ? 'bonk' : 'smack', 0.5); if (q.tossed) crumbs(q.x, q.y, q.type, 10, norm(q.vx, -100));
         game.freeze = 0.05; game.shake = 0.5;
         q.vx *= -0.3; q.vy = -300; q.bounces += 2; if (q.bounces > 2) dead = true;
         break;
       }
     }
+    if (dead && q.tossed && q.y < H && q.x > 0 && q.x < W) game.items.push({ type: q.type, dur: q.dur, x: q.x, y: q.y, vx: q.vx * 0.3, vy: -200, ang: q.ang, va: rnd(-8, 8), cool: 0.35 });
     if (dead) game.projs.splice(i, 1);
   }
   for (i = game.fires.length - 1; i >= 0; i--) {
@@ -644,6 +656,7 @@ function stepItems() {
       if (Math.hypot(pel.x - it.x, pel.y + 20 - it.y) < 46 || Math.hypot(hand.x - it.x, hand.y - it.y) < 30) {
         fi.weapon = it.type; fi.dur = it.dur || WEAPONS[it.type].dur; fi.atk.st = 'idle'; game.items.splice(i, 1);
         pop(T('w_' + it.type), pel.x, pel.y - 90, '#ffd75e', 20); sfx('pickup');
+        if (fi.ctrl !== 'cpu' && !isTouch && (SAVE.tossTips || 0) < 4) { SAVE.tossTips = (SAVE.tossTips || 0) + 1; pop(fi.ctrl === 'p2' ? 'O ↗' : T('tossHint'), pel.x, pel.y - 118, '#9fe7ff', 18); }
         break;
       }
     }
@@ -748,7 +761,7 @@ function thinkCPU(me, foe, dt) {
 function thinkCPU0(me, foe, dt) {
   var ai = me.ai, inp = me.inp;
   ai.t -= dt; ai.back -= dt; ai.jumpT -= dt;
-  inp.jump = 0; inp.sup = 0;
+  inp.jump = 0; inp.sup = 0; inp.toss = 0;
   if (me.rag > 0 || me.ko) { inp.l = inp.r = inp.atk = 0; return; }
   if (ai.t > 0) return;
   ai.t = rnd(0.12, 0.22) * (1.3 - game.cpuSkill * 0.4);
@@ -789,6 +802,7 @@ function thinkCPU0(me, foe, dt) {
     var s = me.ch.sup, ok = s === 'dash' ? adx < 320 && Math.abs(fp.y - pel.y) < 50 : s === 'slam' ? adx < 150 : s === 'barrage' ? adx < 420 : adx < 80;
     if (ok) { inp.sup = 1; return; }
   }
+  if (!ranged && me.weapon !== 'fist' && adx > 200 && adx < 420 && Math.abs(fp.y - pel.y) < 60 && Math.random() < 0.012 * game.cpuSkill) { inp.toss = 1; return; } else inp.toss = 0;
   var inRange = (ranged ? adx < 420 : adx < W8.reach + 26) && Math.abs(fp.y - pel.y) < 90;
   if (W8.style === 'spray') { inp.atk = adx < 150 && Math.abs(fp.y - pel.y) < 60 ? 1 : 0; return; }
   var blockIt = me.weapon === 'wok' && foe.atk.st === 'wind' && adx < 140 && Math.random() < 0.55 * game.cpuSkill;
@@ -823,6 +837,7 @@ function pickMod() {
   return Math.random() < 0.35 ? 'none' : pick(MODS);
 }
 function setupRound() {
+  tapped = {};
   game.stage = pickStage(); game.mod = pickMod();
   game.grav = game.mod === 'lowgrav' ? BASE_GRAV * 0.45 : BASE_GRAV; game.wind = 0; game.windDir = 1;
   game.plats = STAGES[game.stage].plats.map(function (p) { var q = {}; for (var k in p) q[k] = p[k]; q.dir = 1; q.dx = 0; return q; });
@@ -1058,10 +1073,11 @@ var SFX = {
 function sfx(n, a) { if (game.mode === 'demo') return; if (SFX[n]) SFX[n](a || 0); }
 
 // ───────────────────────── input ─────────────────────────
-var keys = {}, mouseAtk = false, mouseSup = false, touch = { l: 0, r: 0, jump: 0, atk: 0, sup: 0 }, isTouch = false;
+var tapped = {}, keys = {}, mouseAtk = false, mouseSup = false, touch = { l: 0, r: 0, jump: 0, atk: 0, sup: 0, toss: 0 }, isTouch = false;
 window.addEventListener('keydown', function (e) {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(e.code) >= 0) e.preventDefault();
   keys[e.code] = true; audio();
+  if (!e.repeat) tapped[e.code] = true; // quick taps are never lost, even if released within one frame
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
   if (e.code === 'KeyM' && !e.repeat) toggleMusic();
   if (game.state === 'lobby' && !e.repeat) { lobbyKey(e.code); return; }
@@ -1073,16 +1089,18 @@ window.addEventListener('keydown', function (e) {
 window.addEventListener('keyup', function (e) { keys[e.code] = false; });
 window.addEventListener('blur', function () { keys = {}; mouseAtk = mouseSup = false; });
 function k() { for (var i = 0; i < arguments.length; i++) if (keys[arguments[i]]) return 1; return 0; }
+function tap() { var r = 0; for (var i = 0; i < arguments.length; i++) if (tapped[arguments[i]]) { tapped[arguments[i]] = false; r = 1; } return r; }
 function readInput(f) {
   var i = f.inp;
   if (game.mode === 'pvp' || game.mode === 'coop') {
-    if (f.ctrl === 'p1') { i.l = k('KeyA'); i.r = k('KeyD'); i.jump = k('KeyW'); i.down = k('KeyS'); i.atk = k('KeyF'); i.sup = k('KeyG'); }
-    else { i.l = k('ArrowLeft'); i.r = k('ArrowRight'); i.jump = k('ArrowUp'); i.down = k('ArrowDown'); i.atk = k('KeyL', 'Numpad1'); i.sup = k('KeyK', 'Numpad2'); }
+    if (f.ctrl === 'p1') { i.l = k('KeyA'); i.r = k('KeyD'); i.jump = k('KeyW'); i.down = k('KeyS'); i.atk = k('KeyF'); i.sup = k('KeyG'); i.toss = k('KeyE') || tap('KeyE'); }
+    else { i.l = k('ArrowLeft'); i.r = k('ArrowRight'); i.jump = k('ArrowUp'); i.down = k('ArrowDown'); i.atk = k('KeyL', 'Numpad1'); i.sup = k('KeyK', 'Numpad2'); i.toss = k('KeyO', 'Numpad3') || tap('KeyO', 'Numpad3'); }
   } else {
     i.l = k('KeyA', 'ArrowLeft') || touch.l; i.r = k('KeyD', 'ArrowRight') || touch.r;
     i.jump = k('KeyW', 'ArrowUp', 'Space') || touch.jump; i.down = k('KeyS', 'ArrowDown');
     i.atk = k('KeyJ', 'KeyZ') || (mouseAtk ? 1 : 0) || touch.atk;
     i.sup = k('KeyK', 'KeyX') || (mouseSup ? 1 : 0) || touch.sup;
+    i.toss = k('KeyE', 'KeyQ') || tap('KeyE', 'KeyQ', 'TouchToss') || touch.toss;
   }
 }
 var paused = false;
@@ -1104,7 +1122,7 @@ var UI = {
   resume: { x: 380, y: 280, w: 200, h: 64 },
   pmenu: { x: 400, y: 370, w: 160, h: 52 },
   tl: { x: 14, y: 430, w: 96, h: 96 }, tr: { x: 120, y: 430, w: 96, h: 96 },
-  tj: { x: 722, y: 446, w: 88, h: 88 }, ta: { x: 830, y: 404, w: 116, h: 116 }, ts: { x: 742, y: 330, w: 84, h: 84 },
+  tj: { x: 722, y: 446, w: 88, h: 88 }, tt: { x: 846, y: 300, w: 90, h: 90 }, ta: { x: 830, y: 404, w: 116, h: 116 }, ts: { x: 742, y: 330, w: 84, h: 84 },
 };
 function charBox(i) { return { x: 300 + i * 74, y: 222, w: 64, h: 76 }; }
 function inside(b, p) { return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
@@ -1115,7 +1133,7 @@ function grabFocus() { try { cv.focus({ preventScroll: true }); window.focus(); 
 function hasFocus() { try { return document.hasFocus(); } catch (er) { return true; } }
 function toGame(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - offX) / scale, y: (e.clientY - r.top - offY) / scale }; }
 var pointers = {};
-function touchZones() { var z = { l: 0, r: 0, jump: 0, atk: 0, sup: 0 }; for (var id in pointers) { var p = pointers[id]; if (p.zone) z[p.zone] = 1; } touch = z; }
+function touchZones() { var z = { l: 0, r: 0, jump: 0, atk: 0, sup: 0, toss: 0 }; for (var id in pointers) { var p = pointers[id]; if (p.zone) z[p.zone] = 1; } touch = z; }
 cv.addEventListener('pointerdown', function (e) {
   e.preventDefault(); audio(); grabFocus();
   if (e.pointerType === 'touch') isTouch = true;
@@ -1127,6 +1145,7 @@ cv.addEventListener('pointerdown', function (e) {
       if (p.x < 116 && p.y > 360) zone = 'l';
       else if (p.x < 240 && p.y > 360) zone = 'r';
       else if (inside(UI.ts, p)) zone = 'sup';
+      else if (game.f[0] && game.f[0].weapon !== 'fist' && inside(UI.tt, p)) { zone = 'toss'; tapped.TouchToss = true; }
       else if (inside(UI.tj, p)) zone = 'jump';
       else if (p.x > 480) zone = 'atk';
       else if (p.x > 240) zone = 'jump';
@@ -1503,6 +1522,7 @@ function drawTouch(c) {
   circ(UI.tj, touch.jump, function (x, y) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, y - 18); c.lineTo(x + 16, y + 6); c.lineTo(x - 16, y + 6); c.fill(); });
   circ(UI.ta, touch.atk, function (x, y) { c.save(); c.translate(x - 16, y + 8); c.rotate(-0.6); drawWeaponShape(c, 'wok'); c.restore(); });
   if (game.f[0] && game.f[0].meter >= 100) circ(UI.ts, touch.sup, function (x, y) { drawStar(c, x, y, 20, '#fff'); }, true);
+  if (game.f[0] && game.f[0].weapon !== 'fist') circ(UI.tt, touch.toss, function (x, y) { c.save(); c.translate(x - 4, y + 4); c.rotate(-0.9); c.scale(0.8, 0.8); c.translate(-18, 0); drawWeaponShape(c, game.f[0].weapon); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 30, -2.6, -0.6); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + 26, y - 26); c.lineTo(x + 30, y - 10); c.lineTo(x + 16, y - 16); c.fill(); });
 }
 function drawBanner(c) {
   var b = game.banner; if (!b) return;
@@ -1778,6 +1798,19 @@ function stepCam(dt) {
   var hw = W / 2 / cam.z, hh = H / 2 / cam.z;
   cam.x += (clamp(tx, hw, W - hw) - cam.x) * k; cam.y += (clamp(ty, hh, H - hh) - cam.y) * k;
   cam.x = clamp(cam.x, hw, W - hw); cam.y = clamp(cam.y, hh, H - hh);
+  // hard guarantee: every fighter (head, name tag and feet) stays inside the view, even during a fast jump or launch
+  if (inFight() && game.f.length && !(cam.t > 0)) {
+    var bx0 = 1e9, bx1 = -1e9, by0 = 1e9, by1 = -1e9;
+    game.f.forEach(function (f) { if (f.out) return; f.pts.forEach(function (q) { bx0 = Math.min(bx0, q.x - 40); bx1 = Math.max(bx1, q.x + 40); by0 = Math.min(by0, q.y - 95); by1 = Math.max(by1, q.y + 20); }); });
+    if (bx1 > bx0) {
+      var needZ = Math.min(W / Math.max(1, bx1 - bx0), H / Math.max(1, by1 - by0));
+      if (cam.z > needZ) cam.z = Math.max(1, needZ);
+      hw = W / 2 / cam.z; hh = H / 2 / cam.z;
+      if (by0 < cam.y - hh) cam.y = by0 + hh; if (by1 > cam.y + hh) cam.y = by1 - hh;
+      if (bx0 < cam.x - hw) cam.x = bx0 + hw; if (bx1 > cam.x + hw) cam.x = bx1 - hw;
+      cam.x = clamp(cam.x, hw, W - hw); cam.y = clamp(cam.y, hh, H - hh);
+    }
+  }
 }
 // ───────────────────────── loop ─────────────────────────
 var last = 0, acc = 0;
@@ -1802,6 +1835,7 @@ window.NMB_DEBUG = {
   game: function () { return game; }, save: function () { return SAVE; }, start: startMatch, level: startLevel, map: openMap, levels: STREET,
   kb: function (v, d, fd) { KB_SCALE = v; if (d) DMG_SCALE = d; if (fd !== undefined) FALL_DMG = fd; },
   audio: function () { return { names: SFX_NAMES, loaded: Object.keys(BUF).filter(function (k) { return k !== 'music'; }), music: !!BUF.music, playing: !!musicSrc, ext: AUDIO_EXT }; },
+  view: function () { return { scale: scale, offX: offX, offY: offY, cam: { x: game.cam.x, y: game.cam.y, z: game.cam.z }, W: W, H: H }; },
   step: function (secs) { var t = 0; while (t < secs && game.state !== 'matchEnd') { stepGame(DT); stepFx(DT); if (game.freeze > 0) game.freeze = 0; t += DT; } return t; }, force: function (o) { game.force = o; },
   sim: function (secs, opts) {
     opts = opts || {}; var oldMute = muted; muted = true;
