@@ -31,6 +31,8 @@ var ICONS = {
   fuel: '<svg viewBox="0 0 24 24"><path d="M5 4h9v16H5z" fill="#fff"/><path d="M7 7h5v4H7z" fill="#4fc3f7"/><path d="M14 9l3 2v7a1.5 1.5 0 003 0V8l-3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
   value: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#fff"/><path d="M12 6.5v11M15 8.8c-.7-.9-1.8-1.3-3-1.3-1.8 0-3 .9-3 2.2 0 3.3 6.2 1.6 6.2 5 0 1.3-1.3 2.3-3.2 2.3-1.3 0-2.5-.5-3.2-1.4" fill="none" stroke="#2c3550" stroke-width="2" stroke-linecap="round"/></svg>',
   coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#c48a00" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c48a00" stroke-width="2"/></svg>',
+  musicOn: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/></svg>',
+  musicOff: '<svg viewBox="0 0 24 24" fill="#fff" opacity=".55"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/><path d="M3 3l18 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
   soundOn: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
   soundOff: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>'
 };
@@ -632,7 +634,7 @@ function banner(main, sub) {
   el.classList.add('on'); clearTimeout(bannerTimer);
   bannerTimer = setTimeout(function () { el.classList.remove('on'); }, 1600);
 }
-function setMuteIcon() { $('mute').innerHTML = SFX.isMuted() ? ICONS.soundOff : ICONS.soundOn; }
+function setMuteIcon() { $('mute').innerHTML = SFX.isMuted() ? ICONS.soundOff : ICONS.soundOn; $('music').innerHTML = SFX.isMusicOn() ? ICONS.musicOn : ICONS.musicOff; }
 function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
 // ---------- save ----------
@@ -663,6 +665,8 @@ window.addEventListener('keydown', function (e) { if (e.code === 'Space' || e.co
 window.addEventListener('keyup', function (e) { if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'KeyD') release(); });
 window.addEventListener('blur', release);
 $('mute').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+$('music').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+$('music').addEventListener('click', function () { SFX.init(); SFX.setMusic(!SFX.isMusicOn()); setMuteIcon(); });
 $('mute').addEventListener('click', function () { SFX.init(); SFX.setMuted(!SFX.isMuted()); setMuteIcon(); save(); });
 document.addEventListener('visibilitychange', function () { if (document.hidden) { save(); release(); } });
 window.addEventListener('pagehide', save);
