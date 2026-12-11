@@ -67,6 +67,19 @@ FF.STRINGS = {
     step_fix: 'Glue',
     step_dent: 'Dents',
     tap_hint: 'Tap the dents!',
+    g_wash: 'Rub back and forth',
+    g_scrape: 'Long straight strokes!',
+    g_sand: 'Slow and steady!',
+    g_polish: 'Draw circles!',
+    g_paint: 'Hold still to spray',
+    g_dust: 'Quick flicks!',
+    g_unstick: 'Grab a sticker and pull!',
+    g_fix: 'Trace the cracks',
+    g_dent: 'Tap the dents!',
+    nice_1: 'Nice!',
+    nice_2: 'Smooth!',
+    nice_3: 'Great!',
+    nice_rip: 'Riiip!',
     // cleaning moments
     shiny: 'Shiny!',
     surprise_rare: 'Rare find!',
@@ -358,11 +371,11 @@ FF.RARITY_ORDER = ['common', 'rare', 'legendary'];
 FF.ITEMS = [
   // Street + Parlor: the starting flea market
   { id: 'bike',     name: 'item_bike',     set: 'street', price: 40, unlockAt: 0, art: { draw: 'bike' },     steps: ['wash', 'scrape', 'polish'] },
-  { id: 'radio',    name: 'item_radio',    set: 'parlor', price: 55, unlockAt: 1, art: { draw: 'radio' },    steps: ['wash', 'scrape', 'polish'] },
-  { id: 'teapot',   name: 'item_teapot',   set: 'parlor', price: 35, unlockAt: 2, art: { draw: 'teapot' },   steps: ['wash', 'scrape', 'polish'] },
-  { id: 'sign',     name: 'item_sign',     set: 'street', price: 50, unlockAt: 4, art: { draw: 'sign' },     steps: ['wash', 'scrape', 'polish'] },
-  { id: 'lantern',  name: 'item_lantern',  set: 'parlor', price: 75, unlockAt: 6, art: { draw: 'lantern' },  steps: ['wash', 'scrape', 'polish'] },
-  { id: 'mailbox',  name: 'item_mailbox',  set: 'street', price: 60, unlockAt: 8, art: { draw: 'mailbox' },  steps: ['wash', 'scrape', 'polish'] },
+  { id: 'radio',    name: 'item_radio',    set: 'parlor', price: 55, unlockAt: 1, art: { draw: 'radio' },    steps: ['unstick', 'wash', 'polish'] },
+  { id: 'teapot',   name: 'item_teapot',   set: 'parlor', price: 35, unlockAt: 2, art: { draw: 'teapot' },   steps: ['dust', 'scrape', 'polish'] },
+  { id: 'sign',     name: 'item_sign',     set: 'street', price: 50, unlockAt: 4, art: { draw: 'sign' },     steps: ['wash', 'fix', 'polish'] },
+  { id: 'lantern',  name: 'item_lantern',  set: 'parlor', price: 75, unlockAt: 6, art: { draw: 'lantern' },  steps: ['wash', 'sand', 'polish'] },
+  { id: 'mailbox',  name: 'item_mailbox',  set: 'street', price: 60, unlockAt: 8, art: { draw: 'mailbox' },  steps: ['wash', 'dent', 'paint', 'polish'] },
   // Garden (flea market): introduces dusting off cobwebs
   { id: 'wcan',     name: 'item_wcan',     set: 'garden', price: 55, unlockAt: 11, art: { draw: 'wcan' },     steps: ['dust', 'wash', 'scrape', 'polish'] },
   { id: 'gnome',    name: 'item_gnome',    set: 'garden', price: 65, unlockAt: 17, art: { draw: 'gnome' },    steps: ['dust', 'wash', 'polish'] },
@@ -397,30 +410,28 @@ FF.ITEMS = [
 ];
 
 // Themes (collection pages). Each theme's items come from one source.
-// `newStep` = the cleaning step this theme introduces (shown on locked pages).
 FF.MARKETS = [
   { id: 'street',   name: 'set_street',   icon: 'bike' },
   { id: 'parlor',   name: 'set_parlor',   icon: 'radio' },
-  { id: 'garden',   name: 'set_garden',   icon: 'wcan',    newStep: 'dust' },
-  { id: 'kitchen',  name: 'set_kitchen',  icon: 'kettle',  newStep: 'sand' },
-  { id: 'workshop', name: 'set_workshop', icon: 'toolbox', newStep: 'unstick' },
-  { id: 'toys',     name: 'set_toys',     icon: 'robot',   newStep: 'paint' },
-  { id: 'clocks',   name: 'set_clocks',   icon: 'alarm',   newStep: 'fix' },
+  { id: 'garden',   name: 'set_garden',   icon: 'wcan' },
+  { id: 'kitchen',  name: 'set_kitchen',  icon: 'kettle' },
+  { id: 'workshop', name: 'set_workshop', icon: 'toolbox' },
+  { id: 'toys',     name: 'set_toys',     icon: 'robot' },
+  { id: 'clocks',   name: 'set_clocks',   icon: 'alarm' },
   { id: 'travel',   name: 'set_travel',   icon: 'camera' },
-  { id: 'music',    name: 'set_music',    icon: 'trumpet', newStep: 'dent' },
-  { id: 'electric', name: 'set_electric', icon: 'tv',      newStep: 'dent' },
+  { id: 'music',    name: 'set_music',    icon: 'trumpet' },
+  { id: 'electric', name: 'set_electric', icon: 'tv' },
 ];
 
 // Sources (进货渠道). Opened in order with reputation (★), which only comes from
 // progress: new collection entries, 3-star restores, tasks, sets, every 10 restores.
 // Higher sources: bigger, pricier items with more steps and better rare odds.
 // `rare` = extra rare weight, `auction` = pick from mystery lots (eye for value).
-// `newSteps` = cleaning steps (new tools) this source brings.
 FF.SOURCES = [
-  { id: 'flea',      name: 'src_flea',      rep: 0,  sets: ['street', 'parlor', 'garden'], rare: 0, icon: 'crate', newSteps: ['dust'] },
-  { id: 'warehouse', name: 'src_warehouse', rep: 12,  sets: ['kitchen', 'workshop'],        rare: 3, icon: 'shop',  newSteps: ['sand', 'unstick'] },
-  { id: 'auction',   name: 'src_auction',   rep: 40, sets: ['toys', 'clocks'],             rare: 6, icon: 'gavel', newSteps: ['paint', 'fix'], auction: true },
-  { id: 'overseas',  name: 'src_overseas',  rep: 90, sets: ['travel', 'music', 'electric'], rare: 9, icon: 'plane', newSteps: ['dent'] },
+  { id: 'flea',      name: 'src_flea',      rep: 0,  sets: ['street', 'parlor', 'garden'], rare: 0, icon: 'crate' },
+  { id: 'warehouse', name: 'src_warehouse', rep: 12,  sets: ['kitchen', 'workshop'],        rare: 3, icon: 'shop' },
+  { id: 'auction',   name: 'src_auction',   rep: 40, sets: ['toys', 'clocks'],             rare: 6, icon: 'gavel', auction: true },
+  { id: 'overseas',  name: 'src_overseas',  rep: 90, sets: ['travel', 'music', 'electric'], rare: 9, icon: 'plane' },
 ];
 
 // Sets: collect every item of the set (any rarity) for a reward.
@@ -2024,7 +2035,7 @@ window.FF = window.FF || {};
     return {
       v: 1, coins: 0, itemsDone: 0, sold: 0,
       up: { hose: 0, scraper: 0, buffer: 0, sander: 0, spray: 0, auto: 0, luck: 0, sign: 0, tags: 0, storage: 0, duster: 0, heatgun: 0, glue: 0, mallet: 0 },
-      stepsSeen: null,
+      stepsSeen: null, gest: {},
       staff: {}, crew: {}, chests: { wood: 0, gold: 0 }, chestCount: 0, xp: {}, order: null, orderT: 20,
       login: { last: '', n: 0 },
       window: 0, win: null, sources: { flea: 1 }, src: 'flea', quality: {},
@@ -2162,7 +2173,7 @@ window.FF = window.FF || {};
     spray: { r: () => (36 + 1.5 * S.up.spray) * (formOn('spray') ? 1.4 : 1), power: () => 0.3 * (1 + 0.2 * S.up.spray) },
     // v3 tools: feather duster (huge light sweeps), heat gun (stickers pop off whole),
     // glue syringe (small, trace the cracks), mallet (tap to knock dents out)
-    duster: { r: () => 48 + 2.5 * S.up.duster, power: () => 0.3 * (1 + 0.15 * S.up.duster) },
+    duster: { r: () => 48 + 2.5 * S.up.duster, power: () => 0.2 * (1 + 0.15 * S.up.duster) },
     heatgun: { r: () => 30 + 2 * S.up.heatgun, power: () => 0.2 * (1 + 0.2 * S.up.heatgun) },
     glue: { r: () => 20 + 1.5 * S.up.glue, power: () => 0.5 * (1 + 0.2 * S.up.glue) },
     mallet: { r: () => 44 + 2 * S.up.mallet, power: () => 0.05 * (1 + 0.2 * S.up.mallet), tap: () => 1.5 * (1 + 0.18 * S.up.mallet) },
@@ -2353,6 +2364,8 @@ window.FF = window.FF || {};
 
   let C = null; // current job
   function newJob(spec, startStep) {
+    resetGesture();
+    G.grab = null;
     const def = itemById(spec.id);
     const base = mkCanvas(ART);
     FF.drawItem(base.getContext('2d'), def, spec.rarity);
@@ -2399,7 +2412,7 @@ window.FF = window.FF || {};
         const pc = L.pieces[L.pieceOf[i]];
         pc.dmg += Math.min(before, power * f);
         if (L.hp[i] <= 0) L.hp[i] = 0.001; // stickers come off whole, not cell by cell
-        if (!pc.gone && pc.dmg >= pc.hp * 0.55) popPiece(L, pc);
+        if (!pc.gone && pc.dmg >= pc.hp * 0.9) popPiece(L, pc); // heat alone works too, pulling is faster
         continue;
       }
       if (L.hp[i] <= 0) {
@@ -2415,7 +2428,7 @@ window.FF = window.FF || {};
     return removed;
   }
 
-  function popPiece(L, pc) {
+  function popPiece(L, pc, vx, vy) {
     pc.gone = true;
     const c = L.c;
     c.save();
@@ -2426,8 +2439,75 @@ window.FF = window.FF || {};
     c.restore();
     pc.cells.forEach((i) => { if (L.hp[i] > 0) { L.hp[i] = 0; L.cleared++; gainXp(L.stepKey); } });
     const sx = OX() + pc.x * STAGE.s, sy = OY() + pc.y * STAGE.s;
-    addPart({ kind: 'sticker', x: sx, y: sy, vx: rand(-160, 160), vy: rand(-380, -240), g: 900, life: 1.1, max: 1.1, w: pc.w * STAGE.s, h: pc.h * STAGE.s, rot: pc.a, vr: rand(-6, 6), color: pc.col[0], edge: pc.col[1] });
+    addPart({ kind: 'sticker', x: sx, y: sy, vx: vx != null ? vx : rand(-160, 160), vy: vy != null ? vy : rand(-380, -240), g: 900, life: 1.1, max: 1.1, w: pc.w * STAGE.s, h: pc.h * STAGE.s, rot: pc.a, vr: rand(-6, 6), color: pc.col[0], edge: pc.col[1] });
     FF.Audio.peel();
+  }
+  // stickers: grab one and pull it away to rip it off
+  function pieceAt(L, x, y) {
+    if (!L || !L.pieces) return null;
+    const lx = (x - OX()) / STAGE.s, ly = (y - OY()) / STAGE.s;
+    for (let k = L.pieces.length - 1; k >= 0; k--) {
+      const p = L.pieces[k];
+      if (p.gone || !p.cells.length) continue;
+      const dx = lx - p.x, dy = ly - p.y;
+      const u = dx * Math.cos(-p.a) - dy * Math.sin(-p.a), v = dx * Math.sin(-p.a) + dy * Math.cos(-p.a);
+      if (Math.abs(u) <= p.w / 2 + 14 && Math.abs(v) <= p.h / 2 + 14) return p;
+    }
+    return null;
+  }
+  function grabSticker(x, y) {
+    const L = curLayer();
+    if (!L || !L.pieces || C.phase !== 'clean' || L.done) return false;
+    const pc = pieceAt(L, x, y);
+    if (!pc) return false;
+    G.grab = { L, pc, sx: x, sy: y };
+    pc.ax = (x - OX()) / STAGE.s; pc.ay = (y - OY()) / STAGE.s;
+    pc.cx = pc.ax; pc.cy = pc.ay;
+    FF.Audio.pop();
+    return true;
+  }
+  function pullSticker(x, y) {
+    const g = G.grab, pc = g.pc;
+    const d = Math.hypot(x - g.sx, y - g.sy);
+    const heat = clamp(pc.dmg / (pc.hp * 0.55), 0, 1);
+    const need = STAGE.s * Math.max(pc.w, pc.h) * 0.8 * (1 - 0.45 * heat) / (1 + 0.08 * S.up.heatgun);
+    pc.pull = clamp(d / need, 0, 1);
+    pc.cx = (x - OX()) / STAGE.s; pc.cy = (y - OY()) / STAGE.s;
+    C.idle = 0;
+    if (pc.pull >= 1) {
+      const k = 900 / Math.max(1, d);
+      popPiece(g.L, pc, (x - g.sx) * k, (y - g.sy) * k - 200);
+      G.grab = null;
+      if (perfNow - G.niceT > 1.2) { G.niceT = perfNow; floatText(t('nice_rip'), x, y - 40, '#c9f27a', 26); }
+      checkStep();
+    }
+  }
+  function releaseSticker() { if (G.grab) { G.grab.pc.snap = true; G.grab = null; } }
+  function drawStickerFlaps(x, y, s) {
+    const L = curLayer();
+    if (!L || !L.pieces || C.phase !== 'clean') return;
+    L.pieces.forEach((pc) => {
+      if (pc.gone || !pc.pull) return;
+      // the corner nearest to where it was grabbed folds back toward the finger
+      const ca = Math.cos(pc.a), sa = Math.sin(pc.a);
+      // the corner on the side you pull toward lifts first
+      const lu = (pc.cx - pc.ax) * ca + (pc.cy - pc.ay) * sa, lv = -(pc.cx - pc.ax) * sa + (pc.cy - pc.ay) * ca;
+      const su = lu >= 0 ? 1 : -1, sv = lv >= 0 ? 1 : -1;
+      const P = (u, v) => [x + (pc.x + u * ca - v * sa) * s, y + (pc.y + u * sa + v * ca) * s];
+      const f = 0.25 + 0.75 * pc.pull;
+      const corner = P(su * pc.w / 2, sv * pc.h / 2);
+      const e1 = P(su * pc.w / 2 - su * pc.w * f, sv * pc.h / 2), e2 = P(su * pc.w / 2, sv * pc.h / 2 - sv * pc.h * f);
+      const dirx = (pc.cx - pc.ax) * s, diry = (pc.cy - pc.ay) * s;
+      const tip = [corner[0] + dirx * 0.9, corner[1] + diry * 0.9];
+      ctx.save();
+      ctx.fillStyle = 'rgba(40,28,20,0.35)';
+      ctx.beginPath(); ctx.moveTo(e1[0], e1[1]); ctx.lineTo(corner[0], corner[1]); ctx.lineTo(e2[0], e2[1]); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f7f1e3';
+      ctx.strokeStyle = OL;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(e1[0], e1[1]); ctx.lineTo(tip[0], tip[1]); ctx.lineTo(e2[0], e2[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
   }
   // mallet: each tap knocks out the dents under it
   function tapAt(x, y) {
@@ -2451,6 +2531,54 @@ window.FF = window.FF || {};
   }
   let bump = 0;
 
+  // ---------- gestures: every tool wants its own motion ----------
+  // wash: any rubbing · scrape: long straight strokes · sand/polish: circles
+  // dust: quick flicks · paint: hold still · unstick: grab a sticker and pull · fix: trace · dent: tap
+  const GESTURE = { hose: 'rub', scraper: 'line', sander: 'slow', buffer: 'circle', duster: 'flick', spray: 'hold', heatgun: 'pull', glue: 'rub', mallet: 'tap' };
+  const G = { dx: 1, dy: 0, ang: null, curv: 0, speed: 0, lastT: 0, q: 0.5, holdT: 0, hx: 0, hy: 0, grab: null, niceT: 0 };
+  function resetGesture() { G.ang = null; G.curv = 0; G.speed = 0; G.q = 0.5; G.holdT = 0; G.path = []; }
+  // how well this bit of movement matches the tool's motion: 0..1
+  function gestureFit(kind, dx, dy, dist) {
+    const now = performance.now();
+    const dtms = Math.max(4, now - G.lastT);
+    const fresh = now - G.lastT > 250; // a new stroke
+    G.lastT = now;
+    if (dist < 0.5) return G.q;
+    const ux = dx / dist, uy = dy / dist, ang = Math.atan2(dy, dx);
+    if (fresh || G.ang === null) { G.dx = ux; G.dy = uy; G.ang = ang; G.curv = 0; G.speed = dist / dtms; G.path = []; }
+    let turn = ang - G.ang;
+    while (turn > Math.PI) turn -= Math.PI * 2;
+    while (turn < -Math.PI) turn += Math.PI * 2;
+    if (Math.abs(turn) > 2.2) turn = 0; // turning straight back
+    // circles: the turning adds up the same way over the last ~600px of path; back-and-forth cancels out
+    G.path = G.path || [];
+    G.path.push([dist, turn]);
+    let plen = 0, pturn = 0;
+    for (let i = G.path.length - 1; i >= 0; i--) { plen += G.path[i][0]; pturn += G.path[i][1]; if (plen > 600) { G.path.splice(0, i); break; } }
+    const k = 0.25;
+    G.curv = G.curv * (1 - k) + (turn / Math.max(dist, 2)) * k;
+    const dot = ux * G.dx + uy * G.dy;
+    G.dx = G.dx * 0.85 + ux * 0.15; G.dy = G.dy * 0.85 + uy * 0.15;
+    const dl = Math.hypot(G.dx, G.dy) || 1; G.dx /= dl; G.dy /= dl;
+    G.ang = ang;
+    G.speed = G.speed * 0.7 + (dist / dtms) * 0.3;
+    let q = 0.5;
+    if (kind === 'line') q = Math.pow(Math.max(0, dot), 3);
+    else if (kind === 'circle') q = plen < 120 ? 0.3 : clamp(((Math.abs(pturn) / plen) * 80 - 0.45) / 0.4, 0, 1);
+    else if (kind === 'slow') q = G.speed < 0.05 ? 0.3 : clamp(1 - (G.speed - 0.3) / 0.4, 0, 1);
+    else if (kind === 'flick') q = clamp((G.speed - 1.2) / 1.1, 0, 1);
+    else if (kind === 'hold' || kind === 'pull') q = 0;
+    G.q = G.q * 0.6 + q * 0.4;
+    return G.q;
+  }
+  // power multiplier from the fit: wrong motion still works, right motion is ~3-4x faster
+  function gestureMult(kind, q) {
+    if (kind === 'rub' || kind === 'tap') return 1;
+    if (kind === 'hold') return S.itemsDone < 3 ? 0.4 : 0.25; // moving the spray around is slow: hold still
+    const lo = (S.itemsDone < 3 ? 0.55 : 0.35) * (kind === 'flick' ? 0.6 : 1);
+    return lo + (1.7 - lo) * q;
+  }
+
   let rubLevel = 0;
   function rub(x0, y0, x1, y1) {
     const L = curLayer();
@@ -2464,7 +2592,17 @@ window.FF = window.FF || {};
     const n = Math.max(1, Math.ceil(dist / spacing));
     let removed = 0;
     const spread = tool.spread ? tool.spread() : [0];
-    for (let i = 1; i <= n; i++) for (const o of spread) removed += dab(L, lerp(lx0, lx1, i / n) + o * r, lerp(ly0, ly1, i / n), r, power);
+    const kind = GESTURE[L.st.tool] || 'rub';
+    if (G.grab) return; // pulling a sticker, not rubbing
+    const q = gestureFit(kind, x1 - x0, y1 - y0, Math.hypot(x1 - x0, y1 - y0));
+    const pw = power * gestureMult(kind, q);
+    for (let i = 1; i <= n; i++) for (const o of spread) removed += dab(L, lerp(lx0, lx1, i / n) + o * r, lerp(ly0, ly1, i / n), r, pw);
+    // praise a good motion now and then
+    if (kind !== 'rub' && q > 0.75 && removed > 0.05 && perfNow - G.niceT > 1.6) {
+      G.niceT = perfNow;
+      floatText(t(['nice_1', 'nice_2', 'nice_3'][Math.floor(Math.random() * 3)]), x1, y1 - 40, '#c9f27a', 24);
+      FF.Audio.sparkle();
+    }
     rubLevel = Math.min(1, rubLevel + dist / 120);
     C.idle = 0;
     // feedback particles
@@ -2515,6 +2653,10 @@ window.FF = window.FF || {};
   function completeStep() {
     const L = curLayer();
     L.done = true;
+    S.gest = S.gest || {};
+    S.gest[L.stepKey] = 1;
+    G.grab = null;
+    resetGesture();
     C.phase = 'stepdone';
     C.t = 0;
     flash = 0.7;
@@ -3036,13 +3178,14 @@ window.FF = window.FF || {};
     if (b) { pressedHit = b; pressedKey = b.key; return; }
     if (modal) return;
     if (C && C.phase === 'done' && inWork(p)) { startFly(); return; }
-    if (C && C.phase === 'clean' && inWork(p)) { ptr.drag = true; tapAt(p.x, p.y); }
+    if (C && C.phase === 'clean' && inWork(p)) { ptr.drag = true; if (!grabSticker(p.x, p.y)) tapAt(p.x, p.y); }
   });
   cv.addEventListener('pointermove', (e) => {
     if (ptr.down && e.pointerId !== ptr.primaryId) return;
     const p = toLogical(e);
     ptr.touch = e.pointerType !== 'mouse';
-    if (ptr.drag && !modal) rub(ptr.x, ptr.y, p.x, p.y);
+    if (G.grab && !modal) pullSticker(p.x, p.y);
+    else if (ptr.drag && !modal) rub(ptr.x, ptr.y, p.x, p.y);
     else if (!ptr.touch && !ptr.down && !modal && inWork(ptr) && inWork(p) && !findHit(p.x, p.y)) rub(ptr.x, ptr.y, p.x, p.y);
     ptr.x = p.x; ptr.y = p.y;
   });
@@ -3055,6 +3198,7 @@ window.FF = window.FF || {};
     }
     pressedHit = null; pressedKey = null;
     ptr.down = false; ptr.drag = false; ptr.primaryId = null;
+    releaseSticker();
     if (ptr.touch) { ptr.x = -100; ptr.y = -100; }
   }
   cv.addEventListener('pointerup', endPtr);
@@ -3120,6 +3264,7 @@ window.FF = window.FF || {};
       ctx.drawImage(L.cv, x, y, ART * s, ART * s);
       ctx.globalAlpha = 1;
     }
+    drawStickerFlaps(x, y, s);
     // shine sweep when done
     if (C.phase === 'done' && C.t < 1.2) {
       const sc2 = C.shine.getContext('2d');
@@ -3261,26 +3406,60 @@ window.FF = window.FF || {};
   function drawHint(time) {
     if (!C || C.phase !== 'clean' || modal) return;
     const L = curLayer();
+    if (!L) return;
     const firstTime = S.itemsDone === 0;
-    if (L.st.tool === 'mallet' && (C.taps || 0) < 2 && C.idle > 1) {
-      // show a tapping hand, not a rubbing one
-      const k = (time * 1.6) % 1, up = Math.abs(Math.sin(k * Math.PI)) * 30;
-      ctx.save();
-      ctx.globalAlpha = 0.9;
-      FF.icon('hand', ctx, STAGE.cx + 24, STAGE.cy + 30 - up, 70);
-      ctx.restore();
-      txt(t('tap_hint'), STAGE.cx, STAGE.cy + 110, 22, '#fff', 'center', { stroke: OL, sw: 5 });
-      return;
+    const isNew = !(S.gest && S.gest[L.stepKey]);
+    const kind = L.st.tool === 'glue' ? 'trace' : GESTURE[L.st.tool] || 'rub';
+    // a new motion gets its name in big letters for the first seconds of the step
+    if (isNew && C.t < 3.5) {
+      const a = clamp(Math.min(C.t * 3, (3.5 - C.t) * 2), 0, 1);
+      ctx.globalAlpha = a;
+      rrect(STAGE.cx - 170, 122, 340, 50, 18, '#fff7e0', OL, 4);
+      FF.icon(L.st.tool, ctx, STAGE.cx - 140, 147, 40);
+      txt(t('g_' + L.stepKey), STAGE.cx + 14, 148, 22, OL, 'center', { maxW: 270 });
+      ctx.globalAlpha = 1;
     }
-    if (!(firstTime && C.idle > 1.2) && !(C.idle > 6)) return;
-    const k = (time * 0.9) % 1;
-    const hx = STAGE.cx - 120 + Math.sin(k * Math.PI * 2) * 120 + 120 * 0;
-    const hy = STAGE.cy + Math.sin(k * Math.PI * 4) * 40;
+    const show = (isNew && (C.t < 3.5 || C.idle > 1.2)) || (firstTime && C.idle > 1.2) || C.idle > 6 || (kind === 'tap' && (C.taps || 0) < 2 && C.idle > 1);
+    if (!show || ptr.drag) return;
+    const cx = STAGE.cx, cy = STAGE.cy;
+    let hx = cx, hy = cy, alpha = 0.9, rings = 0;
+    if (kind === 'line') {
+      const k = (time * 0.8) % 1;
+      hx = cx - 110 + k * 220; hy = cy - 70 + k * 140; alpha = 0.9 * Math.min(1, (1 - k) * 5, k * 8);
+    } else if (kind === 'slow') {
+      hx = cx + Math.sin(time * 1.2) * 110; hy = cy + Math.sin(time * 0.5) * 60;
+    } else if (kind === 'circle') {
+      const a = time * 4.5; hx = cx + Math.cos(a) * 75; hy = cy + Math.sin(a) * 60;
+    } else if (kind === 'flick') {
+      const k = (time * 1.1) % 1, m = easeOutCubic(clamp(k / 0.25, 0, 1));
+      const side = Math.floor(time * 1.1) % 2 ? 1 : -1;
+      hx = cx - side * 90 + side * 180 * m; hy = cy + 20 - Math.sin(m * Math.PI) * 50;
+    } else if (kind === 'hold') {
+      rings = (time * 1.2) % 1;
+    } else if (kind === 'pull') {
+      const pc = L.pieces && L.pieces.find((p) => !p.gone && p.cells.length);
+      const k = (time * 0.7) % 1, m = easeOutCubic(clamp((k - 0.2) / 0.6, 0, 1));
+      const bx = pc ? OX() + pc.x * STAGE.s : cx, by = pc ? OY() + pc.y * STAGE.s : cy;
+      const ox2 = bx < cx ? -1 : 1;
+      hx = bx + ox2 * 120 * m; hy = by - 90 * m; alpha = 0.9 * Math.min(1, (1 - k) * 6);
+    } else if (kind === 'tap') {
+      const k = (time * 1.6) % 1; hy = cy - Math.abs(Math.sin(k * Math.PI)) * 30;
+    } else {
+      const k = (time * 0.9) % 1;
+      hx = cx - 120 + Math.sin(k * Math.PI * 2) * 120 + (kind === 'trace' ? 60 : 0);
+      hy = cy + Math.sin(k * Math.PI * 4) * (kind === 'trace' ? 15 : 40);
+    }
     ctx.save();
-    ctx.globalAlpha = 0.9;
-    FF.icon(L.st.tool, ctx, hx + 10, hy - 34, 50);
+    ctx.globalAlpha = alpha;
+    if (rings) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 4;
+      for (const off of [0, 0.5]) { const r2 = ((rings + off) % 1) * 80; ctx.globalAlpha = alpha * (1 - ((rings + off) % 1)); ctx.beginPath(); ctx.arc(hx, hy, r2, 0, 7); ctx.stroke(); }
+      ctx.globalAlpha = alpha;
+    }
+    if (kind !== 'tap' && kind !== 'pull') FF.icon(L.st.tool, ctx, hx + 10, hy - 34, 50);
     FF.icon('hand', ctx, hx + 24, hy + 30, 70);
     ctx.restore();
+    if (!(isNew && C.t < 3.5)) txt(t('g_' + L.stepKey), cx, cy + 120, 20, '#fff', 'center', { stroke: OL, sw: 5 });
   }
 
   function drawToolCursor() {
@@ -3300,10 +3479,13 @@ window.FF = window.FF || {};
       ctx.fill();
       ctx.restore();
     }
+    if (G.grab) { FF.icon('hand', ctx, ptr.x + 14, ptr.y + 22, 64); return; }
+    const kindC = GESTURE[L.st.tool] || 'rub';
+    const good = kindC !== 'rub' && kindC !== 'tap' && working() && rubLevel > 0.05 && G.q > 0.6;
     ctx.save();
-    ctx.strokeStyle = 'rgba(58,42,34,0.45)';
-    ctx.setLineDash([6, 6]);
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = good ? 'rgba(120,200,60,0.95)' : 'rgba(58,42,34,0.45)';
+    ctx.setLineDash(good ? [] : [6, 6]);
+    ctx.lineWidth = good ? 4 : 2;
     ctx.beginPath();
     ctx.arc(ptr.x, ptr.y, r, 0, 7);
     ctx.stroke();
@@ -4160,6 +4342,27 @@ window.FF = window.FF || {};
           C.idle = 0;
           checkStep();
         }
+        // sander: moving slowly lets it bite (keeps cutting while you glide)
+        if (L && L.st.tool === 'sander' && inWork(ptr) && rubLevel > 0.02 && G.q > 0.4 && performance.now() - G.lastT < 200) {
+          const pw = tl.power() * (has('skills') ? 1 + 0.05 * skillLv(L.stepKey) : 1);
+          dab(L, (ptr.x - OX()) / STAGE.s, (ptr.y - OY()) / STAGE.s, tl.r() * (1 + 0.6 * G.q), pw * dt * 20 * G.q);
+          C.idle = 0;
+          checkStep();
+        }
+        // spray: hold still and the paint spreads out from the nozzle
+        if (L && L.st.tool === 'spray' && inWork(ptr)) {
+          const moved = Math.hypot(ptr.x - G.hx, ptr.y - G.hy);
+          G.hx = ptr.x; G.hy = ptr.y;
+          G.holdT = moved < 4 * dt * 60 ? Math.min(2.5, G.holdT + dt) : Math.max(0, G.holdT - dt * 4);
+          if (G.holdT > 0.08) {
+            const pw = tl.power() * (has('skills') ? 1 + 0.05 * skillLv(L.stepKey) : 1) * (S.itemsDone === 0 ? 1.8 : 1);
+            const rr0 = tl.r() * (0.7 + Math.min(1.3, G.holdT * 0.9));
+            dab(L, (ptr.x - OX()) / STAGE.s, (ptr.y - OY()) / STAGE.s, rr0, pw * dt * 11);
+            rubLevel = Math.max(rubLevel, 0.5);
+            C.idle = 0;
+            checkStep();
+          }
+        }
       }
       if (C.phase === 'clean') {
         const L = curLayer();
@@ -4187,6 +4390,7 @@ window.FF = window.FF || {};
     }
     rubLevel = Math.max(0, rubLevel - dt * 4);
     bump = Math.max(0, bump - dt);
+    { const Ls = curLayer(); if (Ls && Ls.pieces) Ls.pieces.forEach((pc) => { if (pc.snap && pc.pull > 0) { pc.pull = Math.max(0, pc.pull - dt * 5); if (!pc.pull) pc.snap = false; } }); }
     if (C && C.tapT > 0) C.tapT = Math.max(0, C.tapT - dt);
     const L = curLayer();
     FF.Audio.tool(C && C.phase === 'clean' && (ptr.drag || (hovering() && rubLevel > 0.05)) && L && L.st.tool !== 'mallet' ? L.st.tool : null, rubLevel);
@@ -4277,7 +4481,7 @@ window.FF = window.FF || {};
   else newJob(nextSpec());
   FF.Ads.gameplayStart();
   // debug helpers for testing in the console
-  FF.debug = { job: () => C && { phase: C.phase, step: C.step, n: C.layers.length, id: C.spec.id, tool: curLayer().st.tool }, state: () => S, addCoins: (n) => { S.coins += n; markSave(); }, skip: skipStep, start: (id, rarity) => { modal = null; newJob({ id, rarity: rarity || 'common' }); }, tap: (x, y) => tapAt(x, y), layer: () => curLayer(), stage: () => ({ ox: OX(), oy: OY(), s: STAGE.s }), rub: (a, b, c2, d) => rub(a, b, c2, d), modal: (m) => { modal = m; }, reset: () => { S = freshState(); save(); location.reload(); } };
+  FF.debug = { gest: () => G, job: () => C && { phase: C.phase, step: C.step, n: C.layers.length, id: C.spec.id, tool: curLayer().st.tool }, state: () => S, addCoins: (n) => { S.coins += n; markSave(); }, skip: skipStep, start: (id, rarity) => { modal = null; newJob({ id, rarity: rarity || 'common' }); }, tap: (x, y) => tapAt(x, y), layer: () => curLayer(), stage: () => ({ ox: OX(), oy: OY(), s: STAGE.s }), rub: (a, b, c2, d) => rub(a, b, c2, d), modal: (m) => { modal = m; }, reset: () => { S = freshState(); save(); location.reload(); } };
   requestAnimationFrame(frame);
 })();
 
