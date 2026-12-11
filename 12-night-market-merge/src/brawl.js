@@ -135,7 +135,7 @@ function img(name) {
 
 // ───────────────────────── fighter (active ragdoll) ─────────────────────────
 // Points: 0 pelvis, 1 chest, 2 head, 3 front elbow, 4 front hand, 5 back elbow, 6 back hand, 7 knee L, 8 foot L, 9 knee R, 10 foot R
-var LEG = 38, TORSO = 30, NECK = 24, UA = 19, FA = 19, THIGH = 20, SHIN = 20;
+var LEG = 44, TORSO = 30, NECK = 22, UA = 21, FA = 21, THIGH = 23, SHIN = 23; // long floppy limbs = ragdoll look
 var MASS = [4, 2.2, 1.6, 0.8, 0.8, 0.8, 0.8, 1, 1, 1, 1];
 var RAD = [13, 15, 19, 5, 6, 5, 6, 5, 6, 5, 6];
 var BONES = [[0, 1, TORSO], [1, 2, NECK], [1, 3, UA], [3, 4, FA], [1, 5, UA], [5, 6, FA], [0, 7, THIGH], [7, 8, SHIN], [0, 9, THIGH], [9, 10, SHIN]];
@@ -154,7 +154,7 @@ function makeFighter(id, x, face, chId, ctrl, opts) {
   return f;
 }
 function P(f, i) { return f.pts[i]; }
-var FALL_DMG = 34;
+var FALL_DMG = 22;
 function respawn(f) {
   f.hp -= FALL_DMG; f.flash = 0.2; f.lastHitT = game.time; sfx('fall'); game.shake = 0.4;
   var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = 40 - p0.y;
@@ -194,6 +194,7 @@ function stepFighter(f, foe) {
   if (f.flinch > 0) f.flinch -= DT;
   if (f.jumpT > 0) f.jumpT -= DT;
   if (f.liftT > 0) f.liftT -= DT;
+  if (f.wob > 0) f.wob -= DT;
   if (f.burn > 0) { f.burn -= DT; f.burnTick = (f.burnTick || 0) - DT; if (f.burnTick <= 0) { f.burnTick = 0.25; hurt(f, 0.9, { x: 0, y: -1 }, 30, 0, 1); if (Math.random() < 0.6) game.fx.push({ x: ch.x + rnd(-10, 10), y: ch.y, vx: rnd(-30, 30), vy: -120, t: 0, life: 0.4, color: '#ff8a3a', star: false }); } }
   var ragdoll = f.rag > 0 || f.ko;
   if (f.rag > 0) { f.rag -= DT; if (f.rag <= 0) f.recover = 0.18; }
@@ -233,29 +234,31 @@ function stepFighter(f, foe) {
     if (jumpPress && !f.sup && (f.coyote > 0 || f.airJump > 0)) {
       if (f.coyote > 0) f.coyote = 0; else { f.airJump--; sparks(pel.x, pel.y + 30, '#fff', 6); }
       f.ground = false; f.jumpT = 0.3;
-      var JV = -1020 * Math.sqrt(game.grav / BASE_GRAV);
+      var JV = -1250 * Math.sqrt(game.grav / BASE_GRAV);
       setVel(pel, nvx, JV);
       for (var jq = 1; jq < 11; jq++) { var q = P(f, jq); setVel(q, vel(q).x, JV); }
       sfx('jump');
     }
     var a = f.atk;
-    var lean = clamp(nvx / 900, -0.35, 0.35) + (a.st === 'swing' ? 0.25 * f.face : 0) + (a.st === 'wind' ? -0.12 * f.face : 0);
-    var k = f.recover > 0 ? 0.2 : 0.55; // stiffer: stands like a person, not a puppet
+    var sway = Math.sin(game.time * 2.6 + f.id * 1.7) * 0.07 + Math.sin(game.time * 4.3 + f.id) * 0.03 + (f.ground && Math.abs(nvx) > 20 ? Math.sin(f.phase * 2) * 0.09 : 0);
+    var lean = clamp(nvx / 700, -0.45, 0.45) + sway + (a.st === 'swing' ? 0.32 * f.face : 0) + (a.st === 'wind' ? -0.18 * f.face : 0);
+    // ragdoll feel: a soft spring holds you up, so the body sways, lags and wobbles; a hit makes it go loose for a moment
+    var k = f.recover > 0 ? 0.1 : f.wob > 0 ? 0.08 : 0.24;
     ch.x += (pel.x + Math.sin(lean) * TORSO - ch.x) * k;
     ch.y += (pel.y - Math.cos(lean) * TORSO - ch.y) * k;
-    hd.x += (ch.x + Math.sin(lean * 1.3) * NECK - hd.x) * k * 0.8;
-    hd.y += (ch.y - NECK - hd.y) * k * 0.8;
+    hd.x += (ch.x + Math.sin(lean * 1.6) * NECK - hd.x) * k * 0.55;
+    hd.y += (ch.y - NECK - hd.y) * k * 0.55;
     var fl = P(f, 8), fr = P(f, 10);
     if (f.ground) {
       f.phase += Math.abs(nvx) * DT * 0.075;
-      var st = Math.abs(nvx) > 20 ? 13 : 0, gy = gr.y - 6;
-      fl.x += (pel.x + Math.sin(f.phase) * st + 4 - fl.x) * 0.45; fl.y += (gy - Math.max(0, Math.cos(f.phase)) * 8 * (st ? 1 : 0) - fl.y) * 0.45;
-      fr.x += (pel.x - Math.sin(f.phase) * st - 4 - fr.x) * 0.45; fr.y += (gy - Math.max(0, -Math.cos(f.phase)) * 8 * (st ? 1 : 0) - fr.y) * 0.45;
+      var st = Math.abs(nvx) > 20 ? 19 : 0, gy = gr.y - 6, fk = f.wob > 0 ? 0.15 : 0.32;
+      fl.x += (pel.x + Math.sin(f.phase) * st + 7 - fl.x) * fk; fl.y += (gy - Math.max(0, Math.cos(f.phase)) * 13 * (st ? 1 : 0) - fl.y) * fk;
+      fr.x += (pel.x - Math.sin(f.phase) * st - 7 - fr.x) * fk; fr.y += (gy - Math.max(0, -Math.cos(f.phase)) * 13 * (st ? 1 : 0) - fr.y) * fk;
     } else {
       fl.x += (pel.x + 9 - fl.x) * 0.2; fl.y += (pel.y + LEG * 0.75 - fl.y) * 0.2;
       fr.x += (pel.x - 7 - fr.x) * 0.2; fr.y += (pel.y + LEG * 0.8 - fr.y) * 0.2;
     }
-    P(f, 7).x += f.face * 1.2; P(f, 9).x += f.face * 1.2;
+    P(f, 7).x += f.face * 1.6; P(f, 9).x += f.face * 1.6;
 
     // attack state machine
     a.t += DT;
@@ -325,7 +328,8 @@ function driveArms(f, W8) {
     else { tx = sx + f.face * 14; ty = sy + 18 + Math.sin(game.time * 3 + f.id) * 2; }
   }
   var hx = (tx - hand.x) * k, hy = (ty - hand.y) * k; hand.x += hx; hand.y += hy; hand.px += hx; hand.py += hy;
-  bh.x += (ch.x - f.face * 12 + Math.sin(f.phase) * 6 - bh.x) * 0.12; bh.y += (ch.y + 26 - bh.y) * 0.12;
+  bh.x += (ch.x - f.face * 10 + Math.sin(f.phase) * 12 - bh.x) * 0.035; bh.y += (ch.y + 30 - bh.y) * 0.035;
+  var be = P(f, 5); be.x += (ch.x - f.face * 6 - be.x) * 0.02;
   P(f, 3).y += 0.6; P(f, 5).y += 0.6;
 }
 function weaponTip(f) {
@@ -428,7 +432,7 @@ function gainMeter(att, def, dmg) {
   if (att && !att.sup) att.meter = Math.min(100, att.meter + dmg * 1.1 * m);
   if (def) def.meter = Math.min(100, def.meter + dmg * 0.8 * m);
 }
-var DMG_SCALE = 0.7; // overall damage; lower = longer fights
+var DMG_SCALE = 0.6; // overall damage; lower = longer fights
 var KB_SCALE = 0.9; // overall knock-back; lower = longer fights, fewer instant ring-outs
 function kbBoost(def, dmg) { return (0.22 + Math.pow((def.maxHp - Math.max(0, def.hp - dmg)) / def.maxHp, 2.2) * 2.1) * (game.mod === 'heavy' ? 1.5 : 1) * (game.mod === 'lowgrav' ? 0.6 : 1); }
 
@@ -490,7 +494,10 @@ function hurt(f, dmg, dir, kb, stun, part) {
   if (dmg > 0) { f.hp = Math.max(0, f.hp - dmg); f.flash = 0.12; }
   f.lastHitT = game.time; f.lastKb = Math.round(kb); if (kb > 150) f.liftT = 0.7;
   if (game.log && dmg > 0) game.log.push([Math.round(game.time * 10) / 10, f.id, Math.round(dmg), Math.round(kb), (new Error().stack.split('\n')[2] || '').trim().split(' ')[1]]);
-  for (var i = 0; i < 11; i++) addVel(f.pts[i], dir.x * kb * (i === part ? 1.3 : 1), dir.y * kb * (i === part ? 1.3 : 1));
+  for (var i = 0; i < 11; i++) addVel(f.pts[i], dir.x * kb * (i === part ? 1.6 : 1), dir.y * kb * (i === part ? 1.6 : 1));
+  if (dmg > 0) f.wob = Math.max(f.wob || 0, clamp(0.18 + dmg / 25, 0.2, 0.55));
+  // the hit part snaps away extra hard so you SEE where it landed
+  if (dmg > 0 && part !== undefined) { var hp0 = f.pts[part === 1 ? 2 : part]; addVel(hp0, dir.x * (120 + dmg * 14), dir.y * (120 + dmg * 14) - 60); }
   if (stun) { f.rag = Math.max(f.rag, stun); f.atk.st = 'idle'; f.sup = null;
     if (kb > 500) { // cartwheel: head and feet spin opposite ways so big hits tumble
       var sp = Math.min(kb, 1400) * 0.45 * (Math.random() < 0.5 ? 1 : -1);
@@ -929,11 +936,22 @@ function stepGame(dt) {
   stepItems(); stepProjs();
   if (game.state === 'fight' || game.state === 'title' || game.state === 'map') stepHazards(dt);
 }
+var BODY_PTS = [0, 1, 2, 7, 9];
 function pushApart(a, b) {
-  [[0, 0], [1, 1], [0, 1], [1, 0]].forEach(function (pr) {
-    var p = P(a, pr[0]), q = P(b, pr[1]), dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy), m = RAD[pr[0]] + RAD[pr[1]];
-    if (d < m && d > 0) { var push = clamp((m - d) * 0.5, 0, 2.5) * sign(dx || 1); p.x -= push; p.px -= push; q.x += push; q.px += push; }
-  });
+  if (a.out || b.out) return;
+  // 1) whole-body spacing: two standing fighters keep a body-width apart (no overlapping silhouettes)
+  var pa = P(a, 0), pb = P(b, 0), dx0 = pb.x - pa.x, need = (a.rag > 0 || b.rag > 0) ? 30 : 50, vert = Math.abs(pb.y - pa.y);
+  if (Math.abs(dx0) < need && vert < 60) {
+    var dir = sign(dx0 || (a.id < b.id ? 1 : -1)), push0 = Math.min(4, (need - Math.abs(dx0)) * 0.35);
+    var wa = b.wt / (a.wt + b.wt), wb = 1 - wa;
+    a.pts.forEach(function (q) { q.x -= dir * push0 * wa; q.px -= dir * push0 * wa * 0.6; });
+    b.pts.forEach(function (q) { q.x += dir * push0 * wb; q.px += dir * push0 * wb * 0.6; });
+  }
+  // 2) part-vs-part bumps so limbs and heads collide too
+  for (var i = 0; i < BODY_PTS.length; i++) for (var j = 0; j < BODY_PTS.length; j++) {
+    var ia = BODY_PTS[i], ib = BODY_PTS[j], p = P(a, ia), q = P(b, ib), dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 0.01, m = radOf(a, ia) + radOf(b, ib);
+    if (d < m) { var k = Math.min(3, (m - d) * 0.5) * sign(dx || 1); p.x -= k; p.px -= k * 0.7; q.x += k; q.px += k * 0.7; } // sideways only: moving y here would launch people
+  }
 }
 
 // ───────────────────────── effects ─────────────────────────
@@ -1285,6 +1303,16 @@ function drawWeaponAt(c, f) {
   if (f.weapon !== 'fist') { c.save(); c.translate(hand.x, hand.y); c.rotate(ang); drawWeaponShape(c, f.weapon); c.restore(); }
   c.fillStyle = f.ch.skin; c.beginPath(); c.arc(hand.x, hand.y, f.weapon === 'fist' ? 7.5 : 7, 0, 7); c.fill();
 }
+function seg(c, a, b, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+function joint(c, p, r, col) { c.fillStyle = col; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill(); c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.arc(p.x, p.y, r * 0.55, 0, 7); c.fill(); }
+function legDraw(c, hip, knee, foot, C, fa, shade) {
+  var dark = shade < 1;
+  c.globalAlpha *= 1; seg(c, hip, knee, 12, C.pants); seg(c, knee, foot, 10, C.pants); joint(c, knee, 6, C.pants);
+  if (dark) { c.save(); c.globalAlpha *= 0.25; seg(c, hip, knee, 12, '#000'); seg(c, knee, foot, 10, '#000'); c.restore(); }
+  c.fillStyle = '#f4f0ea'; c.beginPath(); c.ellipse(foot.x + fa * 4, foot.y + 2, 11, 6.5, 0, 0, 7); c.fill();
+  c.fillStyle = '#c8ccd6'; c.fillRect(foot.x + fa * 4 - 11, foot.y + 5, 22, 3);
+  c.fillStyle = C.apron; c.fillRect(foot.x + fa * 4 - 3, foot.y - 3, 6, 4);
+}
 function drawFighter(c, f) {
   var pel = P(f, 0), ch = P(f, 1), hd = P(f, 2), C = f.ch, fa = f.face;
   var alpha = f.out ? 0.6 : 1; c.globalAlpha = alpha;
@@ -1297,20 +1325,28 @@ function drawFighter(c, f) {
   if (gr && live) { c.strokeStyle = tc; c.lineWidth = 4; c.globalAlpha = alpha * 0.9; c.beginPath(); c.ellipse(pel.x, gr.y + 2, 30, 8, 0, 0, 7); c.stroke(); c.globalAlpha = alpha; }
   // swing trail so attacks are easy to read
   if (f.trail && f.trail.length > 1) { for (var tr = 1; tr < f.trail.length; tr++) { var q0 = f.trail[tr - 1], q1 = f.trail[tr], k1 = tr / f.trail.length; c.strokeStyle = 'rgba(255,255,255,' + (0.7 * k1) + ')'; c.lineWidth = 4 + 12 * k1; c.lineCap = 'round'; c.beginPath(); c.moveTo(q0.x, q0.y); c.lineTo(q1.x, q1.y); c.stroke(); } }
-  // thick team-coloured outline behind the whole body
-  var OL = live ? tc : '#1a1030';
-  [[ch, P(f, 5), P(f, 6), 17], [pel, P(f, 9), P(f, 10), 19], [pel, P(f, 7), P(f, 8), 19], [pel, ch, null, 46], [ch, P(f, 3), P(f, 4), 17]].forEach(function (L) { limb(c, L[0], L[1], L[2], L[3], OL); });
+  // ragdoll body: every segment drawn on its own with round joints, so you can SEE elbows, knees and the floppy limbs.
+  // A team-coloured outline goes behind all parts so you can always tell who is who.
+  var OL = live ? tc : '#1a1030', P3 = P(f, 3), P4 = P(f, 4), P5 = P(f, 5), P6 = P(f, 6), P7 = P(f, 7), P8 = P(f, 8), P9 = P(f, 9), P10 = P(f, 10);
+  var nk = { x: lerp(ch.x, hd.x, 0.45), y: lerp(ch.y, hd.y, 0.45) };
+  [[ch, P5, 16], [P5, P6, 14], [pel, P9, 18], [P9, P10, 16], [pel, P7, 18], [P7, P8, 16], [pel, ch, 32], [ch, nk, 14], [ch, P3, 16], [P3, P4, 14]].forEach(function (L) { limb(c, L[0], L[1], null, L[2], OL); });
+  [P6, P4].forEach(function (q) { c.fillStyle = OL; c.beginPath(); c.arc(q.x, q.y, 10, 0, 7); c.fill(); });
+  [P8, P10].forEach(function (q) { c.fillStyle = OL; c.beginPath(); c.ellipse(q.x + fa * 4, q.y + 2, 13, 9, 0, 0, 7); c.fill(); });
   c.fillStyle = OL; c.beginPath(); c.arc(hd.x, hd.y, 25 * (f.headR / 19), 0, 7); c.fill();
-  limb(c, ch, P(f, 5), P(f, 6), 12, C.shirt2);
-  c.fillStyle = C.skin; c.beginPath(); c.arc(P(f, 6).x, P(f, 6).y, 7, 0, 7); c.fill();
-  limb(c, pel, P(f, 9), P(f, 10), 14, C.pants);
-  limb(c, pel, P(f, 7), P(f, 8), 14, C.pants);
-  [8, 10].forEach(function (i) { var q = P(f, i); c.fillStyle = '#f4f0ea'; c.beginPath(); c.ellipse(q.x + fa * 3, q.y + 2, 9, 5.5, 0, 0, 7); c.fill(); c.fillStyle = '#c8ccd6'; c.fillRect(q.x + fa * 3 - 9, q.y + 4, 18, 2.5); });
-  limb(c, pel, ch, null, 40, C.shirt);
+  // back arm (sleeve, bare forearm, hand)
+  seg(c, ch, P5, 10, C.shirt2); seg(c, P5, P6, 8, C.skin); joint(c, P5, 5, C.shirt2);
+  c.fillStyle = C.skin; c.beginPath(); c.arc(P6.x, P6.y, 6.5, 0, 7); c.fill();
+  // back leg then front leg (thigh, shin, knee, big shoe)
+  legDraw(c, pel, P9, P10, C, fa, 0.85); legDraw(c, pel, P7, P8, C, fa, 1);
+  // torso: short shirt block + apron + hip
+  c.fillStyle = C.pants; c.beginPath(); c.ellipse(pel.x, pel.y + 2, 15, 10, Math.atan2(ch.y - pel.y, ch.x - pel.x) + Math.PI / 2, 0, 7); c.fill();
+  seg(c, pel, ch, 26, C.shirt);
   var ax = (pel.x + ch.x) / 2, ay = (pel.y + ch.y) / 2, ang = Math.atan2(ch.y - pel.y, ch.x - pel.x);
   c.save(); c.translate(ax, ay); c.rotate(ang + Math.PI / 2);
-  c.fillStyle = C.apron; rr(c, -11, -6, 22, 26, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-11, -6, 22, 3);
+  c.fillStyle = C.apron; rr(c, -10, -8, 20, 24, 6); c.fill(); c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-10, -8, 20, 3);
+  c.strokeStyle = C.apron; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-8, -8); c.lineTo(-5, -20); c.moveTo(8, -8); c.lineTo(5, -20); c.stroke();
   c.restore();
+  seg(c, ch, nk, 9, C.skin);
   var hang = Math.atan2(hd.y - ch.y, hd.x - ch.x) + Math.PI / 2;
   var hurtFace = f.rag > 0 || f.ko || f.flash > 0;
   var won = (game.state === 'roundEnd' || game.state === 'matchEnd') && game.lastWinner === f.team;
@@ -1324,7 +1360,7 @@ function drawFighter(c, f) {
   c.restore();
   if (f.rag > 0 || f.ko) for (var i = 0; i < 3; i++) { var a = game.time * 6 + i * 2.1; drawStar(c, hd.x + Math.cos(a) * 22 * hs, hd.y - 26 * hs + Math.sin(a) * 6, 5, '#ffd75e'); }
   if (f.burn > 0) for (i = 0; i < 3; i++) { c.fillStyle = 'rgba(255,' + (120 + i * 40) + ',40,.7)'; c.beginPath(); c.ellipse(ch.x + Math.sin(game.time * 20 + i * 2) * 8, ch.y - 10 - i * 8, 6 - i, 10 - i * 2, 0, 0, 7); c.fill(); }
-  limb(c, ch, P(f, 3), P(f, 4), 12, C.shirt);
+  seg(c, ch, P(f, 3), 10, C.shirt); seg(c, P(f, 3), P(f, 4), 8, C.skin); joint(c, P(f, 3), 5, C.shirt);
   drawWeaponAt(c, f);
   if ((f.atk.st === 'wind') && f.atk.charge > 0.05) {
     c.strokeStyle = 'rgba(255,215,94,' + (0.3 + f.atk.charge * 0.6) + ')'; c.lineWidth = 3 + f.atk.charge * 3;
@@ -1333,6 +1369,7 @@ function drawFighter(c, f) {
   }
   if (!f.out && game.state !== 'title') {
     var tag = tagOf(f), col = colOf(f), human = f.ctrl !== 'cpu', ty = Math.min(hd.y, ch.y) - 52 * hs - (human ? 6 + Math.abs(Math.sin(game.time * 4)) * 5 : 0);
+    var stack = 0; game.f.forEach(function (o) { if (o !== f && o.id < f.id && !o.out && Math.abs(P(o, 2).x - hd.x) < 70 && Math.abs(P(o, 2).y - hd.y) < 60) stack++; }); ty -= stack * 30;
     c.fillStyle = col; c.beginPath(); c.moveTo(hd.x - 9, ty + 12); c.lineTo(hd.x + 9, ty + 12); c.lineTo(hd.x, ty + 22); c.fill();
     c.font = '700 ' + (human ? 18 : 14) + 'px ' + FONT; var tw = c.measureText(tag).width + 16;
     c.fillStyle = col; rr(c, hd.x - tw / 2, ty - 12, tw, 24, 12); c.fill();
