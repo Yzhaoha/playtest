@@ -229,14 +229,14 @@ const PEOPLE=[ {top:'#3a7bd5',bot:'#2b2f45',hair:'#1b1b24',hs:0,bag:'#ffb703'},{
 
 /* ---------- projection ---------- */
 const H=540, LANE=3.4, ROADW=5.1, PZ=3.0, FAR=52, ROOF=0.85; let F=340, CAMH=2.7, Y0=150, HS=1.15;
-const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage'); let DPR=1,SC=1,VW=800; const CAMT={y0:40}; // phone portrait: horizon high (camera looks down more) so the stalls fill the top of a tall screen instead of empty sky
+const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage'); let DPR=1,SC=1,VW=800; const CAMT=/[?&]cam=new/.test(location.search)?{y0:40,yl:60,cap:.22}:{y0:40,yl:150,cap:.3}; // ?cam=new: preview of a landscape camera like the phone portrait one (higher horizon, slightly smaller runner), waiting for the user's call // phone portrait: horizon high (camera looks down more) so the stalls fill the top of a tall screen instead of empty sky
 // iPad / phone Safari can leave the page scrolled after rotating (HUD half under the toolbar): snap back to the top
 addEventListener('orientationchange',()=>setTimeout(()=>{ scrollTo(0,0); resize(); },300));
 // pop-up cards taller than the screen (end screen in landscape) are shrunk to fit instead of being cut off; the shop keeps its own scroll
 function fitCards(){ for(const ov of document.querySelectorAll('.ov:not([hidden])')){ const c=ov.querySelector('.card:not(.shop)'); if(!c) continue;
   c.style.zoom=''; const h=c.offsetHeight, av=ov.clientHeight-16; const z=h>av?Math.max(.45,av/h).toFixed(3):''; c.style.zoom=z; } }
 setInterval(fitCards,300);
-function resize(){ if(scrollY||document.documentElement.scrollTop) scrollTo(0,0); const r=stage.getBoundingClientRect(); if(r.width<2||r.height<2) return; DPR=Math.min(1.5,devicePixelRatio||1); cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR); SC=r.height/H; VW=r.width/SC; const port=VW<620; Y0=port?Math.round(lerp(CAMT.y0,150,clamp((VW-300)/320,0,1))):150; HS=port?1.4:1.15; const st=Math.min(1.3*VW/(2*ROADW), .3*H/1.15); F=st*PZ; CAMH=(H*.88-Y0)/st; }
+function resize(){ if(scrollY||document.documentElement.scrollTop) scrollTo(0,0); const r=stage.getBoundingClientRect(); if(r.width<2||r.height<2) return; DPR=Math.min(1.5,devicePixelRatio||1); cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR); SC=r.height/H; VW=r.width/SC; const port=VW<620; Y0=port?Math.round(lerp(CAMT.y0,CAMT.yl,clamp((VW-300)/320,0,1))):CAMT.yl; HS=port?1.4:1.15; const st=Math.min(1.3*VW/(2*ROADW), CAMT.cap*H/1.15); F=st*PZ; CAMH=(H*.88-Y0)/st; }
 new ResizeObserver(resize).observe(stage); resize();
 let camX=0, camY=2.7, shakeX=0;
 function P(x,y,z){ const s=F/z; return [VW/2+(x-camX)*s, Y0+(camY-y)*s, s]; }
