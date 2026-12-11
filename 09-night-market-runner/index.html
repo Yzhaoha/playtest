@@ -570,7 +570,7 @@ let best=META.best;
 function newRun(){ S={dist:0,v:15,t:0,lane:0,px:0,py:0,vy:0,air:false,roll:0,ph:0,score:0,coins:0,combo:0,best:0,served:0,hands:[],ents:[],nextZ:32,pw:{bag:0,lantern:0,scooter:0},inv:0,revived:false,floats:[],throws:[],flash:0,shake:0,over:false,stumble:0,tutor:0,jbuf:0,coy:0,land:0,cchain:0,ct:0,jumps:0,pows:0,misDone:[],shield:0,doubled:false,trail:[],dash:0,magR:0,guard:0,aim:1,setRew:null,newMs:[],unlock:null,tut:null,tutSet:0,tutC:null,tutZ:0,slow:false}; }
 newRun();
 const laneX=l=>l*LANE, live=()=>running&&!paused;
-const mult=()=>1+Math.min(7,Math.floor(S.combo/3));
+const SKYY=5.6; const mult=()=>1+Math.min(7,Math.floor(S.combo/3));
 
 /* ---------- spawning ---------- */
 function add(e){ S.ents.push(e); }
@@ -711,6 +711,9 @@ function update(dt){ if(S.slow&&running) dt*=.3;
   const mag=S.pw.bag>0;
   for(const e of S.ents){ if(e.dead) continue; const rz=e.z-S.dist, len=e.len||0;
     if(e.k==='cust'){ if(e.state==='wait'&&rz<PZ-1.6&&!S.throws.some(t=>t.c===e&&!t.done)){ e.state='sad'; if(S.combo>0) addFloat(L('漏了一单，连送断了','Missed an order, streak lost'),'#ff8a7a'); S.combo=0; } continue; }
+    // sky lantern: coins, snacks and power-ups on the street float up to flying height so they can be grabbed; they settle back when the flight ends
+    if(e.k==='coin'||e.k==='food'||e.k==='power'){ if(S.pw.lantern>0){ if(!e.mag&&rz>PZ-.5){ if(e.y0==null) e.y0=e.y; if(e.y<SKYY) e.y+=(SKYY-e.y)*Math.min(1,dt*3); } }
+      else if(e.y0!=null&&!e.mag){ e.y+=(e.y0-e.y)*Math.min(1,dt*3); if(Math.abs(e.y-e.y0)<.02){ e.y=e.y0; e.y0=null; } } }
     if(S.magR&&e.k==='coin'&&!e.mag&&Math.abs(e.lane-S.lane)===1&&rz>PZ-.3&&rz<PZ+S.magR&&Math.abs(e.y-S.py)<2.2) e.mag=true;
     if(e.k==='coin'||(e.k==='food'&&mag)){ if(mag&&rz>PZ-1&&rz<PZ+9&&Math.abs(e.y-S.py)<3.5) e.mag=true;
       if(e.mag){ e.z+=(S.dist+PZ-e.z)*Math.min(1,dt*10); e.lane=S.lane; e.y+=(S.py+.6-e.y)*Math.min(1,dt*10); } }
