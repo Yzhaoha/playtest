@@ -3021,6 +3021,9 @@ window.FF = window.FF || {};
     return { x: (e.clientX - r.left - offX) / scale, y: (e.clientY - r.top - offY) / scale };
   }
   const inWork = (p) => p.x < 636 && p.y > 52 && p.y < 474;
+  // with a mouse you don't need to hold the button: just move over the item to clean it
+  const hovering = () => !ptr.touch && !ptr.down && !modal && inWork(ptr) && !findHit(ptr.x, ptr.y);
+  const working = () => ptr.drag || hovering();
   let pressedHit = null;
   cv.addEventListener('pointerdown', (e) => {
     FF.Audio.unlock();
@@ -3040,6 +3043,7 @@ window.FF = window.FF || {};
     const p = toLogical(e);
     ptr.touch = e.pointerType !== 'mouse';
     if (ptr.drag && !modal) rub(ptr.x, ptr.y, p.x, p.y);
+    else if (!ptr.touch && !ptr.down && !modal && inWork(ptr) && inWork(p) && !findHit(p.x, p.y)) rub(ptr.x, ptr.y, p.x, p.y);
     ptr.x = p.x; ptr.y = p.y;
   });
   function endPtr(e) {
@@ -3307,11 +3311,11 @@ window.FF = window.FF || {};
     if (L.st.tool === 'buffer') {
       ctx.save();
       ctx.translate(ptr.x, ptr.y);
-      ctx.rotate(perfNow * (ptr.drag ? 14 : 2));
+      ctx.rotate(perfNow * ((ptr.drag || (hovering() && rubLevel > 0.05)) ? 14 : 2));
       FF.icon('buffer', ctx, 0, 0, 56);
       ctx.restore();
     } else if (L.st.tool === 'sander') {
-      const j = ptr.drag ? 2.5 : 0;
+      const j = (ptr.drag || (hovering() && rubLevel > 0.05)) ? 2.5 : 0;
       FF.icon('sander', ctx, ptr.x + rand(-j, j), ptr.y + rand(-j, j), 64);
     } else if (L.st.tool === 'mallet') {
       // the head swings down when you tap
@@ -3324,7 +3328,7 @@ window.FF = window.FF || {};
       if ((C.taps || 0) < 3) txt(t('tap_hint'), ptr.x, ptr.y + r + 18, 15, '#fff', 'center', { stroke: OL, sw: 4 });
     } else if (L.st.tool === 'heatgun') {
       ctx.save();
-      ctx.globalAlpha = ptr.drag ? 0.35 + 0.1 * Math.sin(perfNow * 30) : 0.12;
+      ctx.globalAlpha = (ptr.drag || (hovering() && rubLevel > 0.05)) ? 0.35 + 0.1 * Math.sin(perfNow * 30) : 0.12;
       const g = ctx.createRadialGradient(ptr.x, ptr.y, 2, ptr.x, ptr.y, r);
       g.addColorStop(0, '#ffb347'); g.addColorStop(1, 'rgba(255,120,40,0)');
       ctx.fillStyle = g;
@@ -3333,7 +3337,7 @@ window.FF = window.FF || {};
       FF.icon('heatgun', ctx, ptr.x + 28, ptr.y - 28, 64);
     } else if (L.st.tool === 'spray') {
       ctx.save();
-      ctx.globalAlpha = ptr.drag ? 0.35 : 0.15;
+      ctx.globalAlpha = (ptr.drag || (hovering() && rubLevel > 0.05)) ? 0.35 : 0.15;
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.moveTo(ptr.x + 22, ptr.y - 52);
@@ -4147,7 +4151,7 @@ window.FF = window.FF || {};
       if (C.phase === 'clean') C.workT = (C.workT || 0) + dt;
       C.idle += dt;
       if (C.phase === 'enter' && C.t > 0.45) { C.phase = 'clean'; C.t = 0; }
-      if (C.phase === 'clean' && ptr.drag && !modal) {
+      if (C.phase === 'clean' && working() && !modal) {
         // electric tools keep working while you hold still
         const L = curLayer(), tl = L && TOOLS[L.st.tool];
         if (tl && tl.hold && tl.hold() && inWork(ptr)) {
@@ -4185,7 +4189,7 @@ window.FF = window.FF || {};
     bump = Math.max(0, bump - dt);
     if (C && C.tapT > 0) C.tapT = Math.max(0, C.tapT - dt);
     const L = curLayer();
-    FF.Audio.tool(C && C.phase === 'clean' && ptr.drag && L && L.st.tool !== 'mallet' ? L.st.tool : null, rubLevel);
+    FF.Audio.tool(C && C.phase === 'clean' && (ptr.drag || (hovering() && rubLevel > 0.05)) && L && L.st.tool !== 'mallet' ? L.st.tool : null, rubLevel);
     updateShop(dt);
     checkTasks();
     if (has('orders') && !S.order) { S.orderT -= dt; if (S.orderT <= 0) makeOrder(); }
