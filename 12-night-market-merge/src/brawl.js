@@ -958,51 +958,67 @@ function stepFx(dt) {
 }
 
 // ───────────────────────── audio ─────────────────────────
-var AC = null, muted = false;
-try { muted = localStorage.getItem('nmb_muted') === '1'; } catch (e) {}
+var AC = null, muted = false, musicOn = true;
+try { muted = localStorage.getItem('nmb_muted') === '1'; musicOn = localStorage.getItem('nmb_music') !== '0'; } catch (e) {}
+// All sounds are recorded CC0 files (Kenney / OpenGameArt, see docs/音频来源.md); nothing is synthesized.
+var SFX_NAMES = ['jump', 'whoosh', 'bonk', 'poke', 'smack', 'splat', 'clang', 'break', 'pickup', 'horn', 'bell', 'cheer', 'fall', 'explode', 'sizzle', 'super', 'unlock', 'ui', 'ouch', 'clatter', 'no'];
+var AUDIO_EXT = (function () { try { var a = document.createElement('audio'); return a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3'; } catch (e) { return 'mp3'; } })();
+var BUF = {}, audioLoading = false, musicSrc = null, musicGain = null, MUSIC_VOL = 0.32;
 function audio() {
-  if (muted) return null;
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
   if (AC.state === 'suspended') AC.resume();
-  return AC;
+  if (!audioLoading) { audioLoading = true; loadAudio(); }
+  return muted ? null : AC;
 }
-function tone(f, d, type, vol, slide, delay) {
-  var a = audio(); if (!a) return;
-  var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
-  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t + d);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + 0.02);
+function loadOne(path, cb) {
+  try {
+    var x = new XMLHttpRequest(); x.open('GET', path); x.responseType = 'arraybuffer';
+    x.onload = function () { if (x.status && x.status !== 200 && x.status !== 0) return; AC.decodeAudioData(x.response, cb, function () {}); };
+    x.send();
+  } catch (e) {}
 }
-function noise(d, vol, freq, delay) {
-  var a = audio(); if (!a) return;
-  var len = Math.floor(a.sampleRate * d), buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
-  for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
-  var src = a.createBufferSource(), g = a.createGain(), f = a.createBiquadFilter();
-  f.type = 'bandpass'; f.frequency.value = freq || 1200; src.buffer = buf; g.gain.value = vol || 0.2;
-  src.connect(f); f.connect(g); g.connect(a.destination); src.start(a.currentTime + (delay || 0));
+function loadAudio() {
+  SFX_NAMES.forEach(function (n) { loadOne('assets/audio/sfx/' + n + '.' + AUDIO_EXT, function (b) { BUF[n] = b; }); });
+  loadOne('assets/audio/music/fight.' + AUDIO_EXT, function (b) { BUF.music = b; syncMusic(); });
 }
+// play a recorded clip; vol 0..1, rate = playback speed (pitch), delay in seconds
+function play(n, vol, rate, delay) {
+  var a = audio(); if (!a || !BUF[n]) return;
+  var src = a.createBufferSource(), g = a.createGain();
+  src.buffer = BUF[n]; src.playbackRate.value = rate || 1; g.gain.value = vol === undefined ? 0.8 : vol;
+  src.connect(g); g.connect(a.destination); src.start(a.currentTime + (delay || 0));
+}
+function syncMusic() {
+  var want = AC && !muted && musicOn && BUF.music;
+  if (want && !musicSrc) {
+    musicGain = AC.createGain(); musicGain.gain.value = MUSIC_VOL;
+    musicSrc = AC.createBufferSource(); musicSrc.buffer = BUF.music; musicSrc.loop = true;
+    musicSrc.connect(musicGain); musicGain.connect(AC.destination); musicSrc.start();
+  } else if (!want && musicSrc) { try { musicSrc.stop(); } catch (e) {} musicSrc = null; }
+}
+function vary() { return 0.94 + Math.random() * 0.12; } // small pitch variety so repeats don't sound copy-pasted
 var SFX = {
-  jump: function () { tone(300, 0.12, 'triangle', 0.08, 2); },
-  whoosh: function (c) { noise(0.16 + c * 0.1, 0.12 + c * 0.12, 700 + c * 900); },
-  bonk: function (s) { tone(620, 0.5, 'triangle', 0.22, 0.97); tone(1240 + s * 300, 0.3, 'sine', 0.1, 0.98); tone(90, 0.2, 'sine', 0.25, 0.6); },
-  poke: function () { tone(900, 0.06, 'square', 0.06, 0.5); noise(0.05, 0.12, 2400); },
-  smack: function () { noise(0.08, 0.3, 900); tone(160, 0.1, 'sine', 0.2, 0.6); },
-  splat: function () { noise(0.14, 0.35, 500); tone(110, 0.2, 'sine', 0.25, 0.5); },
-  clang: function () { tone(1500, 0.35, 'square', 0.06, 0.99); tone(2250, 0.3, 'triangle', 0.08, 0.99); },
-  break: function () { noise(0.25, 0.25, 600); },
-  pickup: function () { tone(660, 0.08, 'triangle', 0.12); tone(990, 0.12, 'triangle', 0.12, 0, 0.07); },
-  horn: function () { tone(520, 0.12, 'square', 0.07); tone(520, 0.12, 'square', 0.07, 0, 0.18); },
-  bell: function () { tone(880, 0.6, 'triangle', 0.14, 0.995); tone(1320, 0.5, 'sine', 0.06, 0.99); },
-  cheer: function () { noise(1.2, 0.18, 1600); noise(1.0, 0.12, 800, 0.1); },
-  fall: function () { tone(700, 0.7, 'sine', 0.12, 0.2); },
-  explode: function () { noise(0.5, 0.5, 300); tone(80, 0.4, 'sine', 0.3, 0.4); },
-  sizzle: function () { noise(0.2, 0.08, 3000); },
-  super: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.15, 'square', 0.06, 0, i * 0.05); }); },
-  unlock: function () { [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, 0.25, 'triangle', 0.12, 0, i * 0.09); }); },
-  ui: function () { tone(700, 0.06, 'triangle', 0.1); },
-  ouch: function () { tone(520 + Math.random() * 200, 0.28, 'sawtooth', 0.06, 0.45); tone(260, 0.2, 'triangle', 0.08, 0.6, 0.05); },
-  clatter: function () { tone(1800, 0.05, 'square', 0.04, 0.7); tone(1300, 0.07, 'square', 0.04, 0.7, 0.04); noise(0.08, 0.12, 2600); },
+  jump: function () { play('jump', 0.45, vary()); },
+  whoosh: function (c) { play('whoosh', 0.35 + c * 0.5, 1.15 - c * 0.3); },
+  bonk: function (s) { play('bonk', 0.75 + s * 0.25, 1.05 - Math.min(1, s) * 0.15); },
+  poke: function () { play('poke', 0.7, vary()); },
+  smack: function (s) { play('smack', 0.7 + Math.min(1, s) * 0.3, vary()); },
+  splat: function () { play('splat', 0.85, vary()); },
+  clang: function () { play('clang', 0.7, vary()); },
+  break: function () { play('break', 0.8); },
+  pickup: function () { play('pickup', 0.6); },
+  horn: function () { play('horn', 0.6); },
+  bell: function () { play('bell', 0.55); },
+  cheer: function () { play('cheer', 0.6); },
+  fall: function () { play('fall', 0.6); },
+  explode: function () { play('explode', 0.85); },
+  sizzle: function () { play('sizzle', 0.6, vary()); },
+  super: function () { play('super', 0.7); },
+  unlock: function () { play('unlock', 0.7); },
+  ui: function () { play('ui', 0.6); },
+  ouch: function () { play('ouch', 0.7, 0.9 + Math.random() * 0.3); },
+  clatter: function () { play('clatter', 0.45, vary()); },
+  no: function () { play('no', 0.6); },
 };
 function sfx(n, a) { if (game.mode === 'demo') return; if (SFX[n]) SFX[n](a || 0); }
 
@@ -1012,6 +1028,7 @@ window.addEventListener('keydown', function (e) {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(e.code) >= 0) e.preventDefault();
   keys[e.code] = true; audio();
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
+  if (e.code === 'KeyM' && !e.repeat) toggleMusic();
   if (game.state === 'lobby' && !e.repeat) { lobbyKey(e.code); return; }
   if (e.code === 'Enter' && game.state === 'title') { openMap(); return; }
   if (game.state === 'matchEnd' && !e.repeat && game.endT > 0.5 && ['Space', 'Enter', 'KeyR', 'KeyJ', 'KeyF', 'KeyL'].indexOf(e.code) >= 0) playAgain();
@@ -1048,7 +1065,7 @@ var UI = {
   menu: { x: 490, y: 430, w: 170, h: 62 },
   pause: { x: 484, y: 70, w: 44, h: 36 },
   mute: { x: 432, y: 70, w: 44, h: 36 },
-  tmute: { x: 900, y: 12, w: 48, h: 40 },
+  tmute: { x: 900, y: 12, w: 48, h: 40 }, tmusic: { x: 846, y: 12, w: 48, h: 40 }, music: { x: 380, y: 70, w: 44, h: 36 },
   resume: { x: 380, y: 280, w: 200, h: 64 },
   pmenu: { x: 400, y: 370, w: 160, h: 52 },
   tl: { x: 14, y: 430, w: 96, h: 96 }, tr: { x: 120, y: 430, w: 96, h: 96 },
@@ -1102,6 +1119,7 @@ function clickUI(p) {
     if (!isTouch && inside(UI.pvp, p)) { openLobby('pvp'); return true; }
     if (!isTouch && inside(UI.coop, p)) { openLobby('coop'); return true; }
     if (inside(UI.tmute, p)) { toggleMute(); return true; }
+    if (inside(UI.tmusic, p)) { toggleMusic(); return true; }
     return true;
   }
   if (game.state === 'matchEnd') {
@@ -1113,15 +1131,16 @@ function clickUI(p) {
   if (paused) { if (inside(UI.resume, p)) paused = false; if (inside(UI.pmenu, p)) { paused = false; toTitle(); } return true; }
   if (inside(UI.pause, p)) { togglePause(); return true; }
   if (inside(UI.mute, p)) { toggleMute(); return true; }
+  if (inside(UI.music, p)) { toggleMusic(); return true; }
   return false;
 }
 function sfx2(n) { if (SFX[n]) SFX[n](0); }
-SFX.no = function () { tone(180, 0.15, 'square', 0.06); };
 function playAgain() {
   if (game.mode === 'street') { var won = game.wins[0] > game.wins[1]; if (won && game.levelIdx + 1 < STREET.length) startLevel(game.levelIdx + 1); else if (won) openMap(); else startLevel(game.levelIdx); return; }
   var m = game.mode; startMatch(m);
 }
-function toggleMute() { muted = !muted; try { localStorage.setItem('nmb_muted', muted ? '1' : '0'); } catch (e) {} }
+function toggleMute() { muted = !muted; try { localStorage.setItem('nmb_muted', muted ? '1' : '0'); } catch (e) {} audio(); syncMusic(); }
+function toggleMusic() { musicOn = !musicOn; try { localStorage.setItem('nmb_music', musicOn ? '1' : '0'); } catch (e) {} audio(); syncMusic(); }
 function toTitle() { ADS.gameplayStop(); startMatch('demo'); game.state = 'title'; }
 
 // ───────────────────────── drawing ─────────────────────────
@@ -1402,9 +1421,15 @@ function drawHud(c) {
   if (game.mod !== 'none') fitText(c, T('mod_' + game.mod), 480, 118, 15, 220, '#9fe7ff', 'center');
   if (game.mod === 'wind') { var wd = game.wind; c.fillStyle = 'rgba(159,231,255,.7)'; c.beginPath(); c.moveTo(480 + sign(wd) * 40, 138); c.lineTo(480 - sign(wd) * 10, 128); c.lineTo(480 - sign(wd) * 10, 148); c.fill(); }
   btnIcon(c, UI.pause, function (cx, cy) { c.fillStyle = '#fff'; c.fillRect(cx - 8, cy - 9, 6, 18); c.fillRect(cx + 2, cy - 9, 6, 18); });
-  btnIcon(c, UI.mute, speaker);
+  btnIcon(c, UI.mute, speaker); btnIcon(c, UI.music, noteIcon);
 }
 function btnIcon(c, b, fn) { c.fillStyle = 'rgba(15,8,35,.7)'; rr(c, b.x, b.y, b.w, b.h, 10); c.fill(); fn(b.x + b.w / 2, b.y + b.h / 2); }
+function noteIcon(cx, cy) {
+  var c = ctx, on = musicOn && !muted; c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.45)'; c.strokeStyle = c.fillStyle; c.lineWidth = 3;
+  c.beginPath(); c.ellipse(cx - 5, cy + 7, 5, 4, -0.4, 0, 7); c.fill(); c.beginPath(); c.ellipse(cx + 7, cy + 4, 5, 4, -0.4, 0, 7); c.fill();
+  c.beginPath(); c.moveTo(cx - 1, cy + 7); c.lineTo(cx - 1, cy - 9); c.lineTo(cx + 11, cy - 12); c.lineTo(cx + 11, cy + 4); c.stroke();
+  if (!on) { c.strokeStyle = '#ff6a5a'; c.beginPath(); c.moveTo(cx - 12, cy - 12); c.lineTo(cx + 14, cy + 13); c.stroke(); }
+}
 function speaker(cx, cy) {
   var c = ctx; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(cx - 12, cy - 5); c.lineTo(cx - 6, cy - 5); c.lineTo(cx + 2, cy - 11); c.lineTo(cx + 2, cy + 11); c.lineTo(cx - 6, cy + 5); c.lineTo(cx - 12, cy + 5); c.fill();
   c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath();
@@ -1495,7 +1520,7 @@ function drawTitle(c) {
   }
   drawRoad(c, 270, 482, 420);
   if (!isTouch) text(c, T('keys1'), 480, 526, 13, 'rgba(255,255,255,.8)', 'center', false);
-  btnIcon(c, UI.tmute, speaker);
+  btnIcon(c, UI.tmute, speaker); btnIcon(c, UI.tmusic, noteIcon);
 }
 // ── 2-player vendor pick (one keyboard): P1 A/D + F, P2 ←/→ + L
 function openLobby(mode) { game.state = 'lobby'; game.lobby = { mode: mode, sel: [CHAR_ORDER.indexOf(SAVE.ch) < 0 ? 0 : CHAR_ORDER.indexOf(SAVE.ch), 1], ready: [false, false], t: 0 }; sfx2('ui'); }
@@ -1722,6 +1747,7 @@ function frame(ts) {
 window.NMB_DEBUG = {
   game: function () { return game; }, save: function () { return SAVE; }, start: startMatch, level: startLevel, map: openMap, levels: STREET,
   kb: function (v, d, fd) { KB_SCALE = v; if (d) DMG_SCALE = d; if (fd !== undefined) FALL_DMG = fd; },
+  audio: function () { return { names: SFX_NAMES, loaded: Object.keys(BUF).filter(function (k) { return k !== 'music'; }), music: !!BUF.music, playing: !!musicSrc, ext: AUDIO_EXT }; },
   step: function (secs) { var t = 0; while (t < secs && game.state !== 'matchEnd') { stepGame(DT); stepFx(DT); if (game.freeze > 0) game.freeze = 0; t += DT; } return t; }, force: function (o) { game.force = o; },
   sim: function (secs, opts) {
     opts = opts || {}; var oldMute = muted; muted = true;
