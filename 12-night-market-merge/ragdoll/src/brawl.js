@@ -155,9 +155,10 @@ function makeFighter(id, x, face, chId, ctrl, opts) {
 }
 function P(f, i) { return f.pts[i]; }
 var FALL_DMG = 22;
+var CEIL = 36; // highest a body part may go (screen top is 0)
 function respawn(f) {
   f.hp -= FALL_DMG; f.flash = 0.2; f.lastHitT = game.time; sfx('fall'); game.shake = 0.4;
-  var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = 40 - p0.y;
+  var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = 100 - p0.y;
   f.pts.forEach(function (q) { q.x += dx; q.y += dy; q.px = q.x; q.py = q.y; });
   f.rag = 0; f.armor = 1.4; f.burn = 0; f.atk.st = 'idle'; f.atk.charge = 0; f.liftT = 0.6;
   pop('-' + FALL_DMG, x, 90, '#ff7a6a', 34);
@@ -240,9 +241,10 @@ function stepFighter(f, foe) {
     // players: the whole body follows the stick, so limbs' momentum can't drag you after you let go
     if (human && f.ground && !f.sup && !(f.wob > 0)) for (var hq = 1; hq < 11; hq++) { var q0 = f.pts[hq], qv = (q0.x - q0.px) / DT; q0.px = q0.x - (qv + (nvx - qv) * 0.35) * DT; }
     if (jumpPress && !f.sup && (f.coyote > 0 || f.airJump > 0)) {
+      var airJ = !(f.coyote > 0);
       if (f.coyote > 0) f.coyote = 0; else { f.airJump--; sparks(pel.x, pel.y + 30, '#fff', 6); }
       f.ground = false; f.jumpT = 0.3;
-      var JV = -1170 * Math.sqrt(game.grav / BASE_GRAV);
+      var JV = -1170 * Math.sqrt(game.grav / BASE_GRAV) * (airJ ? 0.68 : 1); // air jumps are a short hop, not a rocket
       setVel(pel, nvx, JV);
       for (var jq = 1; jq < 11; jq++) { var q = P(f, jq); setVel(q, vel(q).x, JV); }
       sfx('jump');
@@ -306,6 +308,9 @@ function stepFighter(f, foe) {
     else if (!(f.jumpT > 0) && !(f.liftT > 0) && vyNow < -80) pel.py = pel.y + 80 * DT;
   }
   for (i = 0; i < 11; i++) collidePoint(f.pts[i], radOf(f, i), ragdoll || i === 2 || i === 1 || i === 4 || i === 6, f.dropT > 0);
+  // soft ceiling: nobody may fly out of the top of the screen (jumps, big hits or supers)
+  var topY = Math.min(hd.y, pel.y, ch.y);
+  if (topY < CEIL) { var over = CEIL - topY; f.pts.forEach(function (q) { var vy = (q.y - q.py) / DT; q.y += over * 0.5; if (vy < 0) q.py = q.y - vy * 0.2 * DT; else q.py += over * 0.5; }); }
   var prevTip = f.lastTip;
   f.tip = weaponTip(f);
   var swingOn = f.atk.st === 'swing' || (f.atk.st === 'recover' && f.atk.t < 0.08) || (f.sup && (f.sup.type === 'spin' || f.sup.type === 'dash'));
