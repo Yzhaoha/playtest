@@ -48,7 +48,17 @@ body{margin:0;height:100%;background:var(--night);color:var(--ink);font-family:v
 /* painted UI: used only once the file in art/ has loaded (class set on <html>) */
 .a-by .btn:not(.red):not(.ghost){background:url(art/ui-btn-yellow.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0}
 .a-br .btn.red{background:url(art/ui-btn-red.webp) center/100% 100% no-repeat;box-shadow:none;border-radius:0}
-.a-pn .card{background:url(art/ui-panel.webp) center/100% 100% no-repeat;border:0;padding:40px 34px}
+.a-pn .card{position:relative;isolation:isolate;border:0;background:url(art/ui-panel-top.webp) top center/100% calc(var(--pw,460px)*.441) no-repeat,url(art/ui-panel-bot.webp) bottom center/100% calc(var(--pw,460px)*.2022) no-repeat;padding:calc(var(--pw,460px)*.17) calc(var(--pw,460px)*.09) calc(var(--pw,460px)*.08)}
+.a-pn .card::before{content:'';position:absolute;left:0;right:0;top:calc(var(--pw,460px)*.44 - 1px);bottom:calc(var(--pw,460px)*.2 - 1px);background:url(art/ui-panel-mid.webp) top center/100% calc(var(--pw,460px)*.1433) repeat-y;z-index:-1}
+.a-pn .card.shop{padding:calc(var(--pw,460px)*.17) calc(var(--pw,460px)*.07) calc(var(--pw,460px)*.08)}
+/* wide, short screens: the start card uses two columns (play on the left, progress on the right) instead of shrinking */
+@media (min-width:760px) and (max-height:820px) and (min-aspect-ratio:5/4){ #intro .card{max-width:880px;display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:start;grid-auto-flow:row dense} #intro .card>*{grid-column:1} #intro #iRank,#intro #iLvlWrap,#intro #iPurse,#intro #iMis,#intro #headWrap{grid-column:2} .a-pn #intro #iRank{margin-right:120px} }
+.a-gm .gem{background:url(art/icon-gem.webp) center/contain no-repeat;transform:none;width:17px;height:17px;border-radius:0;margin:0 2px;vertical-align:-3px}
+.a-bd .bdg{background:url(art/icon-badge.webp) center/contain no-repeat;border-radius:0;width:18px;height:20px} .a-bd .bdg::before{content:none}
+.a-ad .btn.ad::before{content:'';display:inline-block;width:1.05em;height:1.05em;background:url(art/icon-ad.webp) center/contain no-repeat;vertical-align:-.18em;margin-right:6px}
+.a-ck .ck{font-size:0;display:inline-block;width:15px;height:15px;background:url(art/icon-check.webp) center/contain no-repeat;vertical-align:-2px;margin-right:4px}
+.a-cv #intro{background:linear-gradient(rgba(5,8,20,.45),rgba(5,8,20,.7)),url(art/cover-wide.webp) center/cover}
+.chimg{width:1.25em;height:1.25em;object-fit:contain;vertical-align:middle} .chestbox .chimg{width:120px;height:120px}
 .a-ip #bPause{font-size:0;background:url(art/icon-pause.webp) center/contain no-repeat;border:0}
 .a-is.a-im #bMute{font-size:0;background:url(art/icon-sound-on.webp) center/contain no-repeat;border:0}
 .a-is.a-im #bMute[data-m="1"]{background-image:url(art/icon-sound-off.webp)}
@@ -237,7 +247,7 @@ const cv=$('cv'), ctx=cv.getContext('2d'), stage=$('stage'); let DPR=1,SC=1,VW=8
 // iPad / phone Safari can leave the page scrolled after rotating (HUD half under the toolbar): snap back to the top
 addEventListener('orientationchange',()=>setTimeout(()=>{ scrollTo(0,0); resize(); },300));
 // pop-up cards taller than the screen (end screen in landscape) are shrunk to fit instead of being cut off; the shop keeps its own scroll
-function fitCards(){ for(const ov of document.querySelectorAll('.ov:not([hidden])')){ const c=ov.querySelector('.card:not(.shop)'); if(!c) continue;
+function fitCards(){ for(const ov of document.querySelectorAll('.ov:not([hidden])')){ for(const k of ov.querySelectorAll('.card')) k.style.setProperty('--pw',Math.min(k.offsetWidth,560)+'px'); const c=ov.querySelector('.card:not(.shop)'); if(!c) continue;
   c.style.zoom=''; const h=c.offsetHeight, av=ov.clientHeight-16; const z=h>av?Math.max(.45,av/h).toFixed(3):''; c.style.zoom=z; } }
 setInterval(fitCards,300);
 function resize(){ if(scrollY||document.documentElement.scrollTop) scrollTo(0,0); const r=stage.getBoundingClientRect(); if(r.width<2||r.height<2) return; DPR=Math.min(1.5,devicePixelRatio||1); cv.width=Math.round(r.width*DPR); cv.height=Math.round(r.height*DPR); SC=r.height/H; VW=r.width/SC; const port=VW<620; Y0=port?Math.round(lerp(CAMT.y0,CAMT.yl,clamp((VW-300)/320,0,1))):CAMT.yl; HS=port?1.4:1.15; const st=Math.min(1.3*VW/(2*ROADW), CAMT.cap*H/1.15); F=st*PZ; CAMH=(H*.88-Y0)/st; }
@@ -261,9 +271,9 @@ function loadArt(names){ if(/noart/.test(location.search)) return; for(const n o
   img.onload=()=>{ a.ok=true; if(/^(sign|stall|bld)-/.test(n)){ clearTimeout(reTex); reTex=setTimeout(buildTextures,120); } }; img.src='art/'+n+'.webp'; } }
 const art=n=>{ const a=ART[n]; return a&&a.ok?a.img:null; };
 // optional ChatGPT art that has been imported (tools/import_art.py keeps this list up to date; only these are requested, so no 404s)
-const OPT_ART=[];
-[['ui-btn-yellow','a-by'],['ui-btn-red','a-br'],['ui-panel','a-pn'],['icon-pause','a-ip'],['icon-sound-on','a-is'],['icon-sound-off','a-im']].forEach(([n,c])=>{ if(/noart/.test(location.search)||!OPT_ART.includes(n)) return; const i=new Image(); i.onload=()=>document.documentElement.classList.add(c); i.src='art/'+n+'.webp'; });
-loadArt(MENU.map((m,i)=>'sign-'+i)); loadArt(OPT_ART.filter(n=>/^(stall|bld|milk|bbq|haw)-/.test(n)));
+const OPT_ART=['cover-wide','hint-dodge','hint-jump','hint-slide','icon-ad','icon-badge','icon-check','icon-chest-gold','icon-chest-gold-open','icon-chest-silver','icon-chest-silver-open','icon-chest-starter','icon-chest-starter-open','icon-chest-wood','icon-chest-wood-open','icon-gem','icon-lantern','icon-mission','icon-pause','icon-sound-off','icon-sound-on','stall-0','stall-1','stall-2','stall-3','stall-4','stall-5','stall-6','stall-7','ui-btn-red','ui-btn-yellow','ui-panel-bot','ui-panel-mid','ui-panel-top'];
+[['ui-btn-yellow','a-by'],['ui-btn-red','a-br'],['ui-panel-top','a-pn'],['icon-pause','a-ip'],['icon-sound-on','a-is'],['icon-sound-off','a-im'],['icon-gem','a-gm'],['icon-badge','a-bd'],['icon-ad','a-ad'],['icon-check','a-ck'],['cover-wide','a-cv'],['icon-chest-wood','a-cb']].forEach(([n,c])=>{ if(/noart/.test(location.search)||!OPT_ART.includes(n)) return; const i=new Image(); i.onload=()=>document.documentElement.classList.add(c); i.src='art/'+n+'.webp'; });
+loadArt(MENU.map((m,i)=>'sign-'+i)); loadArt(OPT_ART.filter(n=>/^(stall|bld|milk|bbq|haw|hint)-/.test(n)));
 function drawFood(c,i,x,y,r){ c.save(); c.translate(x,y);
   if(i===0){ c.fillStyle='#e9b46a'; c.beginPath(); c.ellipse(0,-r*.25,r,r*.5,0,Math.PI,0); c.fill(); c.fillStyle='#7a3a1a'; c.fillRect(-r*.9,-r*.25,r*1.8,r*.3); c.fillStyle='#4f9a3a'; c.fillRect(-r*.8,-r*.3,r*1.6,r*.1); c.fillStyle='#d9a25a'; c.beginPath(); c.ellipse(0,r*.05,r,r*.38,0,0,Math.PI); c.fill(); }
   else if(i===1){ c.fillStyle='rgba(255,255,255,.85)'; c.beginPath(); c.moveTo(-r*.6,-r*.8); c.lineTo(r*.6,-r*.8); c.lineTo(r*.45,r*.9); c.lineTo(-r*.45,r*.9); c.closePath(); c.fill(); c.fillStyle='#f5c518'; c.beginPath(); c.moveTo(-r*.55,-r*.45); c.lineTo(r*.55,-r*.45); c.lineTo(r*.45,r*.85); c.lineTo(-r*.45,r*.85); c.closePath(); c.fill(); c.fillStyle='#fff36b'; c.beginPath(); c.arc(0,r*.2,r*.25,0,7); c.fill(); c.fillStyle='#18a558'; c.fillRect(r*.15,-r*1.3,r*.12,r*.9); }
@@ -275,6 +285,8 @@ function drawFood(c,i,x,y,r){ c.save(); c.translate(x,y);
   else { c.fillStyle='#f2f2f2'; c.beginPath(); c.ellipse(0,r*.25,r,r*.35,0,0,7); c.fill(); c.fillStyle='#f0b030'; c.beginPath(); c.ellipse(0,r*.1,r*.75,r*.35,0,0,7); c.fill(); }
   c.restore(); }
 const TEX={stall:[],tarp:null,bld:[],truck:[]};
+// blank price tag on each ChatGPT stall facade (1024x512 image px), measured when the sheets were cut
+const STALL_TAG=[[820,406,924,490],[824,406,984,490],[820,418,924,498],[824,418,984,498],[56,438,160,498],[864,438,974,498],[60,448,190,498],[74,448,188,498]];
 function buildTextures(){
   TEX.stall=MENU.map((m,i)=>{ const [c,g]=mk(640,320);
     g.fillStyle='#d9dde8'; g.fillRect(0,0,640,320);
@@ -289,8 +301,10 @@ function buildTextures(){
     let fs=70; g.font=FONT(fs); while(g.measureText(m.sign).width>440&&fs>36){ fs-=4; g.font=FONT(fs); }
     g.textAlign='center'; g.lineJoin='round'; g.lineWidth=12; g.strokeStyle='#3a0a04'; g.strokeText(m.sign,370,90); g.fillStyle='#fff'; g.fillText(m.sign,370,90);
     g.fillStyle='#d42a2a'; g.fillRect(0,118,38,190); g.fillStyle='#ffe9a8'; g.font=BF(26); [...m.side].slice(0,3).forEach((ch,k)=>g.fillText(ch,19,150+k*34));
-    const sf=art('stall-'+i); if(sf){ g.drawImage(sf,0,0,640,320); g.fillStyle=m.c1; rr(g,474,250,110,50,12); g.fill(); g.fillStyle='#fff'; g.font=BF(32); g.textAlign='center'; g.fillText(m.price,529,287); }
-    const sg=art('sign-'+i); if(sg){ g.fillStyle='#2a1a3a'; g.fillRect(0,0,640,150); g.drawImage(sg,0,2,640,Math.min(158,640*sg.height/sg.width)); }
+    const sf=art('stall-'+i), sg=art('sign-'+i);
+    if(sf){ g.drawImage(sf,0,0,640,320); const k=.625, t=STALL_TAG[i]; if(sg){ const h=72, w=Math.min(600,h*sg.width/sg.height); g.drawImage(sg,320-w/2,40-h/2,w,h); }
+      g.fillStyle='#7a2a00'; g.font=BF(30); g.textAlign='center'; g.textBaseline='middle'; g.fillText(m.price,(t[0]+t[2])/2*k,(t[1]+t[3])/2*k+2); g.textBaseline='alphabetic'; }
+    else if(sg){ g.fillStyle='#2a1a3a'; g.fillRect(0,0,640,150); g.drawImage(sg,0,2,640,Math.min(158,640*sg.height/sg.width)); }
     return c; });
   { const [c,g]=mk(640,320); g.fillStyle='#174e52'; g.fillRect(0,0,640,320); g.strokeStyle='rgba(220,255,250,.25)'; g.lineWidth=4; for(let k=-4;k<20;k++){ g.beginPath(); g.moveTo(k*44,0); g.lineTo(k*44+120,320); g.stroke(); }
     g.fillStyle='rgba(255,255,255,.75)'; g.font=FONT(60); g.textAlign='center'; g.fillText('潮夜市',320,170); TEX.tarp=c; }
@@ -839,6 +853,7 @@ function dangerStrip(x,z,len,col){ const z1=Math.max(PZ+.2,z-3.5), z2=z+(len||.6
   ctx.globalAlpha=.45+.4*near; for(let k=0;k<3;k++){ const zz=z-.8-k*1.1; if(zz<2.3) continue; const a=P(x-.85,0.01,zz+.65), b=P(x,0.01,zz), c=P(x+.85,0.01,zz+.65); ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(2,b[2]*.06); ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.stroke(); } ctx.globalAlpha=1; }
 function warn(x,y,z,kind,tm){ if(z<PZ+1.2||z>26) return; const A=ACT[kind]; const p=P(x,y,z); const near=clamp(1-(z-3)/24,0,1); const r=Math.max(15,Math.min(30,.26*p[2]))*(1+(RM?0:.12*near*Math.sin(tm*14)));
   ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(p[0]+2,p[1]+3,r,0,7); ctx.fill();
+  const hi=art('hint-'+kind); if(hi){ const w=r*2.3; ctx.drawImage(hi,p[0]-w/2,p[1]-w/2,w,w); ctx.font=BF(Math.round(r*.62)); ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.strokeText(A.t,p[0],p[1]+r*1.55); ctx.fillStyle='#fff'; ctx.fillText(A.t,p[0],p[1]+r*1.55); return; }
   ctx.fillStyle=A.c; ctx.beginPath(); ctx.arc(p[0],p[1],r,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(2.5,r*.14); ctx.stroke();
   ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font=BF(Math.round(r*.78)); ctx.fillText(A.t,p[0],p[1]-r*.18); ctx.font=BF(Math.round(r*.55)); ctx.fillText(A.a,p[0],p[1]+r*.45); ctx.textBaseline='alphabetic'; }
 function drawEnt(e,rz,tm){ const x=laneX(e.lane);
@@ -880,7 +895,7 @@ function drawPlayer(tm){ if(S.inv>0&&!(S.dash>0)&&Math.floor(S.inv*10)%2&&runnin
 /* ---------- meta screens: start card, end card, shop, daily reward ---------- */
 let headNext=false;
 const fmt=n=>Math.floor(n).toLocaleString('zh-CN');
-function misRows(list,doneIds,skip){ return list.map((m,i)=>`<div><span class="${doneIds.includes(m)||m.done?'ok':''}">${doneIds.includes(m)||m.done?'✓ ':''}${m.bonus?L('奖励任务：','Bonus: '):''}${misText(m)}</span>${skip&&!m.done&&!m.bonus?`<button data-skip="${i}">${L('换','Swap')} ${GEM}5</button>`:''}<b>+${m.r}${m.bonus?' '+GEM+'2':''}</b></div>`).join(''); }
+function misRows(list,doneIds,skip){ return list.map((m,i)=>`<div><span class="${doneIds.includes(m)||m.done?'ok':''}">${doneIds.includes(m)||m.done?'<i class="ck">✓</i>':''}${m.bonus?L('奖励任务：','Bonus: '):''}${misText(m)}</span>${skip&&!m.done&&!m.bonus?`<button data-skip="${i}">${L('换','Swap')} ${GEM}5</button>`:''}<b>+${m.r}${m.bonus?' '+GEM+'2':''}</b></div>`).join(''); }
 const purse=()=>`<span class="c"><i class="coin"></i>${fmt(META.coins)}</span>`+(META.runs>=2||META.badges?`<span class="b">${BDG}${META.badges}</span>`:'')+(META.runs>=2||META.gems?`<span class="g">${GEM}${META.gems}</span>`:'');
 // features open one by one: run 1 -> shop + starter chest, run 2 -> mission sets, run 4 -> characters, run 6 -> daily reward
 function unlockAt(n){ if(n===1){ if(!META.newbie&&!META.chests.includes('newbie')) META.chests.push('newbie'); META.dot.shop=1; META.dot.chest=1; return {t:L('商店开放了！送你一个新手宝箱，点「开宝箱」打开','Shop unlocked! Here is a Starter Chest: tap "Open chest"'),chest:1}; }
@@ -917,7 +932,8 @@ function chestBtn(){ const n=META.chests.length; $('oChest').hidden=!n; $('oChes
 // chests
 const todayK=()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 function adsToday(){ if(META.ads.d!==todayK()) META.ads={d:todayK(),chest:0,gem:0,head:0}; return META.ads; }
-function showChest(t,res){ const C=CHEST[t], c=CHARS.find(x=>x.id===res.id); $('cTitle').textContent=C.n; $('cBox').textContent=C.e; $('cBox').style.animation='none'; void $('cBox').offsetWidth; $('cBox').style.animation='';
+function chestIcon(t,open){ const k=t==='newbie'?'starter':t, n=`icon-chest-${k}${open?'-open':''}`; return OPT_ART.includes(n)&&!/noart/.test(location.search)?`<img class="chimg" src="art/${n}.webp" alt="">`:CHEST[t].e; }
+function showChest(t,res){ const C=CHEST[t], c=CHARS.find(x=>x.id===res.id); $('cTitle').textContent=C.n; $('cBox').innerHTML=chestIcon(t,true); $('cBox').style.animation='none'; void $('cBox').offsetWidth; $('cBox').style.animation='';
   $('cLoot').innerHTML=`<div style="color:var(--lantern)"><i class="coin" style="width:18px;height:18px;vertical-align:-3px"></i> +${res.coins} ${L('金币','coins')}</div><div class="rar${c.r}">${L(`${c.n}碎片 +${res.sh}（${RAR[c.r]}）`,`${c.n} shards +${res.sh} (${RAR[c.r]})`)}</div>`+(res.gems?`<div style="color:#8fdcff">${GEM} +${res.gems} ${L('宝石','gems')}</div>`:'')+(res.bd?`<div style="color:#ffb35c">${BDG} +${res.bd} ${L('夜市徽章','badges')}</div>`:'');
   $('cAd').hidden=!SDK.canReward()||adsToday().chest>=3; $('chestOv').hidden=false; sfx('power'); }
 function openNext(){ const t=META.chests.shift(); if(!t) return; META.dot.chest=0; const res=rollChest(t); saveMeta(); showChest(t,res); }
@@ -939,12 +955,12 @@ function renderShop(){ $('sPurse').innerHTML=purse(); const tabs=document.queryS
   else if(shopTab==='up') h=Object.keys(META.up).map(k=>{ const lv=META.up[k], c=UPC[lv];
     return `<div class="item"><span class="sw" style="background:${PW[k].c}">${PW[k].g}</span><span class="tx"><b>${UPN[k]}</b><small>${L('现在','Now')} ${durOf(k).toFixed(1)}${L(' 秒','s')}${lv<UPMAX?' → '+(PW[k].t*(1+.15*(lv+1))).toFixed(1)+L(' 秒','s'):''}</small><span class="lv">${[0,1,2,3,4].map(i=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span></span>`+
       (lv>=UPMAX?`<button disabled>${L('满级','Max')}</button>`:`<button data-up="${k}" ${META.coins<c?'disabled':''}>${fmt(c)} ${L('金币','coins')}</button>`)+'</div>'; }).join('')
-    +`<div class="item"><span class="sw" style="background:#ffc93c">${L('灯','🏮')}</span><span class="tx"><b>${L('起跑卡','Head Start')}</b><small>${L(`开局直接坐孔明灯飞一段，开始页勾选使用。手上有 ${META.head} 张`,`Start the run flying on a sky lantern; tick it on the start screen. You have ${META.head}`)}</small></span><button data-head="1" ${META.coins<HEADP?'disabled':''}>${HEADP} ${L('金币','coins')}</button></div>`
-    +(META.runs>=2?`<div class="item"><span class="sw" style="background:#2a3466">${L('任务','📋')}</span><span class="tx"><b>${L('第 4 个任务位','4th mission slot')}</b><small>${L(`多一个奖励任务，每做完一个额外送 ${GEM}2，做完马上换新的`,`An extra bonus mission: each one done gives ${GEM}2, then a new one appears`)}</small></span>${META.slot4?`<button disabled>${L('已开','Owned')}</button>`:`<button data-slot="1" ${META.gems<60?'disabled':''}>${GEM}60</button>`}</div>`:'');
-  else { const a=adsToday(); h=(META.chests.length?Object.entries(META.chests.reduce((o,t)=>(o[t]=(o[t]||0)+1,o),{})).map(([t,n])=>`<div class="item"><span class="sw" style="background:#2a3466;font-size:28px">${CHEST[t].e}</span><span class="tx"><b>${CHEST[t].n} × ${n}</b><small>${L('开出金币、角色碎片','Coins and character shards')}${t==='wood'||t==='newbie'?'':L('、宝石',', gems')}</small></span><button data-open="${t}">${L('打开','Open')}</button></div>`).join('')
+    +`<div class="item"><span class="sw" style="background:#ffc93c">${(OPT_ART.includes('icon-lantern')?'<img class="chimg" src="art/icon-lantern.webp" alt="">':L('灯','🏮'))}</span><span class="tx"><b>${L('起跑卡','Head Start')}</b><small>${L(`开局直接坐孔明灯飞一段，开始页勾选使用。手上有 ${META.head} 张`,`Start the run flying on a sky lantern; tick it on the start screen. You have ${META.head}`)}</small></span><button data-head="1" ${META.coins<HEADP?'disabled':''}>${HEADP} ${L('金币','coins')}</button></div>`
+    +(META.runs>=2?`<div class="item"><span class="sw" style="background:#2a3466">${(OPT_ART.includes('icon-mission')?'<img class="chimg" src="art/icon-mission.webp" alt="">':L('任务','📋'))}</span><span class="tx"><b>${L('第 4 个任务位','4th mission slot')}</b><small>${L(`多一个奖励任务，每做完一个额外送 ${GEM}2，做完马上换新的`,`An extra bonus mission: each one done gives ${GEM}2, then a new one appears`)}</small></span>${META.slot4?`<button disabled>${L('已开','Owned')}</button>`:`<button data-slot="1" ${META.gems<60?'disabled':''}>${GEM}60</button>`}</div>`:'');
+  else { const a=adsToday(); h=(META.chests.length?Object.entries(META.chests.reduce((o,t)=>(o[t]=(o[t]||0)+1,o),{})).map(([t,n])=>`<div class="item"><span class="sw" style="background:#2a3466;font-size:28px">${chestIcon(t)}</span><span class="tx"><b>${CHEST[t].n} × ${n}</b><small>${L('开出金币、角色碎片','Coins and character shards')}${t==='wood'||t==='newbie'?'':L('、宝石',', gems')}</small></span><button data-open="${t}">${L('打开','Open')}</button></div>`).join('')
       :`<div class="item"><span class="tx"><b>${L('还没有宝箱','No chests yet')}</b><small>${L('做完任务组、第一次跑到 1000 / 2000 / 3000 米都会送','Earn them by finishing mission sets and first reaching 1000 / 2000 / 3000 m')}</small></span></div>`)
-    +`<div class="item"><span class="sw" style="background:#2a3466;font-size:28px">👑</span><span class="tx"><b>${L('金宝箱','Gold Chest')}</b><small>${L(`碎片最多，稀有和史诗角色出得多，还有 ${GEM}8`,`Most shards, more Rare and Epic characters, plus ${GEM}8`)}</small></span><button data-gold="1" ${META.gems<30?'disabled':''}>${GEM}30</button></div>`
-    +(SDK.canReward()?`<div class="item"><span class="sw" style="background:#2a3466;font-size:28px">📦</span><span class="tx"><b>${L('免费木宝箱','Free Wood Chest')}</b><small>${AD(`看一个广告开一个，今天还能 ${3-a.chest} 次`,`Watch an ad to open one, ${3-a.chest} left today`,`每天免费开 3 个，今天还能 ${3-a.chest} 次`,`3 free per day, ${3-a.chest} left today`)}</small></span><button class="adb" data-adchest="1" ${a.chest>=3?'disabled':''}>${AD('看广告','Watch ad','领取','Claim')}</button></div>`
+    +`<div class="item"><span class="sw" style="background:#2a3466;font-size:28px">${chestIcon('gold')}</span><span class="tx"><b>${L('金宝箱','Gold Chest')}</b><small>${L(`碎片最多，稀有和史诗角色出得多，还有 ${GEM}8`,`Most shards, more Rare and Epic characters, plus ${GEM}8`)}</small></span><button data-gold="1" ${META.gems<30?'disabled':''}>${GEM}30</button></div>`
+    +(SDK.canReward()?`<div class="item"><span class="sw" style="background:#2a3466;font-size:28px">${chestIcon('wood')}</span><span class="tx"><b>${L('免费木宝箱','Free Wood Chest')}</b><small>${AD(`看一个广告开一个，今天还能 ${3-a.chest} 次`,`Watch an ad to open one, ${3-a.chest} left today`,`每天免费开 3 个，今天还能 ${3-a.chest} 次`,`3 free per day, ${3-a.chest} left today`)}</small></span><button class="adb" data-adchest="1" ${a.chest>=3?'disabled':''}>${AD('看广告','Watch ad','领取','Claim')}</button></div>`
       +`<div class="item"><span class="sw" style="background:#2a3466">${GEM}</span><span class="tx"><b>${L('领 2 宝石','Get 2 gems')}</b><small>${AD(`看一个广告领一次，今天还能 ${3-a.gem} 次`,`Watch an ad to claim, ${3-a.gem} left today`,`每天免费领 3 次，今天还能 ${3-a.gem} 次`,`3 free per day, ${3-a.gem} left today`)}</small></span><button class="adb" data-adgem="1" ${a.gem>=3?'disabled':''}>${AD('看广告','Watch ad','领取','Claim')}</button></div>`:''); }
   $('sItems').innerHTML=h; $('sMsg').hidden=true; }
 function openShop(){ shopTab=META.dot.char&&META.runs>=4?'char':META.chests.length?'chest':shopTab||'look'; META.dot.shop=0; renderShop(); saveMeta(); dots(); $('shopOv').hidden=false; }
