@@ -100,14 +100,14 @@ var ROAD = [
 // Stages: platforms (solid ones can't be jumped through), spawn points, hazard
 var STAGES = {
   counter: { unlock: 0, spawn: [300, 660], hazard: 'scooter', plats: [
-    { x0: 120, x1: 840, y: 420, solid: true }, { x0: 205, x1: 375, y: 292 }, { x0: 585, x1: 755, y: 292 }] },
+    { x0: 120, x1: 840, y: 420, solid: true }, { x0: 205, x1: 375, y: 330 }, { x0: 585, x1: 755, y: 330 }] },
   rooftop: { unlock: 3, spawn: [230, 730], hazard: 'none', plats: [
     { x0: 80, x1: 420, y: 430, solid: true }, { x0: 540, x1: 880, y: 430, solid: true },
-    { x0: 140, x1: 260, y: 300 }, { x0: 700, x1: 820, y: 300 },
-    { x0: 360, x1: 480, y: 340, move: { min: 340, max: 500, v: 70 } }] },
+    { x0: 140, x1: 260, y: 340 }, { x0: 700, x1: 820, y: 340 },
+    { x0: 360, x1: 480, y: 362, move: { min: 340, max: 500, v: 70 } }] },
   kitchen: { unlock: 6, spawn: [260, 700], hazard: 'oil', plats: [
     { x0: 120, x1: 435, y: 420, solid: true }, { x0: 525, x1: 840, y: 420, solid: true }, { x0: 435, x1: 525, y: 448, solid: true, oil: true },
-    { x0: 190, x1: 340, y: 300 }, { x0: 620, x1: 770, y: 300 }, { x0: 405, x1: 555, y: 196 }] },
+    { x0: 190, x1: 340, y: 335 }, { x0: 620, x1: 770, y: 335 }, { x0: 405, x1: 555, y: 255 }] },
 };
 var STAGE_ORDER = ['counter', 'rooftop', 'kitchen'];
 function outOfBounds(p) { return p.y > H + 90 || p.x < -140 || p.x > W + 140; }
@@ -188,10 +188,11 @@ function makeFighter(id, x, face, chId, ctrl, opts) {
 }
 function P(f, i) { return f.pts[i]; }
 var FALL_DMG = 22;
+var ROUND_PAUSE = 2.2; // real seconds from the final blow to the next round (or the result screen)
 var CEIL = 96; // highest a body point may go (screen top is 0): keeps the whole head AND the name tag on screen
 function respawn(f) {
   f.hp -= FALL_DMG; f.flash = 0.2; f.lastHitT = game.time; sfx('fall'); game.shake = 0.4;
-  var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = 100 - p0.y;
+  var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = (CEIL + 80) - p0.y; // drop back in just below the ceiling, fully on screen
   f.pts.forEach(function (q) { q.x += dx; q.y += dy; q.px = q.x; q.py = q.y; });
   f.rag = 0; f.armor = 1.4; f.burn = 0; f.atk.st = 'idle'; f.atk.charge = 0; f.liftT = 0.6;
   pop('-' + FALL_DMG, x, 90, '#ff7a6a', 34);
@@ -279,7 +280,7 @@ function stepFighter(f, foe) {
       var airJ = !(f.coyote > 0);
       if (f.coyote > 0) f.coyote = 0; else { f.airJump--; sparks(pel.x, pel.y + 30, '#fff', 6); }
       f.ground = false; f.jumpT = 0.3;
-      var JV = -1170 * Math.sqrt(game.grav / BASE_GRAV) * (airJ ? 0.68 : 1); // air jumps are a short hop, not a rocket
+      var JV = -930 * Math.sqrt(game.grav / BASE_GRAV) * (airJ ? 0.68 : 1); // air jumps are a short hop, not a rocket
       setVel(pel, nvx, JV);
       for (var jq = 1; jq < 11; jq++) { var q = P(f, jq); setVel(q, vel(q).x, JV); }
       sfx('jump');
@@ -926,10 +927,10 @@ function onKO(f) { sfx('ouch'); if (game.state !== 'fight' || !teamDown(f.team))
 function onOut(f) { sfx('fall'); if (game.state !== 'fight' || !teamDown(f.team)) return; finalBlow(f, 0.35); endRound(1 - f.team, T('ringOut')); sfx('cheer'); game.shake = 0.6; }
 function finalBlow(f, slow) { game.slow = slow; var c = P(f, 1); game.cam.tx = clamp(c.x, 200, 760); game.cam.ty = clamp(c.y, 160, 400); game.cam.t = 1.3; }
 function endRound(winner, why) {
-  game.state = 'roundEnd'; game.endT = 0;
+  game.state = 'roundEnd'; game.endT = 0; game.endReal = 0;
   if (winner >= 0) game.wins[winner]++;
   game.f.forEach(function (f) { f.wins = game.wins[f.team]; });
-  game.banner = { text: why, t: 0, sub: winner >= 0 ? T('roundWin', nameOf(winner)) : T('draw') };
+  game.banner = { text: why, t: 0, sub: winner < 0 ? T('draw') : (winner === 0 && game.mode !== 'pvp' && game.mode !== 'coop') ? T('youWinRound') : T('roundWin', nameOf(winner)) };
   game.lastWinner = winner;
 }
 function nameOf(i) { if (game.mode === 'pvp') return i ? T('p2') : T('p1'); if (game.mode === 'coop') return i ? T('cpu') : T('team'); return i ? T('cpu') : T('you'); }
@@ -966,7 +967,7 @@ function finishMatch(won) {
 }
 function stepGame(dt) {
   game.time += dt;
-  if (game.state === 'intro') { game.banner.t += dt; if (game.banner.t > (game.banner.sub ? 1.6 : game.round > 1 ? 0.9 : 1.2)) { game.state = 'fight'; game.banner = { text: T('fight'), t: 0, short: true }; sfx('bell'); } }
+  if (game.state === 'intro') { game.banner.t += dt; if (game.banner.t > (game.banner.sub ? 1.4 : game.round > 1 ? 0.55 : 1.0)) { game.state = 'fight'; game.banner = { text: T('fight'), t: 0, short: true }; sfx('bell'); } }
   if (game.banner && game.banner.short) { game.banner.t += dt; if (game.banner.t > 0.8) game.banner = null; }
   if (game.state === 'fight') {
     game.roundT -= dt;
@@ -978,8 +979,9 @@ function stepGame(dt) {
   }
   if (game.state === 'roundEnd') {
     game.endT += dt; game.banner.t += dt;
-    if (game.endT > 0.9) game.slow = Math.min(1, game.slow + dt);
-    if (game.endT > 2.2) afterRound();
+    // timed in REAL seconds: ~1 s of slow-motion finish, then a short score card, then the next round (any key skips)
+    if (game.endReal > 1.0) game.slow = Math.min(1, game.slow + dt * 3);
+    if (game.endReal > ROUND_PAUSE) afterRound();
   }
   if ((game.state === 'title' || game.state === 'map') && game.f.length && (teamDown(0) || teamDown(1))) {
     game.titleT = (game.titleT || 0) + dt; if (game.titleT > 2) { game.titleT = 0; var keepSt = game.state; game.round = 1; game.wins = [0, 0]; setupRound(); game.state = keepSt; }
@@ -1115,6 +1117,7 @@ window.addEventListener('keydown', function (e) {
   if (e.code === 'KeyM' && !e.repeat) toggleMusic();
   if (game.state === 'lobby' && !e.repeat) { lobbyKey(e.code); return; }
   if (e.code === 'Enter' && game.state === 'title') { openMap(); return; }
+  if (game.state === 'roundEnd' && !e.repeat && game.endReal > 0.6 && ['Space', 'Enter', 'KeyJ', 'KeyF', 'KeyL'].indexOf(e.code) >= 0) { afterRound(); return; }
   if (game.state === 'matchEnd' && !e.repeat && game.endT > 0.5 && ['Space', 'Enter', 'KeyR', 'KeyJ', 'KeyF', 'KeyL'].indexOf(e.code) >= 0) playAgain();
   if (game.state === 'matchEnd' && e.code === 'Escape') { if (game.mode === 'street') openMap(); else toTitle(); }
   if (game.state === 'map' && !e.repeat) mapKey(e.code);
@@ -1209,6 +1212,7 @@ function clickUI(p) {
     if (inside(UI.tmusic, p)) { toggleMusic(); return true; }
     return true;
   }
+  if (game.state === 'roundEnd' && game.endReal > 0.6) { afterRound(); return true; }
   if (game.state === 'matchEnd') {
     if (game.endT < 0.5) return true;
     if (inside(UI.next, p)) { playAgain(); return true; }
@@ -1585,7 +1589,24 @@ function drawTouch(c) {
   if (game.f[0] && game.f[0].meter >= 100) circ(UI.ts, touch.sup, function (x, y) { drawStar(c, x, y, 20, '#fff'); }, true);
   if (game.f[0] && game.f[0].weapon !== 'fist') circ(UI.tt, touch.toss, function (x, y) { c.save(); c.translate(x - 4, y + 4); c.rotate(-0.9); c.scale(0.8, 0.8); c.translate(-18, 0); drawWeaponShape(c, game.f[0].weapon); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 30, -2.6, -0.6); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + 26, y - 26); c.lineTo(x + 30, y - 10); c.lineTo(x + 16, y - 16); c.fill(); });
 }
+function drawRoundCard(c) {
+  if (game.state !== 'roundEnd' || game.mode === 'demo' || !(game.endReal > 0.7)) return;
+  var k = Math.min(1, (game.endReal - 0.7) / 0.2), y = 330 + (1 - k) * 30, last = game.mode === 'street' || game.wins[0] >= 2 || game.wins[1] >= 2 || game.round >= 5;
+  c.save(); c.globalAlpha = k;
+  c.fillStyle = 'rgba(20,10,40,.88)'; rr(c, 300, y, 360, 96, 18); c.fill();
+  if (game.mode !== 'street') {
+    var n0 = game.mode === 'pvp' ? T('p1') : game.mode === 'coop' ? T('team') : T('you'), n1 = game.mode === 'pvp' ? T('p2') : T('cpu');
+    fitText(c, n0, 380, y + 30, 20, 120, '#ffb3a8', 'center'); fitText(c, n1, 580, y + 30, 20, 120, game.mode === 'pvp' ? '#a8c8ff' : '#d0b0ff', 'center');
+    text(c, game.wins[0] + '  :  ' + game.wins[1], 480, y + 30, 30, '#fff');
+  } else text(c, game.lastWinner === 0 ? T('youWin') : T('youLose'), 480, y + 30, 26, game.lastWinner === 0 ? '#ffd75e' : '#ff9a8a');
+  // progress bar to the next round / results, and the skip hint
+  var pk = clamp((game.endReal - 0.7) / (ROUND_PAUSE - 0.7), 0, 1);
+  c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, 330, y + 58, 300, 8, 4); c.fill(); c.fillStyle = '#ffd75e'; rr(c, 330, y + 58, Math.max(8, 300 * pk), 8, 4); c.fill();
+  fitText(c, (last ? T('toResults') : T('nextRoundIn')) + (isTouch ? ' · ' + T('tapSkip') : ' · ' + T('spaceSkip')), 480, y + 82, 14, 340, '#d8c8f0', 'center');
+  c.restore();
+}
 function drawBanner(c) {
+  drawRoundCard(c);
   var b = game.banner; if (!b) return;
   var k = Math.min(1, b.t / 0.2), s = b.short ? 1 + (1 - k) * 0.6 : 1;
   c.save(); c.translate(480, 220); c.scale(s, s); c.globalAlpha = b.short ? Math.max(0, 1 - Math.max(0, b.t - 0.5) / 0.3) : k;
@@ -1885,6 +1906,7 @@ function frame(ts) {
     stepFx(dt);
     if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 2.5);
     if (game.state === 'matchEnd') game.endT += dt;
+    if (game.state === 'roundEnd') game.endReal = (game.endReal || 0) + dt;
     stepCam(dt);
   }
   render();
@@ -1897,7 +1919,7 @@ window.NMB_DEBUG = {
   kb: function (v, d, fd) { KB_SCALE = v; if (d) DMG_SCALE = d; if (fd !== undefined) FALL_DMG = fd; },
   audio: function () { return { names: SFX_NAMES, loaded: Object.keys(BUF).filter(function (k) { return k !== 'music'; }), music: !!BUF.music, playing: !!musicSrc, ext: AUDIO_EXT }; },
   view: function () { return { scale: scale, offX: offX, offY: offY, cam: { x: game.cam.x, y: game.cam.y, z: game.cam.z }, W: W, H: H }; },
-  step: function (secs) { var t = 0; while (t < secs && game.state !== 'matchEnd') { stepGame(DT); stepFx(DT); if (game.freeze > 0) game.freeze = 0; t += DT; } return t; }, force: function (o) { game.force = o; },
+  step: function (secs) { var t = 0; while (t < secs && game.state !== 'matchEnd') { if (game.state === 'roundEnd') game.endReal = (game.endReal || 0) + DT; stepGame(DT); stepFx(DT); if (game.freeze > 0) game.freeze = 0; t += DT; } return t; }, force: function (o) { game.force = o; },
   sim: function (secs, opts) {
     opts = opts || {}; var oldMute = muted; muted = true;
     startMatch('demo'); var t = 0, rounds = [];
