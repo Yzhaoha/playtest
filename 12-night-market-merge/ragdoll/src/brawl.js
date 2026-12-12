@@ -25,11 +25,11 @@ var DT = 1 / 120, BASE_GRAV = 2300, GAME_SPEED = 0.8; // < 1 slows everything do
 // ───────────────────────── content ─────────────────────────
 // Vendors: different bodies and one super move each.
 var CHARS = {
-  hero: { head: 'head-hero', sad: 'head-hero', shirt: '#2fa36b', shirt2: '#22805a', pants: '#2b3350', skin: '#f6c9a0', apron: '#ff5a4a', spd: 1, wt: 1, pow: 1, jumps: 1, sup: 'dash', unlock: 0 },
-  dad:  { head: 'head-d', sad: 'head-d-sad', win: 'head-d-happy', shirt: '#d8473f', shirt2: '#a8322c', pants: '#3a3550', skin: '#f2c19a', apron: '#4a8ef0', spd: 0.86, wt: 1.4, pow: 1.15, jumps: 1, sup: 'slam', unlock: 0 },
-  mei:  { head: 'head-c', sad: 'head-c-sad', shirt: '#8b5bd6', shirt2: '#6a3fb0', pants: '#33304a', skin: '#f6cba6', apron: '#ffd75e', spd: 1.05, wt: 0.9, pow: 1, jumps: 1, sup: 'barrage', unlock: 2 },
-  ace:  { head: 'head-b', sad: 'head-b-sad', shirt: '#f2c230', shirt2: '#c99a12', pants: '#2b4a8a', skin: '#f6c9a0', apron: '#2fb5a3', spd: 1.15, wt: 0.85, pow: 0.95, jumps: 1, sup: 'spin', unlock: 5 },
-  kiddo:{ head: 'head-f', sad: 'head-f-sad', shirt: '#f4f0ea', shirt2: '#cfc8bc', pants: '#4f9a4a', skin: '#f6c9a0', apron: '#ff8a3a', spd: 1.12, wt: 0.75, pow: 0.9, jumps: 2, sup: 'dash', unlock: 10 },
+  hero: { head: 'h-hero', sad: 'h-hero-hurt', win: 'h-hero-win', shirt: '#2fa36b', shirt2: '#22805a', pants: '#2b3350', skin: '#f6c9a0', apron: '#ff5a4a', spd: 1, wt: 1, pow: 1, jumps: 1, sup: 'dash', unlock: 0 },
+  dad:  { head: 'h-dad', sad: 'h-dad-hurt', win: 'h-dad-win', shirt: '#d8473f', shirt2: '#a8322c', pants: '#3a3550', skin: '#f2c19a', apron: '#4a8ef0', spd: 0.86, wt: 1.4, pow: 1.15, jumps: 1, sup: 'slam', unlock: 0 },
+  mei:  { head: 'h-mei', sad: 'h-mei-hurt', win: 'h-mei-win', shirt: '#8b5bd6', shirt2: '#6a3fb0', pants: '#33304a', skin: '#f6cba6', apron: '#ffd75e', spd: 1.05, wt: 0.9, pow: 1, jumps: 1, sup: 'barrage', unlock: 2 },
+  ace:  { head: 'h-ace', sad: 'h-ace-hurt', win: 'h-ace-win', shirt: '#f2c230', shirt2: '#c99a12', pants: '#2b4a8a', skin: '#f6c9a0', apron: '#2fb5a3', spd: 1.15, wt: 0.85, pow: 0.95, jumps: 1, sup: 'spin', unlock: 5 },
+  kiddo:{ head: 'h-kiddo', sad: 'h-kiddo-hurt', win: 'h-kiddo-win', shirt: '#f4f0ea', shirt2: '#cfc8bc', pants: '#4f9a4a', skin: '#f6c9a0', apron: '#ff8a3a', spd: 1.12, wt: 0.75, pow: 0.9, jumps: 2, sup: 'dash', unlock: 10 },
 };
 var CHAR_ORDER = ['hero', 'dad', 'mei', 'ace', 'kiddo'];
 var SWING_SLOW = 1.3; // swings take longer so the eye can follow them
@@ -131,7 +131,40 @@ function img(name) {
   if (!IMG[name]) { var im = new Image(); im.src = 'art/' + name + '.webp'; IMG[name] = im; }
   var i2 = IMG[name]; return i2.complete && i2.naturalWidth ? i2 : null;
 }
-['head-hero', 'head-d', 'head-d-sad', 'head-d-happy', 'head-c', 'head-c-sad', 'head-b', 'head-b-sad', 'head-f', 'head-f-sad', 'food-3', 'pw-scooter', 'obs-table', 'obs-stools', 'pw-lantern'].forEach(img);
+['pw-scooter', 'obs-table', 'obs-stools', 'pw-lantern', 'bg-counter', 'bg-rooftop', 'bg-kitchen'].forEach(img);
+['hero', 'dad', 'mei', 'ace', 'kiddo'].forEach(function (id) { ['h-', 'body-', 'uarm-', 'farm-', 'thigh-', 'shin-'].forEach(function (k) { img(k + id); }); img('h-' + id + '-hurt'); img('h-' + id + '-win'); });
+['wok', 'skewer', 'fish', 'pin', 'durian', 'cracker', 'chili'].forEach(function (w) { img('w-' + w); });
+// ── painted body parts (ChatGPT art). Each part is a vertical image: top = the joint nearer the body.
+var PART_ANCHOR = {}; // x position (0..1) of the limb's centre line at the top of the image
+function partAnchor(name, im) {
+  if (PART_ANCHOR[name] !== undefined) return PART_ANCHOR[name];
+  try { var cc = document.createElement('canvas'); cc.width = im.width; cc.height = im.height; var x2 = cc.getContext('2d'); x2.drawImage(im, 0, 0);
+    var rows = Math.max(4, Math.round(im.height * 0.25)), d = x2.getImageData(0, 0, im.width, rows).data, sx = 0, n = 0;
+    for (var y = 0; y < rows; y++) for (var x = 0; x < im.width; x++) if (d[(y * im.width + x) * 4 + 3] > 128) { sx += x; n++; }
+    PART_ANCHOR[name] = n ? sx / n / im.width : 0.5;
+  } catch (e) { PART_ANCHOR[name] = 0.5; } // file:// pages can't read pixels; centre is close enough
+  return PART_ANCHOR[name];
+}
+var SIL = {}; // team-coloured silhouettes of parts, for the outline that tells you who is who
+function silhouette(name, im, col) {
+  var key = name + col; if (SIL[key]) return SIL[key];
+  var cc = document.createElement('canvas'); cc.width = im.width; cc.height = im.height; var x2 = cc.getContext('2d');
+  x2.drawImage(im, 0, 0); x2.globalCompositeOperation = 'source-in'; x2.fillStyle = col; x2.fillRect(0, 0, im.width, im.height);
+  return (SIL[key] = cc);
+}
+// draw a part from joint a (top of image) to joint b (bottom), extending ext0 above a and ext1 below b
+function partDraw(c, name, a, b, ext0, ext1, fa, outline, ow) {
+  var im = img(name); if (!im) return false;
+  var dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) + ext0 + ext1, sc = len / im.height, w = im.width * sc, ax = partAnchor(name, im);
+  c.save(); c.translate(a.x, a.y); c.rotate(Math.atan2(dy, dx) - Math.PI / 2); c.scale(fa, 1);
+  if (outline) { var si = silhouette(name, im, outline), o = ow || 2.6; [[o, 0], [-o, 0], [0, o], [0, -o]].forEach(function (d) { c.drawImage(si, -w * ax + d[0], -ext0 + d[1], w, len); }); }
+  else c.drawImage(im, -w * ax, -ext0, w, len);
+  c.restore(); return true;
+}
+function hasParts(id) { return !!(img('body-' + id) && img('uarm-' + id) && img('farm-' + id) && img('thigh-' + id) && img('shin-' + id)); }
+// part list in drawing order: [image prefix, from point, to point, ext above, ext below, back?]
+var PARTS = [['uarm-', 1, 5, 7, 3, 1], ['farm-', 5, 6, 4, 9, 1], ['thigh-', 0, 9, 8, 4, 1], ['shin-', 9, 10, 4, 12, 1], ['thigh-', 0, 7, 8, 4, 0], ['shin-', 7, 8, 4, 12, 0], ['body-', 1, 0, 13, 10, 0]];
+var FRONT_ARM = [['uarm-', 1, 3, 7, 3, 0], ['farm-', 3, 4, 4, 9, 0]];
 
 // ───────────────────────── fighter (active ragdoll) ─────────────────────────
 // Points: 0 pelvis, 1 chest, 2 head, 3 front elbow, 4 front hand, 5 back elbow, 6 back hand, 7 knee L, 8 foot L, 9 knee R, 10 foot R
@@ -1127,7 +1160,7 @@ var UI = {
 function charBox(i) { return { x: 300 + i * 74, y: 222, w: 64, h: 76 }; }
 function inside(b, p) { return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
 var cv = document.getElementById('game'), ctx = cv.getContext('2d');
-var scale = 1, offX = 0, offY = 0, dpr = 1, bg = null, bgStage = null;
+var scale = 1, offX = 0, offY = 0, dpr = 1, bg = null, bgStage = null, bgArt = false;
 cv.tabIndex = 0;
 function grabFocus() { try { cv.focus({ preventScroll: true }); window.focus(); } catch (er) {} }
 function hasFocus() { try { return document.hasFocus(); } catch (er) { return true; } }
@@ -1232,9 +1265,18 @@ function drawTrophy(c, x, y, s) {
 function buildBg() {
   var BR = scale * dpr * 1.4, b = document.createElement('canvas'); b.width = W * BR; b.height = H * BR;
   var c = b.getContext('2d'); c.scale(BR, BR);
-  var st = game.stage;
+  var st = game.stage, paint = img('bg-' + st);
   c.fillStyle = grad(c, 0, 0, 0, H, st === 'kitchen' ? '#2a1a3a' : '#1a1440', st === 'rooftop' ? '#5a3a6a' : '#3d2a66'); c.fillRect(0, 0, W, H);
+  bgArt = !!paint;
+  if (paint) {
+    // painted scenery fills the space down to just below the stage floor; the game draws its own platforms and edges on top
+    var floorY = (st === 'rooftop' ? 430 : 420) + 14, sc0 = floorY / paint.height, pw = paint.width * sc0;
+    c.drawImage(paint, (W - pw) / 2, 0, pw, floorY);
+    c.fillStyle = 'rgba(14,8,34,.28)'; c.fillRect(0, 0, W, floorY); // dim the busy scenery a little so fighters pop
+    c.fillStyle = grad(c, 0, floorY - 30, 0, floorY, 'rgba(10,6,25,0)', 'rgba(10,6,25,.55)'); c.fillRect(0, floorY - 30, W, 30);
+  }
   var seed = 11; function sr() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
+  if (!paint) {
   for (var i = 0; i < 50; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.15 + sr() * 0.5) + ')'; c.fillRect(sr() * W, sr() * 160, 2, 2); }
   c.fillStyle = 'rgba(255,240,200,.9)'; c.beginPath(); c.arc(800, 70, 22, 0, 7); c.fill();
   c.fillStyle = st === 'rooftop' ? '#2e2050' : '#271d55'; c.beginPath(); c.arc(810, 62, 20, 0, 7); c.fill();
@@ -1263,7 +1305,8 @@ function buildBg() {
       c.fillStyle = '#3a2210'; c.fillRect(lx - 4, ly - 13, 8, 3); c.fillRect(lx - 4, ly + 10, 8, 3);
     }
   }
-  if (st === 'counter') {
+  }
+  if (st === 'counter' && !paint) {
     var tb = img('obs-table'), stl = img('obs-stools');
     c.globalAlpha = 0.55; if (tb) c.drawImage(tb, 30, 300, 150, 94); if (stl) c.drawImage(stl, 820, 312, 110, 90); c.globalAlpha = 1;
   }
@@ -1321,7 +1364,10 @@ function limb(c, a, b, cc, width, color) {
   c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round';
   c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); if (cc) c.lineTo(cc.x, cc.y); c.stroke();
 }
+var WEAPON_ART_LEN = { wok: 54, skewer: 64, fish: 60, pin: 54, durian: 44, cracker: 36, chili: 38 };
 function drawWeaponShape(c, type) {
+  var wi = img('w-' + type);
+  if (wi && WEAPON_ART_LEN[type]) { var L = WEAPON_ART_LEN[type], h = wi.height * L / wi.width; c.drawImage(wi, -8, -h / 2, L, h); return; }
   if (type === 'wok') { c.strokeStyle = '#6b4426'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath(); c.moveTo(-4, 0); c.lineTo(16, 0); c.stroke();
     c.fillStyle = '#23252e'; c.beginPath(); c.ellipse(30, 0, 9, 16, 0, 0, 7); c.fill(); c.fillStyle = '#454857'; c.beginPath(); c.ellipse(28, 0, 6, 13, 0, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(26, -5, 2, 5, 0, 0, 7); c.fill(); }
   else if (type === 'skewer') { var im = img('food-3'); c.strokeStyle = '#e0c08a'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(-6, 0); c.lineTo(52, 0); c.stroke();
@@ -1334,11 +1380,13 @@ function drawWeaponShape(c, type) {
   else if (type === 'cracker') { for (var j = 0; j < 3; j++) { c.fillStyle = '#e8453c'; rr(c, j * 7, -8 + j * 3, 6, 14, 2); c.fill(); c.fillStyle = '#ffd75e'; c.fillRect(j * 7, -8 + j * 3, 6, 3); } c.strokeStyle = '#3a2a1a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(10, -8); c.quadraticCurveTo(14, -16, 18, -14); c.stroke(); }
   else if (type === 'chili') { c.fillStyle = '#d62a1c'; rr(c, -2, -7, 22, 14, 4); c.fill(); c.fillStyle = '#fff'; c.fillRect(4, -3, 10, 6); c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(20, -4); c.lineTo(28, -1); c.lineTo(28, 1); c.lineTo(20, 4); c.fill(); }
 }
-function drawWeaponAt(c, f) {
+function drawWeaponAt(c, f, noHand) {
   var t = f.tip, hand = P(f, 4), ang = Math.atan2(t.dy, t.dx);
   if (f.weapon !== 'fist') { c.save(); c.translate(hand.x, hand.y); c.rotate(ang); drawWeaponShape(c, f.weapon); c.restore(); }
+  if (noHand) return;
   c.fillStyle = f.ch.skin; c.beginPath(); c.arc(hand.x, hand.y, f.weapon === 'fist' ? 7.5 : 7, 0, 7); c.fill();
 }
+var CAN_FILTER = (function () { try { var t = document.createElement('canvas').getContext('2d'); t.filter = 'brightness(0.5)'; return t.filter === 'brightness(0.5)'; } catch (e) { return false; } })();
 function seg(c, a, b, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
 function joint(c, p, r, col) { c.fillStyle = col; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill(); c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.arc(p.x, p.y, r * 0.55, 0, 7); c.fill(); }
 function legDraw(c, hip, knee, foot, C, fa, shade) {
@@ -1361,6 +1409,18 @@ function drawFighter(c, f) {
   if (gr && live) { c.strokeStyle = tc; c.lineWidth = 4; c.globalAlpha = alpha * 0.9; c.beginPath(); c.ellipse(pel.x, gr.y + 2, 30, 8, 0, 0, 7); c.stroke(); c.globalAlpha = alpha; }
   // swing trail so attacks are easy to read
   if (f.trail && f.trail.length > 1) { for (var tr = 1; tr < f.trail.length; tr++) { var q0 = f.trail[tr - 1], q1 = f.trail[tr], k1 = tr / f.trail.length; c.strokeStyle = 'rgba(255,255,255,' + (0.7 * k1) + ')'; c.lineWidth = 4 + 12 * k1; c.lineCap = 'round'; c.beginPath(); c.moveTo(q0.x, q0.y); c.lineTo(q1.x, q1.y); c.stroke(); } }
+  var art = hasParts(f.chId);
+  if (art) {
+    var OL2 = live ? tc : '#1a1030';
+    // 1) team-coloured outline of every part, 2) the parts themselves (back limbs a little darker)
+    PARTS.concat(FRONT_ARM).forEach(function (q) { partDraw(c, q[0] + f.chId, P(f, q[1]), P(f, q[2]), q[3], q[4], fa, OL2, 3); });
+    c.fillStyle = OL2; c.beginPath(); c.arc(hd.x, hd.y, 27 * (f.headR / 19), 0, 7); c.fill();
+    PARTS.forEach(function (q) {
+      if (q[5] && CAN_FILTER) c.filter = 'brightness(0.72)';
+      partDraw(c, q[0] + f.chId, P(f, q[1]), P(f, q[2]), q[3], q[4], fa);
+      if (q[5] && CAN_FILTER) c.filter = 'none';
+    });
+  } else {
   // ragdoll body: every segment drawn on its own with round joints, so you can SEE elbows, knees and the floppy limbs.
   // A team-coloured outline goes behind all parts so you can always tell who is who.
   var OL = live ? tc : '#1a1030', P3 = P(f, 3), P4 = P(f, 4), P5 = P(f, 5), P6 = P(f, 6), P7 = P(f, 7), P8 = P(f, 8), P9 = P(f, 9), P10 = P(f, 10);
@@ -1383,6 +1443,7 @@ function drawFighter(c, f) {
   c.strokeStyle = C.apron; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-8, -8); c.lineTo(-5, -20); c.moveTo(8, -8); c.lineTo(5, -20); c.stroke();
   c.restore();
   seg(c, ch, nk, 9, C.skin);
+  }
   var hang = Math.atan2(hd.y - ch.y, hd.x - ch.x) + Math.PI / 2;
   var hurtFace = f.rag > 0 || f.ko || f.flash > 0;
   var won = (game.state === 'roundEnd' || game.state === 'matchEnd') && game.lastWinner === f.team;
@@ -1390,14 +1451,14 @@ function drawFighter(c, f) {
   var hs = f.headR / 19;
   c.save(); c.translate(hd.x, hd.y); c.rotate(hang); c.scale(fa * hs, hs);
   if (f.boss) { c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(-14, -30); c.lineTo(-14, -42); c.lineTo(-7, -35); c.lineTo(0, -46); c.lineTo(7, -35); c.lineTo(14, -42); c.lineTo(14, -30); c.fill(); }
-  if (im) { var s = 50 / im.width; c.drawImage(im, -im.width * s / 2, -im.height * s * 0.62, im.width * s, im.height * s); }
+  if (im) { var s = (art ? 56 : 50) / im.width; c.drawImage(im, -im.width * s / 2, -im.height * s * (art ? 0.66 : 0.62), im.width * s, im.height * s); }
   else { c.fillStyle = C.skin; c.beginPath(); c.arc(0, 0, 19, 0, 7); c.fill(); }
   if (f.flash > 0) { c.globalAlpha = alpha * 0.5; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 20, 0, 7); c.fill(); c.globalAlpha = alpha; }
   c.restore();
   if (f.rag > 0 || f.ko) for (var i = 0; i < 3; i++) { var a = game.time * 6 + i * 2.1; drawStar(c, hd.x + Math.cos(a) * 22 * hs, hd.y - 26 * hs + Math.sin(a) * 6, 5, '#ffd75e'); }
   if (f.burn > 0) for (i = 0; i < 3; i++) { c.fillStyle = 'rgba(255,' + (120 + i * 40) + ',40,.7)'; c.beginPath(); c.ellipse(ch.x + Math.sin(game.time * 20 + i * 2) * 8, ch.y - 10 - i * 8, 6 - i, 10 - i * 2, 0, 0, 7); c.fill(); }
-  seg(c, ch, P(f, 3), 10, C.shirt); seg(c, P(f, 3), P(f, 4), 8, C.skin); joint(c, P(f, 3), 5, C.shirt);
-  drawWeaponAt(c, f);
+  if (art) { drawWeaponAt(c, f, true); FRONT_ARM.forEach(function (q) { partDraw(c, q[0] + f.chId, P(f, q[1]), P(f, q[2]), q[3], q[4], fa); }); }
+  else { seg(c, ch, P(f, 3), 10, C.shirt); seg(c, P(f, 3), P(f, 4), 8, C.skin); joint(c, P(f, 3), 5, C.shirt); drawWeaponAt(c, f); }
   if ((f.atk.st === 'wind') && f.atk.charge > 0.05) {
     c.strokeStyle = 'rgba(255,215,94,' + (0.3 + f.atk.charge * 0.6) + ')'; c.lineWidth = 3 + f.atk.charge * 3;
     c.beginPath(); c.arc(f.tip.x, f.tip.y, 10 + f.atk.charge * 10, 0, 7); c.stroke();
@@ -1749,7 +1810,7 @@ function drawPause(c) {
 function render() {
   var c = ctx;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#120a26'; c.fillRect(0, 0, cv.width, cv.height);
-  if (!bg || bgStage !== game.stage) bg = buildBg();
+  if (!bg || bgStage !== game.stage || (!bgArt && img('bg-' + game.stage))) bg = buildBg();
   var sx = 0, sy = 0; if (game.shake > 0) { sx = rnd(-10, 10) * game.shake; sy = rnd(-8, 8) * game.shake; }
   var cam = game.cam;
   c.setTransform(scale * dpr, 0, 0, scale * dpr, (offX + sx * scale) * dpr, (offY + sy * scale) * dpr);
