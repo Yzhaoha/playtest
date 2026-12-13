@@ -1081,14 +1081,14 @@ function onCrash(why){recordFailure(GS.L);const s=GS.s;if(why==='fall'&&!seaHere
   else if(repeat){showTip(T(hint),2);GS.retryHint=true}
   }};
   // levels 2-5: the taunt plays first, then the usual quick retry (no fail panel); level 1 (tutorial) stays quick
-  if(!GS.L.tut&&!quickRetryLimit){startTaunt(s,why,repeat);GS.taunt.after=again;setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},6500)}
+  if(!GS.L.tut&&!quickRetryLimit){startTaunt(s,why,repeat);GS.taunt.after=again;setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},8000)}
   else{showTip(T('restarting'));setTimeout(again,quickRetryLimit?650:first&&!GS.L.tut?3300:800)}
- }else if(!GS.L.tut){startTaunt(s,why,repeat);setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},6500)}
+ }else if(!GS.L.tut){startTaunt(s,why,repeat);setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},8000)}
  else setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)showFail()},why==='wall'?1900:1500)}
 /* fall taunts: from level 2 on (and in Endless), a ~1 s gag plays after a crash, tap to skip (levels 2-5 then retry at once).
    It gets cheekier the more often you fall on the same level (failsHere); the 7-fail trajectory help is untouched. */
 const KID_SIZE='full'; // 'full' (user 12-13: 满屏版) | 'half'
-const TAUNT_MIN=0.6,TAUNTS=['bonk','dizzy','dog','judges','flag','stamp','say','clap','pigeon','rate'],TAUNT_DUR=3.0,KID_SLOW=1.8/3.0,PX_M=60;
+const TAUNT_MIN=0.6,TAUNTS=['bonk','dizzy','dog','judges','flag','stamp','say','clap','pigeon','rate'],TAUNT_DUR=4.5,KID_SLOW=1.8/4.5,PX_M=60;
 function trackCross(s,py){if(s.dead||s.on>=0||s.vy>=0)return;const i=s.lastP+1,p=GS.L.plats[i];if(p&&py>=p[2]&&s.y<p[2])GS.cross={i,x:s.x,px:PX(p,s.t)}}
 function measureGap(s,why){GS.gap=null;const q=GS.cross,p=q&&GS.L.plats[q.i];
  if(p&&q.i===s.lastP+1&&why!=='dog'&&why!=='rope'){const l=q.px,r=l+p[1],d=q.x<l?l-q.x:q.x>r?q.x-r:0;if(d>0&&d<900)GS.gap={x:q.x,edge:q.x<l?l:r,y:p[2],short:q.x<l,m:d/PX_M}}
