@@ -1258,11 +1258,13 @@ function drawKidRig(c,q,k){const t=q.t*KID_SLOW,full=KID_SIZE==='full',S=kidStat
  // body (and the wiggle pivot at the hips when seen from behind)
  if(S.body==='bodyback'){c.save();c.translate(0,KR.neck+420);c.rotate(S.wiggle||0);const sw=Math.sin(t*26)*30;
   kidArm(c,-150,-330,-235,-120+sw,-1,86);kidArm(c,150,-330,235,-120-sw,1,86); // arms hang at the sides when seen from behind
-  kpart(c,'bodyback',0,-420+260,1,0,false,0.5,0.5);kpart(c,'h_fist_a',-240,-60+sw,0.9,0.2);kpart(c,'h_fist_b',240,-60-sw,0.9,-0.2);c.restore()}
+  kpart(c,'bodyback',0,-420+260,1,0,false,0.5,0.5);kpart(c,'h_fist_a',-240,-60+sw,0.9,0.2);kpart(c,'h_fist_b',240,-60-sw,0.9,-0.2);
+  // back of the head sits on the collar (user 12-13: 头没连着，也可以动起来): it bobs and swings against the wiggle
+  c.save();c.translate(-5,-440+Math.abs(Math.sin(t*13))*-18);c.rotate(-(S.wiggle||0)*0.8+Math.sin(t*13)*0.09);kpart(c,'headback',22,0,1.4,0,false,0.5,1);c.restore();c.restore()}
  else kpart(c,S.body,0,KR.neck-30,1,0,false,0.5,0);
  // head and face, tilting around the neck
  c.save();c.translate(0,KR.neck);c.rotate(S.tilt);c.translate(0,-KR.neck);
- if(S.head==='headback')kpart(c,'headback',0,KR.neck-140+(S.body==='bodyback'?180:0),1.15,0,false,0.5,1);
+ if(S.head==='headback'){if(S.body!=='bodyback')kpart(c,'headback',22,KR.neck+30,1.4,0,false,0.5,1)}
  else{c.save();c.translate(0,470);c.scale(S.hsx,S.hsy);c.translate(0,-470);kpart(c,'head',-KR.fx+KR.headW/2,0,1,0,false,0.5,0);
   const [ex,ey,es]=KR.eyes,[bx,by,bs]=KR.brows,[mx,my,ms]=KR.mouth;
   kpart(c,'brows_'+S.brows,bx,by,bs);
