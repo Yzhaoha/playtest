@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Fix &amp; Flip</title>
+<link rel="icon" type="image/png" href="assets/art/store/app_icon_64.png">
+<link rel="apple-touch-icon" href="assets/art/store/app_icon_192.png">
 <meta name="description" content="Scrub muddy, rusty junk until it shines, sell it, and grow your street stall into an antique empire.">
 <style>
   :root { --bg: #2b1f19; }
@@ -370,7 +372,8 @@ FF.STEPS = {
   fix:     { tool: 'glue',    layer: 'crack',   hp: 1.0, name: 'step_fix', minCover: 3 },     // auction: trace the cracks
   dent:    { tool: 'mallet',  layer: 'dent',    hp: 2.0, name: 'step_dent', tap: true },      // overseas: tap the dents out
   // replace a broken part: drag the new one into the slot, then tighten the screws.
-  // Items with this step need `part`: { shape: 'circle', x, y, r } or { shape: 'rect', x, y, w, h } (400x400 art box)
+  // Items with this step need `part`: { shape: 'circle', x, y, r } or { shape: 'rect', x, y, w, h } (400x400 art box,
+  // measured on the ChatGPT pictures: a picture is drawn at 10..390)
   part:    { tool: 'screwdriver', layer: 'part', hp: 1, name: 'step_part' },
 };
 
@@ -383,7 +386,7 @@ FF.RARITY_ORDER = ['common', 'rare', 'legendary'];
 
 FF.ITEMS = [
   // Street + Parlor: the starting flea market
-  { id: 'bike',     name: 'item_bike',     set: 'street', price: 40, unlockAt: 0, art: { draw: 'bike' },     steps: ['wash', 'scrape', 'polish'], part: { shape: 'circle', x: 300, y: 265, r: 84 } },
+  { id: 'bike',     name: 'item_bike',     set: 'street', price: 40, unlockAt: 0, art: { draw: 'bike' },     steps: ['wash', 'scrape', 'polish'], part: { shape: 'circle', x: 310, y: 265, r: 80 } },
   { id: 'radio',    name: 'item_radio',    set: 'parlor', price: 55, unlockAt: 1, art: { draw: 'radio' },    steps: ['unstick', 'wash', 'polish'] },
   { id: 'teapot',   name: 'item_teapot',   set: 'parlor', price: 35, unlockAt: 2, art: { draw: 'teapot' },   steps: ['dust', 'scrape', 'polish'] },
   { id: 'sign',     name: 'item_sign',     set: 'street', price: 50, unlockAt: 4, art: { draw: 'sign' },     steps: ['wash', 'fix', 'polish'] },
@@ -400,18 +403,18 @@ FF.ITEMS = [
   // Workshop (warehouse): introduces peeling old stickers with a heat gun
   { id: 'oilcan',   name: 'item_oilcan',   set: 'workshop', price: 90,  unlockAt: 0, art: { draw: 'oilcan' },  steps: ['unstick', 'wash', 'scrape', 'polish'] },
   { id: 'toolbox',  name: 'item_toolbox',  set: 'workshop', price: 105, unlockAt: 0, art: { draw: 'toolbox' }, steps: ['unstick', 'wash', 'sand', 'polish'] },
-  { id: 'desklamp', name: 'item_desklamp', set: 'workshop', price: 120, unlockAt: 20, art: { draw: 'desklamp' }, steps: ['unstick', 'wash', 'part', 'polish'], part: { shape: 'circle', x: 282, y: 198, r: 38 } },
+  { id: 'desklamp', name: 'item_desklamp', set: 'workshop', price: 120, unlockAt: 20, art: { draw: 'desklamp' }, steps: ['unstick', 'wash', 'part', 'polish'], part: { shape: 'circle', x: 128, y: 162, r: 42 } },
   // Toy market: introduces spray painting
-  { id: 'robot',    name: 'item_robot',    set: 'toys', price: 120, unlockAt: 0, art: { draw: 'robot' },    steps: ['wash', 'scrape', 'part', 'polish'], part: { shape: 'rect', x: 126, y: 74, w: 148, h: 110 } },
-  { id: 'car',      name: 'item_car',      set: 'toys', price: 110, unlockAt: 0, art: { draw: 'car' },      steps: ['wash', 'paint', 'part', 'polish'], part: { shape: 'circle', x: 295, y: 290, r: 50 } },
+  { id: 'robot',    name: 'item_robot',    set: 'toys', price: 120, unlockAt: 0, art: { draw: 'robot' },    steps: ['wash', 'scrape', 'part', 'polish'], part: { shape: 'rect', x: 128, y: 82, w: 144, h: 106 } },
+  { id: 'car',      name: 'item_car',      set: 'toys', price: 110, unlockAt: 0, art: { draw: 'car' },      steps: ['wash', 'paint', 'part', 'polish'], part: { shape: 'circle', x: 285, y: 275, r: 47 } },
   { id: 'top',      name: 'item_top',      set: 'toys', price: 90,  unlockAt: 0, art: { draw: 'top' },      steps: ['wash', 'paint', 'polish'] },
   // Clocks (auction): introduces gluing cracks
-  { id: 'alarm',    name: 'item_alarm',    set: 'clocks', price: 130, unlockAt: 0, art: { draw: 'alarm' },    steps: ['wash', 'fix', 'part', 'polish'], part: { shape: 'circle', x: 200, y: 215, r: 104 } },
-  { id: 'mantel',   name: 'item_mantel',   set: 'clocks', price: 150, unlockAt: 0, art: { draw: 'mantel' },   steps: ['unstick', 'fix', 'part', 'polish'], part: { shape: 'circle', x: 200, y: 200, r: 86 } },
+  { id: 'alarm',    name: 'item_alarm',    set: 'clocks', price: 130, unlockAt: 0, art: { draw: 'alarm' },    steps: ['wash', 'fix', 'part', 'polish'], part: { shape: 'circle', x: 200, y: 232, r: 106 } },
+  { id: 'mantel',   name: 'item_mantel',   set: 'clocks', price: 150, unlockAt: 0, art: { draw: 'mantel' },   steps: ['unstick', 'fix', 'part', 'polish'], part: { shape: 'circle', x: 200, y: 200, r: 92 } },
   { id: 'cuckoo',   name: 'item_cuckoo',   set: 'clocks', price: 170, unlockAt: 32, art: { draw: 'cuckoo' },   steps: ['dust', 'wash', 'fix', 'polish'] },
   // Travel market: everything together
   { id: 'suitcase', name: 'item_suitcase', set: 'travel', price: 160, unlockAt: 0, art: { draw: 'suitcase' }, steps: ['wash', 'sand', 'paint', 'polish'] },
-  { id: 'camera',   name: 'item_camera',   set: 'travel', price: 190, unlockAt: 0, art: { draw: 'camera' },   steps: ['wash', 'scrape', 'part', 'polish'], part: { shape: 'circle', x: 200, y: 250, r: 80 } },
+  { id: 'camera',   name: 'item_camera',   set: 'travel', price: 190, unlockAt: 0, art: { draw: 'camera' },   steps: ['wash', 'scrape', 'part', 'polish'], part: { shape: 'circle', x: 200, y: 232, r: 78 } },
   { id: 'globe',    name: 'item_globe',    set: 'travel', price: 175, unlockAt: 0, art: { draw: 'globe' },    steps: ['wash', 'scrape', 'paint', 'polish'] },
   // Instruments + Appliances (overseas): introduce tapping out dents
   { id: 'trumpet',  name: 'item_trumpet',  set: 'music', price: 210, unlockAt: 0, art: { draw: 'trumpet' },  steps: ['wash', 'dent', 'scrape', 'polish'] },
@@ -419,7 +422,7 @@ FF.ITEMS = [
   { id: 'gramophone', name: 'item_gramophone', set: 'music', price: 260, unlockAt: 70, art: { draw: 'gramophone' }, steps: ['dust', 'dent', 'fix', 'polish'] },
   { id: 'toaster',  name: 'item_toaster',  set: 'electric', price: 200, unlockAt: 0, art: { draw: 'toaster' },  steps: ['wash', 'dent', 'sand', 'polish'] },
   { id: 'fan',      name: 'item_fan',      set: 'electric', price: 235, unlockAt: 0, art: { draw: 'fan' },      steps: ['dust', 'dent', 'part', 'polish'], part: { shape: 'circle', x: 200, y: 160, r: 106 } },
-  { id: 'tv',       name: 'item_tv',       set: 'electric', price: 290, unlockAt: 80, art: { draw: 'tv' },       steps: ['wash', 'fix', 'dent', 'part', 'polish'], part: { shape: 'rect', x: 58, y: 118, w: 218, h: 194 } },
+  { id: 'tv',       name: 'item_tv',       set: 'electric', price: 290, unlockAt: 80, art: { draw: 'tv' },       steps: ['wash', 'fix', 'dent', 'part', 'polish'], part: { shape: 'rect', x: 68, y: 132, w: 190, h: 176 } },
 ];
 
 // Themes (collection pages). Each theme's items come from one source.
@@ -1130,23 +1133,91 @@ window.FF = window.FF || {};
     },
   });
 
+  // ---------- ChatGPT art (assets/art/, cut by tools/slice_art.py) ----------
+  // Every picture falls back to the code drawing above when its file is missing or still loading.
+  const ART = 'assets/art/';
+  // Opened straight from disk (file://) the browser won't let the game read picture pixels, so use the code art there.
+  const ART_ON = location.protocol !== 'file:';
+  if (ART_ON) FF.ITEMS.forEach((it) => {
+    if (!it.art.clean) it.art.clean = ART + 'items/' + it.id + '_clean.webp';
+    if (!it.art.dirty) it.art.dirty = ART + 'items/' + it.id + '_dirty.webp';
+  });
+  FF.artVersion = 0; // goes up whenever a picture finishes loading, so cached drawings get redrawn
   const imgCache = {};
+  let pending = 0;
+  const waiters = [];
   function getImg(src) {
     if (!src) return null;
     if (!imgCache[src]) {
       const im = new Image();
+      pending++;
+      const done = () => { pending--; FF.artVersion++; if (!pending) waiters.splice(0).forEach((f) => f()); };
+      im.onload = done;
+      im.onerror = done;
       im.src = src;
       imgCache[src] = im;
     }
     const im = imgCache[src];
     return im.complete && im.naturalWidth ? im : null;
   }
+  FF.getImg = getImg;
   FF.preloadItemImages = function () {
     FF.ITEMS.forEach((it) => ['clean', 'dirty', 'rare', 'legendary'].forEach((k) => it.art[k] && getImg(it.art[k])));
+    Object.values(FF.ICON_FILES).forEach(getImg);
+    Object.values(FF.BG_FILES).forEach(getImg);
+    FF.CUSTOMER_FILES.forEach(getImg);
   };
+  // call cb once every picture has loaded (or failed), or after `ms` at the latest
+  FF.whenArtReady = function (cb, ms) {
+    let fired = false;
+    const go = () => { if (!fired) { fired = true; cb(); } };
+    if (!pending) return go();
+    waiters.push(go);
+    setTimeout(go, ms || 4000);
+  };
+  FF.BG_FILES = !ART_ON ? {} : { workbench: ART + 'bg/workbench.webp', shop0: ART + 'bg/shop0.webp', shop1: ART + 'bg/shop1.webp', shop2: ART + 'bg/shop2.webp', shop3: ART + 'bg/shop3.webp' };
+  FF.CUSTOMER_FILES = ART_ON ? [0, 1, 2, 3, 4, 5].map((i) => ART + 'customers/c' + i + '.webp') : [];
+  FF.bgImage = (k) => getImg(FF.BG_FILES[k]);
+  // rare = recoloured, legendary = gold. Done on the pixels (canvas filters are missing in some browsers).
+  const tintCache = {};
+  function tinted(im, rarity) {
+    const key = im.src + '|' + rarity;
+    if (tintCache[key]) return tintCache[key];
+    const c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    const x = c.getContext('2d');
+    x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+    if (rarity === 'legendary') {
+      // map brightness onto a gold ramp: dark gold -> gold -> pale gold
+      const ramp = [[90, 55, 10], [185, 125, 18], [242, 182, 50], [255, 236, 150]];
+      for (let i = 0; i < p.length; i += 4) {
+        if (!p[i + 3]) continue;
+        const l = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255 * 3;
+        const k = Math.min(2, Math.floor(l)), f = l - k, a = ramp[k], b = ramp[k + 1];
+        p[i] = a[0] + (b[0] - a[0]) * f; p[i + 1] = a[1] + (b[1] - a[1]) * f; p[i + 2] = a[2] + (b[2] - a[2]) * f;
+      }
+    } else {
+      // hue rotate by 150 degrees and a bit more saturation
+      const h = (150 * Math.PI) / 180, cs = Math.cos(h), sn = Math.sin(h);
+      const m = [0.213 + cs * 0.787 - sn * 0.213, 0.715 - cs * 0.715 - sn * 0.715, 0.072 - cs * 0.072 + sn * 0.928,
+        0.213 - cs * 0.213 + sn * 0.143, 0.715 + cs * 0.285 + sn * 0.14, 0.072 - cs * 0.072 - sn * 0.283,
+        0.213 - cs * 0.213 - sn * 0.787, 0.715 - cs * 0.715 + sn * 0.715, 0.072 + cs * 0.928 + sn * 0.072];
+      for (let i = 0; i < p.length; i += 4) {
+        if (!p[i + 3]) continue;
+        const r = p[i], g = p[i + 1], b = p[i + 2];
+        let nr = m[0] * r + m[1] * g + m[2] * b, ng = m[3] * r + m[4] * g + m[5] * b, nb = m[6] * r + m[7] * g + m[8] * b;
+        const l = (nr + ng + nb) / 3;
+        p[i] = l + (nr - l) * 1.3; p[i + 1] = l + (ng - l) * 1.3; p[i + 2] = l + (nb - l) * 1.3;
+      }
+    }
+    x.putImageData(d, 0, 0);
+    tintCache[key] = c;
+    return c;
+  }
   function drawImgContain(c, im) {
-    const s = Math.min(380 / im.naturalWidth, 380 / im.naturalHeight);
-    const w = im.naturalWidth * s, h = im.naturalHeight * s;
+    const s = Math.min(380 / (im.naturalWidth || im.width), 380 / (im.naturalHeight || im.height));
+    const w = (im.naturalWidth || im.width) * s, h = (im.naturalHeight || im.height) * s;
     c.drawImage(im, 200 - w / 2, 200 - h / 2, w, h);
   }
 
@@ -1158,10 +1229,7 @@ window.FF = window.FF || {};
       const special = getImg(art[rarity]);
       if (special) return drawImgContain(c, special);
       if (rarity !== 'common') {
-        c.save();
-        c.filter = rarity === 'legendary' ? 'sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15)' : 'hue-rotate(150deg) saturate(1.4)';
-        drawImgContain(c, cleanImg);
-        c.restore();
+        drawImgContain(c, tinted(cleanImg, rarity));
         return;
       }
       return drawImgContain(c, cleanImg);
@@ -1612,13 +1680,30 @@ window.FF = window.FF || {};
   };
   // To use AI-drawn icons, add entries like  hose: 'assets/icons/hose.png'  (square, transparent PNG).
   FF.ICON_FILES = {};
+  if (ART_ON) ['hose', 'scraper', 'buffer', 'sander', 'spray', 'duster', 'heatgun', 'glue', 'mallet', 'screwdriver', 'hand', 'robot'].forEach((n) => { FF.ICON_FILES[n] = ART + 'tools/' + n + '.webp'; });
+  if (ART_ON) ['coin', 'star', 'gem', 'chest', 'chest_gold', 'gift', 'calendar', 'book', 'wrench', 'shop', 'crate', 'gavel', 'plane', 'eye', 'shelf', 'lock'].forEach((n) => { FF.ICON_FILES[n] = ART + 'icons/' + n + '.webp'; });
+  if (ART_ON) ['pip', 'rosa', 'bo', 'mei', 'otto', 'lulu', 'gus', 'vera'].forEach((n) => { FF.ICON_FILES['staff_' + n] = ART + 'staff/' + n + '.webp'; });
   FF.icon = function (name, c, x, y, s, extra) {
     const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
-    if (im && name !== 'staff') { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
+    if (im) { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
+    if (name.startsWith('staff_')) name = 'staff';
     (I[name] || I.coin)(c, x, y, s, extra);
   };
 
   FF.drawCustomer = function (c, x, y, look, t, facing) {
+    const im = FF.CUSTOMER_FILES.length && getImg(FF.CUSTOMER_FILES[(look.i || 0) % FF.CUSTOMER_FILES.length]);
+    if (im) {
+      // sprites face left; walking = a little bounce and sway
+      const h = 112, w = (im.naturalWidth / im.naturalHeight) * h;
+      const bob = t ? Math.abs(Math.sin(t * 10)) * 4 : 0;
+      c.save();
+      c.translate(x, y - bob);
+      c.rotate(t ? Math.sin(t * 10) * 0.04 : 0);
+      c.scale(facing === 1 ? -1 : 1, 1);
+      c.drawImage(im, -w / 2, -h, w, h);
+      c.restore();
+      return;
+    }
     c.save();
     c.translate(x, y);
     const bob = Math.sin(t * 10) * 2;
@@ -2141,7 +2226,7 @@ window.FF = window.FF || {};
   function formOn(tool) { return S.up[tool] >= 5; }
   const thumbCache = {};
   function thumb(id, rarity) {
-    const k = id + ':' + rarity;
+    const k = id + ':' + rarity + ':' + FF.artVersion;
     if (!thumbCache[k]) {
       const c = mkCanvas(ART);
       FF.drawItem(c.getContext('2d'), itemById(id), rarity);
@@ -2150,7 +2235,10 @@ window.FF = window.FF || {};
     return thumbCache[k];
   }
 
-  function makeLayer(stepKey, def, baseCv, seed) {
+  // the hand-drawn "dirty" picture becomes the first grime layer the item has (mud, rust, dust or old paint)
+  // the first grime step the item has (stickers, cracks, dents and parts are drawn on top by code)
+  function dirtyStepOf(steps) { return steps.find((k) => ['wash', 'scrape', 'dust', 'sand', 'polish'].includes(k)); }
+  function makeLayer(stepKey, def, baseCv, seed, useDirty) {
     const st = FF.STEPS[stepKey];
     if (st.layer === 'part') return makePartLayer(st, stepKey, def, baseCv);
     let pieces = null;
@@ -2164,8 +2252,15 @@ window.FF = window.FF || {};
         c.fill();
       }
     };
-    if (st.layer === 'mud') {
-      const dimg = FF.getDirtyImage(def);
+    const dimg0 = useDirty && FF.getDirtyImage(def);
+    if (dimg0 && st.layer !== 'mud') {
+      const s2 = Math.min(380 / dimg0.naturalWidth, 380 / dimg0.naturalHeight);
+      c.drawImage(dimg0, 200 - (dimg0.naturalWidth * s2) / 2, 200 - (dimg0.naturalHeight * s2) / 2, dimg0.naturalWidth * s2, dimg0.naturalHeight * s2);
+    }
+    if (dimg0 && st.layer !== 'mud' && st.layer !== 'web') {
+      // the picture is the grime: nothing else to draw
+    } else if (st.layer === 'mud') {
+      const dimg = useDirty && FF.getDirtyImage(def);
       if (dimg) {
         const s = Math.min(380 / dimg.naturalWidth, 380 / dimg.naturalHeight);
         c.drawImage(dimg, 200 - (dimg.naturalWidth * s) / 2, 200 - (dimg.naturalHeight * s) / 2, dimg.naturalWidth * s, dimg.naturalHeight * s);
@@ -2200,9 +2295,10 @@ window.FF = window.FF || {};
       }
       blobs(40, 4, 10, ['#9c937e']);
     } else if (st.layer === 'web') {
-      // dust haze + cobwebs
-      blobs(60, 30, 80, ['rgba(196,188,172,0.62)', 'rgba(182,174,160,0.62)', 'rgba(206,199,186,0.62)']);
-      blobs(120, 1.5, 4, ['rgba(120,110,98,0.7)']);
+      // dust haze + cobwebs (on a hand-drawn dirty picture: just a light dusting and the webs)
+      if (dimg0) blobs(26, 20, 50, ['rgba(220,214,200,0.35)']);
+      else blobs(60, 30, 80, ['rgba(196,188,172,0.62)', 'rgba(182,174,160,0.62)', 'rgba(206,199,186,0.62)']);
+      blobs(dimg0 ? 50 : 120, 1.5, 4, ['rgba(120,110,98,0.7)']);
       c.lineCap = 'round';
       for (let w = 0; w < 4; w++) {
         const cx = 40 + R() * 320, cy = 40 + R() * 320, rad = 60 + R() * 60, n = 7 + Math.floor(R() * 3);
@@ -2291,6 +2387,17 @@ window.FF = window.FF || {};
         c.stroke();
       }
       blobs(20, 8, 20, ['rgba(90,80,70,0.35)']);
+    }
+    // later grime layers on an item with a hand-drawn dirty picture: the code blobs become
+    // patches cut out of that picture, so every layer looks like the same old object
+    const dpic = !useDirty && ['mud', 'rust', 'peel'].includes(st.layer) && FF.getDirtyImage(def);
+    if (dpic) {
+      const s3 = Math.min(380 / dpic.naturalWidth, 380 / dpic.naturalHeight);
+      c.globalCompositeOperation = 'source-in';
+      c.drawImage(dpic, 200 - (dpic.naturalWidth * s3) / 2, 200 - (dpic.naturalHeight * s3) / 2, dpic.naturalWidth * s3, dpic.naturalHeight * s3);
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = st.layer === 'rust' ? 'rgba(150,70,20,0.25)' : st.layer === 'peel' ? 'rgba(230,220,200,0.25)' : 'rgba(90,60,30,0.2)';
+      c.fillRect(0, 0, ART, ART);
     }
     c.globalCompositeOperation = 'destination-in';
     c.drawImage(baseCv, 0, 0);
@@ -2446,7 +2553,8 @@ window.FF = window.FF || {};
     const base = mkCanvas(ART);
     FF.drawItem(base.getContext('2d'), def, spec.rarity);
     const seed = (Math.random() * 1e9) | 0;
-    const layers = (spec.steps || def.steps).map((sk, i) => makeLayer(sk, def, base, seed + i * 17));
+    const stepList = spec.steps || def.steps, dStep = dirtyStepOf(stepList);
+    const layers = stepList.map((sk, i) => makeLayer(sk, def, base, seed + i * 17, sk === dStep));
     const baseData = base.getContext('2d').getImageData(0, 0, ART, ART).data;
     const before = mkCanvas(ART), bc = before.getContext('2d');
     bc.drawImage(base, 0, 0);
@@ -2752,15 +2860,15 @@ window.FF = window.FF || {};
   // anim moves the whole item; fx is drawn at pos (in the 400x400 art box); snd is a sound in audio.js
   const TRY = {
     bike: ['drive', 'sparks', 'bell'], radio: ['wobble', 'notes', 'melody', [150, 235]], teapot: ['wobble', 'steam', 'whistle', [330, 170]],
-    sign: ['swing', 'sparks', 'creak'], lantern: ['wobble', 'light', 'click', [200, 215]], mailbox: ['bounce', 'letter', 'ding', [200, 140]],
+    sign: ['swing', 'sparks', 'creak'], lantern: ['wobble', 'light', 'click', [200, 250]], mailbox: ['bounce', 'letter', 'ding', [200, 140]],
     wcan: ['tilt', 'water', 'splash', [40, 112]], gnome: ['bounce', 'sparks', 'boing'], birdhouse: ['bounce', 'bird', 'tweet', [200, 190]],
     kettle: ['wobble', 'steam', 'whistle', [45, 175]], pan: ['shake', 'steam', 'sizzle', [165, 210]], grinder: ['shake', 'beans', 'grind', [200, 310]],
-    oilcan: ['tilt', 'oil', 'squirt', [360, 52]], toolbox: ['bounce', 'sparks', 'clank'], desklamp: ['wobble', 'light', 'click', [282, 215]],
+    oilcan: ['tilt', 'oil', 'squirt', [360, 52]], toolbox: ['bounce', 'sparks', 'clank'], desklamp: ['wobble', 'light', 'click', [130, 170]],
     robot: ['bounce', 'sparks', 'beep', [200, 40]], car: ['drive', 'sparks', 'honk'], top: ['spin', 'sparks', 'whirr'],
     alarm: ['shake', 'ring', 'ring', [200, 70]], mantel: ['wobble', 'notes', 'chime', [200, 200]], cuckoo: ['wobble', 'bird', 'cuckoo', [200, 128]],
     suitcase: ['bounce', 'sparks', 'click'], camera: ['bounce', 'flash', 'shutter', [200, 250]], globe: ['wobble', 'sparks', 'whoosh'],
     trumpet: ['wobble', 'notes', 'trumpet', [355, 200]], drum: ['shake', 'notes', 'drum', [200, 160]], gramophone: ['wobble', 'notes', 'melody', [300, 110]],
-    toaster: ['bounce', 'toast', 'pop', [150, 120]], fan: ['shake', 'wind', 'whirr', [200, 160]], tv: ['wobble', 'light', 'tvon', [167, 215]],
+    toaster: ['bounce', 'toast', 'pop', [150, 120]], fan: ['shake', 'wind', 'whirr', [200, 160]], tv: ['wobble', 'light', 'tvon', [162, 220]],
   };
   const TRY_DUR = 1.8;
   // before/after divider (0 = all "before", 1 = all "after")
@@ -3116,7 +3224,7 @@ window.FF = window.FF || {};
       const col = it.staff ? FF.STAFF_RARITY[it.staff.rarity].color : '#c9862a';
       rrect(-cw / 2, -80, cw, 170, 16, '#fff7e0', col, 5);
       if (it.staff) {
-        FF.icon('staff', ctx, 0, -30, 76, it.staff.color);
+        FF.icon('staff_' + it.staff.id, ctx, 0, -30, 76, it.staff.color);
         txt(t(it.staff.name), 0, 26, 18, OL);
         txt(t('rarity_' + it.staff.rarity), 0, 46, 13, col);
       } else FF.icon(it.icon, ctx, 0, -20, 64);
@@ -3229,6 +3337,7 @@ window.FF = window.FF || {};
     { body: '#e2563f', skin: '#ffd9b3', hat: '#3a2a22' }, { body: '#3f9fb0', skin: '#c68b59' }, { body: '#f2c14e', skin: '#ffe0c2', hat: '#c24a6a' },
     { body: '#7b58c8', skin: '#8d5524' }, { body: '#36a98f', skin: '#f1c27d', hat: '#f4efe2' }, { body: '#c24a6a', skin: '#e0ac69' },
   ];
+  LOOKS.forEach((l, i) => { l.i = i; }); // which customer picture to use
   function updateShop(dt) {
     // refill empty shelves from the backroom
     if (S.window && !S.win && S.stock.length && !reserved[WIN]) {
@@ -3414,16 +3523,27 @@ window.FF = window.FF || {};
   // ---------- drawing: work area ----------
   function drawWorkArea(time) {
     // wall + bench
-    ctx.fillStyle = '#f7ead2';
-    ctx.fillRect(0, 52, 640, 488);
-    ctx.fillStyle = '#efdcbc';
-    for (let x = 0; x < 640; x += 64) ctx.fillRect(x, 52, 32, 360);
-    ctx.fillStyle = '#b97a45';
-    ctx.fillRect(0, 410, 640, 130);
-    ctx.fillStyle = '#a5693a';
-    ctx.fillRect(0, 410, 640, 10);
-    ctx.fillStyle = OL;
-    ctx.fillRect(0, 406, 640, 4);
+    const bg = FF.bgImage('workbench');
+    if (bg) {
+      // the bench top in the picture sits at ~78% height: line it up with y 406
+      ctx.fillStyle = '#7a4a2a';
+      ctx.fillRect(0, 52, 640, 488);
+      const w = 640, h = (bg.naturalHeight / bg.naturalWidth) * w, y = 406 - h * 0.78;
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 52, 640, 488); ctx.clip();
+      ctx.drawImage(bg, 0, y, w, h);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#f7ead2';
+      ctx.fillRect(0, 52, 640, 488);
+      ctx.fillStyle = '#efdcbc';
+      for (let x = 0; x < 640; x += 64) ctx.fillRect(x, 52, 32, 360);
+      ctx.fillStyle = '#b97a45';
+      ctx.fillRect(0, 410, 640, 130);
+      ctx.fillStyle = '#a5693a';
+      ctx.fillRect(0, 410, 640, 10);
+      ctx.fillStyle = OL;
+      ctx.fillRect(0, 406, 640, 4);
+    }
     // spotlight
     const g = ctx.createRadialGradient(STAGE.cx, STAGE.cy, 30, STAGE.cx, STAGE.cy, 260);
     g.addColorStop(0, 'rgba(255,255,255,0.55)');
@@ -3520,7 +3640,7 @@ window.FF = window.FF || {};
     if (C.phase === 'clean' && L && helperLevel(L.st.tool)) {
       const rx = STAGE.cx + Math.sin(C.autoT * 1.3) * 120, ry = STAGE.cy + Math.sin(C.autoT * 2.1 + 1) * 110;
       if (L.st.tool === 'buffer') FF.icon('robot', ctx, rx, ry, 54);
-      else FF.icon('staff', ctx, rx, ry, 50, L.st.tool === 'hose' ? '#3f9fb0' : '#a8663a');
+      else FF.icon(L.st.tool === 'hose' ? 'staff_pip' : 'staff_otto', ctx, rx, ry, 56, L.st.tool === 'hose' ? '#3f9fb0' : '#a8663a');
     }
     // item name
     txt(t(C.def.name), 356, 82, 24, OL, 'center', { maxW: 244 });
@@ -3797,14 +3917,23 @@ window.FF = window.FF || {};
   // ---------- drawing: shop ----------
   function drawShop(time) {
     const T = tier();
-    ctx.fillStyle = T.wall;
-    ctx.fillRect(640, 52, 320, 488);
-    ctx.fillStyle = T.trim;
-    ctx.fillRect(640, 52, 320, 10);
-    ctx.fillStyle = T.floor;
-    ctx.fillRect(640, 392, 320, 148);
-    ctx.fillStyle = 'rgba(0,0,0,0.08)';
-    for (let x = 640; x < 960; x += 40) ctx.fillRect(x, 392, 2, 148);
+    const sbg = FF.bgImage('shop' + S.tier);
+    if (sbg) {
+      // cover the 320x488 panel; the floor in the picture lines up with the shop floor
+      const h = 488, w = (sbg.naturalWidth / sbg.naturalHeight) * h;
+      ctx.save(); ctx.beginPath(); ctx.rect(640, 52, 320, 488); ctx.clip();
+      ctx.drawImage(sbg, 800 - w / 2, 52, w, h);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = T.wall;
+      ctx.fillRect(640, 52, 320, 488);
+      ctx.fillStyle = T.trim;
+      ctx.fillRect(640, 52, 320, 10);
+      ctx.fillStyle = T.floor;
+      ctx.fillRect(640, 392, 320, 148);
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      for (let x = 640; x < 960; x += 40) ctx.fillRect(x, 392, 2, 148);
+    }
     ctx.fillStyle = OL;
     ctx.fillRect(636, 52, 6, 488);
     // decor bought with gems
@@ -4231,7 +4360,7 @@ window.FF = window.FF || {};
         rrect(x + 8, y + 8, 68, 68, 14, '#fff', rc.color, 3);
         ctx.save();
         if (!c.star) { ctx.globalAlpha = 0.35; ctx.filter = 'grayscale(1)'; }
-        FF.icon('staff', ctx, x + 42, y + 46, 58, st.color);
+        FF.icon('staff_' + st.id, ctx, x + 42, y + 42, 62, st.color);
         ctx.restore();
         txt(t(st.name), x + 86, y + 20, 19, OL, 'left', { maxW: 80 });
         txt(t('rarity_' + st.rarity), x + 170, y + 21, 12, rc.color, 'left', { maxW: 60 });
@@ -4749,9 +4878,12 @@ window.FF = window.FF || {};
 
   // ---------- boot ----------
   FF.preloadItemImages();
-  if (S.cur && S.cur.id) newJob({ id: S.cur.id, rarity: S.cur.rarity, daily: S.cur.daily, steps: S.cur.steps }, S.cur.step);
-  else newJob(nextSpec());
-  FF.Ads.gameplayStart();
+  FF.whenArtReady(() => {
+    if (C) return;
+    if (S.cur && S.cur.id) newJob({ id: S.cur.id, rarity: S.cur.rarity, daily: S.cur.daily, steps: S.cur.steps }, S.cur.step);
+    else newJob(nextSpec());
+    FF.Ads.gameplayStart();
+  }, 4000);
   // debug helpers for testing in the console
   FF.debug = { gest: () => G, job: () => C && { phase: C.phase, step: C.step, n: C.layers.length, id: C.spec.id, tool: curLayer().st.tool }, state: () => S, addCoins: (n) => { S.coins += n; markSave(); }, skip: skipStep, start: (id, rarity, steps) => { modal = null; newJob({ id, rarity: rarity || 'common', steps }); }, tap: (x, y) => tapAt(x, y), layer: () => curLayer(), stage: () => ({ ox: OX(), oy: OY(), s: STAGE.s }), rub: (a, b, c2, d) => rub(a, b, c2, d), modal: (m) => { modal = m; }, reset: () => { S = freshState(); save(); location.reload(); } };
   requestAnimationFrame(frame);
