@@ -52,7 +52,7 @@ h2{margin:0 0 8px;font-size:26px;font-weight:900}
 .tab.arw{flex:0 0 52px;font-size:18px}.tab.arw:disabled{opacity:.3;cursor:default}.tab.mid{flex:1 1 auto;font-size:16px;line-height:1.15;cursor:default}.tab.mid small{display:block;font-size:11px;opacity:.7}
 .lvgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0}
 .lvb{aspect-ratio:1;min-width:0;overflow:visible;white-space:nowrap;border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:900;font-size:20px;color:var(--ink);font-family:inherit;box-shadow:0 4px 0 var(--ink);cursor:pointer;padding:0;line-height:1.05}
-.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.2em;line-height:0}.ic svg,.ic img{width:100%;height:100%;display:block;object-fit:contain}.ic.flip{transform:scaleX(-1)}.lvb small .ic{width:.95em;height:.95em;margin:0 -.5px}.stars3 .ic{width:1em;height:1em}.icon-btn .ic{width:26px;height:26px;vertical-align:middle}.lvb{position:relative}.lvb i{position:absolute;top:-8px;right:-7px;font-size:14px;font-style:normal}
+.ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.2em;line-height:0}.ic svg,.ic img{width:100%;height:100%;display:block;object-fit:contain}.ic.flip{transform:scaleX(-1)}.lvb small .ic{width:.95em;height:.95em;margin:0 -.5px}.stars3 .ic{width:1em;height:1em}.icon-btn .ic{width:26px;height:26px;vertical-align:middle}.skb .stat{display:block;margin:2px auto 1px;font-size:10px;line-height:1.15;font-weight:900;color:#1e7a4f;background:#d9f7e8;border-radius:8px;padding:1px 4px;white-space:normal}#buyBox{position:absolute;inset:8px;z-index:6;background:#fff7e6;border:3px solid var(--ink);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;box-shadow:0 6px 0 var(--ink)}#buyBox[hidden]{display:none}#buyBox .bbPrev{width:180px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}#buyBox .bbPrev>*{transform:scale(2.3);transform-origin:center}#buyBox .bbPrev small{display:none}#buyBox .stat{font-size:17px;font-weight:900;color:#1e7a4f;background:#d9f7e8;border-radius:12px;padding:6px 12px;text-align:center}#buyBox .bbQ{font-size:20px;font-weight:900;margin:6px 0 0}#buyBox .bbP{font-size:22px;font-weight:900;margin:0}#buyBox .bbNo{color:#e0303f;font-weight:900;margin:0}#buyBox .row{width:100%}.lvb{position:relative}.lvb i{position:absolute;top:-8px;right:-7px;font-size:14px;font-style:normal}
 .lvb small{display:block;font-size:11px;color:#e0a000;letter-spacing:-1px}
 .lvb.boss{background:#ffe9b0;font-size:16px;letter-spacing:-1px}.lvb.lock{background:#eee8f2;color:#b9add0;box-shadow:0 4px 0 #b9add0;border-color:#b9add0;cursor:default}
 .lvb.cur{background:#ffd8cc;animation:pulse 1s ease-in-out infinite}
@@ -358,6 +358,18 @@ Object.assign(TXT.ru,{tt_praise:["Неплохо!", "Молодец!", "ВАУ! 
 Object.assign(TXT.it,{tt_praise:["Niente male!", "Bravo!", "WOW! Perfetto!"]});
 Object.assign(TXT.ja,{tt_praise:["まあまあだね！", "やるじゃん！", "すごい！完璧！"]});
 Object.assign(TXT.ko,{tt_praise:["나쁘지 않네!", "잘했어!", "우와! 완벽해!"]});
+// shop: confirm before buying + item stats (user 12-13: 买的时候一定要让玩家先确定 / 给商店里的东西都加上属性)
+Object.assign(TXT.en,{"stCoin": "All coins +{n}%", "stPerfect": "Perfect landing +{n} coins", "stBull": "Bullseye +{n} coins", "stClear": "Level clear +{n} coins", "stBase": "Starter gear, no bonus", "buyQ": "Buy this?", "buyBtn": "Buy", "cancel": "Cancel", "needMore": "Need {n} more coins"});
+Object.assign(TXT.zh,{"stCoin": "所有金币 +{n}%", "stPerfect": "完美落地 +{n} 金币", "stBull": "踩中靶心 +{n} 金币", "stClear": "每次过关 +{n} 金币", "stBase": "初始装备，没有加成", "buyQ": "确定要买吗？", "buyBtn": "购买", "cancel": "再看看", "needMore": "还差 {n} 金币"});
+Object.assign(TXT.fr,{"stCoin": "Toutes les pièces +{n} %", "stPerfect": "Atterrissage parfait +{n} pièces", "stBull": "Cible +{n} pièces", "stClear": "Niveau réussi +{n} pièces", "stBase": "Équipement de départ, sans bonus", "buyQ": "Acheter ?", "buyBtn": "Acheter", "cancel": "Annuler", "needMore": "Il manque {n} pièces"});
+Object.assign(TXT.it,{"stCoin": "Tutte le monete +{n}%", "stPerfect": "Atterraggio perfetto +{n} monete", "stBull": "Centro +{n} monete", "stClear": "Livello superato +{n} monete", "stBase": "Equipaggiamento base, nessun bonus", "buyQ": "Comprare?", "buyBtn": "Compra", "cancel": "Annulla", "needMore": "Mancano {n} monete"});
+Object.assign(TXT.de,{"stCoin": "Alle Münzen +{n} %", "stPerfect": "Perfekte Landung +{n} Münzen", "stBull": "Volltreffer +{n} Münzen", "stClear": "Level geschafft +{n} Münzen", "stBase": "Startausrüstung, kein Bonus", "buyQ": "Kaufen?", "buyBtn": "Kaufen", "cancel": "Abbrechen", "needMore": "Noch {n} Münzen nötig"});
+Object.assign(TXT.es,{"stCoin": "Todas las monedas +{n}%", "stPerfect": "Aterrizaje perfecto +{n} monedas", "stBull": "Diana +{n} monedas", "stClear": "Nivel superado +{n} monedas", "stBase": "Equipo inicial, sin bonus", "buyQ": "¿Comprar?", "buyBtn": "Comprar", "cancel": "Cancelar", "needMore": "Faltan {n} monedas"});
+Object.assign(TXT.tr,{"stCoin": "Tüm altınlar +%{n}", "stPerfect": "Mükemmel iniş +{n} altın", "stBull": "Tam isabet +{n} altın", "stClear": "Bölüm geçince +{n} altın", "stBase": "Başlangıç ekipmanı, bonus yok", "buyQ": "Satın alınsın mı?", "buyBtn": "Satın al", "cancel": "Vazgeç", "needMore": "{n} altın daha lazım"});
+Object.assign(TXT.ja,{"stCoin": "すべてのコイン +{n}%", "stPerfect": "パーフェクト着地 +{n} コイン", "stBull": "的に命中 +{n} コイン", "stClear": "クリアごと +{n} コイン", "stBase": "初期装備・ボーナスなし", "buyQ": "購入しますか？", "buyBtn": "買う", "cancel": "やめる", "needMore": "あと {n} コイン必要"});
+Object.assign(TXT.ko,{"stCoin": "모든 코인 +{n}%", "stPerfect": "퍼펙트 착지 +{n} 코인", "stBull": "과녁 명중 +{n} 코인", "stClear": "스테이지 클리어 +{n} 코인", "stBase": "기본 장비, 보너스 없음", "buyQ": "구매할까요?", "buyBtn": "구매", "cancel": "취소", "needMore": "코인 {n}개 부족"});
+Object.assign(TXT.pt,{"stCoin": "Todas as moedas +{n}%", "stPerfect": "Aterragem perfeita +{n} moedas", "stBull": "Alvo +{n} moedas", "stClear": "Nível concluído +{n} moedas", "stBase": "Equipamento inicial, sem bónus", "buyQ": "Comprar?", "buyBtn": "Comprar", "cancel": "Cancelar", "needMore": "Faltam {n} moedas"});
+Object.assign(TXT.ru,{"stCoin": "Все монеты +{n}%", "stPerfect": "Идеальное приземление +{n} монет", "stBull": "В яблочко +{n} монет", "stClear": "Уровень пройден +{n} монет", "stBase": "Стартовое снаряжение, без бонуса", "buyQ": "Купить?", "buyBtn": "Купить", "cancel": "Отмена", "needMore": "Не хватает {n} монет"});
 function T(k,o){let s=(TXT[LANG]&&TXT[LANG][k]);if(s==null)s=TXT.en[k];if(s==null)s=k;if(o&&typeof s==='string')for(const a in o)s=s.replace('{'+a+'}',o[a]);return s}
 const pickQ=k=>{const a=T(k);return Array.isArray(a)?a[Math.random()*a.length|0]:a};
 
@@ -828,6 +840,11 @@ const COS={pogo:{list:POGOS,own:store.get('ownP',[1]),sel:store.get('pogo',0),k:
 let INV=store.get('inv',{tape:0,scope:0}),USE=store.get('use',{tape:1,scope:1});
 const pgCol=()=>{const q=POGOS[COS.pogo.sel]||POGOS[0];return q.rb?`hsl(${(GS.time*160)%360},85%,58%)`:q.col||SK.pg};
 function addCoins(n){if(n>0){COINS+=n;store.set(coinKey,COINS)}}
+// item stats. All pay out coins, none touches the physics, so level difficulty and the bots' checks are unchanged.
+const statOf=(tab,q)=>!q||!q.c?null:tab==='skin'?{k:'stCoin',n:Math.min(25,Math.max(2,Math.round(q.c/60)))}:tab==='pogo'?{k:'stPerfect',n:q.c>=800?4:q.c>=250?3:q.c>=120?2:1}
+ :tab==='trail'?{k:'stBull',n:q.c>=600?4:q.c>=400?3:q.c>=200?2:1}:tab==='box'?{k:'stClear',n:Math.max(5,Math.round(q.c/20))}:null;
+const bonus=k=>{const q=k==='skin'?SKINS[SKI]:(COS[k].list[COS[k].sel]);const st=statOf(k,q);return st?st.n:0};
+const statHtml=(tab,q)=>{const st=statOf(tab,q);return st?'<span class="stat">'+T(st.k,{n:st.n})+'</span>':''};
 // daily gift: from the 2nd day on, the first visit of each day gives coins; consecutive days give more (up to day 7)
 const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),dailyAmt=d=>10+10*Math.min(7,d);
 let DL=store.get('dl',null),GIFT=null;
@@ -1041,12 +1058,12 @@ function handleEvents(){const s=GS.s;if(!s.ev.length)return;const evs=s.ev.splic
   if(e.k==='charge'){}
   else if(e.k==='jump'){GS.cross=null;GS.lastCh=e.c;GS.airUsed=false;GS.coached=false;SFX.jump(e.c);buzz(8);GS.anim.sqv=6;chargeSnd(false);burst(s.x,s.y+4,['#fff','#e8e1d6'],6,140)}
   else if(e.k==='land'){GS.anim.touchdown=s.t;if(e.fresh)GS.landingStamp={x:s.x,y:s.y,t:GS.time,perfect:e.perfect};if(e.fresh&&!e.perfect)GS.pfN=0;if(GS.airUsed&&AIRN<3){AIRN++;store.set('air2',AIRN)}SFX.land(e.q);buzz(e.hard?28:12);GS.anim.sqv=-7-e.impact/220;burst(s.x,s.y+2,['#fff','#e8e1d6'],e.hard?12:6,e.hard?260:160);
-   if(e.perfect){GS.pfN=(GS.pfN||0)+1;const n=Math.min(5,GS.pfN);if(GS.pfN>=2)GS.flash=Math.min(0.4,0.1+0.07*GS.pfN);let lab=T('perfect');if(GS.L.endless){s.score+=5*n;lab+=' +'+5*n}else{addCoins(n);GS.runCoins=(GS.runCoins||0)+n;lab+=' +'+n;const k=S*GS.cam.z;for(let j=0;j<n;j++)GS.coinFly.push({x0:W(s.x)+(j-1)*8*k,y0:H(s.y+HEAD),t:-j*0.08,v:j===n-1?n:0})}SFX.perfect(GS.pfN);wobbleText(s.x,s.y+HEAD+stackH(s)+50,lab+(GS.pfN>1?'  ×'+GS.pfN:''),GS.pfN>=3?'#ff6b4a':'#3fbf88',Math.min(2,1.1+0.18*GS.pfN));GS.fx.push({kind:'ring',x:s.x,y:s.y,t:0,life:0.45+0.08*Math.min(5,GS.pfN),col:GS.pfN>=3?'#ffc23d':null});if(GS.pfN>=2)burst(s.x,s.y+30,['#3fbf88','#ffc23d','#fff'],6+4*Math.min(5,GS.pfN),260+40*Math.min(5,GS.pfN));GS.bump=1}
+   if(e.perfect){GS.pfN=(GS.pfN||0)+1;const n=Math.min(5,GS.pfN);if(GS.pfN>=2)GS.flash=Math.min(0.4,0.1+0.07*GS.pfN);let lab=T('perfect');if(GS.L.endless){s.score+=5*n;lab+=' +'+5*n}else{const pb=bonus('pogo');addCoins(n+pb);GS.runCoins=(GS.runCoins||0)+n+pb;lab+=' +'+(n+pb);const k=S*GS.cam.z;for(let j=0;j<n;j++)GS.coinFly.push({x0:W(s.x)+(j-1)*8*k,y0:H(s.y+HEAD),t:-j*0.08,v:j===n-1?n:0})}SFX.perfect(GS.pfN);wobbleText(s.x,s.y+HEAD+stackH(s)+50,lab+(GS.pfN>1?'  ×'+GS.pfN:''),GS.pfN>=3?'#ff6b4a':'#3fbf88',Math.min(2,1.1+0.18*GS.pfN));GS.fx.push({kind:'ring',x:s.x,y:s.y,t:0,life:0.45+0.08*Math.min(5,GS.pfN),col:GS.pfN>=3?'#ffc23d':null});if(GS.pfN>=2)burst(s.x,s.y+30,['#3fbf88','#ffc23d','#fff'],6+4*Math.min(5,GS.pfN),260+40*Math.min(5,GS.pfN));GS.bump=1}
    else if(e.q>0.42){wobbleText(s.x,s.y+HEAD+stackH(s)+50,T('wobbly'),'#ff5d7a',1);GS.shake=6}
    if(e.hard)GS.shake=Math.max(GS.shake,5)}
   else if(e.k==='bull'){bulled=true;SFX.bull(e.n);buzz([18,40,18]);const bp=GS.L.plats[e.i],bx=GS.L.bull[e.i]+PX(bp,s.t)-bp[0],by=bp[2];
    if(GS.L.endless)wobbleText(bx,by-30,'+'+e.pts+(e.n>1?'  ×'+e.n:''),'#ffc23d',(e.n>1?1.3:1.1)*(e.gold?1.3:1));
-   else{const n=Math.min(5,e.n)*(e.gold?2:1);GS.runCoins=(GS.runCoins||0)+n;addCoins(n);wobbleText(bx,by-30,'+'+n+(e.n>1?'  ×'+e.n:''),'#ffc23d',(e.n>1?1.3:1.1));
+   else{const n=Math.min(5,e.n)*(e.gold?2:1)+bonus('trail');GS.runCoins=(GS.runCoins||0)+n;addCoins(n);wobbleText(bx,by-30,'+'+n+(e.n>1?'  ×'+e.n:''),'#ffc23d',(e.n>1?1.3:1.1));
     const k=S*GS.cam.z;for(let j=0;j<Math.min(n,6);j++)GS.coinFly.push({x0:W(bx)+(j-2)*6*k,y0:H(by+10),t:-j*0.07,v:j===Math.min(n,6)-1?n:0})} // coins fly to the wallet (top left)
    if(e.gold){SFX.gold();burst(bx,by+10,['#ffc23d','#fff6c9'],22,420)}
    if(e.n>=2)GS.flash=Math.max(GS.flash||0,Math.min(0.4,0.08+0.07*e.n));GS.fx.push({kind:'ring',x:bx,y:by,t:0,life:0.55,col:'#ffc23d'});burst(bx,by+6,['#ffc23d','#fff','#ff6b4a'],10+Math.min(14,e.n*3),300);GS.bump=1}
@@ -1069,7 +1086,7 @@ function onWin(){delete failures[GS.L.i];store.set('stageFailures',failures);GS.
  const prev=LP[L.i]||0;
  if(!L.endless&&L.i===0&&prev<1&&store.get('returnKitDay',null)===null)store.set('returnKitDay',dayNo());
  if(st>prev){LP[L.i]=st;store.set('lvp',LP)}failsHere=0;GS.retrySpot=null;
- const extra=5+Math.max(0,st-Math.floor(prev))*10;GS.result.coins=extra+(GS.runCoins||0);addCoins(extra);
+ const base=5+Math.max(0,st-Math.floor(prev))*10+bonus('box'),extra=base+Math.round((base+(GS.runCoins||0))*bonus('skin')/100); // box: flat clear bonus; outfit: % of the whole level's coinsGS.result.coins=extra+(GS.runCoins||0);addCoins(extra);
  if(L.i===LEVELS.length-1){
   GS.finale={time:0,parcels:[],settled:false};
   hideTip();
@@ -1093,7 +1110,7 @@ function onCrash(why){recordFailure(GS.L);const s=GS.s;if(why==='fall'&&!seaHere
   flyPk(p.t,hp.x+Math.sin(s.th)*h,hp.y+h+ph/2,Math.sin(a)*v+s.vx*0.3,Math.cos(a)*v*0.9+260,(Math.random()-0.5)*20,{crack:p.crack});h+=ph}
 
  for(let i=0;i<3;i++)GS.fx.push({kind:'paper',x:hp.x,y:hp.y+h/2,vx:(Math.random()-0.5)*520,vy:300+Math.random()*400,rot:Math.random()*6,vr:(Math.random()-0.5)*10,t:0,life:2.2,col:['#fff','#fff3c4','#ffd8cc'][i%3]});}
- GS.newBest=false;if(GS.L.endless){GS.endScore=s.score;if(s.score>EB){EB=s.score;store.set('eb',EB);GS.newBest=true}const cn=Math.floor(s.score/15)-(GS.paid||0);GS.endCoins=Math.max(0,cn);GS.paid=(GS.paid||0)+GS.endCoins;addCoins(GS.endCoins)}
+ GS.newBest=false;if(GS.L.endless){GS.endScore=s.score;if(s.score>EB){EB=s.score;store.set('eb',EB);GS.newBest=true}const cn=Math.floor(s.score/15)-(GS.paid||0);GS.endCoins=Math.max(0,cn);GS.endCoins+=Math.round(GS.endCoins*bonus('skin')/100);GS.paid=(GS.paid||0)+GS.endCoins;addCoins(GS.endCoins)}
  const spot=GS.L.i+'/'+s.lastP+'/'+why;
  const repeat=GS.retrySpot===spot;
  GS.retrySpot=spot;
@@ -1471,18 +1488,23 @@ function shopIcon(tab,q){
  return '<img class="riderThumb" alt="" src="'+propImages[i].src+'">'
 }
 function buyFx(b){SFX.nomoney();b.classList.remove('no');void b.offsetWidth;b.classList.add('no')}
-function openShop(){gp(false);if(!Ads.busy)$('sAd').disabled=false;$('sCoins').textContent=COINS;const g=$('skGrid');g.innerHTML='';
+function askBuy(html,price,stat,ok){ // preview + confirm before any purchase
+ const P=$('shopL').querySelector('.panel');P.style.position='relative';let bx=$('buyBox');if(!bx){bx=document.createElement('div');bx.id='buyBox';P.appendChild(bx)}
+ const short=price-COINS;bx.innerHTML='<div class="bbPrev">'+html+'</div>'+(stat||'')+'<p class="bbQ">'+T('buyQ')+'</p><p class="bbP"><i class="cn"></i>'+price+'</p>'+(short>0?'<p class="bbNo">'+T('needMore',{n:short})+'</p>':'')+
+  '<div class="row"><button class="btn sec" id="bbNo">'+T('cancel')+'</button><button class="btn" id="bbYes"'+(short>0?' disabled':'')+'>'+T('buyBtn')+'</button></div>';
+ bx.hidden=false;SFX.click();$('bbNo').onclick=()=>{SFX.click();bx.hidden=true};$('bbYes').onclick=()=>{if(COINS<price){SFX.nomoney();return}bx.hidden=true;ok()}}
+function openShop(){{const bx=$('buyBox');if(bx)bx.hidden=true}gp(false);if(!Ads.busy)$('sAd').disabled=false;$('sCoins').textContent=COINS;const g=$('skGrid');g.innerHTML='';
  const tabs=$('shopTabs');tabs.innerHTML='';[['skin','tabSkin'],['pogo','tabPogo'],['trail','tabTrail'],['box','tabBox'],['item','tabItem']].forEach(([id,key])=>{const t=document.createElement('button');t.className='tab'+(shopTab===id?' on':'');t.textContent=T(key);t.onclick=()=>{SFX.click();shopTab=id;openShop();g.scrollTop=0};tabs.appendChild(t)});
- if(shopTab==='skin')SKINS.map((q,k)=>k).sort((a,b)=>SKINS[a].c-SKINS[b].c).forEach(k=>{const q=SKINS[k],b=document.createElement('button'),own=!!OWN[k];b.className='skb'+(own?' own':'')+(k===SKI?' on':'');b.innerHTML=skSvg(k)+(q.sprite?'<small class="riderName">'+riderName(q)+'</small>':'')+(k===SKI?ic('check'):own?'&nbsp;':'<i class="cn"></i>'+q.c);
-  b.onclick=()=>{if(!OWN[k]){if(COINS<q.c){buyFx(b);return}COINS-=q.c;store.set(coinKey,COINS);OWN[k]=1;store.set('own',OWN);SFX.star(2)}else SFX.click();
-   SKI=k;SK=SKINS[k];store.set('skin',k);openShop()};g.appendChild(b)});
+ if(shopTab==='skin')SKINS.map((q,k)=>k).sort((a,b)=>SKINS[a].c-SKINS[b].c).forEach(k=>{const q=SKINS[k],b=document.createElement('button'),own=!!OWN[k];b.className='skb'+(own?' own':'')+(k===SKI?' on':'');b.innerHTML=skSvg(k)+(q.sprite?'<small class="riderName">'+riderName(q)+'</small>':'')+statHtml('skin',q)+(k===SKI?ic('check'):own?'&nbsp;':'<i class="cn"></i>'+q.c);
+  const wear=()=>{SKI=k;SK=SKINS[k];store.set('skin',k);openShop()};
+  b.onclick=()=>{if(OWN[k]){SFX.click();wear();return}askBuy(skSvg(k)+(q.sprite?'<small class="riderName">'+riderName(q)+'</small>':''),q.c,statHtml('skin',q)||'<span class="stat">'+T('stBase')+'</span>',()=>{COINS-=q.c;store.set(coinKey,COINS);OWN[k]=1;store.set('own',OWN);SFX.star(2);wear()})};g.appendChild(b)});
  else if(shopTab==='item')ITEMS.forEach(q=>{const b=document.createElement('button');b.className='skb item';const count=INV[q.id]||0,on=count>0&&USE[q.id];
    b.innerHTML=shopIcon('item',q)+`<b>${T(q.id==='tape'?'itTape':'itScope')}</b><small>${T(q.id==='tape'?'itTapeD':'itScopeD')}</small><small>${T('have',{n:INV[q.id]||0})}</small><span class="buy"><i class="cn"></i>${q.c}</span>${count?`<span class="use${on?' on':''}">${T(on?'useOn':'useOff')}</span>`:''}`;
-   b.onclick=e=>{if(e.target.classList.contains('use')){USE[q.id]=USE[q.id]?0:1;store.set('use',USE);SFX.click();openShop();return}if(COINS<q.c){buyFx(b);return}COINS-=q.c;store.set(coinKey,COINS);INV[q.id]=(INV[q.id]||0)+1;store.set('inv',INV);SFX.star(1);openShop()};g.appendChild(b)});
+   b.onclick=e=>{if(e.target.classList.contains('use')){USE[q.id]=USE[q.id]?0:1;store.set('use',USE);SFX.click();openShop();return}askBuy(shopIcon('item',q),q.c,'<span class="stat">'+T(q.id==='tape'?'itTapeD':'itScopeD')+'</span>',()=>{COINS-=q.c;store.set(coinKey,COINS);INV[q.id]=(INV[q.id]||0)+1;store.set('inv',INV);SFX.star(1);openShop()})};g.appendChild(b)});
  else{const C=COS[shopTab];C.list.map((q,k)=>k).forEach(k=>{const q=C.list[k],b=document.createElement('button'),own=!!C.own[k];b.className='skb'+(own?' own':'')+(k===C.sel?' on':'');
-   b.innerHTML=shopIcon(shopTab,q)+(k===C.sel?ic('check'):own?'&nbsp;':'<i class="cn"></i>'+q.c);
-   b.onclick=()=>{if(!C.own[k]){if(COINS<q.c){buyFx(b);return}COINS-=q.c;store.set(coinKey,COINS);C.own[k]=1;store.set('own'+C.k,C.own);SFX.star(2)}else SFX.click();
-    C.sel=k;store.set(shopTab==='box'?'boxs':shopTab,k);openShop()};g.appendChild(b)})}
+   b.innerHTML=shopIcon(shopTab,q)+statHtml(shopTab,q)+(k===C.sel?ic('check'):own?'&nbsp;':'<i class="cn"></i>'+q.c);
+   const tab=shopTab,use=()=>{C.sel=k;store.set(tab==='box'?'boxs':tab,k);openShop()};
+   b.onclick=()=>{if(C.own[k]){SFX.click();use();return}askBuy(shopIcon(tab,q),q.c,statHtml(tab,q)||'<span class="stat">'+T('stBase')+'</span>',()=>{COINS-=q.c;store.set(coinKey,COINS);C.own[k]=1;store.set('own'+C.k,C.own);SFX.star(2);use()})};g.appendChild(b)})}
  g.className='skgrid'+(shopTab==='item'?' items':'');
  $('sAd').hidden=BUILD!=='test'&&!(window.PokiSDK&&PokiSDK.rewardedBreak);showLayer('shopL')}
 $('tShop').onclick=()=>{SFX.click();openShop()};$('sBack').onclick=()=>goTitle();$('sAd').onclick=()=>Ads.rewarded(ok=>{if(ok){addCoins(60);SFX.star(1);openShop()}},$('sAd'));
