@@ -1105,11 +1105,12 @@ function trackCross(s,py){if(s.dead||s.on>=0||s.vy>=0)return;const i=s.lastP+1,p
 function measureGap(s,why){GS.gap=null;const q=GS.cross,p=q&&GS.L.plats[q.i];
  if(p&&q.i===s.lastP+1&&why!=='dog'&&why!=='rope'){const l=q.px,r=l+p[1],d=q.x<l?l-q.x:q.x>r?q.x-r:0;if(d>0&&d<900)GS.gap={x:q.x,edge:q.x<l?l:r,y:p[2],short:q.x<l,m:d/PX_M}}
  if(!GS.L.endless){if(GS.gap)GS.lastFall={L:GS.L,x:GS.gap.x,y:GS.gap.y};else if(why==='face'||s.on>=0)GS.lastFall={L:GS.L,x:s.x,y:s.y}}}
-const KID_POSES=['nyah','akanbe','butt','giggle','mimic','glass','knock','roll','award','dance','mega','phone','tissue'],KID_PROP={mega:'p_mega',phone:'p_phone',tissue:'p_tissuebox'};
+const KID_FACES=['faceNyah','faceAkanbe','faceLaugh'],KID_POSES=['nyah','akanbe','butt','giggle','mimic','glass','knock','roll','award','dance','mega','phone','tissue'].concat(KID_FACES,KID_FACES,KID_FACES), // close-ups fill the screen with the face; ~half of all taunts (user 12-13: 不能更气人吗？直接就是一个孩子的鬼脸 占满屏幕)
+ KID_PROP={mega:'p_mega',phone:'p_phone',tissue:'p_tissuebox'};
 function nextKidPose(){ // shuffle bag: every face comes up once before any repeats; the three prop gags wait for their art (ChatGPT sheet H)
- const ok=KID_POSES.filter(p=>!KID_PROP[p]||ART2['k_'+KID_PROP[p]]);if(!GS.kidBag||!GS.kidBag.length){GS.kidBag=ok.slice().sort(()=>Math.random()-0.5);if(GS.kidBag[0]===GS.lastPose)GS.kidBag.push(GS.kidBag.shift())}
+ const ok=KID_POSES.filter(p=>!KID_PROP[p]||ART2['k_'+KID_PROP[p]]);if(!GS.kidBag||!GS.kidBag.length){GS.kidBag=ok.slice().sort(()=>Math.random()-0.5);for(let i=1;i<GS.kidBag.length;i++)if(GS.kidBag[i]===GS.kidBag[i-1]){const j=(i+2+(Math.random()*(GS.kidBag.length-3)|0))%GS.kidBag.length;[GS.kidBag[i],GS.kidBag[j]]=[GS.kidBag[j],GS.kidBag[i]]}if(GS.kidBag[0]===GS.lastPose)GS.kidBag.push(GS.kidBag.shift())}
  return GS.lastPose=GS.kidBag.shift()}
-function startTaunt(s,why,repeat){
+function startTaunt(s,why,repeat){hideTip();
  const sea=why==='sea'||GS.splashed,ground=['bonk','dizzy','dog','flag','pigeon'];
  const pool=TAUNTS.filter(k=>k!==GS.lastTaunt&&!(sea&&ground.includes(k))&&!(why==='dog'&&k==='dog'));
  for(const k of ['grade','local'])if(k!==GS.lastTaunt)pool.push(k,k); // local school-style gags come up twice as often as each generic one
@@ -1182,7 +1183,12 @@ function kidSprite(c,pose,cx,base,h,flip){const im=a2('kid_'+pose);let w;
 const KR={fx:468,eyes:[0,578,1.25],brows:[0,456,1.25],mouth:[0,756,0.9],neck:875,ears:538,earY:525,tall:1600,headW:1001};
 const kcl=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),kback=x=>{const c=1.7;x-=1;return 1+(c+1)*x*x*x+c*x*x},klerp=(a,b,u)=>a+(b-a)*u;
 function kpart(c,n,x,y,sc,rot,flip,ax,ay){const im=a2('k_'+n);if(!im)return;const w=im.width*(sc||1),h=im.height*(sc||1);c.save();c.translate(x,y);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.drawImage(im,-w*(ax==null?0.5:ax),-h*(ay==null?0.5:ay),w,h);c.restore()}
-function kidState(pose,t){ // what the kid does at time t (s); every gag ~1.8 s with a beginning, a build-up and a punch
+function kidState(pose,t){
+ if(pose.startsWith('face')){const base={faceNyah:'nyah',faceAkanbe:'akanbe',faceLaugh:'giggle'}[pose],S=kidState(base,t);S.close=true;
+  if(base==='nyah'&&t>0.45){const u=kback(kcl(t,0.45,0.62)),wig=Math.sin(t*30)*0.3;S.hands=[['open_a',klerp(-200,-430,u),klerp(1300,640,u),-wig],['open_b',klerp(200,430,u),klerp(1300,640,u),wig]];S.tongueS=1.15+0.35*kcl(t,1.2,1.5)}
+  if(base==='giggle'&&t>0.7&&t<1.45){S.body='body';S.bob=Math.sin(t*30)*14;S.hands=[['point_b',150,880+Math.sin(t*30)*20,0],['fist_a',-260,1300,0]];S.shake=10}
+  if(base==='akanbe')S.hands[0]=['fist_a',-260,1300,0];
+  return S} // what the kid does at time t (s); every gag ~1.8 s with a beginning, a build-up and a punch
  const S={eyes:'open',brows:'flat',mouth:'smirk',tongue:0,tongueS:1,hands:[['fist_a',-215,1090,0],['fist_b',215,1090,0]],body:'body',head:'head',tilt:0,bob:0,turn:1,tears:0,akanbe:false,
   rot:0,pivot:KR.tall,dx:0,dy:0,zoom:1,hsx:1,hsy:1,props:[],stars:false,fog:0,cracks:0,flash:0,confetti:false,bubbleFrom:0.3,handS:1};
  const blink=(a)=>t>a&&t<a+0.07;
@@ -1253,7 +1259,9 @@ function drawKidRig(c,q,k){const t=q.t*KID_SLOW,full=KID_SIZE==='full',S=kidStat
  const sc=full?Math.min(CH*1.15/KR.tall,CW*1.02/KR.headW):Math.min(CH*0.5/KR.tall,CW*0.62/KR.headW);
  const hw=KR.headW*sc,cx=full?CW/2:CW-hw*0.55-CW*0.02,top=full?CH*0.1:CH*0.985-KR.tall*sc;
  const rise=1-kback(kcl(t,0,0.25)),drop=kcl(t,1.8-0.15,1.8),oy=(rise+drop*drop)*CH*0.9;
- c.save();c.translate(cx,top+oy+S.bob*sc);c.scale(sc*S.turn,sc);
+ if(S.close){const cs=Math.max(CW*1.15/KR.headW,CH*1.05/947)*(0.25+0.75*kback(kcl(t,0,0.22)))*(1-0.8*drop*drop),sh=S.shake?(Math.random()-0.5)*S.shake:0; // the face rushes up to the screen
+  c.save();c.translate(CW/2+sh,CH*0.5+sh+S.bob*cs);c.scale(cs,cs);c.translate(0,-640)}
+ else{c.save();c.translate(cx,top+oy+S.bob*sc);c.scale(sc*S.turn,sc)}
  c.translate(S.dx,S.dy);c.translate(0,500);c.scale(S.zoom,S.zoom);c.translate(0,-500);c.translate(0,S.pivot);c.rotate(S.rot);c.translate(0,-S.pivot);
  // body (and the wiggle pivot at the hips when seen from behind)
  if(S.body==='bodyback'){c.save();c.translate(0,KR.neck+420);c.rotate(S.wiggle||0);const sw=Math.sin(t*26)*30;
@@ -1293,7 +1301,7 @@ function drawKidRig(c,q,k){const t=q.t*KID_SLOW,full=KID_SIZE==='full',S=kidStat
  if(S.flash>0){c.fillStyle=`rgba(255,255,255,${S.flash})`;c.fillRect(0,0,CW,CH)}
  if(S.confetti){const cols=['#ff6b4a','#ffc23d','#3fbf88','#3d7bff','#c48bff'];for(let i=0;i<70;i++){const x=(hash(i)*CW+Math.sin(t*3+i)*30)%CW,y=((t-0.3)*CH*0.7+hash(i+99)*CH*1.2)%(CH*1.1)-CH*0.05;c.save();c.translate(x,y);c.rotate(t*6+i);c.fillStyle=cols[i%5];c.fillRect(-6,-3,12,6);c.restore()}}
  const fs=Math.max(18,Math.min(36,CH*(full?0.045:0.034)));
- if(t>S.bubbleFrom&&t<1.8-0.1){const by=full?CH*0.86:top-fs*1.2; // full: under the chin, clear of the HUD at the top
+ if(t>S.bubbleFrom&&t<1.8-0.1){const by=S.close?Math.max(CH*0.2,fs*5):full?CH*0.86:top-fs*1.2; // close-ups: on the forehead, clear of the tongue // full: under the chin, clear of the HUD at the top
  tBubble(c,q.say2||q.kid,full?CW/2:Math.min(cx,CW-fs*4),Math.max(fs*1.4,by),fs,full?null:[cx-fs*0.3,top+fs*0.4])}}
 const w4=es=>70*es; // the pulled-down eye sits on the right-hand eye
 
@@ -2599,7 +2607,7 @@ function hud(c){const s=GS.s,L=GS.L;const sz=Math.max(1,Math.min(1.25,S*1.1)); /
  const tv=GS.result&&GS.mode==='win'?GS.result.time:s.t;const tt=tv.toFixed(1);const ok=tv<=L.par;c.font=`900 ${18*sz}px Nunito,sans-serif`;c.textAlign='right';icLabel(c,'timer','⏱',tt,CW-14,30*sz,ok?'#fff':'#ffd0d0');
  c.font=`800 ${12*sz}px Nunito,sans-serif`;c.lineWidth=4;icLabel(c,ok?'star':'staroff','★',L.par+'s',CW-14,48*sz,ok?'#ffc23d':'#ccc')}
  // 3-star goals, shown for ~3 s when a level is first opened
- if(CW>16&&!L.endless&&GS.goalAt!=null&&GS.goalLv===L.i){const age=GS.time-GS.goalAt,D=3.2;if(age>=0&&age<D){c.save();c.globalAlpha=Math.max(0,Math.min(1,age/0.25,(D-age)/0.5));
+ if(CW>16&&!L.endless&&GS.goalAt!=null&&GS.goalLv===L.i&&!(GS.taunt&&GS.mode==='crash')){/* hidden while a taunt plays */const age=GS.time-GS.goalAt,D=3.2;if(age>=0&&age<D){c.save();c.globalAlpha=Math.max(0,Math.min(1,age/0.25,(D-age)/0.5));
   const parts=[T('st1'),T('st2'),T('st3',{n:L.par})];c.textAlign='left';c.textBaseline='middle';
   let fs=15*sz,sw,gap,ws,tw;const meas=()=>{c.font=`800 ${fs}px Nunito,Trebuchet MS,sans-serif`;sw=c.measureText('★ ').width;gap=fs*1.2;ws=parts.map(t=>c.measureText(t).width);tw=ws.reduce((x,y)=>x+y,0)+parts.length*sw+gap*(parts.length-1)};meas();
   if(tw+2*fs>CW-16){fs*=(CW-16)/(tw+2*fs);meas()} // shrink to fit narrow phones
