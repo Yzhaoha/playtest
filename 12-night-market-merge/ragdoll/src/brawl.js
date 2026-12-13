@@ -131,7 +131,11 @@ function img(name) {
   if (!IMG[name]) { var im = new Image(); im.src = 'art/' + name + '.webp'; IMG[name] = im; }
   var i2 = IMG[name]; return i2.complete && i2.naturalWidth ? i2 : null;
 }
-['pw-scooter', 'obs-table', 'obs-stools', 'pw-lantern', 'bg-counter', 'bg-rooftop', 'bg-kitchen'].forEach(img);
+['pw-scooter', 'obs-table', 'obs-stools', 'pw-lantern', 'bg-counter', 'bg-rooftop', 'bg-kitchen', 'logo'].forEach(img);
+['bowl', 'cup', 'box', 'pot', 'bucket', 'stool', 'stools', 'table', 'oilwok', 'plank', 'scooter', 'lantern'].forEach(function (n) { img('prop-' + n); });
+['trophy', 'star', 'star-empty', 'lock', 'crown', 'speaker', 'pause', 'check', 'chest', 'coin'].forEach(function (n) { img('ui-' + n); });
+// draw a painted icon centred at x,y with the given height (keeps aspect); returns false if not loaded yet
+function icon(c, name, x, y, h) { var im = img(name); if (!im) return false; var w = im.width * h / im.height; c.drawImage(im, x - w / 2, y - h / 2, w, h); return true; }
 ['hero', 'dad', 'mei', 'ace', 'kiddo'].forEach(function (id) { ['h-', 'body-', 'uarm-', 'farm-', 'thigh-', 'shin-'].forEach(function (k) { img(k + id); }); img('h-' + id + '-hurt'); img('h-' + id + '-win'); });
 ['wok', 'skewer', 'fish', 'pin', 'durian', 'cracker', 'chili'].forEach(function (w) { img('w-' + w); });
 // ── painted body parts (ChatGPT art). Each part is a vertical image: top = the joint nearer the body.
@@ -1254,12 +1258,14 @@ function fitText(c, s, x, y, size, maxW, color, align, stroke) {
   while (size > 12 && c.measureText(s).width > maxW) { size--; c.font = '700 ' + size + 'px ' + FONT; }
   text(c, s, x, y, size, color, align, stroke);
 }
+function uiStar(c, x, y, r, on) { if (!icon(c, on ? 'ui-star' : 'ui-star-empty', x, y, r * 2.3)) drawStar(c, x, y, r, on ? '#ffd75e' : 'rgba(255,255,255,.2)'); }
 function drawStar(c, x, y, r, color) {
   c.fillStyle = color; c.beginPath();
   for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
   c.closePath(); c.fill();
 }
 function drawTrophy(c, x, y, s) {
+  if (icon(c, 'ui-trophy', x, y - 2 * s, 30 * s)) return;
   c.save(); c.translate(x, y); c.scale(s, s);
   c.fillStyle = '#f2b51f'; c.beginPath(); c.moveTo(-10, -12); c.lineTo(10, -12); c.quadraticCurveTo(10, 4, 0, 6); c.quadraticCurveTo(-10, 4, -10, -12); c.fill();
   c.strokeStyle = '#f2b51f'; c.lineWidth = 2.5; c.beginPath(); c.arc(-10, -6, 5, Math.PI * 0.5, Math.PI * 1.5); c.stroke(); c.beginPath(); c.arc(10, -6, 5, -Math.PI * 0.5, Math.PI * 0.5); c.stroke();
@@ -1350,12 +1356,19 @@ function buildBg() {
 }
 function drawDynamicStage(c) {
   game.plats.forEach(function (pl) {
-    if (pl.move) {
+    var plk = img('prop-plank'), owk = img('prop-oilwok');
+    if (pl.move && plk) {
+      c.strokeStyle = '#a8804a'; c.lineWidth = 3; c.beginPath(); c.moveTo(pl.x0 + 18, 0); c.lineTo(pl.x0 + 18, pl.y - 30); c.moveTo(pl.x1 - 18, 0); c.lineTo(pl.x1 - 18, pl.y - 30); c.stroke();
+      var kw = pl.x1 - pl.x0 + 16, kh = kw * plk.height / plk.width; c.drawImage(plk, pl.x0 - 8, pl.y + 16 - kh, kw, kh);
+    } else if (pl.move) {
       c.fillStyle = '#3a2a1a'; c.fillRect((pl.x0 + pl.x1) / 2 - 1, 0, 2, pl.y);
       c.fillStyle = grad(c, 0, pl.y - 6, 0, pl.y + 16, '#e0a564', '#8a5a30'); rr(c, pl.x0, pl.y - 4, pl.x1 - pl.x0, 18, 5); c.fill();
       c.fillStyle = '#e8453c'; c.fillRect(pl.x0 + 6, pl.y + 2, pl.x1 - pl.x0 - 12, 4);
     }
-    if (pl.oil) {
+    if (pl.oil && owk) {
+      var ow = pl.x1 - pl.x0 + 70, oh = ow * owk.height / owk.width; c.drawImage(owk, (pl.x0 + pl.x1) / 2 - ow / 2, pl.y - oh * 0.42, ow, oh);
+      for (var ib = 0; ib < 4; ib++) { var bx2 = pl.x0 + 12 + ((game.time * 40 + ib * 23) % (pl.x1 - pl.x0 - 24)); c.fillStyle = 'rgba(255,240,180,.8)'; c.beginPath(); c.arc(bx2, pl.y - 6 - Math.abs(Math.sin(game.time * 6 + ib)) * 6, 3, 0, 7); c.fill(); }
+    } else if (pl.oil) {
       c.fillStyle = '#23252e'; c.beginPath(); c.ellipse((pl.x0 + pl.x1) / 2, pl.y + 6, (pl.x1 - pl.x0) / 2 + 14, 26, 0, 0, Math.PI); c.fill();
       c.fillStyle = grad(c, 0, pl.y - 8, 0, pl.y + 10, '#ffb13b', '#e8653c'); c.beginPath(); c.ellipse((pl.x0 + pl.x1) / 2, pl.y, (pl.x1 - pl.x0) / 2 + 10, 9, 0, 0, 7); c.fill();
       for (var i = 0; i < 4; i++) { var bx = pl.x0 + 12 + ((game.time * 40 + i * 23) % (pl.x1 - pl.x0 - 24)); c.fillStyle = 'rgba(255,240,180,.8)'; c.beginPath(); c.arc(bx, pl.y - 2 - Math.abs(Math.sin(game.time * 6 + i)) * 4, 3, 0, 7); c.fill(); }
@@ -1454,7 +1467,7 @@ function drawFighter(c, f) {
   var im = img(won && C.win ? C.win : hurtFace ? C.sad : C.head);
   var hs = f.headR / 19;
   c.save(); c.translate(hd.x, hd.y); c.rotate(hang); c.scale(fa * hs, hs);
-  if (f.boss) { c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(-14, -30); c.lineTo(-14, -42); c.lineTo(-7, -35); c.lineTo(0, -46); c.lineTo(7, -35); c.lineTo(14, -42); c.lineTo(14, -30); c.fill(); }
+  if (f.boss && icon(c, 'ui-crown', 0, -40, 22)) { /* painted crown */ } else if (f.boss) { c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(-14, -30); c.lineTo(-14, -42); c.lineTo(-7, -35); c.lineTo(0, -46); c.lineTo(7, -35); c.lineTo(14, -42); c.lineTo(14, -30); c.fill(); }
   if (im) { var s = (art ? 56 : 50) / im.width; c.drawImage(im, -im.width * s / 2, -im.height * s * (art ? 0.66 : 0.62), im.width * s, im.height * s); }
   else { c.fillStyle = C.skin; c.beginPath(); c.arc(0, 0, 19, 0, 7); c.fill(); }
   if (f.flash > 0) { c.globalAlpha = alpha * 0.5; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 20, 0, 7); c.fill(); c.globalAlpha = alpha; }
@@ -1483,7 +1496,7 @@ function colOf(f) { return f.ctrl === 'p1' ? '#ff4d3d' : f.ctrl === 'p2' ? (game
 function drawItem(c, it) {
   c.save(); c.translate(it.x, it.y);
   if (it.chute) {
-    var li = img('pw-lantern');
+    var li = img('prop-lantern') || img('pw-lantern');
     c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 0); c.lineTo(-14, -34); c.moveTo(0, 0); c.lineTo(14, -34); c.stroke();
     if (li) c.drawImage(li, -24, -78, 48, 48); else { c.fillStyle = '#e8453c'; c.beginPath(); c.arc(0, -50, 20, 0, 7); c.fill(); }
   }
@@ -1492,9 +1505,11 @@ function drawItem(c, it) {
   drawWeaponShape(c, it.type);
   c.restore();
 }
+var PROP_H = { bowl: 20, cup: 28, stool: 30, box: 24, bucket: 28, pot: 22 };
 function drawProp(c, pr) {
   c.save(); c.translate(pr.x, pr.y + 8); c.rotate(pr.ang);
-  var t = pr.type;
+  var t = pr.type, pim = img('prop-' + t);
+  if (pim && PROP_H[t]) { var ph = PROP_H[t], pw2 = pim.width * ph / pim.height; c.drawImage(pim, -pw2 / 2, -ph, pw2, ph); c.restore(); return; }
   if (t === 'bowl') { c.fillStyle = '#f4f0ea'; c.beginPath(); c.moveTo(-13, -10); c.lineTo(13, -10); c.quadraticCurveTo(11, 0, 0, 0); c.quadraticCurveTo(-11, 0, -13, -10); c.fill(); c.fillStyle = '#e8453c'; c.fillRect(-12, -8, 24, 2); c.fillStyle = '#f2c46a'; c.beginPath(); c.ellipse(0, -10, 12, 3, 0, 0, 7); c.fill(); }
   else if (t === 'cup') { c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(-7, -22); c.lineTo(7, -22); c.lineTo(5, 0); c.lineTo(-5, 0); c.fill(); c.fillStyle = '#c99566'; c.fillRect(-6, -15, 12, 14); c.strokeStyle = '#ff5f9e'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(1, -14); c.lineTo(4, -30); c.stroke(); }
   else if (t === 'stool') { c.fillStyle = '#e8453c'; rr(c, -14, -26, 28, 7, 3); c.fill(); c.fillRect(-12, -20, 4, 20); c.fillRect(8, -20, 4, 20); c.fillStyle = '#c0322a'; c.fillRect(-10, -10, 20, 3); }
@@ -1516,9 +1531,9 @@ function drawScooter(c) {
     var side = s.dir > 0 ? 40 : W - 40; c.globalAlpha = Math.sin(game.time * 20) > 0 ? 1 : 0.35; c.fillStyle = '#ffd75e'; c.beginPath();
     c.moveTo(side + s.dir * 30, floor.y - 30); c.lineTo(side - s.dir * 6, floor.y - 56); c.lineTo(side - s.dir * 6, floor.y - 4); c.fill(); c.globalAlpha = 1; return;
   }
-  var im = img('pw-scooter');
+  var im = img('prop-scooter') || img('pw-scooter');
   c.save(); c.translate(s.x, floor.y - 24); c.scale(s.dir, 1);
-  if (im) c.drawImage(im, -55, -28, 110, 60); else { c.fillStyle = '#8b5bd6'; rr(c, -50, -10, 100, 24, 10); c.fill(); }
+  if (im) { var sh = 110 * im.height / im.width; c.drawImage(im, -55, 32 - sh, 110, sh); } else { c.fillStyle = '#8b5bd6'; rr(c, -50, -10, 100, 24, 10); c.fill(); }
   c.restore();
 }
 function drawHud(c) {
@@ -1558,7 +1573,7 @@ function drawHud(c) {
   text(c, String(tt), 480, 35, 26, tt <= 10 ? '#ff7a6a' : '#fff', 'center', false);
   if (game.mod !== 'none') fitText(c, T('mod_' + game.mod), 480, 118, 15, 220, '#9fe7ff', 'center');
   if (game.mod === 'wind') { var wd = game.wind; c.fillStyle = 'rgba(159,231,255,.7)'; c.beginPath(); c.moveTo(480 + sign(wd) * 40, 138); c.lineTo(480 - sign(wd) * 10, 128); c.lineTo(480 - sign(wd) * 10, 148); c.fill(); }
-  btnIcon(c, UI.pause, function (cx, cy) { c.fillStyle = '#fff'; c.fillRect(cx - 8, cy - 9, 6, 18); c.fillRect(cx + 2, cy - 9, 6, 18); });
+  btnIcon(c, UI.pause, function (cx, cy) { if (!icon(c, 'ui-pause', cx, cy, 28)) { c.fillStyle = '#fff'; c.fillRect(cx - 8, cy - 9, 6, 18); c.fillRect(cx + 2, cy - 9, 6, 18); } });
   btnIcon(c, UI.mute, speaker); btnIcon(c, UI.music, noteIcon);
 }
 function btnIcon(c, b, fn) { c.fillStyle = 'rgba(15,8,35,.7)'; rr(c, b.x, b.y, b.w, b.h, 10); c.fill(); fn(b.x + b.w / 2, b.y + b.h / 2); }
@@ -1569,6 +1584,7 @@ function noteIcon(cx, cy) {
   if (!on) { c.strokeStyle = '#ff6a5a'; c.beginPath(); c.moveTo(cx - 12, cy - 12); c.lineTo(cx + 14, cy + 13); c.stroke(); }
 }
 function speaker(cx, cy) {
+  if (img('ui-speaker')) { var c0 = ctx; c0.globalAlpha = muted ? 0.45 : 1; icon(c0, 'ui-speaker', cx, cy, 26); c0.globalAlpha = 1; if (muted) { c0.strokeStyle = '#ff6a5a'; c0.lineWidth = 3.5; c0.beginPath(); c0.moveTo(cx - 13, cy - 12); c0.lineTo(cx + 13, cy + 12); c0.stroke(); } return; }
   var c = ctx; c.fillStyle = '#fff'; c.beginPath(); c.moveTo(cx - 12, cy - 5); c.lineTo(cx - 6, cy - 5); c.lineTo(cx + 2, cy - 11); c.lineTo(cx + 2, cy + 11); c.lineTo(cx - 6, cy + 5); c.lineTo(cx - 12, cy + 5); c.fill();
   c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath();
   if (!muted) { c.arc(cx + 4, cy, 7, -0.9, 0.9); c.stroke(); } else { c.moveTo(cx + 6, cy - 6); c.lineTo(cx + 15, cy + 6); c.moveTo(cx + 15, cy - 6); c.lineTo(cx + 6, cy + 6); c.stroke(); }
@@ -1642,8 +1658,7 @@ function drawRoad(c, x, y, w) {
 function drawTitle(c) {
   c.fillStyle = 'rgba(10,5,25,.45)'; c.fillRect(0, 0, W, H);
   var bob = Math.sin(game.time * 2.5) * 4;
-  text(c, T('title'), 480, 86 + bob, 62, '#ffd75e', 'center', '#4a1a3a');
-  text(c, T('tagline'), 480, 140, 22, '#fff');
+  if (!icon(c, 'logo', 480, 92 + bob, 170)) { text(c, T('title'), 480, 86 + bob, 62, '#ffd75e', 'center', '#4a1a3a'); text(c, T('tagline'), 480, 140, 22, '#fff'); }
   var tb = isTouch ? { x: 315, y: 318, w: 330, h: 74 } : UI.tour, qb = isTouch ? { x: 315, y: 404, w: 330, h: 46 } : UI.quick;
   UI.tourNow = tb; UI.quickNow = qb;
   var cx0 = tb.x + tb.w / 2 - (CHAR_ORDER.length * 66) / 2;
@@ -1738,7 +1753,7 @@ function drawMatchEnd(c) {
   text(c, title, 480, 90, 58, won || game.mode === 'pvp' ? '#ffd75e' : '#ff9a8a', 'center', '#4a1a3a');
   if (game.mode === 'street') {
     text(c, T('levelOf', game.levelIdx + 1, STREET.length), 480, 146, 28, '#fff');
-    for (var si = 0; si < 3; si++) { var on = r.stars > si, pk = clamp((game.endT - 0.3 - si * 0.25) / 0.2, 0, 1); if (!won) pk = 1; c.save(); c.translate(430 + si * 50, 196 - (si === 1 ? 8 : 0)); c.scale(on ? 0.6 + pk * 0.4 + (pk < 1 ? pk * 0.3 : 0) : 1, on ? 0.6 + pk * 0.4 : 1); drawStar(c, 0, 0, 22, on && pk > 0 ? '#ffd75e' : 'rgba(255,255,255,.18)'); c.restore(); }
+    for (var si = 0; si < 3; si++) { var on = r.stars > si, pk = clamp((game.endT - 0.3 - si * 0.25) / 0.2, 0, 1); if (!won) pk = 1; c.save(); c.translate(430 + si * 50, 196 - (si === 1 ? 8 : 0)); c.scale(on ? 0.6 + pk * 0.4 + (pk < 1 ? pk * 0.3 : 0) : 1, on ? 0.6 + pk * 0.4 : 1); uiStar(c, 0, 0, 22, on && pk > 0); c.restore(); }
     if (!won) text(c, T('streetTip'), 480, 240, 18, '#d8c8f0');
     else if (r.trophy) { drawTrophy(c, 440, 250, 1.4); text(c, '+1', 468, 252, 26, '#ffd75e', 'left'); }
     else if (r.newBest) text(c, T('newBest'), 480, 250, 22, '#9fe7ff');
@@ -1777,7 +1792,7 @@ function levelOpen(i) { return i <= (SAVE.street || 0); }
 function drawMap(c) {
   c.fillStyle = 'rgba(10,5,25,.82)'; c.fillRect(0, 0, W, H);
   text(c, T('streetName'), 480, 52, 40, '#ffd75e', 'center', '#4a1a3a');
-  drawStar(c, 772, 52, 13, '#ffd75e'); text(c, streetStars() + ' / ' + STREET.length * 3, 792, 53, 20, '#fff', 'left');
+  uiStar(c, 772, 52, 13, true); text(c, streetStars() + ' / ' + STREET.length * 3, 792, 53, 20, '#fff', 'left');
   c.strokeStyle = 'rgba(255,215,94,.35)'; c.lineWidth = 10; c.lineJoin = 'round'; c.beginPath();
   for (var i = 0; i < STREET.length; i++) { var n = mapNode(i); if (i) c.lineTo(n.x, n.y); else c.moveTo(n.x, n.y); }
   c.stroke();
@@ -1788,12 +1803,13 @@ function drawMap(c) {
     c.beginPath(); c.arc(nd.x, nd.y, rad, 0, 7); c.fill();
     c.lineWidth = cur ? 5 : 3; c.strokeStyle = cur ? '#fff' : 'rgba(0,0,0,.35)'; c.stroke();
     if (open) {
-      if (L.boss) { c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(nd.x - 14, nd.y - rad + 2); c.lineTo(nd.x - 14, nd.y - rad - 10); c.lineTo(nd.x - 7, nd.y - rad - 3); c.lineTo(nd.x, nd.y - rad - 14); c.lineTo(nd.x + 7, nd.y - rad - 3); c.lineTo(nd.x + 14, nd.y - rad - 10); c.lineTo(nd.x + 14, nd.y - rad + 2); c.fill(); }
+      if (L.boss && icon(c, 'ui-crown', nd.x, nd.y - rad - 6, 24)) { /* painted crown */ } else if (L.boss) { c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(nd.x - 14, nd.y - rad + 2); c.lineTo(nd.x - 14, nd.y - rad - 10); c.lineTo(nd.x - 7, nd.y - rad - 3); c.lineTo(nd.x, nd.y - rad - 14); c.lineTo(nd.x + 7, nd.y - rad - 3); c.lineTo(nd.x + 14, nd.y - rad - 10); c.lineTo(nd.x + 14, nd.y - rad + 2); c.fill(); }
       text(c, String(i + 1), nd.x, nd.y + 1, L.boss ? 24 : 20, '#fff', 'center', 'rgba(20,10,40,.6)');
       // foe count pips
       for (var j = 0; j < L.f.length; j++) { c.fillStyle = '#ffd5cf'; c.beginPath(); c.arc(nd.x - (L.f.length - 1) * 5 + j * 10, nd.y + rad - 6, 3, 0, 7); c.fill(); }
       var st = (SAVE.stars || [])[i] || 0;
-      for (j = 0; j < 3; j++) drawStar(c, nd.x - 16 + j * 16, nd.y + rad + 12, 7, j < st ? '#ffd75e' : 'rgba(255,255,255,.2)');
+      for (j = 0; j < 3; j++) uiStar(c, nd.x - 16 + j * 16, nd.y + rad + 12, 7, j < st);
+    } else if (icon(c, 'ui-lock', nd.x, nd.y, 26)) { /* painted lock */
     } else { c.fillStyle = 'rgba(255,255,255,.35)'; rr(c, nd.x - 8, nd.y - 3, 16, 12, 3); c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(nd.x, nd.y - 4, 6, Math.PI, 0); c.stroke(); }
   }
   // info card for selected level
