@@ -1087,7 +1087,7 @@ function onCrash(why){recordFailure(GS.L);const s=GS.s;if(why==='fall'&&!seaHere
  else setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)showFail()},why==='wall'?1900:1500)}
 /* fall taunts: from level 2 on (and in Endless), a ~1 s gag plays after a crash, tap to skip (levels 2-5 then retry at once).
    It gets cheekier the more often you fall on the same level (failsHere); the 7-fail trajectory help is untouched. */
-const KID_SIZE='half'; // 'half' | 'full' (the next/full/ playtest build swaps this line)
+const KID_SIZE='full'; // 'full' (user 12-13: 满屏版) | 'half'
 const TAUNT_MIN=0.6,TAUNTS=['bonk','dizzy','dog','judges','flag','stamp','say','clap','pigeon','rate'],TAUNT_DUR=1.8,PX_M=60;
 function trackCross(s,py){if(s.dead||s.on>=0||s.vy>=0)return;const i=s.lastP+1,p=GS.L.plats[i];if(p&&py>=p[2]&&s.y<p[2])GS.cross={i,x:s.x,px:PX(p,s.t)}}
 function measureGap(s,why){GS.gap=null;const q=GS.cross,p=q&&GS.L.plats[q.i];
