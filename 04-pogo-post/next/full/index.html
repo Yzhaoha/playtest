@@ -1081,14 +1081,14 @@ function onCrash(why){recordFailure(GS.L);const s=GS.s;if(why==='fall'&&!seaHere
   else if(repeat){showTip(T(hint),2);GS.retryHint=true}
   }};
   // levels 2-5: the taunt plays first, then the usual quick retry (no fail panel); level 1 (tutorial) stays quick
-  if(!GS.L.tut&&!quickRetryLimit){startTaunt(s,why,repeat);GS.taunt.after=again;setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},4500)}
+  if(!GS.L.tut&&!quickRetryLimit){startTaunt(s,why,repeat);GS.taunt.after=again;setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},6500)}
   else{showTip(T('restarting'));setTimeout(again,quickRetryLimit?650:first&&!GS.L.tut?3300:800)}
- }else if(!GS.L.tut){startTaunt(s,why,repeat);setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},4500)}
+ }else if(!GS.L.tut){startTaunt(s,why,repeat);setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},6500)}
  else setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)showFail()},why==='wall'?1900:1500)}
 /* fall taunts: from level 2 on (and in Endless), a ~1 s gag plays after a crash, tap to skip (levels 2-5 then retry at once).
    It gets cheekier the more often you fall on the same level (failsHere); the 7-fail trajectory help is untouched. */
 const KID_SIZE='full'; // 'full' (user 12-13: 满屏版) | 'half'
-const TAUNT_MIN=0.6,TAUNTS=['bonk','dizzy','dog','judges','flag','stamp','say','clap','pigeon','rate'],TAUNT_DUR=1.8,PX_M=60;
+const TAUNT_MIN=0.6,TAUNTS=['bonk','dizzy','dog','judges','flag','stamp','say','clap','pigeon','rate'],TAUNT_DUR=3.0,KID_SLOW=1.8/3.0,PX_M=60;
 function trackCross(s,py){if(s.dead||s.on>=0||s.vy>=0)return;const i=s.lastP+1,p=GS.L.plats[i];if(p&&py>=p[2]&&s.y<p[2])GS.cross={i,x:s.x,px:PX(p,s.t)}}
 function measureGap(s,why){GS.gap=null;const q=GS.cross,p=q&&GS.L.plats[q.i];
  if(p&&q.i===s.lastP+1&&why!=='dog'&&why!=='rope'){const l=q.px,r=l+p[1],d=q.x<l?l-q.x:q.x>r?q.x-r:0;if(d>0&&d<900)GS.gap={x:q.x,edge:q.x<l?l:r,y:p[2],short:q.x<l,m:d/PX_M}}
@@ -1183,10 +1183,10 @@ function kidState(pose,t){ // what the kid does at time t (s); every gag ~1.8 s 
   else{S.mouth='laugh'}
  }
  return S}
-function drawKidRig(c,q,k){const t=q.t,full=KID_SIZE==='full',S=kidState(q.pose,t);
+function drawKidRig(c,q,k){const t=q.t*KID_SLOW,full=KID_SIZE==='full',S=kidState(q.pose,t); // user 12-13: 嘲讽太快了，都看不清楚，慢点 -> the 1.8 s gag is played over TAUNT_DUR
  const sc=full?Math.min(CH*1.15/KR.tall,CW*1.02/KR.headW):Math.min(CH*0.5/KR.tall,CW*0.62/KR.headW);
  const hw=KR.headW*sc,cx=full?CW/2:CW-hw*0.55-CW*0.02,top=full?CH*0.1:CH*0.985-KR.tall*sc;
- const rise=1-kback(kcl(t,0,0.25)),drop=kcl(t,TAUNT_DUR-0.2,TAUNT_DUR),oy=(rise+drop*drop)*CH*0.9;
+ const rise=1-kback(kcl(t,0,0.25)),drop=kcl(t,1.8-0.15,1.8),oy=(rise+drop*drop)*CH*0.9;
  c.save();c.translate(cx,top+oy+S.bob*sc);c.scale(sc*S.turn,sc);
  // body (and the wiggle pivot at the hips when seen from behind)
  if(S.body==='bodyback'){c.save();c.translate(0,KR.neck+420);c.rotate(S.wiggle||0);kpart(c,'bodyback',0,-420+260,1,0,false,0.5,0.5);c.restore()}
@@ -1206,7 +1206,7 @@ function drawKidRig(c,q,k){const t=q.t,full=KID_SIZE==='full',S=kidState(q.pose,
  for(const [n,hx,hy,rot] of S.hands)kpart(c,'h_'+n,hx,hy,1,rot);
  c.restore();
  const fs=Math.max(18,Math.min(36,CH*(full?0.045:0.034)));
- if(t>0.3&&t<TAUNT_DUR-0.15){const by=full?CH*0.86:top-fs*1.2; // full: under the chin, clear of the HUD at the top
+ if(t>0.3&&t<1.8-0.1){const by=full?CH*0.86:top-fs*1.2; // full: under the chin, clear of the HUD at the top
  tBubble(c,q.kid,full?CW/2:Math.min(cx,CW-fs*4),Math.max(fs*1.4,by),fs,full?null:[cx-fs*0.3,top+fs*0.4])}}
 const w4=es=>70*es; // the pulled-down eye sits on the right-hand eye
 
