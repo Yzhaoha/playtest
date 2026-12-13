@@ -1059,18 +1059,20 @@ function onCrash(why){recordFailure(GS.L);const s=GS.s;if(why==='fall'&&!seaHere
  const quickRetries=quickRetryLimit&&!GS.L.endless?store.get('quickRetryUsed',0):0;
  const quickRetry=!GS.L.endless&&(quickRetryLimit?quickRetries<quickRetryLimit:GS.L.i<QUICK_LV);
  if(quickRetry){
-  showTip(T('restarting'));
   if(quickRetryLimit)store.set('quickRetryUsed',quickRetries+1);
-  setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s){
+  const again=()=>{if(GS.mode==='crash'&&GS.s===s){
   restart();
   const hint=why==='face'?'faceTip':why==='dog'?'t_dog':why==='rope'?'t_rope':'t3';
   if(shortDrop){GS.s.firstShort=true;showTip(T('firstShort'),2)}
   else if(intro&&drop){showTip(T('firstHold'),2);GS.retryHint=true}
   else if(repeat){showTip(T(hint),2);GS.retryHint=true}
-  }},quickRetryLimit?650:first&&!GS.L.tut?3300:800);
- }else if(GS.L.endless||GS.L.i>=QUICK_LV){startTaunt(s,why,repeat);setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},4500)}
+  }};
+  // levels 2-5: the taunt plays first, then the usual quick retry (no fail panel); level 1 (tutorial) stays quick
+  if(!GS.L.tut&&!quickRetryLimit){startTaunt(s,why,repeat);GS.taunt.after=again;setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},4500)}
+  else{showTip(T('restarting'));setTimeout(again,quickRetryLimit?650:first&&!GS.L.tut?3300:800)}
+ }else if(!GS.L.tut){startTaunt(s,why,repeat);setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)endTaunt()},4500)}
  else setTimeout(()=>{if(GS.mode==='crash'&&GS.s===s)showFail()},why==='wall'?1900:1500)}
-/* fall taunts: from level 6 on (and in Endless), a ~1 s gag plays after a crash, tap to skip.
+/* fall taunts: from level 2 on (and in Endless), a ~1 s gag plays after a crash, tap to skip (levels 2-5 then retry at once).
    It gets cheekier the more often you fall on the same level (failsHere); the 7-fail trajectory help is untouched. */
 const TAUNTS=['bonk','dizzy','dog','judges','flag','stamp','say','clap','pigeon','rate'],TAUNT_DUR=1.15,PX_M=60;
 function trackCross(s,py){if(s.dead||s.on>=0||s.vy>=0)return;const i=s.lastP+1,p=GS.L.plats[i];if(p&&py>=p[2]&&s.y<p[2])GS.cross={i,x:s.x,px:PX(p,s.t)}}
@@ -1084,7 +1086,7 @@ function startTaunt(s,why,repeat){
  GS.lastTaunt=k;
  GS.taunt={k,t:0,wait:0,go:false,done:false,tier,n:failsHere,repeat,line:Array.isArray(say)?say[Math.random()*say.length|0]:say,
   cards:tier===0?[r(2,4.5),r(1.5,4),r(2,5)]:tier===1?[r(0.5,2),r(0.5,2),r(0.2,1.5)]:['0.0',r(0,0.5),'0.1']}}
-function endTaunt(){const q=GS.taunt;if(!q||q.done)return;q.done=true;if(GS.mode==='crash')showFail()}
+function endTaunt(){const q=GS.taunt;if(!q||q.done)return;q.done=true;if(GS.mode==='crash'){if(q.after)q.after();else showFail()}}
 function tauntTap(){const q=GS.taunt;if(q&&GS.mode==='crash'&&q.go&&q.t>0.12)endTaunt()}
 function tauntUpdate(rdt){const q=GS.taunt,s=GS.s;if(!q||q.done||GS.mode!=='crash'||!s)return;
  if(!q.go){q.wait+=rdt;
@@ -1115,14 +1117,14 @@ function drawLastFall(c,L){const f=GS.lastFall;if(!f||f.L!==L||GS.mode!=='play')
  c.save();c.globalAlpha=0.75;c.strokeStyle='#ff4f6d';c.lineWidth=Math.max(2,3*z);c.setLineDash([5*z,5*z]);c.beginPath();c.moveTo(X,Y);c.lineTo(X,Y-46*z);c.stroke();c.setLineDash([]);
  const r=7*z;c.beginPath();c.moveTo(X-r,Y-r);c.lineTo(X+r,Y+r);c.moveTo(X+r,Y-r);c.lineTo(X-r,Y+r);c.stroke();
  tText(c,T('tt_last'),X,Y-56*z,Math.max(11,13*z),'#ff4f6d','#fff');c.restore()}
-function drawGap(c){const g=GS.gap;if(!g||GS.mode!=='crash')return;const z=S*GS.cam.z,px=Math.max(14,20*z);
+function drawGap(c){const g=GS.gap;if(!g||GS.mode!=='crash')return;const z=S*GS.cam.z,px=Math.max(14,20*z,Math.min(CW,CH)/28);
  const lab=g.m<0.25?T('tt_close'):T(g.short?'tt_short':'tt_over',{n:Math.max(0.1,g.m).toFixed(1)});
  let Y=H(g.y);const X0=W(g.x),X1=W(g.edge);
  if(Y>40&&Y<CH-40){c.save();c.strokeStyle='#ffc23d';c.lineWidth=Math.max(2,3*z);c.setLineDash([6*z,4*z]);c.beginPath();c.moveTo(X0,Y);c.lineTo(X1,Y);c.stroke();c.setLineDash([]);
   for(const X of [X0,X1]){c.beginPath();c.moveTo(X,Y-9*z);c.lineTo(X,Y+9*z);c.stroke()}c.restore()}
  tText(c,lab,CW/2,CH*0.24,px,'#ffc23d')}
 function drawTaunt(c){drawGap(c);const q=GS.taunt;if(!q||!q.go||q.done||GS.mode!=='crash')return;
- const wz=S*GS.cam.z,z=Math.max(wz,0.95),k=Math.min(1,q.t/TAUNT_DUR),HX=W(q.hx),HY=H(q.hy),X=W(q.x),Y=H(q.y),px=Math.max(16,19*z); // gags are drawn a bit larger than the world on small screens
+ const wz=S*GS.cam.z,z=Math.max(wz,0.95,Math.min(CW,CH)/560),k=Math.min(1,q.t/TAUNT_DUR),HX=W(q.hx),HY=H(q.hy),X=W(q.x),Y=H(q.y),px=Math.max(16,19*z); // gags are drawn a bit larger than the world on small screens
  if(q.tier>0||q.repeat)tText(c,q.repeat?T('tt_again'):T('tt_count',{n:q.n}),CW/2,CH*0.19,Math.max(15,18*z),'#ff5d7a','#fff');
  c.save();
  switch(q.k){
