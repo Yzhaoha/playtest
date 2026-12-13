@@ -271,9 +271,9 @@ function loadArt(names){ if(/noart/.test(location.search)) return; for(const n o
   img.onload=()=>{ a.ok=true; if(/^(sign|stall|bld)-/.test(n)){ clearTimeout(reTex); reTex=setTimeout(buildTextures,120); } }; img.src='art/'+n+'.webp'; } }
 const art=n=>{ const a=ART[n]; return a&&a.ok?a.img:null; };
 // optional ChatGPT art that has been imported (tools/import_art.py keeps this list up to date; only these are requested, so no 404s)
-const OPT_ART=['cover-wide','hint-dodge','hint-jump','hint-slide','icon-ad','icon-badge','icon-check','icon-chest-gold','icon-chest-gold-open','icon-chest-silver','icon-chest-silver-open','icon-chest-starter','icon-chest-starter-open','icon-chest-wood','icon-chest-wood-open','icon-gem','icon-lantern','icon-mission','icon-pause','icon-sound-off','icon-sound-on','stall-0','stall-1','stall-2','stall-3','stall-4','stall-5','stall-6','stall-7','ui-btn-red','ui-btn-yellow','ui-panel-bot','ui-panel-mid','ui-panel-top'];
+const OPT_ART=['road-tile','bbq-front','bbq-pose0','bbq-pose1','bbq-pose2','bbq-run0','bbq-run1','bbq-run2','bbq-run3','bld-0','bld-1','bld-2','bld-3','cover-wide','haw-front','haw-pose0','haw-pose1','haw-pose2','haw-run0','haw-run1','haw-run2','haw-run3','hint-dodge','hint-jump','hint-slide','icon-ad','icon-badge','icon-check','icon-chest-gold','icon-chest-gold-open','icon-chest-silver','icon-chest-silver-open','icon-chest-starter','icon-chest-starter-open','icon-chest-wood','icon-chest-wood-open','icon-gem','icon-lantern','icon-mission','icon-pause','icon-sound-off','icon-sound-on','milk-front','milk-pose0','milk-pose1','milk-pose2','milk-run0','milk-run1','milk-run2','milk-run3','stall-0','stall-1','stall-2','stall-3','stall-4','stall-5','stall-6','stall-7','ui-btn-red','ui-btn-yellow','ui-panel-bot','ui-panel-mid','ui-panel-top'];
 [['ui-btn-yellow','a-by'],['ui-btn-red','a-br'],['ui-panel-top','a-pn'],['icon-pause','a-ip'],['icon-sound-on','a-is'],['icon-sound-off','a-im'],['icon-gem','a-gm'],['icon-badge','a-bd'],['icon-ad','a-ad'],['icon-check','a-ck'],['cover-wide','a-cv'],['icon-chest-wood','a-cb']].forEach(([n,c])=>{ if(/noart/.test(location.search)||!OPT_ART.includes(n)) return; const i=new Image(); i.onload=()=>document.documentElement.classList.add(c); i.src='art/'+n+'.webp'; });
-loadArt(MENU.map((m,i)=>'sign-'+i)); loadArt(OPT_ART.filter(n=>/^(stall|bld|milk|bbq|haw|hint)-/.test(n)));
+loadArt(MENU.map((m,i)=>'sign-'+i)); loadArt(OPT_ART.filter(n=>/^(stall|bld|milk|bbq|haw|hint|road)-/.test(n)));
 function drawFood(c,i,x,y,r){ c.save(); c.translate(x,y);
   if(i===0){ c.fillStyle='#e9b46a'; c.beginPath(); c.ellipse(0,-r*.25,r,r*.5,0,Math.PI,0); c.fill(); c.fillStyle='#7a3a1a'; c.fillRect(-r*.9,-r*.25,r*1.8,r*.3); c.fillStyle='#4f9a3a'; c.fillRect(-r*.8,-r*.3,r*1.6,r*.1); c.fillStyle='#d9a25a'; c.beginPath(); c.ellipse(0,r*.05,r,r*.38,0,0,Math.PI); c.fill(); }
   else if(i===1){ c.fillStyle='rgba(255,255,255,.85)'; c.beginPath(); c.moveTo(-r*.6,-r*.8); c.lineTo(r*.6,-r*.8); c.lineTo(r*.45,r*.9); c.lineTo(-r*.45,r*.9); c.closePath(); c.fill(); c.fillStyle='#f5c518'; c.beginPath(); c.moveTo(-r*.55,-r*.45); c.lineTo(r*.55,-r*.45); c.lineTo(r*.45,r*.85); c.lineTo(-r*.45,r*.85); c.closePath(); c.fill(); c.fillStyle='#fff36b'; c.beginPath(); c.arc(0,r*.2,r*.25,0,7); c.fill(); c.fillStyle='#18a558'; c.fillRect(r*.15,-r*1.3,r*.12,r*.9); }
@@ -785,7 +785,12 @@ function render(tm){
   ctx.fillStyle='#16121e'; const gtop=P(0,0,FAR)[1]; ctx.fillRect(-20,gtop,VW+40,H);
   // road: warm paving stones, wet enough to pick up the stall lights
   const rg=ctx.createLinearGradient(0,gtop,0,H); rg.addColorStop(0,'#3a2c3a'); rg.addColorStop(.45,'#4a3a44'); rg.addColorStop(1,'#5e4c52'); quad(P(-ROADW,0,FAR),P(ROADW,0,FAR),P(ROADW,0,1.1),P(-ROADW,0,1.1),rg);
-  { const RS=1.3;
+  const RT=art('road-tile');
+  if(RT){ // painted paving: the tile covers the road width and as much road length, drawn as thin horizontal strips in perspective
+    const TL=2*ROADW, th=RT.height; let z=1.1; while(z<FAR){ const dz=Math.max(.1,z*.035), z2=Math.min(FAR,z+dz), a=P(-ROADW,0,(z+z2)/2), b=P(ROADW,0,(z+z2)/2), y1=P(0,0,z)[1], y2=P(0,0,z2)[1];
+      let v=(((z+d)%TL)+TL)%TL/TL*th, sh=Math.max(1,dz/TL*th); if(v+sh>th) sh=th-v; ctx.drawImage(RT,0,v,RT.width,sh,a[0],y2,b[0]-a[0],y1-y2+.6); z=z2; }
+    ctx.fillStyle='rgba(28,16,40,.38)'; quad(P(-ROADW,0,FAR),P(ROADW,0,FAR),P(ROADW,0,1.1),P(-ROADW,0,1.1),'rgba(28,16,40,.38)'); }
+  else { const RS=1.3;
     for(let k=Math.floor(d/RS); k*RS-d<34; k++){ const z=k*RS-d; if(k%2===0||z+RS<1.2) continue; const z1=Math.max(z,1.2), z2=Math.min(z+RS,34); quad(P(-ROADW,0,z1),P(ROADW,0,z1),P(ROADW,0,z2),P(-ROADW,0,z2),'rgba(255,225,200,.04)'); }
     ctx.lineWidth=1; ctx.strokeStyle='rgba(20,10,18,.55)'; ctx.beginPath();
     for(let k=Math.floor(d/RS); k*RS-d<34; k++){ const z=k*RS-d; if(z<1.2) continue;
