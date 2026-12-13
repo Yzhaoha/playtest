@@ -346,6 +346,18 @@ Object.assign(TXT.ru,{tt_knock:"Эй~ проснись! Не попал!",tt_meg
 Object.assign(TXT.it,{tt_knock:"Ehi~ svegliati! Hai perso!",tt_mega:"Attenzione! Il corriere è caduto DI NUOVO!",tt_phone:"Salvato. Mandato nel gruppo!",tt_tissue:"Su, su~ piangi pure",tt_champ:"Campione di cadute"});
 Object.assign(TXT.ja,{tt_knock:"おーい～起きて！きみの負け！",tt_mega:"全員注目！配達員がまた転んだ！",tt_phone:"保存した。グループに送ったよ！",tt_tissue:"泣いていいよ～",tt_champ:"転び王"});
 Object.assign(TXT.ko,{tt_knock:"야~ 일어나! 너 졌어!",tt_mega:"모두 주목! 택배기사가 또 넘어졌다!",tt_phone:"저장 완료. 단톡방에 올렸지롱!",tt_tissue:"울어도 돼~",tt_champ:"넘어지기 챔피언"});
+// praise kid on a level clear (user 12-13: 加称赞动画), by stars 1/2/3
+Object.assign(TXT.en,{tt_praise:["Not bad!", "Nice one!", "WOW! Perfect!"]});
+Object.assign(TXT.zh,{tt_praise:["还行嘛！", "不错哦！", "哇！完美！"]});
+Object.assign(TXT.fr,{tt_praise:["Pas mal !", "Bien joué !", "WAOUH ! Parfait !"]});
+Object.assign(TXT.de,{tt_praise:["Nicht schlecht!", "Gut gemacht!", "WOW! Perfekt!"]});
+Object.assign(TXT.es,{tt_praise:["¡Nada mal!", "¡Bien hecho!", "¡GUAU! ¡Perfecto!"]});
+Object.assign(TXT.pt,{tt_praise:["Nada mal!", "Mandou bem!", "UAU! Perfeito!"]});
+Object.assign(TXT.tr,{tt_praise:["Fena değil!", "Güzel!", "VAY! Mükemmel!"]});
+Object.assign(TXT.ru,{tt_praise:["Неплохо!", "Молодец!", "ВАУ! Идеально!"]});
+Object.assign(TXT.it,{tt_praise:["Niente male!", "Bravo!", "WOW! Perfetto!"]});
+Object.assign(TXT.ja,{tt_praise:["まあまあだね！", "やるじゃん！", "すごい！完璧！"]});
+Object.assign(TXT.ko,{tt_praise:["나쁘지 않네!", "잘했어!", "우와! 완벽해!"]});
 function T(k,o){let s=(TXT[LANG]&&TXT[LANG][k]);if(s==null)s=TXT.en[k];if(s==null)s=k;if(o&&typeof s==='string')for(const a in o)s=s.replace('{'+a+'}',o[a]);return s}
 const pickQ=k=>{const a=T(k);return Array.isArray(a)?a[Math.random()*a.length|0]:a};
 
@@ -1008,7 +1020,7 @@ function recordFailure(L){
 }
 function startLevel(i,keepRevive,EL){
  GS.finale=null;GS.hopT=0;GS.windTravel=0;
- const L=EL||LEVELS[i];if(GS.L!==L){GS.retrySpot=null;failsHere=0;GS.lastFall=null}GS.taunt=null;GS.gap=null;GS.cross=null;GS.anim.touchdown=null;GS.landingStamp=null;if(L.tut)GS.lastCh=null;GS.L=L;GS.result=null;GS.autoFn=null;GS.s=newState(L,1234+i*77);snap(GS.s,L);GS.mode='play';GS.acc=0;GS.hold=false;GS.debris=[];GS.fx=[];GS.pops=[];GS.shake=0;GS.slow=0;GS.endT=0;
+ const L=EL||LEVELS[i];if(GS.L!==L){GS.retrySpot=null;failsHere=0;GS.lastFall=null}GS.taunt=null;GS.praise=null;GS.gap=null;GS.cross=null;GS.anim.touchdown=null;GS.landingStamp=null;if(L.tut)GS.lastCh=null;GS.L=L;GS.result=null;GS.autoFn=null;GS.s=newState(L,1234+i*77);snap(GS.s,L);GS.mode='play';GS.acc=0;GS.hold=false;GS.debris=[];GS.fx=[];GS.pops=[];GS.shake=0;GS.slow=0;GS.endT=0;
  GS.splashed=false;GS.airSlow=0;GS.coinFly=[];GS.pfN=0;GS.fallV=0;GS.grounded=false;GS.wallet=COINS;GS.s.tape=INV.tape>0&&USE.tape?1:0;beginAttempt(L);if(!keepRevive){GS.runCoins=0;GS.revived=false;GS.paid=0}if(!keepRevive&&!L.endless&&!L.tut&&GS.goalLv!==L.i){GS.goalLv=L.i;GS.goalAt=GS.time}GS.retryHint=false;GS.tutStep=L.tut?1:0;GS.anim.touchdown=-Infinity;GS.anim.face=0;GS.dogBark=0;
  GS.cam.x=GS.s.x+150;GS.cam.y=GS.s.y;GS.cam.z=1;GS.backdropOrigin=GS.cam.x;
  hideTip();if(L.endless){if(!store.get('te',0)){store.set('te',1);showTip(T('t_endless'),5)}}
@@ -1017,7 +1029,7 @@ function startLevel(i,keepRevive,EL){
  showLayer(null);$('pauseB').hidden=false;plays++;gp(true);
 }
 function revive(){const s=GS.s;if(!s.safe)return;const sf=s.safe;Object.assign(s,{x:PX(GS.L.plats[sf.on],s.t)+sf.dx,y:sf.y,on:sf.on,vx:0,vy:0,th:0,om:0,psi:0,psv:0,charging:false,charge:0,needRel:true,dead:null,
- stack:sf.stack.map(p=>({t:p.t,crack:p.crack})),lost:sf.lost,score:sf.score,combo:sf.combo,hits:sf.hits,lastP:sf.lastP,claim:sf.claim.slice(),cpd:sf.cpd.slice()});GS.splashed=false;GS.grounded=false;GS.fallV=0;GS.revived=true;GS.taunt=null;GS.gap=null;GS.cross=null;GS.anim.touchdown=null;beginAttempt(GS.L);GS.debris=GS.debris.filter(d=>d.kind!=='pk');GS.mode='play';GS.slow=0;GS.endT=0;GS.cam.z=1;showLayer(null);$('pauseB').hidden=false;gp(true)}
+ stack:sf.stack.map(p=>({t:p.t,crack:p.crack})),lost:sf.lost,score:sf.score,combo:sf.combo,hits:sf.hits,lastP:sf.lastP,claim:sf.claim.slice(),cpd:sf.cpd.slice()});GS.splashed=false;GS.grounded=false;GS.fallV=0;GS.revived=true;GS.taunt=null;GS.praise=null;GS.gap=null;GS.cross=null;GS.anim.touchdown=null;beginAttempt(GS.L);GS.debris=GS.debris.filter(d=>d.kind!=='pk');GS.mode='play';GS.slow=0;GS.endT=0;GS.cam.z=1;showLayer(null);$('pauseB').hidden=false;gp(true)}
 
 /* ================= events → fx ================= */
 function wobbleText(x,y,t,col,sz){GS.pops.push({x,y,t,col,sz:sz||1,a:0})}
@@ -1062,8 +1074,18 @@ function onWin(){delete failures[GS.L.i];store.set('stageFailures',failures);GS.
   GS.finale={time:0,parcels:[],settled:false};
   hideTip();
   $('pauseB').hidden=true;
- }else setTimeout(showWin,1000)
+ }else if(a2('k_head')){startPraise(st)}else setTimeout(showWin,1000)
 }
+// praise: the same kid cheers you on a clear (~3 s, tap to skip after TAUNT_MIN), then the win panel
+const PRAISE_DUR=3.0,PRAISE_POSES=['cheer','clap','approve','jump'];
+function startPraise(st){GS.praiseN=((GS.praiseN==null?Math.random()*4|0:GS.praiseN)+1)%4;
+ GS.praise={t:-0.35,st,pose:PRAISE_POSES[GS.praiseN],kid:T('tt_praise')[Math.max(0,Math.min(2,st-1))],say2:'',n:0,slow:1.8/PRAISE_DUR,confetti:st>=3,done:false};
+ const p=GS.praise;setTimeout(()=>{if(GS.praise===p)endPraise()},(PRAISE_DUR+2.5)*1000)}
+function endPraise(){const p=GS.praise;if(!p||p.done)return;p.done=true;if(GS.mode==='win')showWin()}
+function praiseUpdate(rdt){const p=GS.praise;if(!p||p.done||GS.mode!=='win')return;const t0=p.t;p.t+=rdt;const at=x=>t0<x*PRAISE_DUR&&p.t>=x*PRAISE_DUR;
+ if(at(0.02))SFX.bounce();if(p.pose==='clap'){for(const x of [0.25,0.4,0.55,0.7])if(at(x))SFX.clap()}else if(at(0.3))SFX.star(2);if(p.confetti&&at(0.15))SFX.perfect(3);
+ if(p.t>=PRAISE_DUR)endPraise()}
+function drawPraise(c){const p=GS.praise;if(!p||p.done||GS.mode!=='win'||p.t<0)return;c.save();try{drawKidRig(c,p,0)}catch(e){p.err=String(e)}c.restore()}
 function onCrash(why){recordFailure(GS.L);const s=GS.s;if(why==='fall'&&!seaHere(GS.L,s)){GS.grounded=true;s.y=GROUND_Y;s.th=Math.sign(s.th||1)*1.45;GS.fx.push({kind:'dust',x:s.x,y:GROUND_Y,t:0,life:.44})}buzz(70);GS.mode='crash';gp(false);chargeSnd(false);GS.endT=0;GS.slow=0.7;GS.shake=why==='sea'?8:14;if(why!=='sea')SFX.crash();GS.anim.face=1;GS.cam.zt=1.12;
  if(why==='sea'){ // parcels pop back up out of the water, then sink again
   let h=0;for(const p of s.stack){flyPk(p.t,s.x+(Math.random()-0.5)*30,SEA_Y-10-h,(Math.random()-0.5)*260,380+Math.random()*260,(Math.random()-0.5)*8,{crack:p.crack});h+=8}}
@@ -1122,7 +1144,7 @@ function startTaunt(s,why,repeat){hideTip();
  GS.taunt={k,t:0,wait:0,go:false,done:false,tier,n:failsHere,repeat,line:Array.isArray(say)?say[Math.random()*say.length|0]:say,kid:T('tt_kid')[tier],pose,say2:{knock:T('tt_knock'),mega:T('tt_mega'),phone:T('tt_phone'),tissue:T('tt_tissue')}[pose]||'',loc:loc[li],locg:(LOC_G[LANG]||[])[li]||'',
   cards:tier===0?[r(2,4.5),r(1.5,4),r(2,5)]:tier===1?[r(0.5,2),r(0.5,2),r(0.2,1.5)]:['0.0',r(0,0.5),'0.1']}}
 function endTaunt(){const q=GS.taunt;if(!q||q.done)return;q.done=true;if(GS.mode==='crash'){if(q.after)q.after();else showFail()}}
-function tauntTap(){const q=GS.taunt;if(q&&GS.mode==='crash'&&q.go&&q.t>=TAUNT_MIN)endTaunt()} // a press only counts once the gag has been seen for TAUNT_MIN s
+function tauntTap(){const q=GS.taunt;if(q&&GS.mode==='crash'&&q.go&&q.t>=TAUNT_MIN)endTaunt();const p=GS.praise;if(p&&!p.done&&GS.mode==='win'&&p.t>=TAUNT_MIN)endPraise()} // a press only counts once the gag has been seen for TAUNT_MIN s
 function tauntUpdate(rdt){try{tauntStep(rdt)}catch(e){const q=GS.taunt;if(q&&!q.done){q.err=String(e);endTaunt()}}}
 function tauntStep(rdt){const q=GS.taunt,s=GS.s;if(!q||q.done||GS.mode!=='crash'||!s)return;
  if(!q.go){q.wait+=rdt;
@@ -1245,6 +1267,18 @@ function kidState(pose,t){
   S.eyes='side';S.brows='sly';S.mouth=t>1.2?'tongueout':'smirk';S.bubbleFrom=0.4;
   S.props=[['tissuebox',300,980,0,1],['tissue',-300,klerp(1200,620,kback(kcl(t,0.25,0.5))),Math.sin(t*10)*0.25,1]];
   S.hands=[['fist_a',-300,klerp(1300,700,kback(kcl(t,0.25,0.5))),0],['fist_b',300,1060,0]];
+ }else if(pose==='cheer'){ // praise: both arms up, waving
+  const u=kback(kcl(t,0.2,0.4)),w=Math.sin(t*16)*0.3;S.eyes=t<0.2?'open':'happy';S.brows='up';S.mouth='laugh';S.bob=-Math.abs(Math.sin(t*8))*40;
+  S.hands=[['open_a',klerp(-215,-470,u),klerp(1090,330,u),-w],['open_b',klerp(215,470,u),klerp(1090,330,u),w]];
+ }else if(pose==='clap'){ // praise: claps for you
+  const u=kcl(t,0.2,0.35),cl=Math.abs(Math.sin((t-0.35)*Math.PI*5));S.eyes='happy';S.brows='up';S.mouth=t<0.3?'smirk':'laugh';
+  if(t>0.2)S.hands=[['open_a',klerp(-215,-70-cl*160,u),klerp(1090,900,u),0.25],['open_b',klerp(215,70+cl*160,u),klerp(1090,900,u),-0.25]];
+ }else if(pose==='approve'){ // praise: points at you, nods, winks
+  S.eyes=t<0.4?'open':blink(0.9)||blink(1.3)?'closed':'happy';S.brows=t<0.4?'flat':'up';S.mouth='smirk';S.tilt=t>0.4?Math.sin(t*10)*0.06:0;S.bob=t>0.4?Math.sin(t*10)*14:0;
+  const u=kback(kcl(t,0.25,0.45));S.hands[1]=['point_b',klerp(215,300,u),klerp(1090,860,u),0];
+ }else if(pose==='jump'){ // praise: jumps for joy
+  const j=Math.max(0,Math.sin((t-0.2)*Math.PI*2.2));S.eyes='happy';S.brows='up';S.mouth='laugh';S.bob=t>0.2?-j*220:0;
+  S.hands=[['open_a',-440,j>0.3?360:900,Math.sin(t*18)*0.3],['open_b',440,j>0.3?360:900,-Math.sin(t*18)*0.3]];
  }else{ // giggle -> laughing so hard he bends over
   S.eyes=t<0.25?'open':'happy';S.brows=t<0.25?'flat':'up';
   if(t<0.7){S.mouth=t<0.25?'smirk':'clench';if(t>0.25){S.hands[1]=['cover_b',40,770,0];S.bob=Math.sin(t*40)*10}}
@@ -1255,10 +1289,11 @@ function kidState(pose,t){
 function kidArm(c,sx,sy,wx,wy,side,w){ // cartoon arm from shoulder to wrist with a soft elbow bend
  const mx=(sx+wx)/2,my=(sy+wy)/2,dx=wx-sx,dy=wy-sy,L=Math.hypot(dx,dy)||1,ex=mx+(-dy/L)*side*-55,ey=my+(dx/L)*side*-55;
  c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(ex,ey,wx,wy);c.strokeStyle=INK;c.lineWidth=w+20;c.stroke();c.strokeStyle='#fcb894';c.lineWidth=w;c.stroke();c.restore()}
-function drawKidRig(c,q,k){const t=q.t*KID_SLOW,full=KID_SIZE==='full',S=kidState(q.pose,t); // user 12-13: 嘲讽太快了，都看不清楚，慢点 -> the 1.8 s gag is played over TAUNT_DUR
+function drawKidRig(c,q,k){const t=q.t*(q.slow||KID_SLOW),full=KID_SIZE==='full',S=kidState(q.pose,t); // user 12-13: 嘲讽太快了，都看不清楚，慢点 -> the 1.8 s gag is played over TAUNT_DUR
  const sc=full?Math.min(CH*1.15/KR.tall,CW*1.02/KR.headW):Math.min(CH*0.5/KR.tall,CW*0.62/KR.headW);
  const hw=KR.headW*sc,cx=full?CW/2:CW-hw*0.55-CW*0.02,top=full?CH*0.1:CH*0.985-KR.tall*sc;
  const rise=1-kback(kcl(t,0,0.25)),drop=kcl(t,1.8-0.15,1.8),oy=(rise+drop*drop)*CH*0.9;
+ if(q.confetti)S.confetti=true;
  if(S.close){const cs=Math.max(CW*1.15/KR.headW,CH*1.05/947)*(0.25+0.75*kback(kcl(t,0,0.22)))*(1-0.8*drop*drop),sh=S.shake?(Math.random()-0.5)*S.shake:0; // the face rushes up to the screen
   c.save();c.translate(CW/2+sh,CH*0.5+sh+S.bob*cs);c.scale(cs,cs);c.translate(0,-640)}
  else{c.save();c.translate(cx,top+oy+S.bob*sc);c.scale(sc*S.turn,sc)}
@@ -1278,7 +1313,10 @@ function drawKidRig(c,q,k){const t=q.t*KID_SLOW,full=KID_SIZE==='full',S=kidStat
   kpart(c,'brows_'+S.brows,bx,by,bs);
   if(S.akanbe){const E=a2('k_eyes_'+(S.eyes==='open'?'open':S.eyes));if(E){const w=E.width*es,h=E.height*es;c.save();c.beginPath();c.rect(ex-w/2,ey-h,w/2,h*2);c.clip();c.drawImage(E,ex-w/2,ey-h/2,w,h);c.restore()}kpart(c,'eye_akanbe',ex+w4(es),ey+40,es)}
   else kpart(c,'eyes_'+S.eyes,ex,ey,es);
-  if(S.mouth==='open'){kpart(c,'m_open',mx,my,ms);kpart(c,'tongue',mx,my+10,ms*S.tongueS,S.tongue,false,0.5,0.1)}
+  if(S.mouth==='open'){kpart(c,'m_open',mx,my,ms);kpart(c,'tongue',mx,my-12,ms*S.tongueS,S.tongue,false,0.5,0.08);
+   const MO=a2('k_m_open');if(MO){const w=MO.width*ms,h=MO.height*ms;c.save();c.beginPath();c.ellipse(mx,my+h*0.02,w*0.41,h*0.4,0,0,7);c.clip(); // inside the lips: fade the tongue's root into the mouth so it grows out of it (user: 舌头没连着)
+    const g=c.createLinearGradient(0,my-h*0.12,0,my+h*0.3);g.addColorStop(0,'rgba(212,68,83,1)');g.addColorStop(0.55,'rgba(212,68,83,0.55)');g.addColorStop(1,'rgba(212,68,83,0)');c.fillStyle=g;c.fillRect(mx-w/2,my-h*0.12,w,h*0.42);
+    c.beginPath();c.rect(mx-w/2,my-h/2,w,h*0.38);c.clip();c.drawImage(MO,mx-w/2,my-h/2,w,h);c.restore()}}
   else kpart(c,'m_'+({tongueout:'tongue'}[S.mouth]||S.mouth),mx,my,ms);
   if(S.tears>0){c.fillStyle='#8fd3ff';c.strokeStyle=INK;c.lineWidth=6;for(const sd of [-1,1])for(let j=0;j<3;j++){const u=((S.tears*2+j/3)%1);c.beginPath();c.ellipse(ex+sd*(170+u*260),ey-20-u*120+u*u*260,16,22,0,0,7);c.fill();c.stroke()}}
   c.restore()}
@@ -1507,7 +1545,7 @@ addEventListener('keydown',e=>{if(!$('giftL').hidden)return;const k=e.code;
   else if(!$('winL').hidden)$('wNext').click();
   else if(!$('failL').hidden)$('fRetry').click();
   else if(!$('pauseL').hidden)resume();
-  else if(GS.mode==='crash')tauntTap();}
+  else if(GS.mode==='crash'||GS.mode==='win')tauntTap();}
 });
 addEventListener('keyup',e=>{if(ACT.includes(e.code))up()});
 
@@ -1553,7 +1591,7 @@ function update(rdt){
   // dog bark when near
   for(const d of GS.L.dogs){const dx=dogX(d,s.t);if(Math.abs(dx-s.x)<120&&GS.time-(GS.dogBark||0)>2.2){GS.dogBark=GS.time;if(GS.mode==='play')SFX.bark()}}
  }
- tauntUpdate(rdt);
+ tauntUpdate(rdt);praiseUpdate(rdt);
  if(GS.finale&&!GS.finale.settled)advanceFinale(rdt);
  if(s&&GS.mode==='win'){const p=GS.L.plats[GS.L.goal],dx=p[0]+p[1]*0.62-34-s.x;if(Math.abs(dx)>4){s.x+=Math.sign(dx)*Math.min(Math.abs(dx),160*rdt);GS.hopT=(GS.hopT||0)+rdt}else GS.hopT=0}
  // body squash spring
@@ -1756,7 +1794,7 @@ function render(){
  if(L&&!originalBackdrop){if(L.rain)rain(c);if(L.snow)snowFx(c);if(L.fog&&GS.s){c.save();if(GS.finale)c.globalAlpha=1-cutProgress(GS.finale.time,.95,1.65);fogFx(c);c.restore()}if(L.storm)flashFx(c)}
  c.restore();
  if(GS.flash>0){c.fillStyle=`rgba(255,255,255,${GS.flash})`;c.fillRect(0,0,CW,CH)}
- drawTaunt(c);
+ drawTaunt(c);drawPraise(c);
  if(GS.finale&&!GS.finale.settled)drawFinalStamp(c);
  if((!GS.finale||GS.finale.settled)&&GS.s&&GS.mode!=='title'&&(GS.mode==='play'||GS.mode==='paused'||GS.mode==='win'||GS.mode==='crash')){hud(c);drawCoinFly(c)}
 }
