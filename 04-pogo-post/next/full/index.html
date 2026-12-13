@@ -1272,6 +1272,11 @@ function drawKidRig(c,q,k){const t=q.t*KID_SLOW,full=KID_SIZE==='full',S=kidStat
  for(const [n,px2,py2,rot,ps] of S.props){if(n==='card'){const G=a2('k_g_card');if(G){c.save();c.translate(px2,py2);c.rotate(rot);const w=460,h=w*G.height/G.width;c.drawImage(G,-w/2,-h/2,w,h);tFont(c,52);c.fillStyle=INK;c.fillText(T('tt_champ'),0,-h*0.12);tFont(c,64);c.fillStyle='#e0303f';c.fillText('×'+Math.max(1,q.n),0,h*0.16);c.restore()}continue}
   if(n==='trophy'&&!a2('k_p_trophy')){const I=a2('i_trophy');if(I){c.save();c.translate(px2,py2);c.rotate(rot);c.drawImage(I,-170,-170,340,340);c.restore()}continue}
   kpart(c,'p_'+n,px2,py2,ps||1,rot)}
+ // arms: noodle arms from the sleeves to the wrists (user 12-13: 手没连着呀), drawn under the hands so the cuffs cover the ends
+ if(S.body!=='bodyback')S.hands.forEach(([n,hx,hy,rot],i)=>{const im=a2('k_h_'+n);if(!im)return;const sc2=S.handS&&n==='fist_b'?S.handS:1,side=i?1:-1;
+  const sx=side*178,sy=(S.body==='bodylaugh'?1040:1010),r=im.height*0.36*sc2,wx=hx-Math.sin(rot)*r,wy=hy+Math.cos(rot)*r;
+  const mx=(sx+wx)/2,my=(sy+wy)/2,dx=wx-sx,dy=wy-sy,L=Math.hypot(dx,dy)||1,ex=mx+(-dy/L)*side*-55,ey=my+(dx/L)*side*-55;
+  c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(ex,ey,wx,wy);c.strokeStyle=INK;c.lineWidth=74;c.stroke();c.strokeStyle='#fcb894';c.lineWidth=56;c.stroke();c.restore()});
  for(const [n,hx,hy,rot] of S.hands)kpart(c,'h_'+n,hx,hy,S.handS&&n==='fist_b'?S.handS:1,rot);
  c.restore();
  // screen effects: fog on the glass, cracks, camera flash, confetti
