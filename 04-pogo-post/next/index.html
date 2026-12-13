@@ -321,6 +321,19 @@ Object.assign(TXT.ja,{tt_short:'あと {n} m',tt_over:'{n} m 跳びすぎ',tt_cl
 Object.assign(TXT.ko,{tt_short:'{n} m 모자람',tt_over:'{n} m 너무 멀리',tt_close:'아깝다!',tt_last:'지난번',tt_again:'또 여기?!',tt_count:'{n}번째',tt_stamp:['반송','배송 실패','또야?!'],tt_say0:['일부러 그런 거야.','중력 테스트 중.','전략적 낮잠.'],tt_say1:['지붕이 움직였어, 진짜.','저 지붕이 날 싫어해.','또 일부러야. 응.'],tt_say2:['이제 여기 살아야 하나?','길이 내 이름을 알아.','눈물 아니야, 비야.'],tt_clap:'짝',tt_rate:'고객 평점',tt_bonk:'쿵!',tt_coo:'구구?'});
 Object.assign(TXT.pt,{tt_short:'Faltou {n} m',tt_over:'{n} m a mais',tt_close:'Foi por pouco!',tt_last:'Última queda',tt_again:'Aqui de novo?!',tt_count:'Queda n.º {n}',tt_stamp:['DEVOLVER AO REMETENTE','NÃO ENTREGUE','A SÉRIO?!'],tt_say0:['Foi de propósito.','Só a testar a gravidade.','Sesta tática.'],tt_say1:['O telhado mexeu-se, juro.','Aquele telhado odeia-me.','De propósito. Outra vez.'],tt_say2:['Agora moro cá em baixo?','A rua já sabe o meu nome.','Não são lágrimas, é chuva.'],tt_clap:'clap',tt_rate:'Avaliação',tt_bonk:'BONK!',tt_coo:'cru?'});
 Object.assign(TXT.ru,{tt_short:'Не хватило {n} м',tt_over:'Перелёт {n} м',tt_close:'Почти!',tt_last:'Тут упал',tt_again:'Опять здесь?!',tt_count:'Падение №{n}',tt_stamp:['ВЕРНУТЬ ОТПРАВИТЕЛЮ','НЕ ДОСТАВЛЕНО','СЕРЬЁЗНО?!'],tt_say0:['Я так и задумал.','Проверял гравитацию.','Тактический отдых.'],tt_say1:['Крыша сдвинулась, честно.','Эта крыша меня ненавидит.','Опять нарочно. Ага.'],tt_say2:['Я теперь живу внизу?','Улица знает моё имя.','Это не слёзы, это дождь.'],tt_clap:'хлоп',tt_rate:'Оценка клиента',tt_bonk:'БУМ!',tt_coo:'гуль?'});
+// school-style taunts per language (docs/嘲讽本地化方案.md): kid pulling faces, local failing grade, local playground lines
+Object.assign(TXT.en,{tt_kid:['Nyah nyah! You lose!','You lost AGAIN!','Again?! You lose again!'],tt_grade:['F','Report card'],tt_loc:['Take the L!','Skill issue.','Oof.']});
+Object.assign(TXT.zh,{tt_kid:['略略略～你输啦！','又输啦！','还来？又输啦！'],tt_grade:['0','不及格'],tt_loc:['略略略～','就这？']});
+Object.assign(TXT.fr,{tt_kid:['Nananère ! T’as perdu !','Encore perdu !','Encore ?! Perdu !'],tt_grade:['0/20','Bulletin'],tt_loc:['Nananère !','Raté !']});
+Object.assign(TXT.de,{tt_kid:['Ätsch bätsch! Verloren!','Schon wieder verloren!','Nochmal?! Wieder verloren!'],tt_grade:['6','Zeugnis'],tt_loc:['Ätsch bätsch!','Pech gehabt!']});
+Object.assign(TXT.es,{tt_kid:['¡Lero lero! ¡Perdiste!','¡Perdiste otra vez!','¿Otra vez? ¡Perdiste!'],tt_grade:['0','Boletín'],tt_loc:['¡Uyyyy!','¡Casi, casi!']});
+Object.assign(TXT.pt,{tt_kid:['Bléééh! Perdeu!','Perdeu de novo!','De novo?! Perdeu!'],tt_grade:['0','Boletim'],tt_loc:['Errou!','kkkkk']});
+Object.assign(TXT.tr,{tt_kid:['Nanik! Kaybettin!','Yine kaybettin!','Yine mi? Kaybettin!'],tt_grade:['0','Karne'],tt_loc:['Yuuuh!','Olmadı be!','Nanik!']});
+Object.assign(TXT.ru,{tt_kid:['Бе-бе-бе! Не попал!','Опять мимо!','Снова? Опять мимо!'],tt_grade:['2','Дневник'],tt_loc:['Мимо!','Ну ты даёшь!']});
+Object.assign(TXT.it,{tt_kid:['Gné gné gné! Hai perso!','Hai perso di nuovo!','Ancora?! Hai perso!'],tt_grade:['4','Pagella'],tt_loc:['Gné gné gné!','Bocciato!']});
+Object.assign(TXT.ja,{tt_kid:['あっかんべー！きみの負け～！','また負け～！','またぁ？また負け～！'],tt_grade:['0点','通知表'],tt_loc:['ざんね～ん','あっかんべー！']});
+Object.assign(TXT.ko,{tt_kid:['메롱~ 너 졌지롱!','또 졌지롱!','또야? 또 졌지롱!'],tt_grade:['F','성적표'],tt_loc:['메롱~','ㅋㅋㅋ']});
+const LOC_G={en:['hand_l','',''],de:['hand_rub',''],fr:['hand_nose',''],tr:['','','hand_nose'],zh:['tongue',''],ja:['','tongue'],ko:['tongue','']}; // drawn gesture next to a line
 function T(k,o){let s=(TXT[LANG]&&TXT[LANG][k]);if(s==null)s=TXT.en[k];if(s==null)s=k;if(o&&typeof s==='string')for(const a in o)s=s.replace('{'+a+'}',o[a]);return s}
 const pickQ=k=>{const a=T(k);return Array.isArray(a)?a[Math.random()*a.length|0]:a};
 
@@ -1079,12 +1092,17 @@ function trackCross(s,py){if(s.dead||s.on>=0||s.vy>=0)return;const i=s.lastP+1,p
 function measureGap(s,why){GS.gap=null;const q=GS.cross,p=q&&GS.L.plats[q.i];
  if(p&&q.i===s.lastP+1&&why!=='dog'&&why!=='rope'){const l=q.px,r=l+p[1],d=q.x<l?l-q.x:q.x>r?q.x-r:0;if(d>0&&d<900)GS.gap={x:q.x,edge:q.x<l?l:r,y:p[2],short:q.x<l,m:d/PX_M}}
  if(!GS.L.endless){if(GS.gap)GS.lastFall={L:GS.L,x:GS.gap.x,y:GS.gap.y};else if(why==='face'||s.on>=0)GS.lastFall={L:GS.L,x:s.x,y:s.y}}}
+const KID_POSES=['nyah','akanbe','butt','giggle'];
 function startTaunt(s,why,repeat){
  const sea=why==='sea'||GS.splashed,ground=['bonk','dizzy','dog','flag','pigeon'];
  const pool=TAUNTS.filter(k=>k!==GS.lastTaunt&&!(sea&&ground.includes(k))&&!(why==='dog'&&k==='dog'));
- const k=pool[Math.random()*pool.length|0],tier=failsHere>=6?2:failsHere>=3?1:0,say=T('tt_say'+tier),r=(a,b)=>(a+Math.random()*(b-a)).toFixed(1);
+ for(const k of ['grade','local'])if(k!==GS.lastTaunt)pool.push(k,k); // local school-style gags come up twice as often as each generic one
+ const kidArt=!!ART2.kid_nyah;let k=kidArt&&GS.lastTaunt!=='kid'&&Math.random()<0.4?'kid':pool[Math.random()*pool.length|0]; // the face-pulling kid: ~40% of taunts once its art is in
+ if(GS.forceTaunt)k=GS.forceTaunt;
+ const loc=T('tt_loc'),li=Math.random()*loc.length|0;GS.kidPose=((GS.kidPose==null?Math.random()*4|0:GS.kidPose)+1)%4;
+ const tier=failsHere>=6?2:failsHere>=3?1:0,say=T('tt_say'+tier),r=(a,b)=>(a+Math.random()*(b-a)).toFixed(1);
  GS.lastTaunt=k;
- GS.taunt={k,t:0,wait:0,go:false,done:false,tier,n:failsHere,repeat,line:Array.isArray(say)?say[Math.random()*say.length|0]:say,
+ GS.taunt={k,t:0,wait:0,go:false,done:false,tier,n:failsHere,repeat,line:Array.isArray(say)?say[Math.random()*say.length|0]:say,kid:T('tt_kid')[tier],pose:KID_POSES[GS.kidPose],loc:loc[li],locg:(LOC_G[LANG]||[])[li]||'',
   cards:tier===0?[r(2,4.5),r(1.5,4),r(2,5)]:tier===1?[r(0.5,2),r(0.5,2),r(0.2,1.5)]:['0.0',r(0,0.5),'0.1']}}
 function endTaunt(){const q=GS.taunt;if(!q||q.done)return;q.done=true;if(GS.mode==='crash'){if(q.after)q.after();else showFail()}}
 function tauntTap(){const q=GS.taunt;if(q&&GS.mode==='crash'&&q.go&&q.t>=TAUNT_MIN)endTaunt()} // a press only counts once the gag has been seen for TAUNT_MIN s
@@ -1104,6 +1122,9 @@ function tauntStep(rdt){const q=GS.taunt,s=GS.s;if(!q||q.done||GS.mode!=='crash'
  if(k==='clap'){if(at(0.12))SFX.clap();for(const x of [0.45,0.75])if(at(x))SFX.clapSyn()}
  if(k==='pigeon'){if(at(0.05))SFX.pigeon();for(const x of [0.6,0.75])if(at(x))SFX.coo()}
  if(k==='rate'&&at(0.7))SFX.flop();
+ if(k==='grade'&&at(0.16)){SFX.stamp();GS.shake=Math.max(GS.shake,7)}
+ if(k==='local'&&at(0.05))SFX.sad();
+ if(k==='kid'){if(at(0.02))SFX.bounce();if(at(0.3)||at(0.55))SFX.tweet()}
  if(q.t>=TAUNT_DUR+0.2)endTaunt()}
 // drawing helpers (screen px)
 function tFont(c,px){c.font=`900 ${px}px Nunito,Trebuchet MS,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'}
@@ -1158,6 +1179,17 @@ function drawTauntInner(c){drawGap(c);const q=GS.taunt;if(!q||!q.go||q.done||GS.
   c.save();c.translate(-2*z,-14*z);c.rotate(v<1?Math.sin(q.t*30)*0.8-0.4:0.2);c.fillStyle='#7d869a';c.beginPath();c.ellipse(-4*z,0,11*z,6*z,0,0,7);c.fill();c.stroke();c.restore();
   c.fillStyle='#9aa3b5';c.beginPath();c.arc(13*z,-20*z,7*z,0,7);c.fill();c.stroke();c.fillStyle='#ffa53d';c.beginPath();c.moveTo(19*z,-21*z);c.lineTo(26*z,-19*z);c.lineTo(19*z,-17*z);c.closePath();c.fill();c.fillStyle=INK;c.beginPath();c.arc(15*z,-22*z,1.6*z,0,7);c.fill();
   c.setTransform(DPR,0,0,DPR,0,0);if(k>0.6)tBubble(c,T('tt_coo'),PXX+30*z,PY-56*z,px,[PXX+16*z,PY-28*z]);break}
+ case'grade':{const v=k/0.16,sc=v<1?2.4-1.4*v:1,g=T('tt_grade'),GC=a2('gradecard'),w=Math.min(CW*0.62,300),h=w*0.72;c.translate(CW/2,CH*0.38);c.rotate(-0.08);c.scale(sc,sc);c.globalAlpha=v<1?0.4+0.6*v:1;
+  if(GC)c.drawImage(GC,-w/2,-h/2,w,h);else{c.fillStyle='#fff8e7';c.strokeStyle=INK;c.lineWidth=3;rr(c,-w/2,-h/2,w,h,10);c.fill();c.stroke();c.strokeStyle='#d8cdb8';c.lineWidth=2;for(let j=0;j<4;j++){c.beginPath();c.moveTo(-w*0.38,-h*0.12+j*h*0.15);c.lineTo(w*0.05,-h*0.12+j*h*0.15);c.stroke()}}
+  tFont(c,Math.max(14,w*0.08));c.fillStyle=INK;c.fillText(g[1],-w*0.16,-h*0.3);
+  c.strokeStyle='#e0303f';c.lineWidth=Math.max(3,w*0.018);c.beginPath();c.ellipse(w*0.25,h*0.02,w*0.19,h*0.26,0,0,7);c.stroke();tFont(c,Math.min(w*0.22,(w*0.5)/Math.max(1,g[0].length*0.6)));c.fillStyle='#e0303f';c.fillText(g[0],w*0.25,h*0.04);break}
+ case'local':{const v=popIn(k*4),G=q.locg&&a2(q.locg),fs=Math.max(30,Math.min(CW/9,64))*v,y=CH*0.34+Math.sin(q.t*9)*4;
+  if(G){const gh=CH*0.17*v,gw=gh*G.width/G.height;c.save();c.translate(CW/2,y-gh*0.95);c.rotate(Math.sin(q.t*12)*0.12);c.drawImage(G,-gw/2,-gh/2,gw,gh);c.restore()}
+  if(v>0.05)tText(c,q.loc,CW/2,y,fs,'#ffc23d');break}
+ case'kid':{const H2=CH*0.36,inT=0.22,outT=0.85,e=k<inT?1-Math.pow(1-k/inT,2):k>outT?1-(k-outT)/(1-outT):1,cx=CW*0.7+(1-e)*(k>outT?-CW*0.6:CW*0.5),base=Math.min(CH*0.95,Math.max(H2+20,Y+H2*0.15));
+  const moving=k<inT||k>outT,key=moving?'kid_run'+(1+(Math.floor(q.t*12)%2)):'kid_'+q.pose,KI=a2(key);
+  if(KI){const w=H2*KI.width/KI.height,bob=moving?Math.abs(Math.sin(q.t*24))*6:q.pose==='butt'?0:Math.sin(q.t*14)*3;c.save();c.translate(cx,base-bob);if(k>outT)c.scale(-1,1);if(q.pose==='butt'&&!moving)c.rotate(Math.sin(q.t*18)*0.12);c.drawImage(KI,-w/2,-H2,w,H2);c.restore()}
+  if(!moving)tBubble(c,q.kid,cx,base-H2-Math.max(26,CH*0.035),Math.max(17,Math.min(30,CH*0.032)),[cx-6,base-H2+4]);break}
  case'rate':{const y=CH*0.33,full=q.tier===0?1:0,r=Math.max(12,15*z);tText(c,T('tt_rate'),CW/2,y-r*2.2,Math.max(14,18*z),'#fff');
   for(let i=0;i<5;i++){const v=popIn((k-0.1-0.1*i)*5);if(v>0)tStar(c,CW/2+(i-2)*r*2.4,y,r*v,i<full?'#ffc23d':'#d9d4e3')}break}
  }
