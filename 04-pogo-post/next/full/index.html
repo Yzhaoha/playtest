@@ -334,6 +334,18 @@ Object.assign(TXT.it,{tt_kid:['Gné gné gné! Hai perso!','Hai perso di nuovo!'
 Object.assign(TXT.ja,{tt_kid:['あっかんべー！きみの負け～！','また負け～！','またぁ？また負け～！'],tt_grade:['0点','通知表'],tt_loc:['ざんね～ん','あっかんべー！']});
 Object.assign(TXT.ko,{tt_kid:['메롱~ 너 졌지롱!','또 졌지롱!','또야? 또 졌지롱!'],tt_grade:['F','성적표'],tt_loc:['메롱~','ㅋㅋㅋ']});
 const LOC_G={en:['hand_l','',''],de:['hand_rub',''],fr:['hand_nose',''],tr:['','','hand_nose'],zh:['tongue',''],ja:['','tongue'],ko:['tongue','']}; // drawn gesture next to a line
+// bolder kid taunts (user 12-13: 有没有更放肆的嘲讽 / 全部都做)
+Object.assign(TXT.en,{tt_knock:"Hey~ wake up! You lose!",tt_mega:"Attention! The courier fell AGAIN!",tt_phone:"Saved. Sent to the group chat!",tt_tissue:"There, there~ cry it out!",tt_champ:"Fall Champion"});
+Object.assign(TXT.zh,{tt_knock:"喂～醒醒！你输啦！",tt_mega:"全体注意！快递员又摔了！",tt_phone:"已存档，发群里了！",tt_tissue:"哭吧哭吧～",tt_champ:"摔跤冠军"});
+Object.assign(TXT.fr,{tt_knock:"Ohé~ réveille-toi ! T’as perdu !",tt_mega:"Attention ! Le livreur est ENCORE tombé !",tt_phone:"Sauvegardé. Envoyé au groupe !",tt_tissue:"Allez, pleure un bon coup~",tt_champ:"Champion de la chute"});
+Object.assign(TXT.de,{tt_knock:"Hallo~ aufwachen! Verloren!",tt_mega:"Achtung! Der Bote ist SCHON WIEDER gefallen!",tt_phone:"Gespeichert. In die Gruppe geschickt!",tt_tissue:"Na komm, wein dich aus~",tt_champ:"Sturz-Champion"});
+Object.assign(TXT.es,{tt_knock:"¡Eh~ despierta! ¡Perdiste!",tt_mega:"¡Atención! ¡El repartidor se cayó OTRA VEZ!",tt_phone:"Guardado. ¡Enviado al grupo!",tt_tissue:"Ya, ya~ llora tranquilo",tt_champ:"Campeón de caídas"});
+Object.assign(TXT.pt,{tt_knock:"Ei~ acorda! Perdeu!",tt_mega:"Atenção! O entregador caiu DE NOVO!",tt_phone:"Salvo. Mandei no grupo!",tt_tissue:"Pode chorar~",tt_champ:"Campeão de tombos"});
+Object.assign(TXT.tr,{tt_knock:"Hey~ uyan! Kaybettin!",tt_mega:"Dikkat! Kurye YİNE düştü!",tt_phone:"Kaydettim. Gruba attım!",tt_tissue:"Ağla ağla, rahatla~",tt_champ:"Düşme Şampiyonu"});
+Object.assign(TXT.ru,{tt_knock:"Эй~ проснись! Не попал!",tt_mega:"Внимание! Курьер ОПЯТЬ упал!",tt_phone:"Сохранил. Скинул в чат!",tt_tissue:"Поплачь, поплачь~",tt_champ:"Чемпион по падениям"});
+Object.assign(TXT.it,{tt_knock:"Ehi~ svegliati! Hai perso!",tt_mega:"Attenzione! Il corriere è caduto DI NUOVO!",tt_phone:"Salvato. Mandato nel gruppo!",tt_tissue:"Su, su~ piangi pure",tt_champ:"Campione di cadute"});
+Object.assign(TXT.ja,{tt_knock:"おーい～起きて！きみの負け！",tt_mega:"全員注目！配達員がまた転んだ！",tt_phone:"保存した。グループに送ったよ！",tt_tissue:"泣いていいよ～",tt_champ:"転び王"});
+Object.assign(TXT.ko,{tt_knock:"야~ 일어나! 너 졌어!",tt_mega:"모두 주목! 택배기사가 또 넘어졌다!",tt_phone:"저장 완료. 단톡방에 올렸지롱!",tt_tissue:"울어도 돼~",tt_champ:"넘어지기 챔피언"});
 function T(k,o){let s=(TXT[LANG]&&TXT[LANG][k]);if(s==null)s=TXT.en[k];if(s==null)s=k;if(o&&typeof s==='string')for(const a in o)s=s.replace('{'+a+'}',o[a]);return s}
 const pickQ=k=>{const a=T(k);return Array.isArray(a)?a[Math.random()*a.length|0]:a};
 
@@ -1093,17 +1105,20 @@ function trackCross(s,py){if(s.dead||s.on>=0||s.vy>=0)return;const i=s.lastP+1,p
 function measureGap(s,why){GS.gap=null;const q=GS.cross,p=q&&GS.L.plats[q.i];
  if(p&&q.i===s.lastP+1&&why!=='dog'&&why!=='rope'){const l=q.px,r=l+p[1],d=q.x<l?l-q.x:q.x>r?q.x-r:0;if(d>0&&d<900)GS.gap={x:q.x,edge:q.x<l?l:r,y:p[2],short:q.x<l,m:d/PX_M}}
  if(!GS.L.endless){if(GS.gap)GS.lastFall={L:GS.L,x:GS.gap.x,y:GS.gap.y};else if(why==='face'||s.on>=0)GS.lastFall={L:GS.L,x:s.x,y:s.y}}}
-const KID_POSES=['nyah','akanbe','butt','giggle'];
+const KID_POSES=['nyah','akanbe','butt','giggle','mimic','glass','knock','roll','award','dance','mega','phone','tissue'],KID_PROP={mega:'p_mega',phone:'p_phone',tissue:'p_tissuebox'};
+function nextKidPose(){ // shuffle bag: every face comes up once before any repeats; the three prop gags wait for their art (ChatGPT sheet H)
+ const ok=KID_POSES.filter(p=>!KID_PROP[p]||ART2['k_'+KID_PROP[p]]);if(!GS.kidBag||!GS.kidBag.length){GS.kidBag=ok.slice().sort(()=>Math.random()-0.5);if(GS.kidBag[0]===GS.lastPose)GS.kidBag.push(GS.kidBag.shift())}
+ return GS.lastPose=GS.kidBag.shift()}
 function startTaunt(s,why,repeat){
  const sea=why==='sea'||GS.splashed,ground=['bonk','dizzy','dog','flag','pigeon'];
  const pool=TAUNTS.filter(k=>k!==GS.lastTaunt&&!(sea&&ground.includes(k))&&!(why==='dog'&&k==='dog'));
  for(const k of ['grade','local'])if(k!==GS.lastTaunt)pool.push(k,k); // local school-style gags come up twice as often as each generic one
  let k=pool[Math.random()*pool.length|0]; // side gag; the face-pulling kid comes every time (user: 每输一次就出来一次)
  if(GS.forceTaunt)k=GS.forceTaunt;
- const loc=T('tt_loc'),li=Math.random()*loc.length|0;GS.kidPose=((GS.kidPose==null?Math.random()*4|0:GS.kidPose)+1)%4;
+ const loc=T('tt_loc'),li=Math.random()*loc.length|0;const pose=GS.forcePose||nextKidPose();
  const tier=failsHere>=6?2:failsHere>=3?1:0,say=T('tt_say'+tier),r=(a,b)=>(a+Math.random()*(b-a)).toFixed(1);
  GS.lastTaunt=k;
- GS.taunt={k,t:0,wait:0,go:false,done:false,tier,n:failsHere,repeat,line:Array.isArray(say)?say[Math.random()*say.length|0]:say,kid:T('tt_kid')[tier],pose:KID_POSES[GS.kidPose],loc:loc[li],locg:(LOC_G[LANG]||[])[li]||'',
+ GS.taunt={k,t:0,wait:0,go:false,done:false,tier,n:failsHere,repeat,line:Array.isArray(say)?say[Math.random()*say.length|0]:say,kid:T('tt_kid')[tier],pose,say2:{knock:T('tt_knock'),mega:T('tt_mega'),phone:T('tt_phone'),tissue:T('tt_tissue')}[pose]||'',loc:loc[li],locg:(LOC_G[LANG]||[])[li]||'',
   cards:tier===0?[r(2,4.5),r(1.5,4),r(2,5)]:tier===1?[r(0.5,2),r(0.5,2),r(0.2,1.5)]:['0.0',r(0,0.5),'0.1']}}
 function endTaunt(){const q=GS.taunt;if(!q||q.done)return;q.done=true;if(GS.mode==='crash'){if(q.after)q.after();else showFail()}}
 function tauntTap(){const q=GS.taunt;if(q&&GS.mode==='crash'&&q.go&&q.t>=TAUNT_MIN)endTaunt()} // a press only counts once the gag has been seen for TAUNT_MIN s
@@ -1125,7 +1140,16 @@ function tauntStep(rdt){const q=GS.taunt,s=GS.s;if(!q||q.done||GS.mode!=='crash'
  if(k==='rate'&&at(0.7))SFX.flop();
  if(k==='grade'&&at(0.16)){SFX.stamp();GS.shake=Math.max(GS.shake,7)}
  if(k==='local'&&at(0.05))SFX.sad();
- if(at(0.02))SFX.bounce();if(at(0.3)||at(0.5))SFX.tweet(); // kid runs in, giggles
+ if(at(0.02))SFX.bounce();const ak=x=>at(x/1.8),P=q.pose; // kid pops up; pose beats below are in the kid's 1.8 s timeline
+ if(P==='nyah'||P==='giggle'||P==='akanbe'){if(ak(0.3)||ak(0.5))SFX.tweet()}
+ if(P==='knock'){for(const x of [0.45,0.7,0.95])if(ak(x)){SFX.stamp();GS.shake=Math.max(GS.shake,12);buzz(30)}}
+ if(P==='mimic'){if(ak(0.8)){SFX.ground();GS.shake=Math.max(GS.shake,8)}if(ak(0.9)||ak(1.05))SFX.tweet()}
+ if(P==='glass'&&ak(0.45))SFX.land();
+ if(P==='phone'&&ak(0.9))SFX.click();
+ if(P==='award'&&ak(0.3))SFX.clap();
+ if(P==='dance'){for(let x=0.2;x<1.6;x+=0.25)if(ak(x))SFX.card((x*4|0)%3)}
+ if(P==='mega'&&ak(0.4))SFX.thunder();
+ if(P==='tissue'&&ak(0.4))SFX.sad();
  if(q.t>=TAUNT_DUR+0.2)endTaunt()}
 // drawing helpers (screen px)
 function tFont(c,px){c.font=`900 ${px}px Nunito,Trebuchet MS,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'}
@@ -1159,7 +1183,8 @@ const KR={fx:468,eyes:[0,578,1.25],brows:[0,456,1.25],mouth:[0,756,0.9],neck:875
 const kcl=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),kback=x=>{const c=1.7;x-=1;return 1+(c+1)*x*x*x+c*x*x},klerp=(a,b,u)=>a+(b-a)*u;
 function kpart(c,n,x,y,sc,rot,flip,ax,ay){const im=a2('k_'+n);if(!im)return;const w=im.width*(sc||1),h=im.height*(sc||1);c.save();c.translate(x,y);if(rot)c.rotate(rot);if(flip)c.scale(-1,1);c.drawImage(im,-w*(ax==null?0.5:ax),-h*(ay==null?0.5:ay),w,h);c.restore()}
 function kidState(pose,t){ // what the kid does at time t (s); every gag ~1.8 s with a beginning, a build-up and a punch
- const S={eyes:'open',brows:'flat',mouth:'smirk',tongue:0,tongueS:1,hands:[['fist_a',-215,1090,0],['fist_b',215,1090,0]],body:'body',head:'head',tilt:0,bob:0,turn:1,tears:0,akanbe:false};
+ const S={eyes:'open',brows:'flat',mouth:'smirk',tongue:0,tongueS:1,hands:[['fist_a',-215,1090,0],['fist_b',215,1090,0]],body:'body',head:'head',tilt:0,bob:0,turn:1,tears:0,akanbe:false,
+  rot:0,pivot:KR.tall,dx:0,dy:0,zoom:1,hsx:1,hsy:1,props:[],stars:false,fog:0,cracks:0,flash:0,confetti:false,bubbleFrom:0.3,handS:1};
  const blink=(a)=>t>a&&t<a+0.07;
  if(pose==='nyah'){
   S.brows=t<0.3?'flat':t<0.5?'sly':'up';S.eyes=blink(0.3)?'closed':t<0.5?'open':'happy';
@@ -1176,6 +1201,44 @@ function kidState(pose,t){ // what the kid does at time t (s); every gag ~1.8 s 
   S.turn=back?Math.max(0.04,t<0.9?kcl(t,0.375,0.45):1-kcl(t,1.4,1.475)):Math.max(0.04,t<0.9?1-kcl(t,0.3,0.375):kcl(t,1.475,1.55));
   if(back){S.body='bodyback';S.head='headback';S.hands=[];S.wiggle=Math.sin((t-0.45)/0.95*4*Math.PI*2)*0.14}
   S.eyes=t<0.3?'side':t>1.6?'happy':'open';S.brows='sly';S.mouth=t>1.6?'tongueout':'smirk';
+ }else if(pose==='mimic'){ // copies your fall: goes stiff, flat on the floor, dizzy, pops back up and points
+  const f=kcl(t,0.55,0.8),up=kback(kcl(t,1.2,1.4)),down=t<1.2?f*f:1-up;S.rot=-1.5*down;S.pivot=800;S.zoom=1-0.45*down;S.dy=420*down;S.bubbleFrom=1.35;
+  S.eyes=t<0.55?'side':t<0.8?'wide':t<1.3?'closed':'happy';S.brows=t<0.55?'sly':'up';S.mouth=t<0.55?'smirk':t<1.3?'o':'laugh';
+  if(t>0.8&&t<1.2){S.rot+=Math.sin(t*40)*0.03*(1.2-t);S.stars=true}
+  if(t>1.35)S.hands[1]=['point_b',330,900+Math.sin(t*30)*12,0];
+ }else if(pose==='glass'){ // squashed against the screen, fogs it up, springs back
+  const zin=kcl(t,0.2,0.45),zout=kback(kcl(t,1.3,1.5));S.zoom=t<1.3?1+0.75*zin*zin:1.75-0.75*zout;S.bubbleFrom=1.45;
+  const pressed=t>0.45&&t<1.3;if(pressed){S.hsx=1.24;S.hsy=0.84;S.dy=(t-0.45)*120;S.fog=0.55+0.15*Math.sin(t*12)}
+  S.eyes=t<0.2?'open':t<1.3?'wide':'happy';S.brows='up';S.mouth=pressed?'o':t>1.45?'tongueout':'smirk';
+  if(t>0.4&&t<1.35)S.hands=[['open_a',-480,650,-0.15],['open_b',480,650,0.15]];
+ }else if(pose==='knock'){ // knocks on the glass three times, it cracks
+  const near=kcl(t,0.25,0.42),back=kcl(t,1.2,1.35),kn=[0.45,0.7,0.95],hit=kn.some(x=>t>x-0.05&&t<x+0.04);S.bubbleFrom=0.5;
+  S.cracks=kn.filter(x=>t>x).length;S.eyes=t<0.4?'side':t<1.2?'wide':'happy';S.brows='sly';S.mouth=t<1.2?'clench':'laugh';
+  if(t<1.35){S.handS=1+0.9*near*(1-back)+(hit?0.35:0);S.hands[1]=['fist_b',klerp(215,90,near*(1-back)),klerp(1090,640,near*(1-back)),0]}
+ }else if(pose==='roll'){ // rolls about laughing
+  S.body=t>0.5?'bodylaugh':'body';S.eyes=t<0.25?'open':'happy';S.brows='up';S.mouth=t<0.5?'clench':'laugh';S.tears=t>0.6?kcl(t,0.6,1.5):0;
+  if(t>0.25&&t<0.5)S.hands[1]=['cover_b',40,770,0];
+  if(t>0.5&&t<1.5){const u=t-0.5,e=Math.min(1,u/0.15,(1-u)/0.15);S.pivot=800;S.zoom=1-0.35*e;S.rot=Math.sin(u*9)*1.1*e;S.dx=Math.sin(u*4.5)*140;S.dy=300*e;S.hands=[['open_a',-420,900,Math.sin(t*30)*0.6],['open_b',420,900,-Math.sin(t*30)*0.6]]}
+ }else if(pose==='award'){ // hands you the fall-champion trophy and certificate, confetti
+  S.eyes=t<0.3?'open':'happy';S.brows='up';S.mouth=t<0.9?'smirk':'laugh';S.confetti=t>0.3;
+  const lift=kback(kcl(t,0.2,0.45));S.props=[['trophy',330,klerp(1100,640,lift),Math.sin(t*6)*0.08,1],['card',-330,960,-0.06+Math.sin(t*5)*0.04,1]];
+  S.hands=[['fist_a',-330,1240,0],['open_b',330,klerp(1250,860,lift),0]];
+ }else if(pose==='dance'){ // victory dance in front of you
+  const b=(t-0.2)*4,on=t>0.2&&t<1.6;S.eyes=on?'happy':'open';S.brows='up';S.mouth=on?((b|0)%2?'tongueout':'laugh'):'smirk';
+  if(on){S.bob=-Math.abs(Math.sin(b*Math.PI))*70;S.tilt=Math.sin(b*Math.PI)*0.14;S.dx=Math.sin(b*Math.PI/2)*80;S.turn=(b|0)%4<2?1:-1;
+   const up=(b|0)%2;S.hands=[['open_a',-470,up?520:1000,Math.sin(t*20)*0.4],['open_b',470,up?1000:520,-Math.sin(t*20)*0.4]]}
+  if(t>1.6)S.hands[1]=['point_b',330,900,0];
+ }else if(pose==='mega'){ // broadcasts your fall through a megaphone
+  S.eyes='side';S.brows='sly';S.mouth='open';S.tongue=0;S.tongueS=0.01;S.bubbleFrom=0.4;S.tilt=Math.sin(t*14)*0.04;
+  S.props=[['mega',310,760,-0.1+Math.sin(t*20)*0.03,1.1]];S.hands[1]=['fist_b',230,860,0];
+ }else if(pose==='phone'){ // takes a photo of you: flash, "sent to the group chat"
+  const raise=kback(kcl(t,0.25,0.45)),low=kcl(t,1.1,1.3);S.bubbleFrom=1.15;S.eyes=t<1.1?'side':'happy';S.brows='sly';S.mouth=t<1.1?'smirk':'tongueout';
+  S.props=[['phone',0,klerp(1300,760,raise)+low*520,0,1.2]];S.hands=[['fist_a',-190,klerp(1350,860,raise)+low*520,0],['fist_b',190,klerp(1350,860,raise)+low*520,0]];
+  S.flash=t>0.9&&t<1.1?1-kcl(t,0.9,1.1):0;
+ }else if(pose==='tissue'){ // offers you a tissue
+  S.eyes='side';S.brows='sly';S.mouth=t>1.2?'tongueout':'smirk';S.bubbleFrom=0.4;
+  S.props=[['tissuebox',300,980,0,1],['tissue',-300,klerp(1200,620,kback(kcl(t,0.25,0.5))),Math.sin(t*10)*0.25,1]];
+  S.hands=[['fist_a',-300,klerp(1300,700,kback(kcl(t,0.25,0.5))),0],['fist_b',300,1060,0]];
  }else{ // giggle -> laughing so hard he bends over
   S.eyes=t<0.25?'open':'happy';S.brows=t<0.25?'flat':'up';
   if(t<0.7){S.mouth=t<0.25?'smirk':'clench';if(t>0.25){S.hands[1]=['cover_b',40,770,0];S.bob=Math.sin(t*40)*10}}
@@ -1188,26 +1251,39 @@ function drawKidRig(c,q,k){const t=q.t*KID_SLOW,full=KID_SIZE==='full',S=kidStat
  const hw=KR.headW*sc,cx=full?CW/2:CW-hw*0.55-CW*0.02,top=full?CH*0.1:CH*0.985-KR.tall*sc;
  const rise=1-kback(kcl(t,0,0.25)),drop=kcl(t,1.8-0.15,1.8),oy=(rise+drop*drop)*CH*0.9;
  c.save();c.translate(cx,top+oy+S.bob*sc);c.scale(sc*S.turn,sc);
+ c.translate(S.dx,S.dy);c.translate(0,500);c.scale(S.zoom,S.zoom);c.translate(0,-500);c.translate(0,S.pivot);c.rotate(S.rot);c.translate(0,-S.pivot);
  // body (and the wiggle pivot at the hips when seen from behind)
  if(S.body==='bodyback'){c.save();c.translate(0,KR.neck+420);c.rotate(S.wiggle||0);kpart(c,'bodyback',0,-420+260,1,0,false,0.5,0.5);c.restore()}
  else kpart(c,S.body,0,KR.neck-30,1,0,false,0.5,0);
  // head and face, tilting around the neck
  c.save();c.translate(0,KR.neck);c.rotate(S.tilt);c.translate(0,-KR.neck);
  if(S.head==='headback')kpart(c,'headback',0,KR.neck-140+(S.body==='bodyback'?180:0),1.15,0,false,0.5,1);
- else{kpart(c,'head',-KR.fx+KR.headW/2,0,1,0,false,0.5,0);
+ else{c.save();c.translate(0,470);c.scale(S.hsx,S.hsy);c.translate(0,-470);kpart(c,'head',-KR.fx+KR.headW/2,0,1,0,false,0.5,0);
   const [ex,ey,es]=KR.eyes,[bx,by,bs]=KR.brows,[mx,my,ms]=KR.mouth;
   kpart(c,'brows_'+S.brows,bx,by,bs);
   if(S.akanbe){const E=a2('k_eyes_'+(S.eyes==='open'?'open':S.eyes));if(E){const w=E.width*es,h=E.height*es;c.save();c.beginPath();c.rect(ex-w/2,ey-h,w/2,h*2);c.clip();c.drawImage(E,ex-w/2,ey-h/2,w,h);c.restore()}kpart(c,'eye_akanbe',ex+w4(es),ey+40,es)}
   else kpart(c,'eyes_'+S.eyes,ex,ey,es);
   if(S.mouth==='open'){kpart(c,'m_open',mx,my,ms);kpart(c,'tongue',mx,my+10,ms*S.tongueS,S.tongue,false,0.5,0.1)}
   else kpart(c,'m_'+({tongueout:'tongue'}[S.mouth]||S.mouth),mx,my,ms);
-  if(S.tears>0){c.fillStyle='#8fd3ff';c.strokeStyle=INK;c.lineWidth=6;for(const sd of [-1,1])for(let j=0;j<3;j++){const u=((S.tears*2+j/3)%1);c.beginPath();c.ellipse(ex+sd*(170+u*260),ey-20-u*120+u*u*260,16,22,0,0,7);c.fill();c.stroke()}}}
+  if(S.tears>0){c.fillStyle='#8fd3ff';c.strokeStyle=INK;c.lineWidth=6;for(const sd of [-1,1])for(let j=0;j<3;j++){const u=((S.tears*2+j/3)%1);c.beginPath();c.ellipse(ex+sd*(170+u*260),ey-20-u*120+u*u*260,16,22,0,0,7);c.fill();c.stroke()}}
+  c.restore()}
+ if(S.stars)for(let i=0;i<4;i++){const a=t*9+i*1.57;tStar(c,Math.cos(a)*380,120+Math.sin(a)*90,55,'#ffc23d')}
  c.restore();
- for(const [n,hx,hy,rot] of S.hands)kpart(c,'h_'+n,hx,hy,1,rot);
+ for(const [n,px2,py2,rot,ps] of S.props){if(n==='card'){const G=a2('k_g_card');if(G){c.save();c.translate(px2,py2);c.rotate(rot);const w=460,h=w*G.height/G.width;c.drawImage(G,-w/2,-h/2,w,h);tFont(c,52);c.fillStyle=INK;c.fillText(T('tt_champ'),0,-h*0.12);tFont(c,64);c.fillStyle='#e0303f';c.fillText('×'+Math.max(1,q.n),0,h*0.16);c.restore()}continue}
+  if(n==='trophy'&&!a2('k_p_trophy')){const I=a2('i_trophy');if(I){c.save();c.translate(px2,py2);c.rotate(rot);c.drawImage(I,-170,-170,340,340);c.restore()}continue}
+  kpart(c,'p_'+n,px2,py2,ps||1,rot)}
+ for(const [n,hx,hy,rot] of S.hands)kpart(c,'h_'+n,hx,hy,S.handS&&n==='fist_b'?S.handS:1,rot);
  c.restore();
+ // screen effects: fog on the glass, cracks, camera flash, confetti
+ if(S.fog>0){c.save();c.globalAlpha=S.fog;const g=c.createRadialGradient(CW/2,CH*0.62,10,CW/2,CH*0.62,Math.min(CW,CH)*0.28);g.addColorStop(0,'#ffffffcc');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,CW,CH);c.restore()}
+ if(S.cracks>0){const CR=a2('k_p_crack'),pts=[[0.5,0.45],[0.42,0.55],[0.58,0.52]];for(let i=0;i<S.cracks;i++){const [ux,uy]=pts[i],X0=CW*ux,Y0=CH*uy,R=Math.min(CW,CH)*0.22;
+   if(CR){c.drawImage(CR,X0-R,Y0-R,2*R,2*R*CR.height/CR.width);continue}
+   c.save();c.strokeStyle='#ffffffee';c.lineWidth=3;c.shadowColor='#2b2340';c.shadowBlur=3;for(let j=0;j<9;j++){const a=j*0.7+i*1.3;let x=X0,y=Y0;c.beginPath();c.moveTo(x,y);for(let k=1;k<=4;k++){x+=Math.cos(a+(hash(i*31+j*7+k)-0.5)*0.9)*R/4;y+=Math.sin(a+(hash(i*13+j*5+k)-0.5)*0.9)*R/4;c.lineTo(x,y)}c.stroke()}c.restore()}}
+ if(S.flash>0){c.fillStyle=`rgba(255,255,255,${S.flash})`;c.fillRect(0,0,CW,CH)}
+ if(S.confetti){const cols=['#ff6b4a','#ffc23d','#3fbf88','#3d7bff','#c48bff'];for(let i=0;i<70;i++){const x=(hash(i)*CW+Math.sin(t*3+i)*30)%CW,y=((t-0.3)*CH*0.7+hash(i+99)*CH*1.2)%(CH*1.1)-CH*0.05;c.save();c.translate(x,y);c.rotate(t*6+i);c.fillStyle=cols[i%5];c.fillRect(-6,-3,12,6);c.restore()}}
  const fs=Math.max(18,Math.min(36,CH*(full?0.045:0.034)));
- if(t>0.3&&t<1.8-0.1){const by=full?CH*0.86:top-fs*1.2; // full: under the chin, clear of the HUD at the top
- tBubble(c,q.kid,full?CW/2:Math.min(cx,CW-fs*4),Math.max(fs*1.4,by),fs,full?null:[cx-fs*0.3,top+fs*0.4])}}
+ if(t>S.bubbleFrom&&t<1.8-0.1){const by=full?CH*0.86:top-fs*1.2; // full: under the chin, clear of the HUD at the top
+ tBubble(c,q.say2||q.kid,full?CW/2:Math.min(cx,CW-fs*4),Math.max(fs*1.4,by),fs,full?null:[cx-fs*0.3,top+fs*0.4])}}
 const w4=es=>70*es; // the pulled-down eye sits on the right-hand eye
 
 function drawKid(c,q,k){if(a2('k_head')){drawKidRig(c,q,k);return}const full=KID_SIZE==='full',inT=0.16,outT=0.88,moving=k<inT||k>outT,e=k<inT?1-Math.pow(1-k/inT,2):k>outT?1-(k-outT)/(1-outT):1;
