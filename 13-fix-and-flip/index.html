@@ -69,6 +69,35 @@ FF.STRINGS = {
     step_fix: 'Glue',
     step_dent: 'Dents',
     tap_hint: 'Tap the dents!',
+    workshop: 'Workshop',
+    up_screwdriver: 'Screwdriver',
+    unlock_workshop: 'Workshop open! Craft parts from fragments',
+    ws_tab_parts: 'Parts',
+    ws_tab_master: 'Master Tools',
+    ws_tab_decor: 'Shop Decor',
+    frag_gear: 'Gear', frag_spring: 'Spring', frag_screw: 'Screw', frag_brass: 'Brass', frag_paint: 'Paint', frag_gold: 'Gold',
+    part_handle: 'Brass Handle', part_head: 'Steel Head', part_lacquer: 'Lacquer', part_trim: 'Gold Trim',
+    craft: 'Craft',
+    crafted: 'Crafted!',
+    owned_n: 'Have {n}',
+    trade: 'Trade 3 \u2192 1',
+    trade_hint: 'Swap 3 spare fragments for 1 you need',
+    frags_hint: 'Every restored item drops fragments. Rare and gold items drop more.',
+    master_d: 'This tool +15% and golden',
+    master_need_tool: 'Unlock this tool first',
+    mb_clean: '3: all tools +10%',
+    mb_quality: '6: 3 stars easier',
+    mb_price: '10: prices +15%',
+    ds_rustic: 'Rustic', ds_retro: 'Retro', ds_antique: 'Antique', ds_grand: 'Grand',
+    deco_sign: 'Sign', deco_counter: 'Counter', deco_lamp: 'Lamp', deco_rug: 'Rug',
+    dsb_rustic: 'Set: more customers',
+    dsb_retro: 'Set: prices +10%',
+    dsb_antique: 'Set: more rare finds',
+    dsb_grand: 'Set: offline coins +50%',
+    dsb_all: 'All 4 sets: prices +10% more',
+    set_bonus_on: 'Set bonus on!',
+    show_in_shop: 'Shown in shop',
+    loading: 'Loading...',
     step_part: 'New Part',
     g_part: 'Drag the new part in!',
     g_screw: 'Tap the screws to tighten!',
@@ -520,6 +549,50 @@ FF.CHESTS = {
   wood: { coins: [80, 200], gems: [0, 1], drops: 2, shards: [3, 5], weights: { common: 70, rare: 25, epic: 5 } },
   gold: { coins: [300, 600], gems: [2, 4], drops: 3, shards: [5, 8], weights: { common: 45, rare: 40, epic: 15 } },
 };
+
+// ---------- WORKSHOP (零件工坊): fragments -> parts -> sets ----------
+// Every restored item drops fragments. Fragments craft parts; parts craft set pieces:
+// master tools (gold version of each tool) and shop decor (4 sets x 4 pieces). Full sets give bonuses.
+FF.FRAGS = ['gear', 'spring', 'screw', 'brass', 'paint', 'gold'];
+// which fragments a theme tends to drop (70% of drops), the rest are random (gold never random)
+FF.FRAG_BIAS = {
+  street: ['screw', 'paint'], parlor: ['brass', 'paint'], garden: ['spring', 'paint'], kitchen: ['brass', 'screw'],
+  workshop: ['gear', 'screw'], toys: ['spring', 'paint'], clocks: ['gear', 'spring'], travel: ['brass', 'gear'],
+  music: ['brass', 'spring'], electric: ['screw', 'gear'],
+};
+FF.WORKSHOP_GIFT = { gear: 10, spring: 10, screw: 10, brass: 10, paint: 10 }; // when the workshop opens
+FF.PARTS = [
+  { id: 'handle',  name: 'part_handle',  cost: { gear: 10, brass: 10 } },
+  { id: 'head',    name: 'part_head',    cost: { screw: 12, spring: 8 } },
+  { id: 'lacquer', name: 'part_lacquer', cost: { paint: 14, brass: 6 } },
+  { id: 'trim',    name: 'part_trim',    cost: { gold: 9, gear: 6, brass: 6 } },
+];
+// master tools: each makes that tool 15% stronger and gold; 3 / 6 / 10 of them unlock set bonuses
+FF.MASTER = [
+  { tool: 'hose',        cost: { handle: 1, head: 1, lacquer: 1 } },
+  { tool: 'scraper',     cost: { handle: 1, head: 1, lacquer: 1 } },
+  { tool: 'buffer',      cost: { handle: 1, head: 1, lacquer: 1 } },
+  { tool: 'duster',      cost: { handle: 2, head: 1, lacquer: 1, trim: 1 } },
+  { tool: 'sander',      cost: { handle: 2, head: 1, lacquer: 1, trim: 1 } },
+  { tool: 'heatgun',     cost: { handle: 2, head: 1, lacquer: 1, trim: 1 } },
+  { tool: 'spray',       cost: { handle: 3, head: 3, lacquer: 2, trim: 2 } },
+  { tool: 'glue',        cost: { handle: 3, head: 3, lacquer: 2, trim: 2 } },
+  { tool: 'mallet',      cost: { handle: 3, head: 3, lacquer: 2, trim: 2 } },
+  { tool: 'screwdriver', cost: { handle: 3, head: 3, lacquer: 2, trim: 2 } },
+];
+FF.MASTER_BONUS = [
+  { n: 3, text: 'mb_clean' },   // all tools clean 10% faster
+  { n: 6, text: 'mb_quality' }, // 3-star restores easier
+  { n: 10, text: 'mb_price' },  // all prices +15%
+];
+// shop decor: 4 sets, each a sign, counter, lamp and rug shown in the shop
+FF.DECOR_SLOTS = ['sign', 'counter', 'lamp', 'rug'];
+FF.DECOR_SETS = [
+  { id: 'rustic',  name: 'ds_rustic',  color: '#a8663a', cost: { lacquer: 1 },                               bonus: 'dsb_rustic' },  // more customers
+  { id: 'retro',   name: 'ds_retro',   color: '#36a98f', cost: { lacquer: 1, handle: 1 },                    bonus: 'dsb_retro' },   // prices +10%
+  { id: 'antique', name: 'ds_antique', color: '#7b58c8', cost: { lacquer: 2, handle: 1, head: 1, trim: 1 },  bonus: 'dsb_antique' }, // more rare finds
+  { id: 'grand',   name: 'ds_grand',   color: '#e2a21b', cost: { lacquer: 3, handle: 3, head: 3, trim: 3 },  bonus: 'dsb_grand' },   // offline coins +50%
+];
 
 </script>
 <script>
@@ -1144,13 +1217,13 @@ window.FF = window.FF || {};
   });
   FF.artVersion = 0; // goes up whenever a picture finishes loading, so cached drawings get redrawn
   const imgCache = {};
-  let pending = 0;
+  let pending = 0, requested = 0;
   const waiters = [];
   function getImg(src) {
     if (!src) return null;
     if (!imgCache[src]) {
       const im = new Image();
-      pending++;
+      pending++; requested++;
       const done = () => { pending--; FF.artVersion++; if (!pending) waiters.splice(0).forEach((f) => f()); };
       im.onload = done;
       im.onerror = done;
@@ -1167,6 +1240,16 @@ window.FF = window.FF || {};
     Object.values(FF.BG_FILES).forEach(getImg);
     FF.CUSTOMER_FILES.forEach(getImg);
   };
+  FF.artProgress = () => (requested ? (requested - pending) / requested : 1);
+  // call cb once the listed pictures have loaded (or failed), or after `ms` at the latest
+  FF.whenLoaded = function (srcs, cb, ms) {
+    const t0 = Date.now();
+    const ims = srcs.filter(Boolean).map(getImg) && srcs.filter(Boolean).map((s0) => imgCache[s0]);
+    (function check() {
+      if (ims.every((im) => !im || im.complete) || Date.now() - t0 > (ms || 8000)) cb();
+      else setTimeout(check, 80);
+    })();
+  };
   // call cb once every picture has loaded (or failed), or after `ms` at the latest
   FF.whenArtReady = function (cb, ms) {
     let fired = false;
@@ -1180,11 +1263,11 @@ window.FF = window.FF || {};
   FF.bgImage = (k) => getImg(FF.BG_FILES[k]);
   // rare = recoloured, legendary = gold. Done on the pixels (canvas filters are missing in some browsers).
   const tintCache = {};
-  function tinted(im, rarity) {
-    const key = im.src + '|' + rarity;
+  function tinted(im, rarity, keyOverride) {
+    const key = (keyOverride || im.src) + '|' + rarity;
     if (tintCache[key]) return tintCache[key];
     const c = document.createElement('canvas');
-    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
     const x = c.getContext('2d');
     x.drawImage(im, 0, 0);
     const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
@@ -1668,6 +1751,66 @@ window.FF = window.FF || {};
     shape(c, '#3a3f47', () => { c.moveTo(34, -6); c.lineTo(48, -2); c.lineTo(48, 2); c.lineTo(34, 6); c.closePath(); }, 3);
     c.restore();
   };
+  // ---------- workshop placeholders (replaced by assets/art/workshop/*.webp when they exist) ----------
+  function gearPath(c, r, teeth) {
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2, rr2 = i % 2 ? r * 0.78 : r;
+      const a2 = ((i + 1) / (teeth * 2)) * Math.PI * 2;
+      i ? c.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2) : c.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2);
+      c.lineTo(Math.cos(a2) * rr2, Math.sin(a2) * rr2);
+    }
+    c.closePath();
+  }
+  const ICO = (fn) => function (c, x, y, s) { c.save(); c.translate(x, y); c.scale(s / 100, s / 100); fn(c); c.restore(); };
+  I.frag_gear = ICO((c) => { shape(c, '#b9c2c9', () => gearPath(c, 40, 8), 6); shape(c, '#6b6f76', () => c.arc(0, 0, 12, 0, 7), 5); });
+  I.frag_spring = ICO((c) => { c.lineWidth = 16; c.strokeStyle = OL; c.lineCap = 'round'; c.beginPath(); for (let i = 0; i <= 6; i++) c.lineTo(i % 2 ? 24 : -24, -36 + i * 12); c.stroke(); c.lineWidth = 8; c.strokeStyle = '#9fd8e0'; c.stroke(); });
+  I.frag_screw = ICO((c) => { c.rotate(0.6); shape(c, '#c9d3da', () => rr(c, -8, -10, 16, 50, 4), 5); shape(c, '#c9d3da', () => c.arc(0, -18, 20, 0, 7), 6); c.fillStyle = OL; c.fillRect(-12, -21, 24, 6); });
+  I.frag_brass = ICO((c) => { shape(c, '#e2a21b', () => { c.moveTo(-36, -20); c.lineTo(30, -32); c.lineTo(38, 22); c.lineTo(-30, 32); c.closePath(); }, 6); gloss(c, [[-22, -12], [18, -20]], 6); });
+  I.frag_paint = ICO((c) => { shape(c, '#e2563f', () => { c.moveTo(0, -42); c.quadraticCurveTo(38, 6, 26, 26); c.quadraticCurveTo(0, 48, -26, 26); c.quadraticCurveTo(-38, 6, 0, -42); }, 6); gloss(c, [[-10, 6], [-6, 20]], 6); });
+  I.frag_gold = ICO((c) => { shape(c, '#f2b632', () => { c.moveTo(-34, 10); c.lineTo(-18, -26); c.lineTo(16, -32); c.lineTo(36, -2); c.lineTo(20, 30); c.lineTo(-20, 30); c.closePath(); }, 6); gloss(c, [[-14, -14], [8, -20]], 6); });
+  I.part_handle = ICO((c) => { c.rotate(-0.7); shape(c, '#e2a21b', () => rr(c, -44, -12, 88, 24, 12), 6); shape(c, '#b97d12', () => { rr(c, -30, -14, 8, 28, 3); rr(c, 22, -14, 8, 28, 3); }, 3); });
+  I.part_head = ICO((c) => { shape(c, '#c9d3da', () => { c.moveTo(-40, -14); c.lineTo(30, -24); c.lineTo(42, 0); c.lineTo(30, 24); c.lineTo(-40, 14); c.closePath(); }, 6); gloss(c, [[-28, -6], [22, -14]], 5); });
+  I.part_lacquer = ICO((c) => { shape(c, '#c24a6a', () => rr(c, -30, -22, 60, 60, 8), 6); shape(c, '#b9c2c9', () => c.ellipse(0, -22, 30, 10, 0, 0, 7), 5); shape(c, '#f4efe2', () => rr(c, -30, 0, 60, 16, 2), 3); });
+  I.part_trim = ICO((c) => { c.lineWidth = 18; c.strokeStyle = OL; c.beginPath(); c.arc(0, 0, 30, 0, 7); c.stroke(); c.lineWidth = 10; c.strokeStyle = '#f2b632'; c.stroke(); shape(c, '#fff0a0', () => { c.moveTo(0, -42); c.lineTo(8, -30); c.lineTo(0, -20); c.lineTo(-8, -30); c.closePath(); }, 3); });
+  // shop decor piece: sign / counter / lamp / rug in the set colour (grand gets gold edges)
+  FF.decoArt = function (c, slot, col, grand, x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
+    const edge = grand ? '#f2b632' : '#f4efe2';
+    if (slot === 'sign') {
+      thickLine(c, '#6b6f76', [[-30, -40], [-30, -22]], 4); thickLine(c, '#6b6f76', [[30, -40], [30, -22]], 4);
+      shape(c, col, () => rr(c, -48, -24, 96, 46, 10), 6);
+      shape(c, edge, () => rr(c, -38, -14, 76, 26, 6), 3);
+      I.star(c, 0, -1, 24);
+    } else if (slot === 'counter') {
+      shape(c, col, () => rr(c, -48, -26, 96, 66, 6), 6);
+      shape(c, edge, () => rr(c, -52, -36, 104, 14, 5), 5);
+      shape(c, 'rgba(0,0,0,0.15)', () => { rr(c, -38, -12, 34, 42, 4); rr(c, 4, -12, 34, 42, 4); }, 3);
+    } else if (slot === 'lamp') {
+      thickLine(c, '#3a2a22', [[0, -50], [0, -18]], 3);
+      shape(c, col, () => { c.moveTo(-34, 14); c.lineTo(-14, -20); c.lineTo(14, -20); c.lineTo(34, 14); c.closePath(); }, 6);
+      shape(c, '#fff3a8', () => c.arc(0, 20, 12, 0, 7), 4);
+      if (grand) shape(c, edge, () => rr(c, -36, 10, 72, 8, 3), 3);
+    } else {
+      shape(c, col, () => c.ellipse(0, 0, 48, 16, 0, 0, 7), 5);
+      c.strokeStyle = edge; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, 36, 10, 0, 0, 7); c.stroke();
+    }
+    c.restore();
+  };
+  // gold versions of tool pictures (master tools)
+  const goldCache = {};
+  function goldIcon(name) {
+    if (goldCache[name]) return goldCache[name];
+    const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const x = c.getContext('2d');
+    if (im) { x.drawImage(im, 0, 0, 128, 128); goldCache[name] = tinted(c, 'legendary', name + ':gold'); return goldCache[name]; }
+    (I[name] || I.coin)(x, 64, 64, 128);
+    x.globalCompositeOperation = 'source-atop';
+    x.fillStyle = 'rgba(242,182,50,0.55)';
+    x.fillRect(0, 0, 128, 128);
+    return c; // code drawing: not cached, the picture may still arrive
+  }
   I.arrowL = function (c, x, y, s) {
     c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
     shape(c, '#fff', () => { c.moveTo(30, -40); c.lineTo(-30, 0); c.lineTo(30, 40); c.closePath(); }, 8);
@@ -1683,7 +1826,12 @@ window.FF = window.FF || {};
   if (ART_ON) ['hose', 'scraper', 'buffer', 'sander', 'spray', 'duster', 'heatgun', 'glue', 'mallet', 'screwdriver', 'hand', 'robot'].forEach((n) => { FF.ICON_FILES[n] = ART + 'tools/' + n + '.webp'; });
   if (ART_ON) ['coin', 'star', 'gem', 'chest', 'chest_gold', 'gift', 'calendar', 'book', 'wrench', 'shop', 'crate', 'gavel', 'plane', 'eye', 'shelf', 'lock'].forEach((n) => { FF.ICON_FILES[n] = ART + 'icons/' + n + '.webp'; });
   if (ART_ON) ['pip', 'rosa', 'bo', 'mei', 'otto', 'lulu', 'gus', 'vera'].forEach((n) => { FF.ICON_FILES['staff_' + n] = ART + 'staff/' + n + '.webp'; });
+  // workshop pictures (ChatGPT list part 2): switch on once assets/art/workshop/ is filled
+  const WS_ART = false;
+  if (ART_ON && WS_ART) [...FF.FRAGS.map((f) => 'frag_' + f), ...FF.PARTS.map((p) => 'part_' + p.id)].forEach((n) => { FF.ICON_FILES[n] = ART + 'workshop/' + n + '.webp'; });
+  if (ART_ON && WS_ART) FF.DECOR_SETS.forEach((d) => FF.DECOR_SLOTS.forEach((sl) => { FF.ICON_FILES['deco_' + d.id + '_' + sl] = ART + 'workshop/deco_' + d.id + '_' + sl + '.webp'; }));
   FF.icon = function (name, c, x, y, s, extra) {
+    if (name.endsWith(':gold')) { c.drawImage(goldIcon(name.slice(0, -5)), x - s / 2, y - s / 2, s, s); return; }
     const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
     if (im) { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
     if (name.startsWith('staff_')) name = 'staff';
@@ -2068,6 +2216,7 @@ window.FF = window.FF || {};
     { key: 'staff', at: 10, text: 'unlock_staff', icon: 'staff' },
     { key: 'storage', at: 12, text: 'unlock_storage', icon: 'crate' },
     { key: 'theme', at: 13, text: 'unlock_theme', icon: 'star' },
+    { key: 'workshop', at: 14, text: 'unlock_workshop', icon: 'frag_gear' },
   ];
 
   // ---------- save ----------
@@ -2076,7 +2225,7 @@ window.FF = window.FF || {};
     return {
       v: 1, coins: 0, itemsDone: 0, sold: 0,
       up: { hose: 0, scraper: 0, buffer: 0, sander: 0, spray: 0, auto: 0, luck: 0, sign: 0, tags: 0, storage: 0, duster: 0, heatgun: 0, glue: 0, mallet: 0 },
-      stepsSeen: null, gest: {}, music: true,
+      stepsSeen: null, gest: {}, music: true, ws: null,
       staff: {}, crew: {}, chests: { wood: 0, gold: 0 }, chestCount: 0, xp: {}, order: null, orderT: 20,
       login: { last: '', n: 0 },
       window: 0, win: null, sources: { flea: 1 }, src: 'flea', quality: {},
@@ -2135,12 +2284,80 @@ window.FF = window.FF || {};
   function roleStar(role) { let n = 0; FF.STAFF.forEach((st) => { if (st.role === role) n += crewStar(st.id); }); return n; }
   const milestones = () => Math.floor(S.task / 3);
   const decorCount = () => Object.keys(S.decor).length;
+  // ---------- workshop (零件工坊): fragments -> parts -> master tools / shop decor ----------
+  function wsInit() {
+    if (!S.ws) S.ws = { frags: {}, parts: {}, master: {}, deco: {}, gift: false };
+    FF.FRAGS.forEach((f) => { S.ws.frags[f] = S.ws.frags[f] || 0; });
+    FF.PARTS.forEach((p) => { S.ws.parts[p.id] = S.ws.parts[p.id] || 0; });
+    if (!S.ws.gift && has('workshop')) wsGift();
+  }
+  function wsGift() {
+    S.ws.gift = true;
+    Object.keys(FF.WORKSHOP_GIFT).forEach((k) => { S.ws.frags[k] += FF.WORKSHOP_GIFT[k]; });
+  }
+  const masterCount = () => Object.keys(S.ws.master).length;
+  const decoSetDone = (id) => FF.DECOR_SLOTS.every((sl) => S.ws.deco[id + ':' + sl]);
+  const decoAll = () => FF.DECOR_SETS.every((d) => decoSetDone(d.id));
+  function toolBoost(tool) { return (S.ws.master[tool] ? 1.15 : 1) * (masterCount() >= 3 ? 1.1 : 1); }
+  function canPay(cost, bag) { return Object.keys(cost).every((k) => (bag[k] || 0) >= cost[k]); }
+  function pay(cost, bag) { Object.keys(cost).forEach((k) => { bag[k] -= cost[k]; }); }
+  // fragments dropped by a finished item
+  function rollDrops(def, rarity) {
+    const out = {};
+    const bias = FF.FRAG_BIAS[def.set] || ['gear', 'screw'];
+    let n = 1 + (rarity === 'rare' ? 1 : 0) + (rarity === 'legendary' ? 2 : 0) + (Math.random() < 0.3 ? 1 : 0);
+    while (n--) { const f = Math.random() < 0.7 ? bias[Math.floor(Math.random() * 2)] : FF.FRAGS[Math.floor(Math.random() * 5)]; out[f] = (out[f] || 0) + 1; }
+    if (rarity === 'legendary' || (rarity === 'rare' && Math.random() < 0.08) || (S.src === 'overseas' && Math.random() < 0.1)) out.gold = (out.gold || 0) + 1;
+    Object.keys(out).forEach((k) => { S.ws.frags[k] += out[k]; });
+    return out;
+  }
+  function tradeFor(f) {
+    const spare = FF.FRAGS.filter((x) => x !== 'gold' && x !== f).sort((a, b) => S.ws.frags[b] - S.ws.frags[a])[0];
+    if (!spare || S.ws.frags[spare] < 3) { FF.Audio.deny(); return; }
+    S.ws.frags[spare] -= 3; S.ws.frags[f]++;
+    FF.Audio.pop(); markSave();
+  }
+  function craftPart(p) {
+    if (!canPay(p.cost, S.ws.frags)) { FF.Audio.deny(); return; }
+    pay(p.cost, S.ws.frags); S.ws.parts[p.id]++;
+    FF.Audio.buy(); sparkleBurst(480, 280, 14, 160); floatText(t('crafted'), 480, 260, '#ffe066', 26); markSave();
+  }
+  const masterOpen = (m) => m.tool === 'screwdriver' ? stepOpen('part') : stepOpen(Object.keys(FF.STEPS).find((k) => FF.STEPS[k].tool === m.tool));
+  function craftMaster(m) {
+    if (S.ws.master[m.tool] || !masterOpen(m) || !canPay(m.cost, S.ws.parts)) { FF.Audio.deny(); return; }
+    pay(m.cost, S.ws.parts); S.ws.master[m.tool] = 1;
+    FF.Audio.gold(); confetti(480, 260, 40);
+    const b = FF.MASTER_BONUS.find((x) => x.n === masterCount());
+    banner(t('crafted'), '#e2a21b', b ? t('set_bonus_on') + '  ' + t(b.text) : t('master_d'));
+    markSave();
+  }
+  function craftDeco(d, slot) {
+    const k = d.id + ':' + slot;
+    if (S.ws.deco[k] || !canPay(d.cost, S.ws.parts)) { FF.Audio.deny(); return; }
+    pay(d.cost, S.ws.parts); S.ws.deco[k] = 1;
+    FF.Audio.gold(); sparkleBurst(800, 300, 30, 220);
+    if (decoSetDone(d.id)) { banner(t('set_bonus_on'), d.color, t(d.name) + ': ' + t(d.bonus)); confetti(800, 260, 50); }
+    else floatText(t('crafted'), 480, 260, '#ffe066', 26);
+    markSave();
+  }
+  function wsReady() {
+    if (!has('workshop')) return false;
+    return FF.PARTS.some((p) => canPay(p.cost, S.ws.frags))
+      || FF.MASTER.some((m) => !S.ws.master[m.tool] && masterOpen(m) && canPay(m.cost, S.ws.parts))
+      || FF.DECOR_SETS.some((d) => FF.DECOR_SLOTS.some((sl) => !S.ws.deco[d.id + ':' + sl] && canPay(d.cost, S.ws.parts)));
+  }
+  // the gold version of a tool's picture once its master tool is crafted
+  const ti = (tool) => (S.ws && S.ws.master[tool] ? tool + ':gold' : tool);
+
   function priceOf(spec) {
     const def = itemById(spec.id);
     let p = def.price * FF.RARITY[spec.rarity].mult * tier().mult * (1 + setBonus() / 100) * (1 + 0.1 * milestones()) * (1 + 0.05 * decorCount());
     p *= (1 + 0.05 * S.up.tags) * (1 + skillPriceBonus()) * (1 + 0.05 * roleStar('sales')) * (1 + 0.04 * roleStar('tips'));
     if (has('theme') && def.set === themeSet()) p *= 1.5;
     if (spec.daily) p *= 2;
+    if (masterCount() >= 10) p *= 1.15;
+    if (decoSetDone('retro')) p *= 1.1;
+    if (decoAll()) p *= 1.1;
     return Math.round(p);
   }
   // ---------- skills (mastery): each step levels up as you work ----------
@@ -2222,6 +2439,12 @@ window.FF = window.FF || {};
     glue: { r: () => 20 + 1.5 * S.up.glue, power: () => 0.5 * (1 + 0.2 * S.up.glue) },
     mallet: { r: () => 44 + 2 * S.up.mallet, power: () => 0.05 * (1 + 0.2 * S.up.mallet), tap: () => 1.5 * (1 + 0.18 * S.up.mallet) },
   };
+  // master tools (workshop) make their tool stronger
+  Object.keys(TOOLS).forEach((k) => {
+    const T0 = TOOLS[k], p0 = T0.power, tp0 = T0.tap;
+    T0.power = () => p0() * toolBoost(k);
+    if (tp0) T0.tap = () => tp0() * toolBoost(k);
+  });
   function helperLevel(tool) { return tool === 'buffer' ? S.up.auto : tool === 'hose' ? roleStar('wash') * 0.8 : tool === 'scraper' ? roleStar('scrape') * 0.8 : 0; }
   function formOn(tool) { return S.up[tool] >= 5; }
   const thumbCache = {};
@@ -2972,7 +3195,7 @@ window.FF = window.FF || {};
     C.phase = 'done';
     C.t = 0;
     // quality: how fast you restored it (better tools make 3 stars easier)
-    const par = 10 * C.layers.length * (1 + 0.15 * roleStar('master'));
+    const par = 10 * C.layers.length * (1 + 0.15 * roleStar('master')) * (masterCount() >= 6 ? 1.25 : 1);
     const wt = C.workT || 0;
     C.quality = wt <= par ? 3 : wt <= par * 1.7 ? 2 : 1;
     C.price = Math.round(priceOf(C.spec) * [0, 0.85, 1, 1.25][C.quality]);
@@ -2998,6 +3221,7 @@ window.FF = window.FF || {};
     checkOrder();
     if (C.spec.daily) { giveChest('wood'); S.gems += 3; setTimeout(() => floatText('+3 \u25C6', 520, 400, '#5ec8f2', 30), 800); }
     checkSets();
+    C.drops = has('workshop') ? rollDrops(C.def, C.spec.rarity) : null;
     markSave();
   }
   function emptySlot() {
@@ -3078,7 +3302,7 @@ window.FF = window.FF || {};
     return { id: def.id, rarity: rollRarity(false, src.rare) };
   }
   function rollRarity(minRare, bonus) {
-    const w = { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + 4 * S.up.luck + (bonus || 0) + 3 * roleStar('appraise'), legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck + roleStar('lucky') };
+    const w = { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + 4 * S.up.luck + (bonus || 0) + 3 * roleStar('appraise') + (decoSetDone('antique') ? 6 : 0), legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck + roleStar('lucky') };
     let r = Math.random() * (w.common + w.rare + w.legendary);
     for (const k of FF.RARITY_ORDER) { if ((r -= w[k]) < 0) return k; }
     return 'common';
@@ -3313,6 +3537,7 @@ window.FF = window.FF || {};
 
   function onProgress() {
     FEATURES.forEach((f) => { if (S.itemsDone === f.at) toast(t(f.text), f.icon); });
+    if (has('workshop') && !S.ws.gift) wsGift();
     ITEMS.forEach((it) => {
       if (!(it.unlockAt > 0 && it.unlockAt === S.itemsDone) || !S.markets[it.set]) return;
       toast(t('unlock_item', { name: t(it.name) }), 'item:' + it.id);
@@ -3357,7 +3582,7 @@ window.FF = window.FF || {};
       const slot = free[Math.floor(Math.random() * free.length)];
       reserved[slot] = true;
       customers.push({ x: 990, slot, tx: slotPos(slot).x + rand(-10, 10), state: 'in', t: 0, look: LOOKS[Math.floor(Math.random() * LOOKS.length)], face: -1 });
-      spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (1 + 0.25 * S.tier) / (1 + 0.15 * S.up.sign);
+      spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (1 + 0.25 * S.tier) / (1 + 0.15 * S.up.sign) / (decoSetDone('rustic') ? 1.3 : 1);
     }
     customers.forEach((cu) => {
       cu.t += dt;
@@ -3438,6 +3663,7 @@ window.FF = window.FF || {};
     return { id: def.id, rarity: (h >> 4) % 4 === 0 ? 'legendary' : 'rare', daily: true };
   }
   let offline = null;
+  wsInit();
   (function calcOffline() {
     const away = Math.min((8 + 4 * ((S.up && S.up.storage) || 0)) * 3600, (Date.now() - (S.lastSeen || Date.now())) / 1000);
     if (away < 90 || S.itemsDone < 1) return;
@@ -3449,12 +3675,13 @@ window.FF = window.FF || {};
     for (let i = 0; i < S.shelves && n < canSell; i++) if (S.shelf[i]) { coins += S.shelf[i].price; S.shelf[i] = null; n++; }
     while (S.stock.length && n < canSell) { coins += S.stock.shift().price; n++; }
     S.sold += n;
+    if (decoSetDone('grand')) coins = Math.round(coins * 1.5);
     if (coins > 0) offline = { coins, items: n };
   })();
 
   // ---------- modals ----------
   let modal = null; // 'upgrades' | 'collection' | 'daily' | 'offline'
-  function openModal(m) { modal = m; FF.Audio.click(); if (m === 'upgrades' || m === 'collection') { S.seen[m] = 1; markSave(); } }
+  function openModal(m) { modal = m; FF.Audio.click(); if (m === 'upgrades' || m === 'collection' || m === 'workshop') { S.seen[m] = 1; markSave(); } }
 
   // ---------- input ----------
   const ptr = { x: -100, y: -100, down: false, drag: false, lx: 0, ly: 0, touch: false, over: false };
@@ -3691,6 +3918,14 @@ window.FF = window.FF || {};
       ctx.restore();
       if (i < C.quality && !C['qs' + i] && k > 0.5) { C['qs' + i] = 1; FF.Audio.sparkle(); }
     }
+    if (C.drops && C.t > 0.6) {
+      let dx = 40;
+      Object.keys(C.drops).forEach((k) => {
+        FF.icon('frag_' + k, ctx, dx, 440, 30);
+        txt('+' + C.drops[k], dx + 18, 452, 15, '#fff', 'left', { stroke: OL, sw: 4 });
+        dx += 52;
+      });
+    }
     if (C.isNew && C.t > 0.5) {
       rrect(420, 395, 80, 30, 15, '#e2563f', OL, 3);
       txt(t('new_unlock'), 460, 410, 17, '#fff');
@@ -3750,7 +3985,7 @@ window.FF = window.FF || {};
         ctx.stroke();
       }
       if (L.done) FF.icon('check', ctx, cx, y, 30);
-      else FF.icon(L.st.tool, ctx, cx, y, active ? 44 : 32);
+      else FF.icon(ti(L.st.tool), ctx, cx, y, active ? 44 : 32);
       txt(t(L.st.name), cx, y + (active ? 46 : 38), 16, OL, 'center', { maxW: gap - 8 });
     }
     if (C.phase === 'clean' || C.phase === 'stepdone') {
@@ -3775,7 +4010,7 @@ window.FF = window.FF || {};
       const a = clamp(Math.min(C.t * 3, (3.5 - C.t) * 2), 0, 1);
       ctx.globalAlpha = a;
       rrect(STAGE.cx - 170, 122, 340, 50, 18, '#fff7e0', OL, 4);
-      FF.icon(L.st.tool, ctx, STAGE.cx - 140, 147, 40);
+      FF.icon(ti(L.st.tool), ctx, STAGE.cx - 140, 147, 40);
       txt(t('g_' + L.stepKey), STAGE.cx + 14, 148, 22, OL, 'center', { maxW: 270 });
       ctx.globalAlpha = 1;
     }
@@ -3827,7 +4062,7 @@ window.FF = window.FF || {};
       for (const off of [0, 0.5]) { const r2 = ((rings + off) % 1) * 80; ctx.globalAlpha = alpha * (1 - ((rings + off) % 1)); ctx.beginPath(); ctx.arc(hx, hy, r2, 0, 7); ctx.stroke(); }
       ctx.globalAlpha = alpha;
     }
-    if (kind !== 'tap' && kind !== 'pull' && kind !== 'part') FF.icon(L.st.tool, ctx, hx + 10, hy - 34, 50);
+    if (kind !== 'tap' && kind !== 'pull' && kind !== 'part') FF.icon(ti(L.st.tool), ctx, hx + 10, hy - 34, 50);
     FF.icon('hand', ctx, hx + 24, hy + 30, 70);
     ctx.restore();
     const cap = L.part && L.part.placed ? 'g_screw' : 'g_' + L.stepKey;
@@ -3872,18 +4107,18 @@ window.FF = window.FF || {};
       ctx.save();
       ctx.translate(ptr.x, ptr.y);
       ctx.rotate(perfNow * ((ptr.drag || (hovering() && rubLevel > 0.05)) ? 14 : 2));
-      FF.icon('buffer', ctx, 0, 0, 56);
+      FF.icon(ti('buffer'), ctx, 0, 0, 56);
       ctx.restore();
     } else if (L.st.tool === 'sander') {
       const j = (ptr.drag || (hovering() && rubLevel > 0.05)) ? 2.5 : 0;
-      FF.icon('sander', ctx, ptr.x + rand(-j, j), ptr.y + rand(-j, j), 64);
+      FF.icon(ti('sander'), ctx, ptr.x + rand(-j, j), ptr.y + rand(-j, j), 64);
     } else if (L.st.tool === 'mallet') {
       // the head swings down when you tap
       const sw = C.tapT > 0 ? Math.sin((C.tapT / 0.18) * Math.PI) * 0.9 : 0;
       ctx.save();
       ctx.translate(ptr.x + 26, ptr.y - 26);
       ctx.rotate(-sw);
-      FF.icon('mallet', ctx, 0, 0, 72);
+      FF.icon(ti('mallet'), ctx, 0, 0, 72);
       ctx.restore();
       if ((C.taps || 0) < 3) txt(t('tap_hint'), ptr.x, ptr.y + r + 18, 15, '#fff', 'center', { stroke: OL, sw: 4 });
     } else if (L.st.tool === 'heatgun') {
@@ -3894,7 +4129,7 @@ window.FF = window.FF || {};
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(ptr.x, ptr.y, r, 0, 7); ctx.fill();
       ctx.restore();
-      FF.icon('heatgun', ctx, ptr.x + 28, ptr.y - 28, 64);
+      FF.icon(ti('heatgun'), ctx, ptr.x + 28, ptr.y - 28, 64);
     } else if (L.st.tool === 'spray') {
       ctx.save();
       ctx.globalAlpha = (ptr.drag || (hovering() && rubLevel > 0.05)) ? 0.35 : 0.15;
@@ -3906,11 +4141,11 @@ window.FF = window.FF || {};
       ctx.closePath();
       ctx.fill();
       ctx.restore();
-      FF.icon('spray', ctx, ptr.x + 36, ptr.y - 46, 60);
+      FF.icon(ti('spray'), ctx, ptr.x + 36, ptr.y - 46, 60);
     } else {
       // the tool's tip sits exactly where the dirt comes off
       const d = (L.st.tool === 'hose' ? 48 : 44) * 0.707 * 0.64;
-      FF.icon(L.st.tool, ctx, ptr.x + d, ptr.y - d, 64);
+      FF.icon(ti(L.st.tool), ctx, ptr.x + d, ptr.y - d, 64);
     }
   }
 
@@ -3936,6 +4171,7 @@ window.FF = window.FF || {};
     }
     ctx.fillStyle = OL;
     ctx.fillRect(636, 52, 6, 488);
+    drawShopDecor();
     // decor bought with gems
     if (S.decor.awning) {
       for (let i = 0; i < 8; i++) {
@@ -4035,10 +4271,12 @@ window.FF = window.FF || {};
     // buttons
     const by = 486;
     if (has('upgrades')) {
-      const dy = button(648, by, 150, 48, '#ef8a3c', () => openModal('upgrades'), 'btn_up');
-      FF.icon('wrench', ctx, 674, by + 24 + dy, 34);
-      txt(t('upgrades'), 732, by + 24 + dy, 17, '#fff', 'center', { maxW: 104 });
-      if (anyAffordable() || staffAnyReady() || !S.seen.upgrades) dot(792, by + 4, time);
+      const wide = !has('workshop');
+      const bw = wide ? 150 : 100;
+      const dy = button(648, by, bw, 48, '#ef8a3c', () => openModal('upgrades'), 'btn_up');
+      FF.icon('wrench', ctx, 670, by + 24 + dy, 30);
+      txt(t('upgrades'), wide ? 732 : 712, by + 24 + dy, wide ? 17 : 14, '#fff', 'center', { maxW: wide ? 104 : 60 });
+      if (anyAffordable() || staffAnyReady() || !S.seen.upgrades) dot(648 + bw - 6, by + 4, time);
       if (!S.seen.upgrades && S.coins >= 25 && !modal) {
         const ay = by - 40 + Math.sin(time * 8) * 8;
         FF.icon('arrow', ctx, 722, ay, 46);
@@ -4046,10 +4284,18 @@ window.FF = window.FF || {};
       }
     }
     if (has('collection')) {
-      const dy = button(804, by, 150, 48, '#c24a6a', () => openModal('collection'), 'btn_col');
-      FF.icon('book', ctx, 828, by + 24 + dy, 34);
-      txt(t('collection'), 888, by + 24 + dy, 17, '#fff', 'center', { maxW: 104 });
-      if (!S.seen.collection || marketReady()) dot(948, by + 4, time);
+      const wide = !has('workshop');
+      const bx = wide ? 804 : 752, bw = wide ? 150 : 100;
+      const dy = button(bx, by, bw, 48, '#c24a6a', () => openModal('collection'), 'btn_col');
+      FF.icon('book', ctx, bx + 22, by + 24 + dy, 30);
+      txt(t('collection'), wide ? 888 : bx + 64, by + 24 + dy, wide ? 17 : 14, '#fff', 'center', { maxW: wide ? 104 : 60 });
+      if (!S.seen.collection || marketReady()) dot(bx + bw - 6, by + 4, time);
+    }
+    if (has('workshop')) {
+      const dy = button(856, by, 100, 48, '#2f8fd8', () => openModal('workshop'), 'btn_ws');
+      FF.icon('frag_gear', ctx, 878, by + 24 + dy, 30);
+      txt(t('workshop'), 920, by + 24 + dy, 14, '#fff', 'center', { maxW: 60 });
+      if (wsReady() || !S.seen.workshop) dot(950, by + 4, time);
     }
   }
   function shape2(color, path) {
@@ -4408,7 +4654,123 @@ window.FF = window.FF || {};
       }
     });
   }
-  let colTab = 0, upPage = 0;
+  let colTab = 0, upPage = 0, wsTab = 0;
+  // recipe: a row of small icons with counts, red when you don't have enough
+  function recipe(cost, bag, x, y, size, iconOf) {
+    Object.keys(cost).forEach((k) => {
+      FF.icon(iconOf(k), ctx, x + size / 2, y, size);
+      const ok = (bag[k] || 0) >= cost[k];
+      txt(String(cost[k]), x + size + 2, y + 2, Math.round(size * 0.6), ok ? OL : '#d0342c', 'left');
+      x += size + 10 + String(cost[k]).length * size * 0.36;
+    });
+  }
+  function drawWorkshop(time) {
+    const f = modalFrame(t('workshop'), 820, 452, '#2f8fd8');
+    tabs([t('ws_tab_parts'), t('ws_tab_master'), t('ws_tab_decor')], wsTab, f.x + 24, f.y + 34, 180, (i) => { wsTab = i; }, '#2f8fd8');
+    const W2 = S.ws;
+    if (wsTab === 0) {
+      // fragments, each with a 3-for-1 trade button
+      FF.FRAGS.forEach((fr, i) => {
+        const x = f.x + 30 + i * 128, y = f.y + 88;
+        rrect(x, y, 118, 74, 14, '#f3e3c3', OL, 3);
+        FF.icon('frag_' + fr, ctx, x + 26, y + 26, 38);
+        txt(String(W2.frags[fr]), x + 82, y + 20, 22, OL, 'center', { maxW: 60 });
+        txt(t('frag_' + fr), x + 26, y + 58, 12, '#6b5446', 'center', { maxW: 50, weight: 'normal' });
+        if (fr !== 'gold') {
+          const dy = button(x + 56, y + 40, 56, 26, '#36a98f', () => tradeFor(fr), 'tr_' + fr);
+          txt('+1', x + 84, y + 53 + dy, 14, '#fff');
+        }
+      });
+      txt(t('trade_hint'), f.x + 30, f.y + 176, 13, '#6b5446', 'left', { weight: 'normal' });
+      FF.PARTS.forEach((p, i) => {
+        const x = f.x + 24 + (i % 2) * 392, y = f.y + 194 + Math.floor(i / 2) * 104;
+        rrect(x, y, 380, 96, 16, '#f3e3c3', OL, 3);
+        rrect(x + 8, y + 8, 80, 80, 14, '#fff', OL, 3);
+        FF.icon('part_' + p.id, ctx, x + 48, y + 48, 64);
+        txt(t(p.name), x + 100, y + 24, 19, OL, 'left', { maxW: 150 });
+        txt(t('owned_n', { n: W2.parts[p.id] }), x + 100, y + 48, 14, '#6b5446', 'left', { weight: 'normal' });
+        recipe(p.cost, W2.frags, x + 100, y + 74, 22, (k) => 'frag_' + k);
+        const ok = canPay(p.cost, W2.frags);
+        const dy = button(x + 264, y + 24, 104, 48, ok ? '#36a98f' : '#b8aa98', () => craftPart(p), 'cp_' + p.id);
+        txt(t('craft'), x + 316, y + 48 + dy, 18, '#fff');
+        if (ok) dot(x + 366, y + 26, time);
+      });
+      txt(t('frags_hint'), f.x + f.w / 2, f.y + f.h - 20, 14, '#6b5446', 'center', { weight: 'normal', maxW: f.w - 40 });
+      return;
+    }
+    if (wsTab === 1) {
+      FF.MASTER.forEach((m, i) => {
+        const x = f.x + 24 + (i % 5) * 156, y = f.y + 86 + Math.floor(i / 5) * 140;
+        const own = !!W2.master[m.tool], open = masterOpen(m);
+        rrect(x, y, 148, 132, 16, own ? '#fff3c4' : '#f3e3c3', own ? '#e2a21b' : OL, 3);
+        ctx.save();
+        if (!open) { ctx.globalAlpha = 0.3; ctx.filter = 'grayscale(1)'; }
+        FF.icon(own ? m.tool + ':gold' : m.tool, ctx, x + 74, y + 40, 60);
+        ctx.restore();
+        if (own) { FF.icon('check', ctx, x + 130, y + 16, 24); txt(t('up_' + m.tool) || m.tool, x + 74, y + 88, 13, '#8a6a12', 'center', { maxW: 136 }); txt('+15%', x + 74, y + 110, 16, '#8a6a12', 'center'); return; }
+        if (!open) { txt(t('master_need_tool'), x + 74, y + 92, 12, '#6b5446', 'center', { maxW: 136, weight: 'normal' }); return; }
+        recipe(m.cost, W2.parts, x + 10, y + 82, 18, (k) => 'part_' + k);
+        const ok = canPay(m.cost, W2.parts);
+        const dy = button(x + 24, y + 96, 100, 30, ok ? '#e2a21b' : '#b8aa98', () => craftMaster(m), 'cm_' + m.tool);
+        txt(t('craft'), x + 74, y + 111 + dy, 15, '#fff');
+      });
+      // set bonuses
+      const n = masterCount();
+      FF.MASTER_BONUS.forEach((b, i) => {
+        const x = f.x + 24 + i * 262, y = f.y + 372;
+        const on = n >= b.n;
+        rrect(x, y, 252, 40, 14, on ? '#d7f0e4' : '#ece0c8', on ? '#36a98f' : '#c9b48f', 3);
+        txt(t(b.text), x + 126, y + 20, 15, on ? '#1f6b52' : '#6b5446', 'center', { maxW: 220 });
+        if (on) FF.icon('check', ctx, x + 236, y + 20, 20);
+      });
+      txt(n + ' / 10', f.x + f.w - 40, f.y + 52, 18, OL, 'right');
+      return;
+    }
+    // shop decor: 4 sets x 4 pieces
+    FF.DECOR_SETS.forEach((d, si) => {
+      const y = f.y + 84 + si * 84, done = decoSetDone(d.id);
+      rrect(f.x + 20, y, f.w - 40, 78, 14, done ? '#d7f0e4' : '#f3e3c3', done ? '#36a98f' : d.color, 3);
+      txt(t(d.name), f.x + 34, y + 22, 18, d.color, 'left', { maxW: 110 });
+      txt(t(d.bonus), f.x + 34, y + 50, 12, '#6b5446', 'left', { maxW: 116, weight: 'normal' });
+      FF.DECOR_SLOTS.forEach((sl, j) => {
+        const x = f.x + 160 + j * 122, own = !!S.ws.deco[d.id + ':' + sl];
+        const ok = !own && canPay(d.cost, W2.parts);
+        let dy = 0;
+        if (own) rrect(x, y + 6, 114, 66, 12, '#fff', d.color, 3);
+        else dy = button(x, y + 6, 114, 66, ok ? '#fff3c4' : '#e6d6b8', () => craftDeco(d, sl), 'cd_' + d.id + sl);
+        ctx.save();
+        if (!own) ctx.globalAlpha = 0.35;
+        drawDecoIcon(si, sl, x + 30, y + 38 + dy, 44);
+        ctx.restore();
+        txt(t('deco_' + sl), x + 84, y + 20 + dy, 13, OL, 'center', { maxW: 56 });
+        if (own) FF.icon('check', ctx, x + 84, y + 48 + dy, 22);
+        else recipe(d.cost, W2.parts, Object.keys(d.cost).length > 3 ? x + 50 : x + 58, y + 50 + dy, Object.keys(d.cost).length > 3 ? 10 : 13, (k) => 'part_' + k);
+        if (ok) dot(x + 110, y + 8, time);
+      });
+      if (done) FF.icon('check', ctx, f.x + f.w - 44, y + 39, 30);
+    });
+    txt(t('dsb_all'), f.x + f.w / 2, f.y + f.h - 20, 14, decoAll() ? '#1f6b52' : '#6b5446', 'center', { weight: 'normal' });
+  }
+  // a decor piece, drawn by code until the picture arrives (assets/art/workshop/deco_<set>_<slot>.webp)
+  function drawDecoIcon(si, slot, x, y, s) {
+    const d = FF.DECOR_SETS[si];
+    const key = 'deco_' + d.id + '_' + slot;
+    if (FF.ICON_FILES[key] && FF.getImg(FF.ICON_FILES[key])) { FF.icon(key, ctx, x, y, s); return; }
+    FF.decoArt(ctx, slot, d.color, si === 3, x, y, s);
+  }
+  // decor shown in the shop: for each slot, the best set you own
+  function drawShopDecor() {
+    if (!S.ws) return;
+    FF.DECOR_SLOTS.forEach((sl) => {
+      let best = -1;
+      FF.DECOR_SETS.forEach((d, i) => { if (S.ws.deco[d.id + ':' + sl]) best = i; });
+      if (best < 0) return;
+      if (sl === 'rug') drawDecoIcon(best, sl, 830, 452, 110);
+      else if (sl === 'counter') drawDecoIcon(best, sl, 690, 432, 96);
+      else if (sl === 'lamp') drawDecoIcon(best, sl, 676, 92, 64);
+      else drawDecoIcon(best, sl, 800, 112, 84);
+    });
+  }
   function drawCollection() {
     const f = modalFrame(t('collection'), 820, 446, '#c24a6a');
     // one small picture tab per theme, plus the golden set
@@ -4843,6 +5205,7 @@ window.FF = window.FF || {};
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + flash * 0.6 + ')'; ctx.fillRect(0, 0, W, H); }
     if (modal === 'upgrades') drawUpgrades();
     else if (modal === 'collection') drawCollection();
+    else if (modal === 'workshop') drawWorkshop(time);
     else if (modal === 'sources') drawSources();
     else if (modal === 'checkin') drawCheckin(time);
     else if (modal === 'tomorrow') drawTomorrow(time);
@@ -4850,6 +5213,7 @@ window.FF = window.FF || {};
     else if (modal === 'auction' && lots) drawAuction(time);
     else if (modal === 'daily') drawDaily(time);
     else if (modal === 'offline' && offline) drawOffline();
+    if (!booted) drawLoading(time);
     if (FF.Ads._fakeShowing > 0) {
       hit(0, 0, W, H, () => {}, 'fakead');
       ctx.fillStyle = '#000';
@@ -4877,13 +5241,31 @@ window.FF = window.FF || {};
   }
 
   // ---------- boot ----------
+  let booted = false;
+  let loadShown = 0;
+  function drawLoading(time) {
+    hit(0, 0, W, H, () => {}, 'loading');
+    loadShown += (FF.artProgress() - loadShown) * 0.2;
+    ctx.fillStyle = '#3a2a22';
+    ctx.fillRect(0, 0, W, H);
+    txt('Fix & Flip', W / 2, 200, 64, '#ffd23f', 'center', { stroke: '#1e140f', sw: 10 });
+    FF.icon('hose', ctx, W / 2 + Math.sin(time * 3) * 120, 300, 70);
+    rrect(W / 2 - 200, 370, 400, 26, 13, '#5a4436', '#1e140f', 3);
+    rrect(W / 2 - 200, 370, Math.max(26, 400 * loadShown), 26, 13, '#36a98f', '#1e140f', 3);
+    txt(t('loading') + ' ' + Math.round(loadShown * 100) + '%', W / 2, 420, 18, '#f4efe2');
+  }
   FF.preloadItemImages();
-  FF.whenArtReady(() => {
+  // start as soon as what the first minute needs is here (first items, tools, backgrounds); the rest keeps loading
+  const firstArt = ['bike', 'radio', 'teapot'].flatMap((id) => [itemById(id).art.clean, itemById(id).art.dirty])
+    .concat(['hose', 'scraper', 'buffer', 'hand', 'coin', 'star', 'wrench'].map((n) => FF.ICON_FILES[n]))
+    .concat([FF.BG_FILES.workbench, FF.BG_FILES.shop0]);
+  FF.whenLoaded(firstArt, () => {
+    booted = true;
     if (C) return;
     if (S.cur && S.cur.id) newJob({ id: S.cur.id, rarity: S.cur.rarity, daily: S.cur.daily, steps: S.cur.steps }, S.cur.step);
     else newJob(nextSpec());
     FF.Ads.gameplayStart();
-  }, 4000);
+  }, 8000);
   // debug helpers for testing in the console
   FF.debug = { gest: () => G, job: () => C && { phase: C.phase, step: C.step, n: C.layers.length, id: C.spec.id, tool: curLayer().st.tool }, state: () => S, addCoins: (n) => { S.coins += n; markSave(); }, skip: skipStep, start: (id, rarity, steps) => { modal = null; newJob({ id, rarity: rarity || 'common', steps }); }, tap: (x, y) => tapAt(x, y), layer: () => curLayer(), stage: () => ({ ox: OX(), oy: OY(), s: STAGE.s }), rub: (a, b, c2, d) => rub(a, b, c2, d), modal: (m) => { modal = m; }, reset: () => { S = freshState(); save(); location.reload(); } };
   requestAnimationFrame(frame);
