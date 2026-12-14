@@ -195,7 +195,7 @@ var FALL_DMG = 22;
 var ROUND_PAUSE = 2.2; // real seconds from the final blow to the next round (or the result screen)
 var CEIL = 96; // highest a body point may go (screen top is 0): keeps the whole head AND the name tag on screen
 function respawn(f) {
-  f.hp -= FALL_DMG; f.flash = 0.2; f.lastHitT = game.time; sfx('fall'); game.shake = 0.4;
+  f.hp -= FALL_DMG; f.flash = 0.2; f.lastHitT = game.time; sfx('fall'); sfx('ouch'); game.shake = 0.4;
   var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = (CEIL + 80) - p0.y; // drop back in just below the ceiling, fully on screen
   f.pts.forEach(function (q) { q.x += dx; q.y += dy; q.px = q.x; q.py = q.y; });
   f.rag = 0; f.armor = 1.4; f.burn = 0; f.atk.st = 'idle'; f.atk.charge = 0; f.liftT = 0.6;
@@ -252,7 +252,8 @@ function stepFighter(f, foe) {
   var supPress = inp.sup && !f.prevSup; f.prevSup = inp.sup;
   if (supPress && f.meter >= 100 && !ragdoll && !f.sup) startSuper(f);
   var tossPress = inp.toss && !f.prevToss; f.prevToss = inp.toss;
-  if (tossPress && !ragdoll && !f.sup && f.weapon !== 'fist') tossWeapon(f);
+  if (tossPress) f.tossBuf = 0.4; else if (f.tossBuf > 0) f.tossBuf -= DT; // a throw pressed while stunned goes off when you recover
+  if (f.tossBuf > 0 && !ragdoll && !f.sup && f.weapon !== 'fist') { f.tossBuf = 0; tossWeapon(f); }
 
   if (!ragdoll) {
     // players: you face where you press (never auto-turn); CPUs still turn toward their target
@@ -575,7 +576,7 @@ function tossWeapon(f) {
   spawnProj(w, f, h.x + f.face * 14, h.y - 8, f.face * 820 + pv.x * 0.4, -330);
   var q = game.projs[game.projs.length - 1]; q.tossed = true; q.dur = f.dur;
   f.weapon = 'fist'; f.dur = 0; f.atk.st = 'idle'; f.atk.t = 0;
-  sfx('whoosh', 0.8); pop(T('toss'), P(f, 2).x, P(f, 2).y - 60, '#9fe7ff', 22);
+  sfx('toss'); pop(T('toss'), P(f, 2).x, P(f, 2).y - 60, '#9fe7ff', 22);
 }
 function dropWeapon(f, dir) {
   var t = f.tip;
@@ -653,6 +654,7 @@ function stepProjs() {
         break;
       }
     }
+    if (dead && q.tossed && q.y < H && q.x > 0 && q.x < W) sfx('thunk');
     if (dead && q.tossed && q.y < H && q.x > 0 && q.x < W) game.items.push({ type: q.type, dur: q.dur, x: q.x, y: q.y, vx: q.vx * 0.3, vy: -200, ang: q.ang, va: rnd(-8, 8), cool: 0.35 });
     if (dead) game.projs.splice(i, 1);
   }
@@ -908,6 +910,7 @@ function setupRound() {
   if (game.mod === 'fishonly') spawnItem();
 }
 function startMatch(mode, opp) {
+  game.tut = null;
   game.mode = mode; game.round = 1; game.wins = [0, 0]; game.best = null; game.reward = null;
   game.opp = opp || (mode === 'tour' || mode === 'coop' ? tourOpp() : mode === 'quick' ? { ch: pick(CHAR_ORDER.filter(function (c) { return c !== SAVE.ch; })), skill: 0.55 } : null);
   game.cpuSkill = mode === 'demo' ? 0.7 : game.opp ? game.opp.skill : 0.6;
@@ -924,6 +927,37 @@ function levelSub(L) {
 function startLevel(i) {
   i = clamp(i, 0, STREET.length - 1); game.levelIdx = i; game.level = STREET[i];
   startMatch('street', { ch: STREET[i].f[0][0], skill: STREET[i].f[0][1] });
+}
+function startTutorial() { startLevel(0); game.tut = { step: 0, t: 0, x0: null }; }
+// steps: 0 move · 1 hold-and-release attack (lands a hit) · 2 grab the skewer · 3 throw it · 4 done
+function stepTutorial(dt) {
+  var T0 = game.tut; if (!T0 || game.mode !== 'street') { game.tut = null; return; }
+  var me = game.f[0], foe = game.f[1]; if (!me || !foe) return;
+  T0.t += dt;
+  if (T0.step < 4 && foe.ai) { foe.ai.t = 0.3; foe.inp = { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0, toss: 0 }; } // the foe waits politely while you learn
+  if (game.state !== 'fight') return;
+  if (T0.x0 === null) T0.x0 = P(me, 0).x;
+  if (T0.step === 0 && Math.abs(P(me, 0).x - T0.x0) > 50) { T0.step = 1; T0.t = 0; sfx('pickup'); }
+  else if (T0.step === 1 && foe.hp < foe.maxHp) {
+    T0.step = 2; T0.t = 0; sfx('pickup');
+    var px = clamp(P(me, 0).x - me.face * 70, 160, 800);
+    game.items.push({ type: 'skewer', dur: 0, x: px, y: P(me, 0).y - 120, vx: 0, vy: 0, ang: 0, va: 2, cool: 0, chute: true });
+  }
+  else if (T0.step === 2 && me.weapon !== 'fist') { T0.step = 3; T0.t = 0; }
+  else if (T0.step === 3 && me.weapon === 'fist') { T0.step = 4; T0.t = 0; SAVE.tutDone = true; save(); sfx('unlock'); }
+  else if (T0.step === 2 && T0.t > 12) { T0.step = 4; SAVE.tutDone = true; save(); } // never block anyone
+  if (T0.step === 4 && T0.t > 1.6) game.tut = null;
+}
+function drawTutorial(c) {
+  var T0 = game.tut; if (!T0 || !inFight() || game.state === 'intro') return;
+  var key = ['tut0', 'tut1', 'tut2', 'tut3', 'tut4'][T0.step] + (isTouch && T0.step < 4 ? 'Touch' : '');
+  var pulse = 1 + Math.sin(game.time * 5) * 0.04, y = 468;
+  c.save(); c.translate(480, y); c.scale(pulse, pulse);
+  c.fillStyle = T0.step === 4 ? 'rgba(47,163,107,.92)' : 'rgba(20,10,40,.88)'; rr(c, -250, -32, 500, 64, 32); c.fill();
+  c.strokeStyle = '#ffd75e'; c.lineWidth = 3; rr(c, -250, -32, 500, 64, 32); c.stroke();
+  fitText(c, T(key), 0, 1, 28, 470, '#fff', 'center');
+  c.restore();
+  if (T0.step < 4) for (var i = 0; i < 4; i++) { c.fillStyle = i < T0.step ? '#ffd75e' : i === T0.step ? '#fff' : 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(456 + i * 16, y - 44, 5, 0, 7); c.fill(); }
 }
 function openMap() { ADS.gameplayStop(); if (game.mode !== 'demo') { startMatch('demo'); } game.state = 'map'; game.mapSel = Math.min(SAVE.street || 0, STREET.length - 1); sfx2('ui'); }
 function tourOpp() { var o = TOUR[SAVE.tour % TOUR.length], lap = SAVE.laps || 0; return { ch: o.ch, skill: Math.min(1.1, o.skill + lap * 0.1), boss: o.boss, idx: SAVE.tour % TOUR.length }; }
@@ -1006,6 +1040,7 @@ function stepGame(dt) {
   stepProps();
   stepItems(); stepProjs();
   if (game.state === 'fight' || game.state === 'title' || game.state === 'map') stepHazards(dt);
+  if (game.tut) stepTutorial(dt);
 }
 var BODY_PTS = [0, 1, 2, 7, 9];
 function pushApart(a, b) {
@@ -1050,7 +1085,7 @@ function stepFx(dt) {
 var AC = null, muted = false, musicOn = true;
 try { muted = localStorage.getItem('nmb_muted') === '1'; musicOn = localStorage.getItem('nmb_music') !== '0'; } catch (e) {}
 // All sounds are recorded CC0 files (Kenney / OpenGameArt, see docs/音频来源.md); nothing is synthesized.
-var SFX_NAMES = ['jump', 'whoosh', 'bonk', 'poke', 'smack', 'splat', 'clang', 'break', 'pickup', 'horn', 'bell', 'cheer', 'fall', 'explode', 'sizzle', 'super', 'unlock', 'ui', 'ouch', 'clatter', 'no'];
+var SFX_NAMES = ['jump', 'whoosh', 'bonk', 'poke', 'smack', 'splat', 'clang', 'break', 'pickup', 'horn', 'bell', 'cheer', 'fall', 'explode', 'sizzle', 'super', 'unlock', 'ui', 'ouch', 'clatter', 'no', 'toss', 'thunk'];
 var AUDIO_EXT = (function () { try { var a = document.createElement('audio'); return a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'mp3'; } catch (e) { return 'mp3'; } })();
 var BUF = {}, audioLoading = false, musicSrc = null, musicGain = null, MUSIC_VOL = 0.32;
 function audio() {
@@ -1108,6 +1143,8 @@ var SFX = {
   ouch: function () { play('ouch', 0.7, 0.9 + Math.random() * 0.3); },
   clatter: function () { play('clatter', 0.45, vary()); },
   no: function () { play('no', 0.6); },
+  toss: function () { play('toss', 0.8, vary()); },
+  thunk: function () { play('thunk', 0.6, vary()); },
 };
 function sfx(n, a) { if (game.mode === 'demo') return; if (SFX[n]) SFX[n](a || 0); }
 
@@ -1236,7 +1273,8 @@ function playAgain() {
 }
 function toggleMute() { muted = !muted; try { localStorage.setItem('nmb_muted', muted ? '1' : '0'); } catch (e) {} audio(); syncMusic(); }
 function toggleMusic() { musicOn = !musicOn; try { localStorage.setItem('nmb_music', musicOn ? '1' : '0'); } catch (e) {} audio(); syncMusic(); }
-function toTitle() { ADS.gameplayStop(); startMatch('demo'); game.state = 'title'; }
+function toTitle() { game.tut = null;
+ ADS.gameplayStop(); startMatch('demo'); game.state = 'title'; }
 
 // ───────────────────────── drawing ─────────────────────────
 function resize() {
@@ -1491,8 +1529,8 @@ function drawFighter(c, f) {
   }
   c.globalAlpha = 1;
 }
-function tagOf(f) { return f.ctrl === 'p1' ? (game.mode === 'pvp' || game.mode === 'coop' ? T('p1') : T('you')) : f.ctrl === 'p2' ? T('p2') : f.boss ? T('boss') : T('cpu'); }
-function colOf(f) { return f.ctrl === 'p1' ? '#ff4d3d' : f.ctrl === 'p2' ? (game.mode === 'coop' ? '#2fc45a' : '#2f86ff') : game.mode === 'demo' ? (f.team ? '#2f86ff' : '#ff4d3d') : '#9a5bff'; }
+function tagOf(f) { if (f.showAs) return T(f.showAs); return f.ctrl === 'p1' ? (game.mode === 'pvp' || game.mode === 'coop' ? T('p1') : T('you')) : f.ctrl === 'p2' ? T('p2') : f.boss ? T('boss') : T('cpu'); }
+function colOf(f) { if (f.showAs) return f.showAs === 'p1' ? '#ff4d3d' : f.showAs === 'p2' ? '#2f86ff' : '#2fc45a'; return f.ctrl === 'p1' ? '#ff4d3d' : f.ctrl === 'p2' ? (game.mode === 'coop' ? '#2fc45a' : '#2f86ff') : game.mode === 'demo' ? (f.team ? '#2f86ff' : '#ff4d3d') : '#9a5bff'; }
 function drawItem(c, it) {
   c.save(); c.translate(it.x, it.y);
   if (it.chute) {
@@ -1869,7 +1907,7 @@ function render() {
   c.restore();
   if (game.flashT > 0) { c.fillStyle = 'rgba(255,240,180,' + game.flashT + ')'; c.fillRect(0, 0, W, H); }
   c.setTransform(scale * dpr, 0, 0, scale * dpr, offX * dpr, offY * dpr);
-  drawHud(c); drawTouch(c); drawBanner(c);
+  drawHud(c); drawTouch(c); drawBanner(c); drawTutorial(c);
   if (game.state === 'title') drawTitle(c);
   if (game.state === 'lobby') drawLobby(c);
   if (game.state === 'map') drawMap(c);
@@ -1954,6 +1992,8 @@ window.NMB_DEBUG = {
 function boot() {
   resize();
   startMatch('demo'); game.state = 'title';
+  // very first visit: no menus, straight into Snack Street level 1 with step-by-step prompts
+  if (!SAVE.tutDone && !SAVE.matches && !/[?&]notut/.test(location.search)) startTutorial();
   ADS.init();
   requestAnimationFrame(frame);
 }
