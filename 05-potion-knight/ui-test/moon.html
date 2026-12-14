@@ -125,8 +125,15 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 body.ui2i .coin{background:var(--ui2-ic-coin) center/contain no-repeat!important;border:0!important;border-radius:0!important}
 body.ui2i #stars i{clip-path:none;background:var(--ui2-ic-star0) center/contain no-repeat}
 body.ui2i #stars i.on{background:var(--ui2-ic-star) center/contain no-repeat}
-.ic img.p2{width:1.15em;height:1.15em;object-fit:contain;vertical-align:-0.2em}
+.ic img.p2{width:100%;height:100%;object-fit:contain;transform:scale(1.15)}
 .cburst{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;pointer-events:none;z-index:60}
+#mixCard{position:fixed;left:50%;top:22%;transform:translate(-50%,-20px) scale(calc(var(--u,1)*.9));opacity:0;pointer-events:none;z-index:70;min-width:230px;max-width:88vw;padding:10px 18px 12px;border-radius:14px;text-align:center;color:#fff3c4;background:linear-gradient(#4a2a3a,#241521);border:2px solid #e8b44a;box-shadow:0 6px 18px #000a,0 0 22px #ffb04a66;transition:opacity .25s,transform .25s}
+#mixCard.show{opacity:1;transform:translate(-50%,0) scale(calc(var(--u,1)*.9))}
+#mixCard .mt{font-size:13px;font-weight:900;color:#ffd84a;letter-spacing:1px}
+#mixCard .mi{font-size:26px;margin:4px 0 2px}
+#mixCard .mn{font-size:22px;font-weight:900;color:#fff}
+#mixCard .md{font-size:15px;font-weight:800;margin-top:3px}
+#mixCard .mb{font-size:12px;color:#d8c8a8;margin-top:6px}
 #cards .fc .fcb.ui2{border:none!important;border-image:none!important;border-radius:6px!important;box-shadow:0 6px 10px #0009!important}
 #cards .fc .fcb.fr.ui2{box-shadow:0 0 16px var(--rc,#e9e9f0)!important}
 #cards .fc.miss .fcb.fr.ui2{box-shadow:none!important}
@@ -186,6 +193,32 @@ body.ui2i #stars i.on{background:var(--ui2-ic-star) center/contain no-repeat}
 .gslot canvas{transition:transform .15s}
 #gearDoll{width:196px;height:214px;margin:0 -10px}
 #gearInfo2{min-height:20px;font-size:14px;font-weight:900}
+#gtabs{display:flex;justify-content:center;gap:6px;margin:-4px 0 4px}
+#gearM .card{max-height:96vh;overflow:auto}
+#gearM #gearDoll{width:150px;height:164px}
+#gearM .gslot canvas{width:44px;height:44px}
+#gearM .gslot{width:54px}
+#gearM h2{margin-bottom:4px}
+#setInfo .ic,#setLine .ic,#gp2 .ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.2em}
+#setInfo .ic img,#setLine .ic img,#gp2 .ic img{width:100%;height:100%}
+#gtabs button{font-size:13px;font-weight:900;padding:4px 12px;min-width:0}
+#gtabs button.on{outline:2px solid #ffe49b;outline-offset:1px}
+#gp1,#gp2{display:none} #gearM.g1 #gp0,#gearM.g2 #gp0{display:none} #gearM.g1 #gp1,#gearM.g2 #gp2{display:block}
+#setLine{font-size:12px;font-weight:800;color:#d8c8e4;margin-top:4px;max-width:330px}
+.srow{display:flex;align-items:center;gap:3px;margin:2px 0}
+.shd{width:86px;flex:none;text-align:left;font-size:12px;font-weight:900;line-height:1.15}
+.shd small{display:block;font-size:11px;color:#e8d8b0}
+.srow canvas{width:34px;height:34px;cursor:pointer;border-radius:7px}
+@media (max-width:440px){.srow canvas{width:29px;height:29px}.shd{width:64px;font-size:11px}.shd small{font-size:10px}.srow{gap:2px}}
+.srow canvas.on{outline:2px solid #ffe45c;outline-offset:1px}
+.srow canvas.wear{filter:drop-shadow(0 0 4px #ffe45c)}
+#setInfo{min-height:56px;font-size:12px;font-weight:800;margin-top:4px;max-width:360px;line-height:1.3}
+#setInfo .bl{color:#8a7a96} #setInfo .bl.on{color:#ffe98a}
+#setAct,#setWear{margin-top:4px;font-size:14px;padding:4px 14px}
+#gp2 .mxg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:420px}
+#gp2 .mx{background:#1d1424aa;border:1px solid #6a4f2a;border-radius:8px;padding:3px 4px;font-size:11px;font-weight:800;line-height:1.2}
+#gp2 .mx b{display:block;font-size:12px;color:#ffe98a} #gp2 .mx.no{opacity:.45}
+#gp2 .bn{font-size:12px;font-weight:900;color:#e8d8b0;margin-bottom:4px}
 #gearSum{font-size:13px;font-weight:800;color:#c8b8d4;max-width:310px;margin:4px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .gsr{display:flex;align-items:center;gap:5px;background:#1d1424aa;border:1px solid #6a4f2a;border-radius:9px;padding:3px 8px;text-align:left;line-height:1.15}
 .gsr .ic{width:16px;height:16px;flex:none}
@@ -359,7 +392,7 @@ body .modal .btn{border-image-width:9px!important}
 <div class="modal" id="mapM"><div class="card"><h2 class="out" data-t="route"></h2><canvas id="mapC" width="10" height="10"></canvas><div id="mapLg"></div><button class="btn" id="mapX">OK</button></div></div>
 <div class="modal" id="cardM"><div class="card"><div id="cardTop"><h2 class="out" data-t="pickCard"></h2><div id="cardTimer">10</div></div><div id="cards"></div><div id="cardRs"></div><div id="cardBtns"><button class="btn ad" id="cardAgain" data-t="again"></button><button class="btn" id="cardOk" data-t="next"></button></div></div></div>
 <div class="modal" id="lootM"><div class="card"><h2 class="out" data-t="loot"></h2><div id="lootCmp"><div class="lc"><canvas id="lootOld" width="120" height="120"></canvas><span id="lootOldNm"></span></div><div id="lootArrow">➜</div><div class="lc"><canvas id="lootIc" width="200" height="200"></canvas><span id="lootNm" class="out"></span></div></div><div id="lootSt"></div><canvas id="lootDoll" width="10" height="10"></canvas><div id="lootRs"></div><div id="lootBtns"><button class="btn" id="lootEq" data-t="wear"></button><button class="btn" id="lootSell"></button></div><button class="btn" id="lootOk" data-t="next"></button></div></div>
-<div class="modal" id="gearM"><div class="card"><h2 class="out" data-t="myGear"></h2><div id="gearBody"><div class="gcol" id="gcolL"></div><canvas id="gearDoll" width="10" height="10"></canvas><div class="gcol" id="gcolR"></div></div><div id="gearInfo2"></div><div id="gearSum"></div><button class="btn" id="gearX">OK</button></div></div>
+<div class="modal" id="gearM"><div class="card"><h2 class="out" data-t="myGear"></h2><div id="gtabs"><button data-g="0" class="on" data-t="tabGear"></button><button data-g="1" data-t="tabSets"></button><button data-g="2" data-t="book"></button></div><div id="gp0"><div id="gearBody"><div class="gcol" id="gcolL"></div><canvas id="gearDoll" width="10" height="10"></canvas><div class="gcol" id="gcolR"></div></div><div id="gearInfo2"></div><div id="gearSum"></div><div id="setLine"></div></div><div id="gp1"></div><div id="gp2"></div><button class="btn" id="gearX">OK</button></div></div>
 <div id="introM"><canvas id="introC"></canvas><div id="introTx"><div id="inLogo"><span>POTION KNIGHT</span><br><small></small></div><div id="inStory" class="out"></div></div><div id="inTap" class="out"></div></div>
 <div class="modal" id="dailyM"><div class="card"><h2 class="out" data-t="daily"></h2><div id="days"></div><div id="dailyHint" data-t="dailyHint"></div><div id="wnBtns"><button class="btn ad" id="dailyDbl">📺 ×2</button><button class="btn" id="dailyOk" data-t="claim"></button></div></div></div>
 <div id="endM"><canvas id="endC"></canvas><div id="endTx"><div id="endT1" class="out"></div><div id="endT2" class="out"></div><div id="endT3" class="out"></div></div><button class="btn" id="endGo"></button></div>
@@ -526,20 +559,42 @@ function drink(F, c){
   var r=ROLE[c], ev={role:r, c:c};
   if (r==='atk'){ ev.v=Math.round(F.atk*power(F)); if (F.crit>0 && Math.random()<F.crit){ ev.v*=2; ev.crit=true; } F.mHp-=ev.v; } else if (r==='psn'){ F.poison+=F.psn; } else if (r==='shd'){ F.shield++; }
   else if (r==='heal'){ ev.v=Math.min(F.heal, F.heroMax-F.hHp); F.hHp+=ev.v; } else if (r==='stun'){ F.cd+=F.stun; }
+  if (r==='psn' && F.skullHeal){ ev.sh=Math.min(F.skullHeal, F.heroMax-F.hHp); F.hHp+=ev.sh; }
+  // potion mixing: a second bottle sealed within 3 pours of the last one blends with it into a combo (both are used up)
+  var P=F.pours||0, ls=F.lastSeal;
+  if (ls && P-ls.at<=3){ ev.combo=mix(F, ls.r, r); F.lastSeal=null; } else F.lastSeal={r:r, at:P};
   return ev;
+}
+var MIX={'atk+atk':{dmg:0.8}, 'atk+stun':{dmg:0.3, cd:2}, 'atk+psn':{psnX:1}, 'atk+shd':{dmg:0.5}, 'atk+heal':{dmg:0.3, leech:1},
+  'heal+shd':{heal:20}, 'heal+heal':{healK:0.6}, 'shd+shd':{shd:1}, 'stun+stun':{cd:3}, 'psn+psn':{psn:2},
+  'shd+stun':{cd:2}, 'psn+shd':{psn:1}, 'heal+stun':{heal:15, cd:1}, 'heal+psn':{heal:10, psn:1}, 'psn+stun':{psn:1, cd:1}};
+function mixKey(a,b){ return [a,b].sort().join('+'); }
+function mix(F, a, b){
+  var id=mixKey(a,b), m=MIX[id], o={id:id}, mul=F.comboMul||1;
+  if (m.dmg){ o.dmg=Math.round(F.atk*m.dmg*power(F)*mul); F.mHp-=o.dmg; }
+  if (m.leech) o.heal=o.dmg;
+  if (m.heal) o.heal=Math.round(m.heal*mul);
+  if (m.healK) o.heal=Math.round(F.heal*m.healK*mul);
+  if (o.heal){ o.heal=Math.min(o.heal, F.heroMax-F.hHp); F.hHp+=o.heal; }
+  if (m.cd){ o.cd=m.cd; F.cd+=m.cd; }
+  if (m.psn){ o.psn=Math.round(F.psn*m.psn*mul); F.poison+=o.psn; }
+  if (m.psnX){ o.psn=Math.round(F.poison*mul); F.poison+=o.psn; }
+  if (m.shd){ o.shd=m.shd; F.shield+=m.shd; }
+  return o;
 }
 // after every pour: poison ticks, the countdown drops, the monster may strike
 function monsterTurn(F){
-  var ev={}; F.moves++;
+  var ev={}; F.moves++; F.pours=(F.pours||0)+1;
   if (F.mHp<=0) return ev;
-  if (F.poison>0){ F.mHp-=F.poison; ev.psn=F.poison; if (F.mHp<=0) return ev; }
+  if (F.poison>0){ ev.psn=Math.round(F.poison*(1+(F.psnMul||0))); F.mHp-=ev.psn; if (F.mHp<=0) return ev; }
   F.cd--; if (F.cd<=0){ F.cd=F.interval; F.strikes=(F.strikes||0)+1; ev.heavy=isHeavy(F, F.strikes);
-    if (F.shield>0){ F.shield--; ev.blocked=true; } else { ev.hit=Math.max(1,Math.round((ev.heavy? 1.8 : 1)*F.mDmg)-(F.def||0)); F.hHp-=ev.hit; } }
+    if (F.shield>0){ F.shield--; ev.blocked=true; } else { ev.hit=Math.max(1,Math.round((ev.heavy? 1.8*(F.heavyMul||1) : 1)*F.mDmg)-(F.def||0)); F.hHp-=ev.hit;
+      if (F.hHp<=0 && F.guard>0){ F.guard--; F.hHp=1; ev.saved=true; } } }
   return ev;
 }
 function hint(B){ var s=solve(B, 40000); return s && s.length ? s[0] : null; }
 function stuck(B){ if (solved(B)) return false; for (var i=0;i<B.length;i++) for (var j=0;j<B.length;j++) if (canPour(B,i,j)) return false; return true; }
-return {ROLE:ROLE, power:power, nextHeavy:nextHeavy, drink:drink, monsterTurn:monsterTurn, CAP:CAP, MAXC:MAXC, gen:gen, solve:solve, hint:hint, solved:solved, done:done, canPour:canPour, pourN:pourN, pour:pour, top:top, run:run, uniform:uniform, stuck:stuck,
+return {ROLE:ROLE, MIX:MIX, mixKey:mixKey, power:power, nextHeavy:nextHeavy, drink:drink, monsterTurn:monsterTurn, CAP:CAP, MAXC:MAXC, gen:gen, solve:solve, hint:hint, solved:solved, done:done, canPour:canPour, pourN:pourN, pour:pour, top:top, run:run, uniform:uniform, stuck:stuck,
   colorsFor:colorsFor, isKing:isKing, hiddenFor:hiddenFor, kindOf:kindOf, stagesOf:stagesOf, roleOf:roleOf, mapOf:mapOf};
 })();
 
@@ -550,6 +605,52 @@ return {ROLE:ROLE, power:power, nextHeavy:nextHeavy, drink:drink, monsterTurn:mo
 var CODES=['en','fr','it','de','es','tr','zh','ja','ko','pt','ru'];
 var LANG_NAMES={en:'English',fr:'Français',it:'Italiano',de:'Deutsch',es:'Español',tr:'Türkçe',zh:'中文',ja:'日本語',ko:'한국어',pt:'Português',ru:'Русский'};
 var TL={
+"set0":["Crypt Set", "Set de la Crypte", "Set della Cripta", "Gruft-Set", "Set de la Cripta", "Mahzen Seti", "墓穴套", "墓所セット", "묘지 세트", "Conjunto da Cripta", "Комплект Склепа"],
+"set1":["Frost Set", "Set du Givre", "Set del Gelo", "Frost-Set", "Set de Escarcha", "Ayaz Seti", "冰窟套", "氷窟セット", "서리 세트", "Conjunto do Gelo", "Комплект Стужи"],
+"set2":["Lava Set", "Set de Lave", "Set di Lava", "Lava-Set", "Set de Lava", "Lav Seti", "熔岩套", "溶岩セット", "용암 세트", "Conjunto de Lava", "Комплект Лавы"],
+"set3":["Demon Set", "Set du Démon", "Set del Demone", "Dämonen-Set", "Set del Demonio", "İblis Seti", "魔王套", "魔王セット", "마왕 세트", "Conjunto do Demônio", "Комплект Демона"],
+"sb0_0":["☠ damage +30%", "Dégâts ☠ +30 %", "Danno ☠ +30%", "☠-Schaden +30 %", "Daño ☠ +30 %", "☠ hasarı +%30", "☠ 伤害 +30%", "☠ ダメージ +30%", "☠ 피해 +30%", "Dano ☠ +30%", "Урон ☠ +30%"],
+"sb0_1":["First undo in each room is free", "1re annulation gratuite à chaque salle", "Primo annulla gratis in ogni stanza", "Erstes Rückgängig pro Raum gratis", "Primer deshacer gratis en cada sala", "Her odada ilk geri alma bedava", "每个房间第一次撤回不花次数", "各部屋の最初の取り消しは無料", "방마다 첫 되돌리기 무료", "Primeiro desfazer grátis em cada sala", "Первая отмена в каждой комнате бесплатна"],
+"sb0_2":["Filling ☠ also heals ❤10", "Remplir ☠ soigne aussi ❤10", "Riempire ☠ cura anche ❤10", "☠ füllen heilt auch ❤10", "Llenar ☠ también cura ❤10", "☠ doldurmak ❤10 iyileştirir", "封满 ☠ 时也回 ❤10", "☠を満たすと❤10回復", "☠를 채우면 ❤10 회복", "Encher ☠ também cura ❤10", "Заполнение ☠ лечит ❤10"],
+"sb1_0":["⚡ lasts 1 move longer", "⚡ dure 1 tour de plus", "⚡ dura 1 mossa in più", "⚡ hält 1 Zug länger", "⚡ dura 1 turno más", "⚡ 1 hamle daha uzun", "⚡ 多 1 步", "⚡ が1手長く続く", "⚡ 1번 더 지속", "⚡ dura 1 jogada a mais", "⚡ длится на 1 ход дольше"],
+"sb1_1":["Locks end 1 move sooner", "Les verrous cèdent 1 tour plus tôt", "I lucchetti cedono 1 mossa prima", "Schlösser lösen sich 1 Zug früher", "Los candados caen 1 turno antes", "Kilitler 1 hamle önce açılır", "瓶子少锁 1 步", "ロックが1手早く外れる", "잠금이 1번 일찍 풀림", "Os cadeados saem 1 jogada antes", "Замки спадают на 1 ход раньше"],
+"sb1_2":["Monsters start 2 moves later", "Les monstres attaquent 2 tours plus tard", "I mostri attaccano 2 mosse dopo", "Monster greifen 2 Züge später an", "Los monstruos atacan 2 turnos después", "Canavarlar 2 hamle geç saldırır", "怪物开局晚 2 步出手", "敵の初撃が2手遅れる", "몬스터가 2번 늦게 공격", "Monstros atacam 2 jogadas depois", "Монстры бьют на 2 хода позже"],
+"sb2_0":["⚔ +10%", "⚔ +10 %", "⚔ +10%", "⚔ +10 %", "⚔ +10 %", "⚔ +%10", "⚔ +10%", "⚔ +10%", "⚔ +10%", "⚔ +10%", "⚔ +10%"],
+"sb2_1":["Double damage chance +10%", "Chance de double dégâts +10 %", "Probabilità danno doppio +10%", "Chance auf doppelten Schaden +10 %", "Prob. de daño doble +10 %", "Çift hasar şansı +%10", "双倍伤害机率 +10%", "ダメージ2倍の確率 +10%", "2배 피해 확률 +10%", "Chance de dano duplo +10%", "Шанс двойного урона +10%"],
+"sb2_2":["Mixes ×1.5", "Mélanges ×1,5", "Miscele ×1,5", "Mischungen ×1,5", "Mezclas ×1,5", "Karışımlar ×1,5", "调和效果 ×1.5", "調合 ×1.5", "조합 ×1.5", "Misturas ×1,5", "Смеси ×1,5"],
+"sb3_0":["Max ❤ +15%", "❤ max +15 %", "❤ massimi +15%", "Max. ❤ +15 %", "❤ máx. +15 %", "Maks. ❤ +%15", "❤ 上限 +15%", "最大❤ +15%", "최대 ❤ +15%", "❤ máx. +15%", "Макс. ❤ +15%"],
+"sb3_1":["Heavy hits −30%", "Coups lourds −30 %", "Colpi pesanti −30%", "Schwere Treffer −30 %", "Golpes fuertes −30 %", "Ağır darbeler −%30", "重击伤害 −30%", "強打ダメージ −30%", "강타 피해 −30%", "Golpes pesados −30%", "Мощные удары −30%"],
+"sb3_2":["Survive one deadly hit per floor", "Survis à un coup mortel par étage", "Sopravvivi a un colpo letale per piano", "Überlebe einen tödlichen Treffer pro Etage", "Sobrevive a un golpe mortal por piso", "Kat başına bir ölümcül darbeden kurtul", "每层一次免死（留 1 血）", "各階で一度だけ致命傷に耐える", "층마다 치명타 1번 버팀", "Sobreviva a um golpe fatal por andar", "Раз за этаж переживи смертельный удар"],
+"tabGear":["Worn", "Équipé", "Indossato", "Getragen", "Equipado", "Kuşanılan", "穿着", "装備中", "착용", "Equipado", "Надето"],
+"tabSets":["Sets", "Sets", "Set", "Sets", "Sets", "Setler", "套装", "セット", "세트", "Conjuntos", "Комплекты"],
+"setPick":["Tap a part to make, upgrade or wear it. Shards ◆ drop from every room.", "Touche une pièce pour la créer, l'améliorer ou la porter. Les éclats ◆ tombent dans chaque salle.", "Tocca un pezzo per crearlo, migliorarlo o indossarlo. I frammenti ◆ cadono in ogni stanza.", "Tippe ein Teil an, um es zu bauen, zu verbessern oder anzulegen. Splitter ◆ gibt es in jedem Raum.", "Toca una pieza para crearla, mejorarla o equiparla. Los fragmentos ◆ caen en cada sala.", "Bir parçaya dokun: yap, geliştir ya da kuşan. Parçacıklar ◆ her odada düşer.", "点一个部件来合成、升级或穿上。每个房间都会掉碎片 ◆", "部品をタップして作成・強化・装備。かけら◆は毎部屋で手に入る", "부품을 눌러 제작·강화·착용. 조각 ◆은 방마다 떨어져요", "Toque numa peça para criar, melhorar ou equipar. Fragmentos ◆ caem em cada sala.", "Нажми на часть, чтобы создать, улучшить или надеть. Осколки ◆ выпадают в каждой комнате."],
+"craft":["Make", "Créer", "Crea", "Bauen", "Crear", "Yap", "合成", "作成", "제작", "Criar", "Создать"],
+"upgrade":["Upgrade", "Améliorer", "Migliora", "Verbessern", "Mejorar", "Geliştir", "升级", "強化", "강화", "Melhorar", "Улучшить"],
+"wear":["Wear", "Porter", "Indossa", "Anlegen", "Equipar", "Kuşan", "穿上", "装備", "착용", "Equipar", "Надеть"],
+"maxed":["Max level", "Niveau max", "Livello max", "Max. Stufe", "Nivel máx.", "Maks. seviye", "已满级", "最大レベル", "최대 레벨", "Nível máx.", "Макс. уровень"],
+"keepIt":["Keep", "Garder", "Tieni", "Behalten", "Guardar", "Sakla", "收起", "しまう", "보관", "Guardar", "Оставить"],
+"kept":["Added to your sets", "Ajouté à tes sets", "Aggiunto ai tuoi set", "Zu deinen Sets hinzugefügt", "Añadido a tus sets", "Setlerine eklendi", "已收进套装", "セットに追加", "세트에 추가됨", "Adicionado aos conjuntos", "Добавлено в комплекты"],
+"toShards":["Turn into {n} ◆", "Transformer en {n} ◆", "Trasforma in {n} ◆", "In {n} ◆ umwandeln", "Convertir en {n} ◆", "{n} ◆ yap", "换成 {n} 碎片 ◆", "{n}◆に変える", "{n} ◆로 바꾸기", "Transformar em {n} ◆", "Превратить в {n} ◆"],
+"saved":["Saved by the Demon Set!", "Sauvé par le Set du Démon !", "Salvato dal Set del Demone!", "Vom Dämonen-Set gerettet!", "¡Salvado por el Set del Demonio!", "İblis Seti kurtardı!", "魔王套救了你一命！", "魔王セットが命を救った！", "마왕 세트가 살렸다!", "Salvo pelo Conjunto do Demônio!", "Комплект Демона спас тебя!"],
+"mx_atk+atk":["Twin Slash", "Double Taille", "Doppio Fendente", "Doppelhieb", "Doble Tajo", "Çift Kesik", "重斩", "二連斬", "쌍베기", "Corte Duplo", "Двойной удар"],
+"mx_atk+stun":["Thunder Slash", "Taille Foudre", "Fendente Tuono", "Donnerhieb", "Tajo Trueno", "Yıldırım Kesiği", "雷斩", "雷斬", "번개베기", "Corte Trovão", "Громовой удар"],
+"mx_atk+psn":["Venom Blade", "Lame Venin", "Lama Velenosa", "Giftklinge", "Hoja Venenosa", "Zehirli Kılıç", "毒刃", "毒刃", "독칼날", "Lâmina Venenosa", "Ядовитый клинок"],
+"mx_atk+shd":["Shield Bash", "Coup de Bouclier", "Colpo di Scudo", "Schildstoß", "Golpe de Escudo", "Kalkan Darbesi", "盾击", "シールドバッシュ", "방패 강타", "Golpe de Escudo", "Удар щитом"],
+"mx_atk+heal":["Life Steal", "Vol de Vie", "Furto Vitale", "Lebensraub", "Robo de Vida", "Can Çalma", "吸血斩", "吸血斬", "흡혈베기", "Roubo de Vida", "Кража жизни"],
+"mx_heal+shd":["Holy Shield", "Bouclier Sacré", "Scudo Sacro", "Heiliger Schild", "Escudo Sagrado", "Kutsal Kalkan", "圣盾", "聖なる盾", "성스러운 방패", "Escudo Sagrado", "Святой щит"],
+"mx_heal+heal":["Great Heal", "Grand Soin", "Grande Cura", "Große Heilung", "Gran Curación", "Büyük Şifa", "大回复", "大回復", "대회복", "Grande Cura", "Великое исцеление"],
+"mx_shd+shd":["Iron Wall", "Mur de Fer", "Muro di Ferro", "Eisenwall", "Muro de Hierro", "Demir Duvar", "铁壁", "鉄壁", "철벽", "Muralha de Ferro", "Железная стена"],
+"mx_stun+stun":["Deep Freeze", "Gel Profond", "Gelo Profondo", "Eisbann", "Congelación", "Derin Donma", "冰封", "氷結", "빙결", "Congelamento", "Глубокая заморозка"],
+"mx_psn+psn":["Deadly Venom", "Venin Mortel", "Veleno Letale", "Tödliches Gift", "Veneno Letal", "Ölümcül Zehir", "剧毒", "猛毒", "맹독", "Veneno Letal", "Смертельный яд"],
+"mx_shd+stun":["Shock Guard", "Garde Choc", "Guardia Shock", "Schockwehr", "Guardia Eléctrica", "Şok Kalkanı", "震盾", "ショックガード", "충격 방패", "Guarda de Choque", "Шоковый щит"],
+"mx_psn+shd":["Thorn Shield", "Bouclier Épineux", "Scudo Spinato", "Dornenschild", "Escudo Espinoso", "Dikenli Kalkan", "刺盾", "棘の盾", "가시 방패", "Escudo Espinhoso", "Шипастый щит"],
+"mx_heal+stun":["Calm Mind", "Esprit Calme", "Mente Calma", "Ruhiger Geist", "Mente Serena", "Sakin Zihin", "安神", "静心", "평정", "Mente Calma", "Спокойствие"],
+"mx_heal+psn":["Bitter Tonic", "Tonique Amer", "Tonico Amaro", "Bittertrank", "Tónico Amargo", "Acı Tonik", "苦口良药", "良薬", "쓴 약", "Tônico Amargo", "Горький тоник"],
+"mx_psn+stun":["Toxic Storm", "Tempête Toxique", "Tempesta Tossica", "Giftsturm", "Tormenta Tóxica", "Zehirli Fırtına", "毒雷", "毒雷", "독번개", "Tempestade Tóxica", "Ядовитая буря"],
+"mixNew":["New recipe!", "Nouvelle recette !", "Nuova ricetta!", "Neues Rezept!", "¡Receta nueva!", "Yeni tarif!", "新配方！", "新レシピ！", "새 레시피!", "Nova receita!", "Новый рецепт!"],
+"mixHint":["Fill two bottles within 3 moves and they mix!", "Remplis deux fioles en 3 tours : elles se mélangent !", "Riempi due fiale entro 3 mosse: si mescolano!", "Fülle zwei Kolben in 3 Zügen – sie mischen sich!", "¡Llena dos frascos en 3 turnos y se mezclan!", "3 hamlede iki şişe doldur, karışsınlar!", "3 步内连封两瓶，药水会调在一起！", "3手以内に2本満たすと調合！", "3번 안에 두 병을 채우면 섞여요!", "Encha dois frascos em 3 jogadas e eles se misturam!", "Заполни две колбы за 3 хода — они смешаются!"],
+"book":["Recipes", "Recettes", "Ricette", "Rezepte", "Recetas", "Tarifler", "药水图鉴", "レシピ図鑑", "레시피 도감", "Receitas", "Рецепты"],
+"bookN":["Found {n}/15", "Trouvées {n}/15", "Trovate {n}/15", "Gefunden {n}/15", "Encontradas {n}/15", "Bulunan {n}/15", "已发现 {n}/15", "発見 {n}/15", "발견 {n}/15", "Encontradas {n}/15", "Найдено {n}/15"],
   coach_pick:["Tap bottle {n}", "Touche la fiole {n}", "Tocca la fiala {n}", "Tippe auf Flasche {n}", "Toca el frasco {n}", "{n}. şişeye dokun", "点第 {n} 瓶", "{n} 本目をタップ", "{n}번째 병 선택", "Toque no frasco {n}", "Нажми на колбу {n}"],
   coach_empty:["Pour into the empty bottle", "Verse dans la fiole vide", "Versa nella fiala vuota", "Gieße in die leere Flasche", "Vierte en el frasco vacío", "Boş şişeye dök", "倒入箭头下的空瓶", "矢印の空き瓶へ", "화살표 아래 빈 병에 붓기", "Despeje no frasco vazio", "Перелей в пустую колбу"],
   coach_match:["Pour into bottle {n}", "Verse dans la fiole {n}", "Versa nella fiala {n}", "Gieße in Flasche {n}", "Vierte en el frasco {n}", "{n}. şişeye dök", "倒入第 {n} 瓶，合并同色", "{n} 本目に注ごう", "{n}번째 병에 붓기", "Despeje no frasco {n}", "Перелей в колбу {n}"],
@@ -758,8 +859,10 @@ function loadUI2(){
   n=n.concat(['ic-hero','ic-mon','ic-sword','ic-ring','ic-ad','ic-coin','ic-star','ic-star0','ic-broke','ic-chest','ic-coins','ic-up-atk','ic-up-shd','ic-up-heal','ic-lock','ic-ok',
     'fx-chain','fx-shield','fx-slash','fx-heal','fx-poison','fx-stun','fx-crit','fx-coins']);
   var css=['ic-coin','ic-star','ic-star0'], cssN=0;
-  n.forEach(function(nm){ var im=new Image(); im.onload=function(){ UI2[nm]=im; if (nm==='door-arrow') ui2Arrows();
-    if (css.indexOf(nm)>=0){ document.documentElement.style.setProperty('--ui2-'+nm,'url('+UI2P+nm+'.webp)'); if (++cssN===css.length) document.body.classList.add('ui2i'); } }; im.src=UI2P+nm+'.webp'; });
+  // what the first screen shows loads now; gear, cards, doors, stairs and effects wait until the page has loaded
+  var first=function(nm){ return /^(pi-|mp-|ic-(hero|mon|sword|ring|coin|star))/.test(nm); }, one=function(nm){ var im=new Image(); im.onload=function(){ UI2[nm]=im; if (nm==='door-arrow') ui2Arrows();
+    if (css.indexOf(nm)>=0){ document.documentElement.style.setProperty('--ui2-'+nm,'url('+UI2P+nm+'.webp)'); if (++cssN===css.length) document.body.classList.add('ui2i'); } }; im.src=UI2P+nm+'.webp'; };
+  n.filter(first).forEach(one); var rest=function(){ n.filter(function(nm){ return !first(nm); }).forEach(one); }; if (document.readyState==='complete') setTimeout(rest, 300); else addEventListener('load', rest);
 }
 // draw a loaded picture centred on (x,y), fitted inside a box of size sz; false if the picture is not in yet
 function ui2(c,nm,x,y,sz){ var im=UI2[nm]; if (!im) return false; var f=sz/Math.max(im.width,im.height), w=im.width*f, h=im.height*f; c.drawImage(im,x-w/2,y-h/2,w,h); return true; }
@@ -832,7 +935,9 @@ var Snd = (function(){
     try{ fetch('../audio/'+f+'.'+EXT).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(a){ raw[f]=a; decode(f); }).catch(function(){}); }catch(e){} }
   function decode(f){ if (!ac || !raw[f] || buf[f]) return; var a=raw[f]; raw[f]=false; buf[f]=0;
     try{ var p=ac.decodeAudioData(a, function(b){ buf[f]=b; if (f===MUS[mode]) bgm(); }, function(){}); if (p&&p.catch) p.catch(function(){}); }catch(e){} }
-  Object.keys(FX).forEach(function(k){ want('sfx/'+FX[k][0]); }); want(MUS.n); setTimeout(function(){ want(MUS.b); }, 4000);
+  Object.keys(FX).forEach(function(k){ want('sfx/'+FX[k][0]); });
+  // music is the biggest download: fetch it once the page (and the first-screen art) has loaded, so it never slows the start
+  var musLoad=function(){ want(MUS.n); setTimeout(function(){ want(MUS.b); }, 4000); }; if (document.readyState==='complete') setTimeout(musLoad, 500); else addEventListener('load', musLoad);
   function ctx(){
     if(!ac && !canStart()) return null;
     if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)();
@@ -999,9 +1104,29 @@ function backOut(t){ t=Math.max(0,Math.min(1,t)); var c=1.9; return 1+(c+1)*Math
 // ---------------- state ----------------
 var SAVE={v:5, level:1, coins:0, up:{s:0,a:0,h:0}, gear:{}}, curStage=0, curLane=0, curType='f', RT=null, choosing=false, nextRoom=null, carryHp=null, entryHp=null, walk=0, energy=0, magic=false, revived=false, lastReward=0, UPMAX=10, L=null, B=[], KN=[], V=[], sel=-1, hist=[], undoLeft=5, extra=0, anims=[], won=false, winT=0, moved=0, hintMv=null, hintUntil=0, parts=[], bw=40, bh=124, uh=24, stuckShown=false, lastAdT=performance.now(), F=null, VS=null, lost=false, laters=[], floats=[], orbs=[], STG={top:58,h:150,x:10,w:300,sd:false};
 function later(sec, fn){ laters.push({t:sec, fn:fn}); }
-function loadSave(){ try{ var s=!QS.has('inspect') && PF.loadData('dj_save_v5'); if (s && !QS.has('reset')){ var o=JSON.parse(s); if (o && o.v===5 && o.level>=1) SAVE=o; } SAVE.coins=SAVE.coins|0; SAVE.up=SAVE.up||{}; ['s','a','h'].forEach(function(k){ SAVE.up[k]=Math.max(0,Math.min(UPMAX,SAVE.up[k]|0)); }); SAVE.gear=SAVE.gear||{}; SLOTS.forEach(function(k){ var r=SAVE.gear[k]; SAVE.gear[k]=(r>=0 && r<=3)? r|0 : -1; }); }catch(e){} if (QS.has('level')) SAVE.level=Math.max(1,+QS.get('level')||1); }
+function loadSave(){ try{ var s=!QS.has('inspect') && PF.loadData('dj_save_v5'); if (s && !QS.has('reset')){ var o=JSON.parse(s); if (o && o.v===5 && o.level>=1) SAVE=o; } SAVE.coins=SAVE.coins|0; SAVE.up=SAVE.up||{}; ['s','a','h'].forEach(function(k){ SAVE.up[k]=Math.max(0,Math.min(UPMAX,SAVE.up[k]|0)); }); SAVE.gear=SAVE.gear||{}; SLOTS.forEach(function(k){ var r=SAVE.gear[k]; SAVE.gear[k]=(r>=0 && r<=3)? r|0 : -1; }); SAVE.mix=SAVE.mix||{};
+  // sets: old saves keep what they wear, as parts of the first set
+  SAVE.shards=[0,1,2,3].map(function(i){ return Math.max(0,(SAVE.shards||[])[i]|0); });
+  if (!SAVE.parts){ SAVE.parts=[0,1,2,3].map(function(){ var o={}; SLOTS.forEach(function(k){ o[k]=-1; }); return o; }); SAVE.wear={}; SLOTS.forEach(function(k){ if (SAVE.gear[k]>=0){ SAVE.parts[0][k]=SAVE.gear[k]; SAVE.wear[k]=0; } }); }
+  SAVE.wear=SAVE.wear||{}; SLOTS.forEach(function(k){ for (var q=0;q<4;q++){ var v=(SAVE.parts[q]=SAVE.parts[q]||{})[k]; SAVE.parts[q][k]=(v>=0&&v<=3)? v|0 : -1; } var w=SAVE.wear[k]; if (!(w>=0&&w<4)) w=SAVE.wear[k]=0; SAVE.gear[k]=SAVE.parts[w][k]; }); }catch(e){} if (QS.has('level')) SAVE.level=Math.max(1,+QS.get('level')||1); }
 function saveNow(){ if(QS.has('inspect')) return; PF.saveData('dj_save_v5', JSON.stringify(SAVE)); }
 var SLOTS=['hat','top','glv','pnt','sho','rng','amu'], RAR=['#e9e9f0','#5fd86a','#5a9cff','#b97aff'];
+// ---------- sets: shards drop from every room; 20/40/90/200 of a set's shards make or upgrade one of its parts;
+// wearing 2, 4 or all 7 parts of one set turns on its bonuses ----------
+var SETC=['#7ee07a','#8fd2ff','#ff9a4a','#c98aff'], SCOST=[20,40,90,200], SHBACK=[10,20,45,100];
+function setOf(lv){ return (lv>96 || Math.random()>=0.8)? Math.floor(Math.random()*4) : chOf(lv); }
+function setCount(q){ var n=0; SLOTS.forEach(function(sl){ if (SAVE.gear[sl]>=0 && SAVE.wear[sl]===q) n++; }); return n; }
+function setLv(q){ var n=setCount(q); return n>=7? 3 : (n>=4? 2 : (n>=2? 1 : 0)); }
+function wearPart(q,sl){ SAVE.wear[sl]=q; SAVE.gear[sl]=SAVE.parts[q][sl]; }
+// a new part goes into the collection; one no better than the part already owned turns into shards instead
+function gainPart(q,sl,r){ if (r>SAVE.parts[q][sl]){ SAVE.parts[q][sl]=r; if (SAVE.wear[sl]===q && SAVE.gear[sl]>=0) SAVE.gear[sl]=r; return 0; } SAVE.shards[q]+=SHBACK[r]; return SHBACK[r]; }
+var guardLv=0, guardLeft=0, freeUndo=false;
+function applySets(F){ var a=setLv(0), b=setLv(1), c=setLv(2), d=setLv(3);
+  if (a>=1) F.psnMul=0.3; if (a>=3) F.skullHeal=10;
+  if (b>=1) F.stun+=1; if (b>=3) F.cd+=2;
+  if (c>=1) F.atk=Math.round(F.atk*1.1); if (c>=2) F.crit+=0.1; if (c>=3) F.comboMul=1.5;
+  if (d>=1) F.heroMax=Math.round(F.heroMax*1.15); if (d>=2) F.heavyMul=0.7; if (d>=3){ if (guardLv!==L.level){ guardLv=L.level; guardLeft=1; } F.guard=guardLeft; }
+  freeUndo= a>=2; }
 var GSTAT={hat:{k:'hp',v:[8,16,26,40]}, top:{k:'hp',v:[12,24,40,60]}, glv:{k:'atk',v:[2,4,7,12]}, pnt:{k:'def',v:[1,2,3,5]}, sho:{k:'spd',v:[1,2,3,4]}, rng:{k:'crit',v:[8,14,22,35]}, amu:{k:'heal',v:[4,8,14,22]}};
 function gearSum(k){ var t=0; SLOTS.forEach(function(sl){ var r=SAVE.gear[sl]; if (r>=0 && GSTAT[sl].k===k) t+=GSTAT[sl].v[r]; }); return t; }
 function gearVal(sl,r){ var g=GSTAT[sl], v=g.v[r]; return g.k==='crit'? v+'%' : (g.k==='def'? '-'+v : '+'+v); }
@@ -1012,9 +1137,9 @@ function loadLevel(n, keepExtra, st, hp, lane, type){
   streak=0; ufx=[];
   V=B.map(function(b,i){ return {x:0,y:0, lift:0, shake:0, busy:0, cork:DJ.done(b)&&b.length?1:0, pop:0, drop:0.5+i*0.05, ox:0, oy:0, ang:0, disp:null}; });
   tutMv=null; plan=L.guide? L.guide.map(function(m){return m.slice();}) : null; sel=-1; hist=[]; undoLeft=5; anims=[]; won=false; lost=false; moved=0; hintMv=null; parts=[]; stuckShown=false; laters=[]; floats=[]; orbs=[];
-  F={}; for (var fk in L.fight) F[fk]=L.fight[fk]; F.atk+=5*SAVE.up.s+gearSum('atk'); F.heroMax+=10*SAVE.up.a+gearSum('hp'); F.heal+=6*SAVE.up.h+gearSum('heal'); F.def=gearSum('def'); F.crit=gearSum('crit')/100; F.cd+=gearSum('spd');
+  F={}; for (var fk in L.fight) F[fk]=L.fight[fk]; F.atk+=5*SAVE.up.s+gearSum('atk'); F.heroMax+=10*SAVE.up.a+gearSum('hp'); F.heal+=6*SAVE.up.h+gearSum('heal'); F.def=gearSum('def'); F.crit=gearSum('crit')/100; F.cd+=gearSum('spd'); applySets(F);
   if (hp==null){ F.hHp=F.heroMax; if (!keepExtra) revived=false; } else F.hHp=Math.max(1,Math.min(F.heroMax,Math.round(hp))); entryHp=F.hHp;
-  useChapter(chOf(L.level)); loadChArt(chOf(L.level)); loadChArt(chOf(L.level+3));
+  useChapter(chOf(L.level)); loadChArt(chOf(L.level)); loadChArt(chOf(L.level+3)); if (L.level>=2 && !SAVE.mixTip && !Object.keys(SAVE.mix||{}).length){ SAVE.mixTip=1; later(1.2, function(){ toast(tl('mixHint')); }); }
   VS={hHp:F.hHp, mHp:F.mHp, hBar:F.hHp/F.heroMax, mBar:1, hLag:F.hHp/F.heroMax, mLag:1, fadeIn:curStage>0&&hp!=null?0.45:0, shield:0, poison:0, hAtk:0, hHurt:0, hDrink:0, hDead:0, hGlow:0, dc:0, shPop:0, shBreak:0, mAtk:0, mHurt:0, mDead:0, mIn:0.7, landed:0, poofed:0, dizzy:0, cd:F.cd, cdPop:0, cdSeq:cdSeq, kind:monsterKind(L), tier:L.role==='big'? (Math.floor(n/24)+3)%4 : tierOf(n), scn:VCH||tierOf(n)}; fx=[]; shk=0;
   drawMap($('mini'), false); updHud(); layout(); syncAll();
   Snd.mode(L.king? 'b' : 'n');
@@ -1111,9 +1236,9 @@ function finishAnim(a){
   var si=V[a.i], dj=V[a.j]; si.busy=0; dj.busy=0; si.ox=si.oy=si.ang=0;
   si.disp=dispOf(a.i); dj.disp=dispOf(a.j);
   var drank=false;
-  if (DJ.done(B[a.j]) && B[a.j].length){ dj.pop=1; Snd.cork(); sparkle(dj.x, dj.y-bh*0.5, a.c, 16); drank=true; doDrink(a.c, dj);
+  if (DJ.done(B[a.j]) && B[a.j].length){ dj.pop=1; Snd.cork(); sparkle(dj.x, dj.y-bh*0.5, a.c, 16); drank=true; var dv=doDrink(a.c, dj);
     ufx.push({ty:'beam', x:dj.x, y:dj.y, c:a.c, t:0, d:0.7}); ufx.push({ty:'bring', x:dj.x, y:dj.y-bh*0.5, c:a.c, t:0, d:0.5});
-    streak++; if (streak>=2){ var sn=streak; later(0.18, function(){ bigTx(tl('combo',{n:sn}), COL_HI[a.c], dj.x, dj.y-bh-34, 0.9+Math.min(4,sn)*0.08); Snd.combo(sn); }); } }
+    streak++; if (streak>=2 && !(dv&&dv.combo)){ var sn=streak; later(0.18, function(){ bigTx(tl('combo',{n:sn}), COL_HI[a.c], dj.x, dj.y-bh-34, 0.9+Math.min(4,sn)*0.08); Snd.combo(sn); }); } }
   else streak=0;
   doMonsterTurn(drank? 1.15 : 0.05);
   energy=Math.min(100, energy+(drank? 8 : 2)); updSkills();
@@ -1188,7 +1313,29 @@ function doDrink(c, bv){
   else if (ev.role==='stun'){ later(T, function(){ fx.push({ty:'bolt', x:g.mx, y:mCY(g), t:0, d:0.3}); if (UI2['fx-stun']) fx.push({ty:'spr', nm:'fx-stun', x:g.mx, y:mCY(g)-46*k, t:0, d:1.4, s:80*k, spin:1.5}); VS.mHurt=0.3; VS.dizzy=1.8; shk=Math.max(shk,0.4);
     if (sq>VS.cdSeq){ VS.cdSeq=sq; VS.cd=cdA; VS.cdPop=0.4; } floatTx(g.mx, mCY(g)-40*k, '+'+F.stun, '#ffe14a', true, 'stun'); Snd.spring(); Snd.hit(); }); }
   else if (ev.role==='psn'){ later(T, function(){ VS.poison+=F.psn; fx.push({ty:'cloud', x:g.mx, y:mCY(g), t:0, d:0.6, r:40*k}); VS.mHurt=0.2; floatTx(g.mx, mCY(g)-40*k, '+'+F.psn, '#d3b0ff', true, 'psn'); Snd.squish(); }); }
+  if (ev.sh) later(T+0.2, function(){ VS.hHp=hpAfter; floatTx(g.hx, g.gy-90*k, '+'+ev.sh, '#8df07a', false, 'heal'); });
+  if (ev.combo) showMix(ev.combo, g, k, T+0.42, mAfter, hpAfter);
+  return ev;
 }
+// potion mixing: the blend's name in big letters, its extra effects, and a recipe card the first time
+var MIXI={atk:'⚔',shd:'🛡',heal:'❤',stun:'⚡',psn:'☠'};
+function mixLine(o){ var a=[]; if (o.dmg) a.push('⚔-'+o.dmg); if (o.heal) a.push('❤+'+o.heal); if (o.shd) a.push('🛡+'+o.shd); if (o.cd) a.push('⚡+'+o.cd); if (o.psn) a.push('☠+'+o.psn); return a.join('  '); }
+function mixDesc(id){ var m=DJ.MIX[id], a=[]; if (m.dmg) a.push('⚔ +'+Math.round(m.dmg*100)+'%'); if (m.leech) a.push('❤ = ⚔'); if (m.heal) a.push('❤+'+m.heal); if (m.healK) a.push('❤ +'+Math.round(m.healK*100)+'%'); if (m.shd) a.push('🛡+'+m.shd); if (m.cd) a.push('⚡+'+m.cd); if (m.psn) a.push('☠ ×'+(m.psn+1)); if (m.psnX) a.push('☠ ×2'); return a.join('  '); }
+function mixIcons(id){ return id.split('+').map(function(r){ return MIXI[r]; }).join(' + '); }
+function showMix(o, g, k, T, mAfter, hpAfter){
+  later(T, function(){ bigTx(tl('mx_'+o.id), '#ffd84a', (g.hx+g.mx)/2, g.gy-118*k, 1.05); Snd.horn(); fx.push({ty:'ring', x:g.hx, y:g.gy-40*k, t:0, d:0.5, c:'#ffd84a', r:80*k}); });
+  if (o.dmg) later(T+0.25, function(){ VS.mHp=Math.max(0,Math.min(VS.mHp,mAfter)); hitMonster(o.dmg, true); });
+  if (o.heal) later(T+0.25, function(){ VS.hHp=hpAfter; floatTx(g.hx, g.gy-92*k, '+'+o.heal, '#8df07a', true, 'heal'); if (UI2['fx-heal']) fx.push({ty:'spr', nm:'fx-heal', x:g.hx, y:g.gy-46*k, t:0, d:0.9, s:96*k, up:20*k}); });
+  if (o.shd) later(T+0.25, function(){ VS.shield+=o.shd; VS.shPop=0.4; });
+  if (o.psn) later(T+0.25, function(){ VS.poison+=o.psn; floatTx(g.mx, mCY(g)-62*k, '+'+o.psn, '#d3b0ff', true, 'psn'); });
+  if (o.cd) later(T+0.25, function(){ floatTx(g.mx, mCY(g)-84*k, '+'+o.cd, '#ffe14a', true, 'stun'); VS.dizzy=Math.max(VS.dizzy||0,1.2); });
+  if (!SAVE.mix[o.id]){ SAVE.mix[o.id]=1; var n=Object.keys(SAVE.mix).length, bonus= n===Object.keys(DJ.MIX).length? 300 : 20; SAVE.coins+=bonus; saveNow(); later(T+0.9, function(){ mixCard(o.id, n, bonus); updHud(); }); }
+}
+function mixCard(id, n, bonus){ var d=$('mixCard'); if (!d){ d=document.createElement('div'); d.id='mixCard'; document.body.appendChild(d); }
+  d.innerHTML='<div class="mt"></div><div class="mi"></div><div class="mn"></div><div class="md"></div><div class="mb"></div>';
+  d.children[0].textContent=tl('mixNew'); d.children[1].textContent=mixIcons(id); d.children[2].textContent=tl('mx_'+id); d.children[3].textContent=mixDesc(id);
+  d.children[4].textContent= n===1? tl('mixHint') : tl('bookN',{n:n})+'   +'+bonus+' '; if (n>1){ var cn=document.createElement('span'); cn.className='coin'; d.children[4].appendChild(cn); }
+  d.classList.remove('show'); void d.offsetWidth; d.classList.add('show'); clearTimeout(d._t); d._t=setTimeout(function(){ d.classList.remove('show'); }, n===1? 4200 : 2800); }
 function doMonsterTurn(delay){
   var brn=0; if (F.burn>0 && F.hHp>1 && F.mHp>0){ brn=Math.min(F.hHp-1, Math.max(1,Math.round(F.heroMax*0.03))); F.hHp-=brn; F.burn--; } var hpB=F.hHp;
   var ev=DJ.monsterTurn(F), g=stg(), k=g.k, hpAfter=F.hHp, mAfter=F.mHp, cdA=F.cd, sq=++cdSeq;
@@ -1206,8 +1353,9 @@ function doMonsterTurn(delay){
     // only lock a bottle that still leaves the player at least 2 pours to make (so a chained bottle never feels like a dead end)
     var movesIf=function(lk){ var n2=0; for (var a=0;a<B.length;a++) for (var b2=0;b2<B.length;b2++) if (a!==lk && b2!==lk && pourCount(a,b2)>0) n2++; return n2; };
     cand=cand.filter(function(bi2){ return movesIf(bi2)>=2; }); if (!cand.length) return;
-    var bi=cand[Math.floor(Math.random()*cand.length)]; V[bi].ice= spc==='freeze'? 1 : 0; V[bi].lock= spc==='freeze'? 2 : 3; V[bi].lkIn=0.5; if (spc==='freeze'){ Snd.clank(); Snd.spring(); sparkle(V[bi].x, V[bi].y-bh*0.5, 2, 14); } else { Snd.clank(); Snd.door(); } });
+    var bi=cand[Math.floor(Math.random()*cand.length)]; V[bi].ice= spc==='freeze'? 1 : 0; V[bi].lock=(spc==='freeze'? 2 : 3)-(setLv(1)>=2? 1 : 0); V[bi].lkIn=0.5; if (spc==='freeze'){ Snd.clank(); Snd.spring(); sparkle(V[bi].x, V[bi].y-bh*0.5, 2, 14); } else { Snd.clank(); Snd.door(); } });
   if (ev.heavy) later(delay+0.1+MA*0.42, function(){ floatTx(g.hx, g.gy-104*k, tl('heavyHit'), '#ff9a3c', true); shk=Math.max(shk,1.4); hitStop=0.14; });
+  if (ev.saved){ guardLeft=0; later(delay+0.2+MA*0.42, function(){ bigTx(tl('saved'), SETC[3], g.hx+40*k, g.gy-120*k, 1); Snd.horn(); }); }
   if (ev.blocked||ev.hit){ later(delay+0.1, function(){ VS.mAtk=MA; Snd.swing(); if (ev.heavy) Snd.boss(); if (VS.kind==='dragon'){ Snd.sizzle(); var d=MD.dragon, x0=g.mx-(artOk('dragon')? 44 : 56)*d.s*k, y0=g.gy-(artOk('dragon')? 48 : 84)*d.s*k, tt=MA*0.42;
       for (var q=0;q<34;q++){ var dl=Math.random()*0.12; parts.push({x:x0,y:y0,vx:(g.hx+20*k-x0)/tt*(0.8+Math.random()*0.3),vy:(g.gy-40*k-y0)/tt+(Math.random()-0.5)*120,t:tt+dl,c:['#ffe14a','#ff9a3c','#f04848'][q%3],r:4+Math.random()*6,g:0}); } } });
     later(delay+0.1+MA*0.42, function(){ var hy=g.gy-44*k;
@@ -1830,7 +1978,7 @@ function undo(){
   flush(); var h=hist.pop(), c=DJ.top(B[h.j]);
   if (h.rev) KN[h.i][B[h.i].length-1]=!L.hidden;
   for (var k=0;k<h.n;k++){ B[h.j].pop(); KN[h.j].pop(); B[h.i].push(c); KN[h.i].push(true); }
-  V[h.i].cork=0; V[h.j].cork=0; undoLeft--; sel=-1; hintMv=null; tutMv=null; plan=null; stuckShown=false; syncAll(); updHud(); Snd.take();
+  V[h.i].cork=0; V[h.j].cork=0; if (freeUndo) freeUndo=false; else undoLeft--; sel=-1; hintMv=null; tutMv=null; plan=null; stuckShown=false; syncAll(); updHud(); Snd.take();
 }
 function restart(){ if (won || lost || choosing) return; loadLevel(SAVE.level, true, curStage, entryHp, curLane, curType); Snd.take(); V.forEach(function(v,i){ v.drop=0.4+i*0.03; }); }
 function addBottle(){
@@ -2567,6 +2715,8 @@ $('mini').addEventListener('pointerdown', function(){ Snd.unlock(); if (!$('mapM
 
 // ---------------- rooms, loot, skills ----------------
 function afterKill(){
+  var shS=setOf(L.level), shN=Math.max(1,(L.king? (L.kind==='big'? 22 : 12) : (L.final? 6 : (L.elite? 5 : 2)))+Math.floor(Math.random()*3)-1); SAVE.shards[shS]+=shN;
+  later(0.45, function(){ var g0=stg(); floatTx(g0.mx, g0.gy-96*g0.k, '+'+shN+' ◆', SETC[shS], true); Snd.coin(); });
   var fin=L.final, it= L.king ? null : rollDrop(), bonus= L.elite? (fin? 10 : 12) : 0;
   if (fin){ SAVE.level=L.level+1; var hr=F.hHp/F.heroMax; winStars=revived?1:(hr>=0.7?3:(hr>=0.4?2:1)); lastReward=10+winStars*5+(L.kind==='big'?80:(L.kind==='boss'?25:bonus)); SAVE.coins+=lastReward; Snd.win(); confetti(); PF.happy(); }
   else { Snd.buy(); if (bonus){ SAVE.coins+=bonus; var g0=stg(); floatTx(g0.mx, g0.gy-60*g0.k, '+'+bonus, '#ffe98a', true); Snd.coin(); } }
@@ -2574,7 +2724,7 @@ function afterKill(){
   var cont=function(){ if (fin){ if (L.level===FINAL) playEnding(showWin); else showWin(); return; } carryHp=F.hHp+Math.round(F.heroMax*0.15); updHud(); advance(); };
   later(fin? 0.9 : 0.55, function(){ if (L.king) showCards(cont); else if (it) showLoot(it, cont); else cont(); });
 }
-function applyItem(it){ it.old=SAVE.gear[it.slot]; if (it.r>it.old) SAVE.gear[it.slot]=it.r; else { it.sold=[10,25,60,150][it.r]; SAVE.coins+=it.sold; } }
+function applyItem(it){ if (!(it.set>=0)) it.set=chOf(SAVE.level); it.old=SAVE.gear[it.slot]; var back=gainPart(it.set,it.slot,it.r); if (back) it.sold=back; else if (it.r>it.old) wearPart(it.set,it.slot); }
 // boss reward, dungeon-crawler style: four face-down cards are dealt, a 10 second countdown runs, the picked card flips with
 // a burst of light in its rarity colour; when you leave, the other cards turn over to show what you missed.
 // Every card holds a real roll of the drop table (no gear = coins).
@@ -2588,7 +2738,7 @@ function cardBackImg(){ if (UI2['card-back']) return 'url('+UI2P+'card-back.webp
   bossMark(c,W/2,H/2+4,24,'n'); cardBack='url('+cv.toDataURL()+')'; return cardBack; }
 function showCards(cont){
   cardCont=cont; cardLeft=1; cardDeck=[]; var box=$('cards'); box.innerHTML=''; $('cardRs').textContent=''; $('cardBtns').className=''; $('cardAgain').style.display=''; $('cardAgain').disabled=false;
-  for (var i=0;i<4;i++){ var it=rollDrop(), gold=(L.kind==='big'? 40 : 15)+5*Math.floor(Math.random()*4); cardDeck.push({it:it, gold:gold, open:false});
+  for (var i=0;i<4;i++){ var it=rollDrop(), gold=(L.kind==='big'? 40 : 15)+5*Math.floor(Math.random()*4); cardDeck.push({it:it, gold:gold, sh:(L.kind==='big'? 24 : 10)+2*Math.floor(Math.random()*4), q:setOf(L.level), open:false});
     var fc=document.createElement('div'); fc.className='fc'; fc.dataset.i=i; fc.innerHTML='<div class="fci"><div class="fcb bk"></div><div class="fcb fr"></div></div>'; fc.firstChild.firstChild.style.backgroundImage=cardBackImg();
     if (UI2['card-back']){ fc.firstChild.firstChild.classList.add('ui2'); var bk2=fc.firstChild.firstChild.style; bk2.border='none'; bk2.backgroundColor='transparent'; bk2.backgroundSize='100% 100%'; bk2.boxShadow='0 6px 10px #0009'; }
     if (UI2['card-front']){ fc.firstChild.lastChild.classList.add('ui2'); var fr2=fc.firstChild.lastChild.style; fr2.background='url('+UI2P+'card-front.webp) center/100% 100% no-repeat'; fr2.border='none'; fr2.textShadow='0 0 3px #000,0 0 2px #000,0 1px 1px #000'; } fc.onclick=pickCard; box.appendChild(fc); }
@@ -2598,9 +2748,9 @@ function showCards(cont){
     left--; tm.textContent=left; Snd.pay(); if (left<=0){ var rest=[].filter.call($('cards').children, function(o){ return !cardDeck[o.dataset.i].open; }); if (rest.length) pickCard.call(rest[Math.floor(Math.random()*rest.length)]); } }, 1000);
 }
 function cardFace(fc, d){ var fr=fc.querySelector('.fr'), it=d.it; fr.innerHTML='';
-  if (it){ fr.style.setProperty('--rc',RAR[it.r]); fr.style.setProperty('--ra',[0.12,0.22,0.3,0.42][it.r]); var cv3=document.createElement('canvas'); cv3.width=cv3.height=104; gearTile(cv3, it.slot, it.r); fr.appendChild(cv3);
+  if (it){ fr.style.setProperty('--rc',RAR[it.r]); fr.style.setProperty('--ra',[0.12,0.22,0.3,0.42][it.r]); var cv3=document.createElement('canvas'); cv3.width=cv3.height=104; gearTile(cv3, it.slot, it.r); fr.appendChild(cv3); gearTile(cv3, it.slot, it.r, it.set);
     var nm=document.createElement('div'); nm.textContent=tl('r'+it.r)+' · '+tl('g_'+it.slot); nm.style.color=RAR[it.r]; fr.appendChild(nm); var st2=document.createElement('div'); st2.textContent=gearVal(it.slot,it.r); fr.appendChild(st2); }
-  else { fr.style.setProperty('--rc','#ffcf3a'); fr.style.setProperty('--ra',0.18); var co=document.createElement('span'); co.className='coin'; fr.appendChild(co); var gb=document.createElement('b'); gb.textContent='+'+d.gold; fr.appendChild(gb); } }
+  else { fr.style.setProperty('--rc',SETC[d.q]); fr.style.setProperty('--ra',0.2); var sg=document.createElement('canvas'); sg.width=sg.height=64; sg.style.cssText='width:40px;height:40px;margin:4px auto'; setBadge(sg.getContext('2d'),32,32,26,d.q); fr.appendChild(sg); var gb=document.createElement('b'); gb.textContent='+'+d.sh+' ◆'; gb.style.color=SETC[d.q]; fr.appendChild(gb); var gn=document.createElement('div'); gn.textContent=tl('set'+d.q); fr.appendChild(gn); } }
 function pickCard(){
   var fc=this, d=cardDeck[fc.dataset.i]; if (cardLeft<=0 || d.open) return; cardLeft--; d.open=true; $('cardTimer').className='hide';
   cardFace(fc, d); fc.className='fc up pick'; Snd.cork(); var it=d.it, rs=$('cardRs'); rs.textContent='';
@@ -2608,7 +2758,7 @@ function pickCard(){
   setTimeout(function(){ var r=fc.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
     for (var k=0;k<(it? 14+it.r*10 : 12);k++){ var an=Math.random()*6.28, sp=120+Math.random()*260; parts.push({x:x,y:y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-60,t:0.8+Math.random()*0.5,c: it? RAR[it.r] : '#ffd84a',r:2+Math.random()*3,g:300}); }
     if (it && it.r>=2){ Snd.win(); shk=0.6; } else if (it) Snd.buy(); else Snd.coin(); }, 380);
-  if (!it){ SAVE.coins+=d.gold; saveNow(); updHud(); setTimeout(function(){ rs.textContent='+'+d.gold+' '; var co=document.createElement('span'); co.className='coin'; rs.appendChild(co); $('cardBtns').className='on'; }, 700); }
+  if (!it){ SAVE.shards[d.q]+=d.sh; saveNow(); updHud(); setTimeout(function(){ rs.textContent=tl('set'+d.q)+'  +'+d.sh+' ◆'; $('cardBtns').className='on'; }, 700); }
   else setTimeout(function(){ showLoot(it, function(){ rs.textContent=it.msg||''; $('cardBtns').className='on'; }); }, 1100);
 }
 $('cardAgain').onclick=function(){ var b2=this; if (PF.adBusy) return; b2.disabled=true; PF.rewarded(function(ok){ if (!ok){ b2.disabled=false; return; } cardLeft=1; b2.style.display='none'; $('cardBtns').className=''; $('cardRs').textContent=''; }); };
@@ -2629,10 +2779,12 @@ function rollDrop(){
   else if (fin) r= x<0.15+0.5*pr ? 1 : 0;
   else r= x<0.2*pr ? 1 : 0;
   var better=SLOTS.filter(function(k){ return SAVE.gear[k]<r; }), pool= better.length && Math.random()<0.75 ? better : SLOTS;
-  return {slot:pool[Math.floor(Math.random()*pool.length)], r:r};
+  return {slot:pool[Math.floor(Math.random()*pool.length)], r:r, set:setOf(l)};
 }
 var RARBG=['#4a4458','#1f5a2c','#1d3c78','#4a2378'];
-function gearTile(cvs, sl, r){ var c2=cvs.getContext('2d'), w=cvs.width, m=w*0.05, R=w*0.2; c2.clearRect(0,0,w,w);
+function gearTile(cvs, sl, r, q){ gearTile0(cvs, sl, r); if (r>=0 && q>=0) setBadge(cvs.getContext('2d'), cvs.width*0.8, cvs.width*0.2, cvs.width*0.13, q); }
+function setBadge(c2,x,y,rad,q){ c2.save(); c2.translate(x,y); c2.beginPath(); c2.moveTo(0,-rad); c2.lineTo(rad,0); c2.lineTo(0,rad); c2.lineTo(-rad,0); c2.closePath(); c2.fillStyle=SETC[q]; c2.fill(); c2.lineWidth=Math.max(1.5,rad*0.28); c2.strokeStyle='#1a0f20'; c2.stroke(); c2.fillStyle='rgba(255,255,255,0.6)'; c2.beginPath(); c2.moveTo(0,-rad*0.6); c2.lineTo(rad*0.35,-rad*0.1); c2.lineTo(-rad*0.35,-rad*0.1); c2.closePath(); c2.fill(); c2.restore(); }
+function gearTile0(cvs, sl, r){ var c2=cvs.getContext('2d'), w=cvs.width, m=w*0.05, R=w*0.2; c2.clearRect(0,0,w,w);
   // outer dark rim + gold frame
   c2.beginPath(); c2.roundRect(m,m,w-2*m,w-2*m,R); c2.fillStyle='#1a0f20'; c2.fill();
   var gg=c2.createLinearGradient(0,m,0,w-m); gg.addColorStop(0,'#ffe9a0'); gg.addColorStop(0.5,'#d49a34'); gg.addColorStop(1,'#7a4f12');
@@ -2654,20 +2806,20 @@ function hexA(h,a){ var n=parseInt(h.slice(1),16); return 'rgba('+(n>>16)+','+((
 var lootCont=null, lootItem=null, lootFlash=0, SELL=[10,25,60,150], dollTimer=0, gearSel2=null;
 function slotLine(sl,r){ return r>=0? tl('r'+r)+' · '+tl('g_'+sl) : tl('g_'+sl)+' · '+tl('empty'); }
 function showLoot(it, cont){
-  lootCont=cont; lootItem=it; it.msg=null; var old=SAVE.gear[it.slot], better=it.r>old;
-  gearTile($('lootIc'), it.slot, it.r); gearTile($('lootOld'), it.slot, old);
-  $('lootNm').textContent=slotLine(it.slot,it.r); $('lootNm').style.color=RAR[it.r];
+  lootCont=cont; lootItem=it; it.msg=null; if (!(it.set>=0)) it.set=chOf(SAVE.level); var old=SAVE.gear[it.slot], better=it.r>old, dup=it.r<=SAVE.parts[it.set][it.slot];
+  gearTile($('lootIc'), it.slot, it.r, it.set); gearTile($('lootOld'), it.slot, old, SAVE.wear[it.slot]);
+  $('lootNm').textContent=tl('set'+it.set)+' · '+slotLine(it.slot,it.r); $('lootNm').style.color=RAR[it.r];
   $('lootOldNm').textContent=tl('worn')+': '+(old>=0? tl('r'+old) : tl('empty'));
   $('lootSt').textContent=tl('st_'+GSTAT[it.slot].k)+'  '+(old>=0? gearVal(it.slot,old) : '0')+'  →  '+gearVal(it.slot,it.r)+'  ·  '+tl(better? 'wearHint' : 'worseHint'); $('lootSt').style.color= better? '#8df07a' : '#c8b8d4';
   $('lootRs').textContent=''; $('lootBtns').style.display=''; $('lootOk').style.display='none';
-  $('lootEq').className='btn'+(better? '' : ' sec'); var sb=$('lootSell'); sb.className='btn'+(better? ' sec' : ''); sb.textContent=tl('sellFor')+' +'+SELL[it.r]+' '; var co=document.createElement('span'); co.className='coin'; sb.appendChild(co);
+  $('lootEq').className='btn'+(better? '' : ' sec'); var sb=$('lootSell'); sb.className='btn'+(better? ' sec' : ''); sb.textContent= dup? tl('toShards',{n:SHBACK[it.r]}) : tl('keepIt');
   $('lootIc').style.animation='none'; void $('lootIc').offsetWidth; $('lootIc').style.animation='';
   $('lootM').classList.add('show'); updHud(); Snd.cork(); startDolls();
 }
 function lootDone(msg){ lootItem.msg=msg; $('lootRs').textContent=msg; $('lootBtns').style.display='none'; $('lootOk').style.display=''; saveNow(); updHud(); }
-$('lootEq').onclick=function(){ var it=lootItem; if (!it || it.msg) return; var old=SAVE.gear[it.slot], back= old>=0? SELL[old] : 0; SAVE.gear[it.slot]=it.r; SAVE.coins+=back; lootFlash=1.4; Snd.win();
-  lootDone(tl('equipped')+' → '+tl('g_'+it.slot)+(back? '  ·  '+tl('oldSold')+' +'+back : '')); };
-$('lootSell').onclick=function(){ var it=lootItem; if (!it || it.msg) return; SAVE.coins+=SELL[it.r]; Snd.coin(); lootDone(tl('sellFor')+' +'+SELL[it.r]); };
+$('lootEq').onclick=function(){ var it=lootItem; if (!it || it.msg) return; var back=gainPart(it.set,it.slot,it.r); wearPart(it.set,it.slot); lootFlash=1.4; Snd.win();
+  lootDone(tl('equipped')+' → '+tl('g_'+it.slot)+(back? '  ·  +'+back+' ◆' : '')); };
+$('lootSell').onclick=function(){ var it=lootItem; if (!it || it.msg) return; var back=gainPart(it.set,it.slot,it.r); Snd.coin(); lootDone(back? tl('toShards',{n:back}) : tl('kept')); };
 $('lootOk').onclick=function(){ $('lootM').classList.remove('show'); var f=lootCont; lootCont=null; if (f) f(); };
 // the knight drawn standing still, with a pulsing ring on one gear slot
 var DOLLIMG={hat:[-2,-97],top:[2,-68],glv:[-34,-93],pnt:[4,-47],sho:[4,-30],rng:[-34,-93],amu:[0,-76]};
@@ -2688,7 +2840,7 @@ function startDolls(){ clearInterval(dollTimer); dollTimer=setInterval(function(
 // the gear screen: the knight in the middle, the seven slots around him, totals below
 function buildGear(){
   [['gcolL',['hat','top','pnt','sho']],['gcolR',['glv','rng','amu']]].forEach(function(q){ var col=$(q[0]); col.innerHTML='';
-    q[1].forEach(function(sl){ var r=SAVE.gear[sl], d=document.createElement('div'); d.className='gslot'+(sl===gearSel2? ' on' : ''); var cv2=document.createElement('canvas'); cv2.width=cv2.height=88; gearTile(cv2,sl,r); d.appendChild(cv2);
+    q[1].forEach(function(sl){ var r=SAVE.gear[sl], d=document.createElement('div'); d.className='gslot'+(sl===gearSel2? ' on' : ''); var cv2=document.createElement('canvas'); cv2.width=cv2.height=88; gearTile(cv2,sl,r,SAVE.wear[sl]); d.appendChild(cv2);
       var nm=document.createElement('span'); nm.textContent=tl('g_'+sl); nm.style.color= r>=0? RAR[r] : '#a898b4'; d.appendChild(nm); d.onclick=function(){ gearSel2= gearSel2===sl? null : sl; Snd.pop(); buildGear(); }; col.appendChild(d); }); });
   var r2=gearSel2? SAVE.gear[gearSel2] : -1; $('gearInfo2').textContent= gearSel2? slotLine(gearSel2,r2)+(r2>=0? '  ·  '+tl('st_'+GSTAT[gearSel2].k)+' '+gearVal(gearSel2,r2) : '') : ''; $('gearInfo2').style.color= r2>=0? RAR[r2] : '#c8b8d4';
   var parts=[]; [['hp','+'],['atk','+'],['def','-'],['crit',''],['heal','+'],['spd','+']].forEach(function(q){ var v=gearSum(q[0]); if (v) parts.push(tl('st_'+q[0])+' '+(q[0]==='crit'? v+'%' : q[1]+v)); });
@@ -2696,8 +2848,34 @@ function buildGear(){
   [['hp','+'],['atk','+'],['def','-'],['crit',''],['heal','+'],['spd','+']].forEach(function(q){ var v=gearSum(q[0]); if (!v) return; any=true; var row=document.createElement('div'); row.className='gsr';
     row.innerHTML='<span class="ic">'+ICO.svg(SIC[q[0]])+'</span><span class="gsn"></span><b></b>'; row.children[1].textContent=tl('st_'+q[0]); row.children[2].textContent=(q[0]==='crit'? v+'%' : q[1]+v); gs.appendChild(row); });
   if (!any) gs.textContent=tl('bag');
+  var sl2=[]; for (var q=0;q<4;q++){ var lv=setLv(q); if (lv) sl2.push(tl('set'+q)+' '+setCount(q)+'/7'); } $('setLine').textContent=sl2.join('  ·  ');
 }
-$('gearBtn').onclick=function(){ Snd.unlock(); if (PF.adBusy) return; buildGear(); $('gearM').classList.add('show'); startDolls(); };
+var gTab=0, setSel=null;
+[].forEach.call($('gtabs').children, function(b){ b.onclick=function(){ gTab=+b.dataset.g; Snd.pop(); showGTab(); }; });
+function showGTab(){ var m=$('gearM'); m.classList.remove('g1','g2'); if (gTab) m.classList.add('g'+gTab); [].forEach.call($('gtabs').children, function(b){ b.className= +b.dataset.g===gTab? 'on' : ''; });
+  if (gTab===0) buildGear(); else if (gTab===1) buildSets(); else buildBook(); }
+// sets tab: one row per set (shards, worn count), its seven parts; the picked part can be made, upgraded or worn
+function buildSets(){ var box=$('gp1'); box.innerHTML='';
+  for (var q=0;q<4;q++) (function(q){ var row=document.createElement('div'); row.className='srow'; var hd=document.createElement('div'); hd.className='shd'; hd.style.color=SETC[q]; hd.textContent=tl('set'+q); var sm=document.createElement('small'); sm.textContent=SAVE.shards[q]+' ◆  ·  '+setCount(q)+'/7'; hd.appendChild(sm); row.appendChild(hd);
+    SLOTS.forEach(function(sl){ var cv=document.createElement('canvas'); cv.width=cv.height=76; var r=SAVE.parts[q][sl]; gearTile(cv, sl, r, r>=0? q : -1); if (setSel && setSel.q===q && setSel.sl===sl) cv.className='on'; if (r>=0 && SAVE.wear[sl]===q && SAVE.gear[sl]>=0) cv.classList.add('wear');
+      cv.onclick=function(){ setSel={q:q, sl:sl}; Snd.pop(); buildSets(); }; row.appendChild(cv); }); box.appendChild(row); })(q);
+  var inf=document.createElement('div'); inf.id='setInfo'; box.appendChild(inf);
+  if (!setSel){ inf.textContent=tl('setPick'); return; }
+  var q=setSel.q, sl=setSel.sl, r=SAVE.parts[q][sl], cost= r<3? SCOST[r+1] : 0, worn= r>=0 && SAVE.wear[sl]===q && SAVE.gear[sl]>=0, lv=setLv(q);
+  var t=document.createElement('div'); t.style.color=SETC[q]; t.textContent=tl('set'+q)+' · '+slotLine(sl,r)+(r>=0? '  ·  '+tl('st_'+GSTAT[sl].k)+' '+gearVal(sl,r) : ''); inf.appendChild(t);
+  [2,4,7].forEach(function(n,i){ var d=document.createElement('div'); d.className='bl'+(lv>i? ' on' : ''); d.textContent=n+': '+tl('sb'+q+'_'+i); inf.appendChild(d); });
+  var bt=document.createElement('button'); bt.className='btn'; bt.id='setAct'; inf.appendChild(bt);
+  if (r<3){ bt.textContent=(r<0? tl('craft') : tl('upgrade'))+'  '+cost+' ◆'; bt.disabled=SAVE.shards[q]<cost;
+    bt.onclick=function(){ if (SAVE.shards[q]<cost) return; SAVE.shards[q]-=cost; SAVE.parts[q][sl]=r+1; if (r<0 && SAVE.gear[sl]<0) wearPart(q,sl); else if (SAVE.wear[sl]===q && SAVE.gear[sl]>=0) SAVE.gear[sl]=r+1; saveNow(); updHud(); Snd.win(); lootFlash=1; buildSets(); }; }
+  if (r>=0 && !worn){ var bw2=document.createElement('button'); bw2.className='btn sec'; bw2.id='setWear'; bw2.textContent=tl('wear'); bw2.style.marginLeft='6px'; bw2.onclick=function(){ wearPart(q,sl); saveNow(); updHud(); Snd.clank(); buildSets(); }; inf.appendChild(bw2); }
+  if (r>=3){ bt.textContent=tl('maxed'); bt.disabled=true; }
+}
+// recipe book: the fifteen mixes, found ones with what they do
+function buildBook(){ var box=$('gp2'); box.innerHTML=''; var ids=Object.keys(DJ.MIX), n=ids.filter(function(id){ return SAVE.mix[id]; }).length;
+  var h=document.createElement('div'); h.className='bn'; h.textContent=tl('bookN',{n:n}); box.appendChild(h); var g=document.createElement('div'); g.className='mxg'; box.appendChild(g);
+  ids.forEach(function(id){ var d=document.createElement('div'), got=SAVE.mix[id]; d.className='mx'+(got? '' : ' no'); var b=document.createElement('b'); b.textContent=mixIcons(id); d.appendChild(b);
+    var nm=document.createElement('div'); nm.textContent= got? tl('mx_'+id) : '???'; d.appendChild(nm); if (got){ var ds=document.createElement('div'); ds.textContent=mixDesc(id); d.appendChild(ds); } g.appendChild(d); }); }
+$('gearBtn').onclick=function(){ Snd.unlock(); if (PF.adBusy) return; gTab=0; showGTab(); $('gearM').classList.add('show'); startDolls(); };
 $('gearX').onclick=function(){ $('gearM').classList.remove('show'); };
 $('gearBtn').innerHTML='<span class="ic">'+ICO.svg('helm')+'</span>';
 // ----- going down to the next floor: the knight rides down a stairway, then the new floor's name -----
@@ -2955,7 +3133,7 @@ function playIntro(done){
   var end=function(){ if (fin) return; fin=true; Snd.unlock(); M.classList.add('out'); setTimeout(function(){ M.style.display='none'; }, 460); done&&done(); };
   // browsers only allow sound after the first tap: try anyway (desktop often allows it); a tap while the knight is still riding in turns the sound on instead of skipping
   var hoofN=[0,0,0,0], horned=false, rumbled=false; Snd.unlock();
-  var tapI=function(){ var e0=(performance.now()-t0)/1000; if (!Snd.live() && e0<2.6){ Snd.unlock(); return; } end(); };
+  var tapI=function(){ var e0=(performance.now()-t0)/1000; if (!Snd.live() && e0<0.8){ Snd.unlock(); return; } end(); };
   M.addEventListener('pointerdown', tapI); addEventListener('keydown', tapI);
   var loop=function(){ if (fin) return; requestAnimationFrame(loop);
     var e=(performance.now()-t0)/1000, W=innerWidth, H=innerHeight, d=Math.min(2,window.devicePixelRatio||1); if (cv2.width!==Math.round(W*d)){ cv2.width=Math.round(W*d); cv2.height=Math.round(H*d); }

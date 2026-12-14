@@ -22,8 +22,12 @@ const gameUrl = 'ui-test/moon.html' + location.search + location.hash;
   const game = document.createElement('iframe');
   game.title = '药水骑士 · Potion Knight';
   game.allow = 'autoplay; fullscreen';
+  // a portrait window gets the game's own full-screen portrait layout; a landscape one keeps the 844x475 stage, scaled to fit
   function fitGame() {
-    stage.style.setProperty('--scale', Math.min(stage.clientWidth / 844, stage.clientHeight / 475));
+    const w = stage.clientWidth, h = stage.clientHeight, tall = h > w * 1.1;
+    game.style.width = tall ? w + 'px' : '844px';
+    game.style.height = tall ? h + 'px' : '475px';
+    stage.style.setProperty('--scale', tall ? 1 : Math.min(w / 844, h / 475));
   }
   fitGame();
   new ResizeObserver(fitGame).observe(stage);
