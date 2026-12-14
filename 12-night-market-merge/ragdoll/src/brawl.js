@@ -87,8 +87,84 @@ var STREET = [
   { f: [['dad', 0.6, 80], ['ace', 0.6, 80], ['kiddo', 0.6, 80]], st: 'rooftop', mod: 'wind', t: 100 },
   { f: [['dad', 0.75, 220, 'fish'], ['mei', 0.45, 65, 'cracker'], ['ace', 0.45, 65, 'pin']], boss: 1, st: 'kitchen', t: 120 },
 ];
+// Four streets, 30 levels each. Later streets reuse the Snack Street layouts but are tougher (more skill, more health, more rules).
+function genStreet(k, stages) {
+  return STREET.map(function (L, i) {
+    var q = { f: L.f.map(function (d) { return [d[0], Math.min(1.05, d[1] + 0.07 * k), Math.round(d[2] * (1 + 0.22 * k) * (L.boss && d === L.f[0] ? 1 + 0.08 * k : 1)), d[3]]; }), boss: L.boss, t: (L.t || 60) + 5 * k };
+    q.st = L.st ? stages[(stages.indexOf(L.st) + k) % stages.length] || L.st : stages[(i + k) % stages.length];
+    q.mod = L.mod || (i % 3 === k % 3 && i > 2 ? MODS[(i + k) % MODS.length] : undefined);
+    if (q.mod === 'fishonly' && i < 10) q.mod = 'lowgrav';
+    return q;
+  });
+}
+var STREETS = [
+  { id: 'snack', lv: STREET, sets: ['bbq', 'sweet'] },
+  { id: 'sea', lv: genStreet(1, ['counter', 'kitchen', 'rooftop']), sets: ['sea', 'sweet'] },
+  { id: 'fair', lv: genStreet(2, ['rooftop', 'counter', 'kitchen']), sets: ['lion', 'bbq'] },
+  { id: 'dock', lv: genStreet(3, ['kitchen', 'rooftop', 'counter']), sets: ['porter', 'sea'], legend: true },
+];
+function LV() { return STREETS[game.streetIdx || 0].lv; }
+function SP(id) {
+  id = id || STREETS[game.streetIdx || 0].id; SAVE.streets = SAVE.streets || {};
+  if (!SAVE.streets[id]) SAVE.streets[id] = id === 'snack' ? { at: SAVE.street || 0, stars: (SAVE.stars || []).slice() } : { at: 0, stars: [] };
+  return SAVE.streets[id];
+}
+function streetOpen(k) { return k === 0 || SP(STREETS[k - 1].id).at >= STREETS[k - 1].lv.length; }
+// ───────────── vendor gear: fragments → parts → sets ─────────────
+var GEAR_SETS = [
+  { id: 'bbq', col: '#e8653c', col2: '#ffd75e' }, { id: 'sweet', col: '#ff8ad0', col2: '#fff3a0' }, { id: 'sea', col: '#3aa8e8', col2: '#e8f8ff' },
+  { id: 'lion', col: '#d8332c', col2: '#ffd75e' }, { id: 'porter', col: '#6a7a8a', col2: '#f2c230' }, { id: 'king', col: '#f2b51f', col2: '#fff8d0', legend: true },
+];
+var SLOTS = ['hat', 'apron', 'gloves', 'shoes'];
+var CRAFT = 10; // fragments for a new part
+function upCost(stars) { return { frags: 5 * stars, coins: 50 * stars }; }
+function gearInit() { SAVE.coins = SAVE.coins || 0; SAVE.frags = SAVE.frags || {}; SAVE.parts = SAVE.parts || {}; SAVE.equip = SAVE.equip || {}; SAVE.mastery = SAVE.mastery || {}; }
+function partStars(set, slot) { return (SAVE.parts || {})[set + ':' + slot] || 0; }
+function equipped() { gearInit(); var out = {}; SLOTS.forEach(function (sl) { var st = SAVE.equip[sl]; if (st && partStars(st, sl)) out[sl] = st; }); return out; }
+function setCount(id) { var e = equipped(), n = 0; SLOTS.forEach(function (sl) { if (e[sl] === id) n++; }); return n; }
+function craftPart(set, slot) { gearInit(); if (partStars(set, slot) || (SAVE.frags[set] || 0) < CRAFT) return false; SAVE.frags[set] -= CRAFT; SAVE.parts[set + ':' + slot] = 1; if (!SAVE.equip[slot]) SAVE.equip[slot] = set; save(); return true; }
+function upgradePart(set, slot) { gearInit(); var st = partStars(set, slot), c = upCost(st); if (!st || st >= 5 || (SAVE.frags[set] || 0) < c.frags || SAVE.coins < c.coins) return false; SAVE.frags[set] -= c.frags; SAVE.coins -= c.coins; SAVE.parts[set + ':' + slot] = st + 1; save(); return true; }
+// apply what you wear to your fighter (1P modes and co-op P1 only; Versus stays fair)
+function applyGear(f) {
+  gearInit(); var e = equipped(), st = function (sl) { return e[sl] ? partStars(e[sl], sl) : 0; };
+  f.gear = e; f.hp = f.maxHp = f.maxHp + 3 * st('hat'); f.kbTaken = 1 - 0.02 * st('apron'); f.dmgMul = 1 + 0.02 * st('gloves'); f.spdMul = 1 + 0.015 * st('shoes');
+  f.sets = {}; GEAR_SETS.forEach(function (g) { var n = 0; SLOTS.forEach(function (sl) { if (e[sl] === g.id) n++; }); if (n >= 2) f.sets[g.id] = n; });
+  var S = f.sets;
+  if (S.porter) f.wt *= 1.2;
+  if (S.king) { f.dmgMul *= 1.05; f.kbTaken *= 0.95; }
+  if (S.lion) f.jumpMul = 1.08;
+  if (S.lion >= 4) f.meterMul = 1.25;
+  if (S.sweet >= 4) f.fallMul = 0.5;
+  var lv = masteryLevel(f.chId); if (lv >= 5) f.meterMul = (f.meterMul || 1) * 1.1; f.mastery = lv;
+}
+function gearDmg(att) { var m = att.dmgMul || 1, S = att.sets || {}; if (S.bbq && (att.weapon === 'skewer' || att.weapon === 'chili')) m *= 1.15; if (S.sea && (att.weapon === 'fish' || att.weapon === 'wok')) m *= 1.15; return m; }
+// vendor mastery: play a vendor to level it up (Lv 5: super charges 10% faster, Lv 10: golden name tag)
+var MASTERY = [0, 3, 8, 15, 25, 40, 60, 85, 115, 150];
+function masteryLevel(id) { var xp = ((SAVE.mastery || {})[id]) || 0, l = 1; for (var i = 1; i < MASTERY.length; i++) if (xp >= MASTERY[i]) l = i + 1; return l; }
+// what a finished match pays out
+function awardDrops(r, won) {
+  gearInit(); r.coins = won ? 15 : 5; r.frags = {};
+  var me = game.f[0]; if (me) SAVE.mastery[me.chId] = (SAVE.mastery[me.chId] || 0) + (won ? 2 : 1);
+  if (!won) { SAVE.coins += r.coins; return; }
+  var pool = game.mode === 'street' && !game.daily ? STREETS[game.streetIdx || 0].sets : STREETS.filter(function (s0, k) { return streetOpen(k); }).reduce(function (a, s0) { return a.concat(s0.sets); }, []);
+  var n = game.mode === 'street' && !game.daily ? ((r.stars || 1) >= 3 ? 2 : 1) : 1; // pacing: first part ≈ 20 min, first full set ≈ 1–1.5 h, all 5★ ≈ 20+ h
+  if (game.mode === 'street') r.coins += 10 * (r.stars || 1);
+  if (game.mode === 'street' && !game.daily && game.level && game.level.boss) { n += 4; r.chest = true; }
+  for (var i = 0; i < n; i++) { var sid = pick(pool); r.frags[sid] = (r.frags[sid] || 0) + 1; }
+  if (game.mode === 'street' && STREETS[game.streetIdx || 0].legend && game.level && game.level.boss) r.frags.king = (r.frags.king || 0) + 2;
+  if (game.daily && !r.dailyDone) { r.frags.king = (r.frags.king || 0) + 1; r.coins += 40; var extra = pick(['bbq', 'sweet', 'sea', 'lion', 'porter']); r.frags[extra] = (r.frags[extra] || 0) + 3; }
+  SAVE.coins += r.coins; for (var k in r.frags) SAVE.frags[k] = (SAVE.frags[k] || 0) + r.frags[k];
+}
+// daily challenge: one special fight per day (same for everyone on that date); first win of the day pays a legendary fragment
+function todayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function dailyLevel() {
+  var key = todayKey(), h = 0; for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+  var mods = ['durianrain', 'lowgrav', 'oil', 'fishonly', 'bighead', 'wind', 'heavy', 'supercharge'], st = ['counter', 'rooftop', 'kitchen'], ch = ['dad', 'mei', 'ace', 'kiddo', 'hero'];
+  return { f: [[ch[h % 5], 0.6, 110, null], [ch[(h >> 3) % 5], 0.45, 70]], st: st[(h >> 5) % 3], mod: mods[(h >> 7) % mods.length], t: 75, daily: true };
+}
+function startDaily() { game.levelIdx = 0; game.level = dailyLevel(); game.daily = true; startMatch('street', { ch: game.level.f[0][0], skill: 0.6 }); }
 function starsFor(hpFrac) { return hpFrac >= 0.6 ? 3 : hpFrac >= 0.3 ? 2 : 1; }
-function streetStars() { var n = 0; (SAVE.stars || []).forEach(function (v) { n += v || 0; }); return n; }
+function streetStars() { var n = 0; SP().stars.forEach(function (v) { n += v || 0; }); return n; }
 // Trophy road: one trophy per win, something new almost every win
 var ROAD = [
   { at: 1, kind: 'weapon', id: 'fish' }, { at: 2, kind: 'char', id: 'mei' }, { at: 3, kind: 'stage', id: 'rooftop' },
@@ -195,7 +271,7 @@ var FALL_DMG = 22;
 var ROUND_PAUSE = 2.2; // real seconds from the final blow to the next round (or the result screen)
 var CEIL = 96; // highest a body point may go (screen top is 0): keeps the whole head AND the name tag on screen
 function respawn(f) {
-  f.hp -= FALL_DMG; f.flash = 0.2; f.lastHitT = game.time; sfx('fall'); sfx('ouch'); game.shake = 0.4;
+  f.hp -= FALL_DMG * (f.fallMul || 1); f.flash = 0.2; f.lastHitT = game.time; sfx('fall'); sfx('ouch'); game.shake = 0.4;
   var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = (CEIL + 80) - p0.y; // drop back in just below the ceiling, fully on screen
   f.pts.forEach(function (q) { q.x += dx; q.y += dy; q.px = q.x; q.py = q.y; });
   f.rag = 0; f.armor = 1.4; f.burn = 0; f.atk.st = 'idle'; f.atk.charge = 0; f.liftT = 0.6;
@@ -234,6 +310,9 @@ function stepFighter(f, foe) {
   if (f.jumpT > 0) f.jumpT -= DT;
   if (f.liftT > 0) f.liftT -= DT;
   if (f.wob > 0) f.wob -= DT;
+  if (f.slowT > 0) f.slowT -= DT;
+  if (f.sets && f.sets.sweet && f.hp > 0 && f.hp < f.maxHp && !f.out) { f.regenT = (f.regenT || 0) + DT; if (f.regenT > 3) { f.regenT = 0; f.hp = Math.min(f.maxHp, f.hp + 1); } }
+  if (f.sets && f.sets.porter >= 4 && foe && !foe.out && (f.shoveCd = (f.shoveCd || 0) - DT) <= 0 && Math.abs(vel(P(f, 0)).x) > 220 && Math.abs(P(foe, 0).x - P(f, 0).x) < 52 && Math.abs(P(foe, 0).y - P(f, 0).y) < 50) { f.shoveCd = 1; hurt(foe, 3, norm(sign(P(foe, 0).x - P(f, 0).x), -0.5), 560, 0.35, 1); pop(T('shove'), P(foe, 0).x, P(foe, 0).y - 70, '#f2c230', 24); sfx('smack', 0.4); }
   if (f.burn > 0) { f.burn -= DT; f.burnTick = (f.burnTick || 0) - DT; if (f.burnTick <= 0) { f.burnTick = 0.25; hurt(f, 0.9, { x: 0, y: -1 }, 30, 0, 1); if (Math.random() < 0.6) game.fx.push({ x: ch.x + rnd(-10, 10), y: ch.y, vx: rnd(-30, 30), vy: -120, t: 0, life: 0.4, color: '#ff8a3a', star: false }); } }
   var ragdoll = f.rag > 0 || f.ko;
   if (f.rag > 0) { f.rag -= DT; if (f.rag <= 0) f.recover = 0.18; }
@@ -266,7 +345,7 @@ function stepFighter(f, foe) {
     var vy0 = (pel.y - pel.py) / DT;
     f.ground = !!gr && (vy0 > -120 || (!(f.jumpT > 0) && !(f.liftT > 0) && !f.sup));
     if (f.ground) { f.coyote = 0.08; f.airJump = C.jumps; if (gr.move) { pel.x += gr.dx; pel.px += gr.dx; } } else f.coyote -= DT;
-    var spd = (f.atk.st === 'wind' || f.atk.st === 'spray' ? 170 : 250) * C.spd;
+    var spd = (f.atk.st === 'wind' || f.atk.st === 'spray' ? 170 : 250) * C.spd * (f.spdMul || 1) * (f.slowT > 0 ? 0.6 : 1);
     if (f.flinch > 0) spd *= 0.4;
     var slip = game.mod === 'oil' || game.slipT > 0;
     // players get snappy control: full speed almost at once, stop almost at once (ragdoll is for hits, not for steering)
@@ -285,7 +364,7 @@ function stepFighter(f, foe) {
       var airJ = !(f.coyote > 0);
       if (f.coyote > 0) f.coyote = 0; else { f.airJump--; sparks(pel.x, pel.y + 30, '#fff', 6); }
       f.ground = false; f.jumpT = 0.3;
-      var JV = -930 * Math.sqrt(game.grav / BASE_GRAV) * (airJ ? 0.68 : 1); // air jumps are a short hop, not a rocket
+      var JV = -930 * Math.sqrt(game.grav / BASE_GRAV) * (airJ ? 0.68 : 1) * (f.jumpMul || 1); // air jumps are a short hop, not a rocket
       setVel(pel, nvx, JV);
       for (var jq = 1; jq < 11; jq++) { var q = P(f, jq); setVel(q, vel(q).x, JV); }
       sfx('jump');
@@ -361,7 +440,7 @@ function stepFighter(f, foe) {
   f.lastTip = { x: f.tip.x, y: f.tip.y };
   if (!f.out && outOfBounds(pel)) {
     // falling off costs health and you drop back in; only a fall at low health finishes you
-    if (FALL_DMG && f.hp > FALL_DMG && (game.state === 'fight' || game.state === 'title' || game.state === 'map')) respawn(f);
+    if (FALL_DMG && f.hp > FALL_DMG * (f.fallMul || 1) && (game.state === 'fight' || game.state === 'title' || game.state === 'map')) respawn(f);
     else { f.out = true; onOut(f); }
   }
 }
@@ -487,7 +566,7 @@ function superHit(att, def, dmg, dir, kb, stun) {
 }
 function gainMeter(att, def, dmg) {
   var m = game.mod === 'supercharge' ? 3 : 1;
-  if (att && !att.sup) att.meter = Math.min(100, att.meter + dmg * 1.1 * m);
+  if (att && !att.sup) att.meter = Math.min(100, att.meter + dmg * 1.1 * m * (att.meterMul || 1));
   if (def) def.meter = Math.min(100, def.meter + dmg * 0.8 * m);
 }
 var DMG_SCALE = 0.6; // overall damage; lower = longer fights
@@ -516,7 +595,7 @@ function checkHits(att, def) {
     var qv = vel(q), rv = Math.hypot(att.tipV.x - qv.x, att.tipV.y - qv.y);
     var power = Math.max(380, rv) * W8.mass * (1 + 0.35 * (a.power || 0));
     var sweet = att.weapon !== 'fist' && sd.t > 0.65 && (a.power || 0) > 0.75;
-    var dmg = power / 290 * (pi === 2 ? (game.mod === 'bighead' ? 1.5 : 1.25) : 1) * (sweet ? 1.3 : 1) * att.pow;
+    var dmg = power / 290 * (pi === 2 ? (game.mod === 'bighead' ? 1.5 : 1.25) : 1) * (sweet ? 1.3 : 1) * att.pow * gearDmg(att);
     dmg = clamp(dmg, 1.5, 36);
     a.hit = true; att.flailCd = 0.3;
     var blocked = def.weapon === 'wok' && def.rag <= 0 && def.atk.st === 'idle' && !def.sup && sign(P(att, 0).x - P(def, 0).x) === def.face;
@@ -534,6 +613,8 @@ function checkHits(att, def) {
     if (!big) { def.flinch = 0.2; def.atk.st = 'idle'; def.atk.t = 0; }
     gainMeter(att, def, dmg);
     hurt(def, dmg, dir, Math.min(1800, power * 0.14 * kbBoost(def, dmg) * (big ? 1 : 0.6) * (W8.kb || 1) / def.wt), stun, pi);
+    if (att.sets && att.sets.bbq >= 4) def.burn = Math.max(def.burn, 1.0);
+    if (att.sets && att.sets.sea >= 4) def.slowT = 1.2;
     att.hits++;
     wearWeapon(att, 1);
     if (dmg >= 14 && def.weapon !== 'fist' && Math.random() < 0.5) dropWeapon(def, dir);
@@ -549,7 +630,7 @@ function checkHits(att, def) {
 }
 function hurt(f, dmg, dir, kb, stun, part) {
   if (dmg > 0) hypeUp(dmg * 0.6);
-  dmg *= DMG_SCALE; kb *= KB_SCALE;
+  dmg *= DMG_SCALE; kb *= KB_SCALE * (f.kbTaken || 1);
   if (dmg > 0) { f.hp = Math.max(0, f.hp - dmg); f.flash = 0.12; }
   f.lastHitT = game.time; f.lastKb = Math.round(kb); if (kb > 150) f.liftT = 0.7;
   if (game.log && dmg > 0) game.log.push([Math.round(game.time * 10) / 10, f.id, Math.round(dmg), Math.round(kb), (new Error().stack.split('\n')[2] || '').trim().split(' ')[1]]);
@@ -762,7 +843,8 @@ function fireMachine(m, f) {
   m.cd = 2.4; m.fx = 0.6;
   // chain: machines hit back-to-back on the same person
   f.chainN = (game.time - (f.chainT || -9) < 1.6) ? (f.chainN || 0) + 1 : 1; f.chainT = game.time;
-  var mult = f.chainN >= 2 ? 2 : 1, c = P(f, 1), side = sign(c.x - m.x || 1), toCentre = sign(480 - m.x || 1);
+  var king4 = game.f.some(function (o) { return o.team !== f.team && alive(o) && o.sets && o.sets.king >= 4; });
+  var mult = (f.chainN >= 2 ? 2 : 1) * (king4 ? 1.5 : 1), c = P(f, 1), side = sign(c.x - m.x || 1), toCentre = sign(480 - m.x || 1);
   var D = function (d) { return d * mult; };
   if (m.type === 'fryer') { hurt(f, D(8), norm(side * 0.3, -1), 760, 0.6, 1); f.burn = 1.6; pop(T('mc_fryer'), m.x, m.y - 70, '#ffb13b', 30); sfx('sizzle'); sfx('splat'); crumbs(m.x, m.y - 40, 'chili', 14, { x: 0, y: -1 }); }
   else if (m.type === 'steamer') { hurt(f, D(5), norm(-0.25 * side, -1), 980, 0.5, 1); pop(T('mc_steamer'), m.x, m.y - 80, '#ffffff', 30); sfx('sizzle'); for (var i = 0; i < 14; i++) game.fx.push({ x: m.x + rnd(-20, 20), y: m.y - 60, vx: rnd(-80, 80), vy: rnd(-420, -200), t: 0, life: 0.7, color: 'rgba(255,255,255,.8)', star: false }); }
@@ -998,10 +1080,10 @@ function setupRound() {
       game.f.push(foe);
     });
   } else game.f.push(makeFighter(1, sp[1], -1, p2ch, game.mode === 'pvp' ? 'p2' : 'cpu', { team: 1, boss: game.opp && game.opp.boss && game.mode !== 'demo' }));
-  game.f.forEach(function (f) { f.wins = game.wins[f.team]; });
+  game.f.forEach(function (f) { f.wins = game.wins[f.team]; if (f.ctrl === 'p1' && game.mode !== 'pvp' && game.mode !== 'demo') applyGear(f); });
   game.items = []; game.projs = []; game.fires = []; game.rings = []; game.fx = []; game.texts = []; game.scooter = null; game.scooterT = rnd(12, 16); game.itemT = 1.2;
   game.roundT = game.mode === 'street' ? (game.level.t || 60) : 60; game.slow = 1;
-  if (game.mode === 'street') { game.state = 'intro'; game.banner = { text: T('level', game.levelIdx + 1), t: 0, sub: levelSub(game.level) }; setupProps(); setupMachines(); spawnItem(); return; }
+  if (game.mode === 'street') { game.state = 'intro'; game.banner = { text: game.daily ? T('daily') : T('level', game.levelIdx + 1), t: 0, sub: levelSub(game.level) }; setupProps(); setupMachines(); spawnItem(); return; }
   game.state = 'intro'; game.banner = { text: T('round', game.round), t: 0, sub: game.mod !== 'none' ? T('mod_' + game.mod) : (game.round === 1 && game.opp && game.opp.boss ? T('bossFight') : null) };
   setupProps(); setupMachines();
   spawnItem();
@@ -1023,8 +1105,9 @@ function levelSub(L) {
   return parts.length ? parts.join(' · ') : null;
 }
 function startLevel(i) {
-  i = clamp(i, 0, STREET.length - 1); game.levelIdx = i; game.level = STREET[i];
-  startMatch('street', { ch: STREET[i].f[0][0], skill: STREET[i].f[0][1] });
+  game.daily = false;
+  i = clamp(i, 0, LV().length - 1); game.levelIdx = i; game.level = LV()[i];
+  startMatch('street', { ch: LV()[i].f[0][0], skill: LV()[i].f[0][1] });
 }
 function startTutorial() { startLevel(0); game.tut = { step: 0, t: 0, x0: null }; }
 // steps: 0 move · 1 hold-and-release attack (lands a hit) · 2 grab the skewer · 3 throw it · 4 done
@@ -1057,7 +1140,7 @@ function drawTutorial(c) {
   c.restore();
   if (T0.step < 4) for (var i = 0; i < 4; i++) { c.fillStyle = i < T0.step ? '#ffd75e' : i === T0.step ? '#fff' : 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(456 + i * 16, y - 44, 5, 0, 7); c.fill(); }
 }
-function openMap() { ADS.gameplayStop(); if (game.mode !== 'demo') { startMatch('demo'); } game.state = 'map'; game.mapSel = Math.min(SAVE.street || 0, STREET.length - 1); sfx2('ui'); }
+function openMap() { ADS.gameplayStop(); if (game.mode !== 'demo') { startMatch('demo'); } game.state = 'map'; game.mapSel = Math.min(SAVE.street || 0, LV().length - 1); sfx2('ui'); }
 function tourOpp() { var o = TOUR[SAVE.tour % TOUR.length], lap = SAVE.laps || 0; return { ch: o.ch, skill: Math.min(1.1, o.skill + lap * 0.1), boss: o.boss, idx: SAVE.tour % TOUR.length }; }
 function onKO(f) { sfx('ouch'); if (game.state !== 'fight' || !teamDown(f.team)) return; finalBlow(f, 0.22); endRound(1 - f.team, T('ko')); sfx('cheer'); }
 function onOut(f) { sfx('fall'); if (game.state !== 'fight' || !teamDown(f.team)) return; finalBlow(f, 0.35); endRound(1 - f.team, T('ringOut')); sfx('cheer'); game.shake = 0.6; }
@@ -1083,12 +1166,15 @@ function afterRound() {
 function finishMatch(won) {
   SAVE.matches++; SAVE.firstMatch = false;
   var r = { won: won, trophy: 0, unlocks: [], before: SAVE.trophies };
-  if (game.mode === 'street') {
+  if (game.mode === 'street' && game.daily) {
+    r.daily = true; r.dailyDone = SAVE.daily === todayKey();
+    if (won) { if (!r.dailyDone) SAVE.daily = todayKey(); SAVE.wins++; }
+  } else if (game.mode === 'street') {
     if (won) {
       var me = game.f[0], st = Math.min(3, starsFor(Math.max(0, me.hp) / me.maxHp) + (game.combos > 0 ? 1 : 0)), i = game.levelIdx;
-      SAVE.stars = SAVE.stars || []; r.stars = st; r.newBest = st > (SAVE.stars[i] || 0); SAVE.stars[i] = Math.max(SAVE.stars[i] || 0, st);
-      if (i >= (SAVE.street || 0)) { SAVE.street = i + 1; SAVE.wins++; SAVE.trophies++; r.trophy = 1; ROAD.forEach(function (u) { if (u.at === SAVE.trophies) r.unlocks.push(u); }); }
-      if (i === STREET.length - 1) r.champion = true;
+      var P0 = SP(); r.stars = st; r.newBest = st > (P0.stars[i] || 0); P0.stars[i] = Math.max(P0.stars[i] || 0, st);
+      if (i >= P0.at) { P0.at = i + 1; if (!game.streetIdx) SAVE.street = P0.at; SAVE.wins++; SAVE.trophies++; r.trophy = 1; ROAD.forEach(function (u) { if (u.at === SAVE.trophies) r.unlocks.push(u); }); }
+      if (i === LV().length - 1) r.champion = true;
     }
   } else if (game.mode !== 'pvp') {
     if (won) {
@@ -1097,6 +1183,7 @@ function finishMatch(won) {
       ROAD.forEach(function (u) { if (u.at === SAVE.trophies) r.unlocks.push(u); });
     }
   }
+  if (game.mode !== 'pvp' && game.mode !== 'demo') awardDrops(r, won);
   save();
   game.reward = r;
   if (r.unlocks.length) sfx('unlock');
@@ -1123,7 +1210,7 @@ function stepGame(dt) {
     game.titleT = (game.titleT || 0) + dt; if (game.titleT > 2) { game.titleT = 0; var keepSt = game.state; game.round = 1; game.wins = [0, 0]; setupRound(); game.state = keepSt; }
   }
   if (game.state === 'matchEnd' || !game.f.length) return;
-  var live = game.state === 'fight' || game.state === 'title' || game.state === 'map';
+  var live = game.state === 'fight' || game.state === 'title' || game.state === 'map' || game.state === 'gear';
   game.f.forEach(function (f, i) {
     if (!live) { f.inp = { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0 }; return; }
     f.foe = nearestFoe(f);
@@ -1257,10 +1344,12 @@ window.addEventListener('keydown', function (e) {
   if (e.code === 'KeyM' && !e.repeat) toggleMusic();
   if (game.state === 'lobby' && !e.repeat) { lobbyKey(e.code); return; }
   if (e.code === 'Enter' && game.state === 'title') { openMap(); return; }
+  if (e.code === 'KeyG' && game.state === 'title' && !e.repeat) { openGear('title'); return; }
   if (game.state === 'roundEnd' && !e.repeat && game.endReal > 0.6 && ['Space', 'Enter', 'KeyJ', 'KeyF', 'KeyL'].indexOf(e.code) >= 0) { afterRound(); return; }
   if (game.state === 'matchEnd' && !e.repeat && game.endT > 0.5 && ['Space', 'Enter', 'KeyR', 'KeyJ', 'KeyF', 'KeyL'].indexOf(e.code) >= 0) playAgain();
   if (game.state === 'matchEnd' && e.code === 'Escape') { if (game.mode === 'street') openMap(); else toTitle(); }
   if (game.state === 'map' && !e.repeat) mapKey(e.code);
+  if (game.state === 'gear' && !e.repeat) gearKey(e.code);
 });
 window.addEventListener('keyup', function (e) { keys[e.code] = false; });
 window.addEventListener('blur', function () { keys = {}; mouseAtk = mouseSup = false; });
@@ -1342,9 +1431,11 @@ cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 function clickUI(p) {
   if (game.state === 'lobby') { lobbyClick(p); return true; }
   if (game.state === 'map') { mapClick(p); return true; }
+  if (game.state === 'gear') { gearClick(p); return true; }
   if (game.state === 'title') {
     for (var i = 0; i < CHAR_ORDER.length; i++) if (UI['ch' + i] && inside(UI['ch' + i], p)) { if (has('char', CHAR_ORDER[i])) { SAVE.ch = CHAR_ORDER[i]; save(); sfx2('ui'); } else sfx2('no'); return true; }
     if (inside(UI.tourNow || UI.tour, p)) { openMap(); return true; }
+    if (UI.tgear && inside(UI.tgear, p)) { openGear('title'); return true; }
     if (inside(UI.quickNow || UI.quick, p)) { startMatch('quick'); return true; }
     if (!isTouch && inside(UI.pvp, p)) { openLobby('pvp'); return true; }
     if (!isTouch && inside(UI.coop, p)) { openLobby('coop'); return true; }
@@ -1367,7 +1458,8 @@ function clickUI(p) {
 }
 function sfx2(n) { if (SFX[n]) SFX[n](0); }
 function playAgain() {
-  if (game.mode === 'street') { var won = game.wins[0] > game.wins[1]; if (won && game.levelIdx + 1 < STREET.length) startLevel(game.levelIdx + 1); else if (won) openMap(); else startLevel(game.levelIdx); return; }
+  if (game.mode === 'street' && game.daily) { if (game.wins[0] > game.wins[1]) openMap(); else startDaily(); return; }
+  if (game.mode === 'street') { var won = game.wins[0] > game.wins[1]; if (won && game.levelIdx + 1 < LV().length) startLevel(game.levelIdx + 1); else if (won) openMap(); else startLevel(game.levelIdx); return; }
   var m = game.mode; startMatch(m);
 }
 function toggleMute() { muted = !muted; try { localStorage.setItem('nmb_muted', muted ? '1' : '0'); } catch (e) {} audio(); syncMusic(); }
@@ -1392,7 +1484,7 @@ function text(c, s, x, y, size, color, align, stroke) {
 }
 function fitText(c, s, x, y, size, maxW, color, align, stroke) {
   c.font = '700 ' + size + 'px ' + FONT;
-  while (size > 12 && c.measureText(s).width > maxW) { size--; c.font = '700 ' + size + 'px ' + FONT; }
+  while (size > 11 && c.measureText(s).width > maxW) { size--; c.font = '700 ' + size + 'px ' + FONT; }
   text(c, s, x, y, size, color, align, stroke);
 }
 function uiStar(c, x, y, r, on) { if (!icon(c, on ? 'ui-star' : 'ui-star-empty', x, y, r * 2.3)) drawStar(c, x, y, r, on ? '#ffd75e' : 'rgba(255,255,255,.2)'); }
@@ -1551,6 +1643,14 @@ function legDraw(c, hip, knee, foot, C, fa, shade) {
   c.fillStyle = '#c8ccd6'; c.fillRect(foot.x + fa * 4 - 11, foot.y + 5, 22, 3);
   c.fillStyle = C.apron; c.fillRect(foot.x + fa * 4 - 3, foot.y - 3, 6, 4);
 }
+// equipped vendor gear drawn on the body (placeholder shapes until the gear art arrives)
+function drawGearBody(c, f) {
+  var G = f.gear, pel = P(f, 0), ch = P(f, 1);
+  if (G.apron) { var ga = setInfo(G.apron); c.save(); c.translate((pel.x + ch.x) / 2, (pel.y + ch.y) / 2 + 2); c.rotate(Math.atan2(ch.y - pel.y, ch.x - pel.x) + Math.PI / 2); slotIcon(c, 'apron', 0, 0, 0.95, ga.col, ga.col2); c.restore(); }
+  if (G.shoes) { var gs = setInfo(G.shoes); [8, 10].forEach(function (i) { var q = P(f, i); c.fillStyle = gs.col; c.beginPath(); c.ellipse(q.x + f.face * 5, q.y + 4, 12, 6, 0, 0, 7); c.fill(); c.fillStyle = gs.col2; c.fillRect(q.x + f.face * 5 - 10, q.y + 6, 20, 2.5); }); }
+  if (G.gloves) { var gg = setInfo(G.gloves); [4, 6].forEach(function (i) { var q = P(f, i); c.fillStyle = gg.col; c.beginPath(); c.arc(q.x, q.y, 8, 0, 7); c.fill(); c.strokeStyle = gg.col2; c.lineWidth = 2; c.stroke(); }); }
+  if (f.sets && f.sets.king >= 4) { c.strokeStyle = 'rgba(255,215,94,' + (0.4 + Math.sin(game.time * 6) * 0.25) + ')'; c.lineWidth = 4; c.beginPath(); c.ellipse(ch.x, ch.y + 10, 34, 52, 0, 0, 7); c.stroke(); }
+}
 function drawFighter(c, f) {
   var pel = P(f, 0), ch = P(f, 1), hd = P(f, 2), C = f.ch, fa = f.face;
   var alpha = f.out ? 0.6 : 1; c.globalAlpha = alpha;
@@ -1598,6 +1698,7 @@ function drawFighter(c, f) {
   c.restore();
   seg(c, ch, nk, 9, C.skin);
   }
+  if (f.gear) drawGearBody(c, f);
   var hang = Math.atan2(hd.y - ch.y, hd.x - ch.x) + Math.PI / 2;
   var hurtFace = f.rag > 0 || f.ko || f.flash > 0;
   var won = (game.state === 'roundEnd' || game.state === 'matchEnd') && game.lastWinner === f.team;
@@ -1607,6 +1708,7 @@ function drawFighter(c, f) {
   if (f.boss && icon(c, 'ui-crown', 0, -40, 22)) { /* painted crown */ } else if (f.boss) { c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(-14, -30); c.lineTo(-14, -42); c.lineTo(-7, -35); c.lineTo(0, -46); c.lineTo(7, -35); c.lineTo(14, -42); c.lineTo(14, -30); c.fill(); }
   if (im) { var s = (art ? 56 : 50) / im.width; c.drawImage(im, -im.width * s / 2, -im.height * s * (art ? 0.66 : 0.62), im.width * s, im.height * s); }
   else { c.fillStyle = C.skin; c.beginPath(); c.arc(0, 0, 19, 0, 7); c.fill(); }
+  if (f.gear && f.gear.hat) { var gh = setInfo(f.gear.hat); slotIcon(c, 'hat', 0, -30, 1.15, gh.col, gh.col2); }
   if (f.flash > 0) { c.globalAlpha = alpha * 0.5; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 20, 0, 7); c.fill(); c.globalAlpha = alpha; }
   c.restore();
   if (f.rag > 0 || f.ko) for (var i = 0; i < 3; i++) { var a = game.time * 6 + i * 2.1; drawStar(c, hd.x + Math.cos(a) * 22 * hs, hd.y - 26 * hs + Math.sin(a) * 6, 5, '#ffd75e'); }
@@ -1623,7 +1725,7 @@ function drawFighter(c, f) {
     var stack = 0; game.f.forEach(function (o) { if (o !== f && o.id < f.id && !o.out && Math.abs(P(o, 2).x - hd.x) < 70 && Math.abs(P(o, 2).y - hd.y) < 60) stack++; }); ty -= stack * 30;
     c.fillStyle = col; c.beginPath(); c.moveTo(hd.x - 9, ty + 12); c.lineTo(hd.x + 9, ty + 12); c.lineTo(hd.x, ty + 22); c.fill();
     c.font = '700 ' + (human ? 18 : 14) + 'px ' + FONT; var tw = c.measureText(tag).width + 16;
-    c.fillStyle = col; rr(c, hd.x - tw / 2, ty - 12, tw, 24, 12); c.fill();
+    c.fillStyle = f.mastery >= 10 ? '#f2b51f' : col; rr(c, hd.x - tw / 2, ty - 12, tw, 24, 12); c.fill();
     text(c, tag, hd.x, ty, human ? 18 : 14, '#fff', 'center', false);
   }
   c.globalAlpha = 1;
@@ -1675,7 +1777,7 @@ function drawScooter(c) {
   c.restore();
 }
 function drawHud(c) {
-  if (game.state === 'title' || game.state === 'lobby' || game.state === 'map' || !game.f.length) return;
+  if (game.state === 'title' || game.state === 'lobby' || game.state === 'map' || game.state === 'gear' || !game.f.length) return;
   [0, 1].forEach(function (team) {
     var mem = game.f.filter(function (f) { return f.team === team; }), two = mem.length > 1;
     mem.forEach(function (f, row) {
@@ -1813,8 +1915,11 @@ function drawTitle(c) {
     if (!ok) { drawTrophy(c, b.x + 20, b.y + 74, 0.7); text(c, String(CHARS[id].unlock), b.x + 38, b.y + 75, 15, '#ffd75e', 'center'); }
     else fitText(c, T('c_' + id), b.x + b.w / 2, b.y + 78, 13, b.w - 6, '#fff');
   });
-  drawButton(c, tb, '#ff7a3a', '#a8401a', T('onePlayer') + ' · ' + T('streetBtn', Math.min(SAVE.street || 0, STREET.length - 1) + 1, STREET.length), 24);
+  drawButton(c, tb, '#ff7a3a', '#a8401a', T('onePlayer') + ' · ' + T('streetBtn', Math.min(SAVE.street || 0, LV().length - 1) + 1, LV().length), 24);
   drawButton(c, qb, '#8b5bd6', '#55308f', T('quick'), 20);
+  UI.tgear = isTouch ? { x: 170, y: 318, w: 132, h: 132 } : { x: 24, y: 318, w: 116, h: 132 };
+  drawButton(c, UI.tgear, '#4a8ef0', '#25549c', '', 18); slotIcon(c, 'hat', UI.tgear.x + UI.tgear.w / 2, UI.tgear.y + 52, 1.6, '#ffd75e', '#a8401a'); fitText(c, T('gear'), UI.tgear.x + UI.tgear.w / 2, UI.tgear.y + 104, 20, UI.tgear.w - 12, '#fff', 'center', 'rgba(20,10,40,.5)');
+  gearInit(); coinIcon(c, UI.tgear.x + 22, UI.tgear.y + 14, 9); fitText(c, String(SAVE.coins), UI.tgear.x + 36, UI.tgear.y + 15, 14, UI.tgear.w - 40, '#ffd75e', 'left', false);
   if (!isTouch) {
     text(c, T('twoPlayers'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 196, 22, '#9fe7ff');
     text(c, T('oneKeyboard'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 222, 14, '#d8c8f0', 'center', false);
@@ -1890,24 +1995,46 @@ function drawMatchEnd(c) {
   var title = game.mode === 'pvp' ? T('matchWin', won ? T('p1') : T('p2')) : r.champion ? T('champion') : won ? (game.mode === 'coop' ? T('teamWin') : T('youWin')) : (game.mode === 'coop' ? T('teamLose') : T('youLose'));
   text(c, title, 480, 90, 58, won || game.mode === 'pvp' ? '#ffd75e' : '#ff9a8a', 'center', '#4a1a3a');
   if (game.mode === 'street') {
-    text(c, T('levelOf', game.levelIdx + 1, STREET.length), 480, 146, 28, '#fff');
+    text(c, game.daily ? T('daily') : T('levelOf', game.levelIdx + 1, LV().length), 480, 146, 28, '#fff');
     for (var si = 0; si < 3; si++) { var on = r.stars > si, pk = clamp((game.endT - 0.3 - si * 0.25) / 0.2, 0, 1); if (!won) pk = 1; c.save(); c.translate(430 + si * 50, 196 - (si === 1 ? 8 : 0)); c.scale(on ? 0.6 + pk * 0.4 + (pk < 1 ? pk * 0.3 : 0) : 1, on ? 0.6 + pk * 0.4 : 1); uiStar(c, 0, 0, 22, on && pk > 0); c.restore(); }
     if (!won) text(c, T('streetTip'), 480, 240, 18, '#d8c8f0');
     else if (r.trophy) { drawTrophy(c, 440, 250, 1.4); text(c, '+1', 468, 252, 26, '#ffd75e', 'left'); }
     else if (r.newBest) text(c, T('newBest'), 480, 250, 22, '#9fe7ff');
   } else text(c, game.wins[0] + ' : ' + game.wins[1], 480, 150, 36, '#fff');
+  drawDrops(c, r, 300);
   if (game.mode === 'street') { if (r.unlocks && r.unlocks.length && game.endT > 0.2) drawUnlockCard(c, r.unlocks[0]); drawEndButtons(c, won); return; }
   if (game.best && game.mode !== 'street') text(c, T('bestHit') + ': ' + tagOf(game.f[game.best.by] || game.f[0]) + ' · ' + (game.best.w === 'super' ? T('super') : game.best.w === 'fist' ? T('smack') : T('w_' + game.best.w)) + ' · ' + game.best.dmg, 480, 194, 20, '#9fe7ff');
   if (game.mode !== 'pvp') {
     if (r.trophy) { drawTrophy(c, 440, 240, 1.6); text(c, '+1', 470, 242, 30, '#ffd75e', 'left'); }
     if (r.unlocks && r.unlocks.length) drawUnlockCard(c, r.unlocks[0]);
-    else drawRoad(c, 270, 320, 420);
+    else drawRoad(c, 270, 372, 420);
   }
   drawEndButtons(c, won);
 }
+function setInfo(id) { for (var i = 0; i < GEAR_SETS.length; i++) if (GEAR_SETS[i].id === id) return GEAR_SETS[i]; return GEAR_SETS[0]; }
+function coinIcon(c, x, y, r) { if (!icon(c, 'ui-coin', x, y, r * 2.2)) { c.fillStyle = '#f2b51f'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = '#ffd75e'; c.beginPath(); c.arc(x, y, r * 0.65, 0, 7); c.fill(); } }
+function fragIcon(c, x, y, r, id) {
+  var g = setInfo(id); c.save(); c.translate(x, y); c.rotate(0.15);
+  c.fillStyle = g.col; c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.8, -r * 0.1); c.lineTo(r * 0.35, r); c.lineTo(-r * 0.55, r * 0.75); c.lineTo(-r * 0.85, -r * 0.25); c.closePath(); c.fill();
+  c.fillStyle = g.col2; c.globalAlpha *= 0.8; c.beginPath(); c.moveTo(0, -r * 0.7); c.lineTo(r * 0.4, -r * 0.1); c.lineTo(-r * 0.3, -r * 0.05); c.closePath(); c.fill();
+  if (g.legend) { c.globalAlpha = 1; c.strokeStyle = '#fff8d0'; c.lineWidth = 2; c.stroke(); }
+  c.restore();
+}
+// coins + fragments earned this match
+function drawDrops(c, r, y) {
+  if (!r || (!r.coins && !r.frags) || game.endT < 0.35) return;
+  var items = [['coin', r.coins]]; for (var k in (r.frags || {})) items.push([k, r.frags[k]]);
+  var w = items.length * 92, x0 = 480 - w / 2 + 46, kk = Math.min(1, (game.endT - 0.35) / 0.3);
+  c.save(); c.globalAlpha = kk;
+  c.fillStyle = 'rgba(25,14,48,.85)'; rr(c, 480 - w / 2 - 10, y - 26, w + 20, 52, 18); c.fill();
+  items.forEach(function (it, i) { var x = x0 + i * 92; if (it[0] === 'coin') coinIcon(c, x - 18, y, 13); else fragIcon(c, x - 18, y, 14, it[0]); text(c, '+' + it[1], x + 4, y + 1, 22, it[0] === 'king' ? '#ffd75e' : '#fff', 'left'); });
+  if (r.chest) fitText(c, T('bossChest'), 480, y + 40, 15, 300, '#ffd75e', 'center');
+  if (r.daily) fitText(c, r.dailyDone ? T('dailyDone') : T('dailyReward'), 480, y - 40, 15, 360, '#9fe7ff', 'center');
+  c.restore();
+}
 function drawUnlockCard(c, u) {
       var k = Math.min(1, game.endT / 0.5);
-      c.save(); c.translate(480, 320); c.scale(k, k);
+      c.save(); c.translate(480, 372); c.scale(k, k);
       c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, -200, -48, 400, 96, 20); c.fill(); c.strokeStyle = '#ffd75e'; c.lineWidth = 4; rr(c, -200, -48, 400, 96, 20); c.stroke();
       for (var i = 0; i < 10; i++) { c.save(); c.rotate(game.time + i * 0.63); c.fillStyle = 'rgba(255,215,94,.08)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-10, -110); c.lineTo(10, -110); c.fill(); c.restore(); }
       unlockIcon(c, u, -140, 0, 1.4);
@@ -1916,7 +2043,7 @@ function drawUnlockCard(c, u) {
 }
 function drawEndButtons(c, won) {
   if (game.endT > 0.8) {
-    var nextLabel = game.mode === 'street' ? (won ? (game.levelIdx + 1 < STREET.length ? T('nextLevel') : T('map')) : T('retry')) : game.mode === 'tour' || game.mode === 'coop' ? (won ? T('nextOpp') : T('retry')) : T('rematch');
+    var nextLabel = game.mode === 'street' ? (won ? (!game.daily && game.levelIdx + 1 < LV().length ? T('nextLevel') : T('map')) : T('retry')) : game.mode === 'tour' || game.mode === 'coop' ? (won ? T('nextOpp') : T('retry')) : T('rematch');
     if (!isTouch) text(c, game.mode === 'street' && won ? T('nextKey') : T('againKey'), 480, 516, 16, '#ffd75e', 'center');
     drawButton(c, UI.next, '#ff7a3a', '#a8401a', nextLabel, 24); drawButton(c, UI.menu, '#5a4a8a', '#2c2050', game.mode === 'street' ? T('map') : T('menu'), 24);
   }
@@ -1926,16 +2053,23 @@ function mapNode(i) {
   var row = (i / 10) | 0, col = i % 10, x = 120 + (row % 2 ? 9 - col : col) * 80;
   return { x: x, y: 168 + row * 112 };
 }
-function levelOpen(i) { return i <= (SAVE.street || 0); }
+function levelOpen(i) { return i <= SP().at; }
 function drawMap(c) {
   c.fillStyle = 'rgba(10,5,25,.82)'; c.fillRect(0, 0, W, H);
-  text(c, T('streetName'), 480, 52, 40, '#ffd75e', 'center', '#4a1a3a');
-  uiStar(c, 772, 52, 13, true); text(c, streetStars() + ' / ' + STREET.length * 3, 792, 53, 20, '#fff', 'left');
+  // street tabs (a street opens when the one before it is fully cleared)
+  STREETS.forEach(function (st0, k) {
+    var b = { x: 160 + k * 152, y: 26, w: 146, h: 46 }, on = (game.streetIdx || 0) === k, open = streetOpen(k); UI['tab' + k] = b;
+    c.fillStyle = on ? '#ff7a3a' : open ? 'rgba(90,74,138,.9)' : 'rgba(40,30,60,.9)'; rr(c, b.x, b.y, b.w, b.h, 14); c.fill();
+    if (on) { c.strokeStyle = '#ffd75e'; c.lineWidth = 3; rr(c, b.x, b.y, b.w, b.h, 14); c.stroke(); }
+    fitText(c, T('street_' + st0.id), b.x + b.w / 2 + (open ? 0 : 10), b.y + b.h / 2 + 1, 17, b.w - (open ? 14 : 34), open ? '#fff' : 'rgba(255,255,255,.45)', 'center');
+    if (!open) icon(c, 'ui-lock', b.x + 18, b.y + b.h / 2, 22);
+  });
+  uiStar(c, 804, 102, 11, true); text(c, streetStars() + ' / ' + LV().length * 3, 820, 103, 17, '#fff', 'left');
   c.strokeStyle = 'rgba(255,215,94,.35)'; c.lineWidth = 10; c.lineJoin = 'round'; c.beginPath();
-  for (var i = 0; i < STREET.length; i++) { var n = mapNode(i); if (i) c.lineTo(n.x, n.y); else c.moveTo(n.x, n.y); }
+  for (var i = 0; i < LV().length; i++) { var n = mapNode(i); if (i) c.lineTo(n.x, n.y); else c.moveTo(n.x, n.y); }
   c.stroke();
-  for (i = 0; i < STREET.length; i++) {
-    var L = STREET[i], nd = mapNode(i), open = levelOpen(i), done = (SAVE.stars || [])[i] > 0, cur = i === game.mapSel;
+  for (i = 0; i < LV().length; i++) {
+    var L = LV()[i], nd = mapNode(i), open = levelOpen(i), done = SP().stars[i] > 0, cur = i === game.mapSel;
     var r0 = L.boss ? 30 : 24, pulse = cur ? 1 + Math.sin(game.time * 6) * 0.06 : 1, rad = r0 * pulse;
     c.fillStyle = !open ? '#3a3050' : L.boss ? '#d8473f' : done ? '#3fa36b' : '#ff7a3a';
     c.beginPath(); c.arc(nd.x, nd.y, rad, 0, 7); c.fill();
@@ -1945,35 +2079,118 @@ function drawMap(c) {
       text(c, String(i + 1), nd.x, nd.y + 1, L.boss ? 24 : 20, '#fff', 'center', 'rgba(20,10,40,.6)');
       // foe count pips
       for (var j = 0; j < L.f.length; j++) { c.fillStyle = '#ffd5cf'; c.beginPath(); c.arc(nd.x - (L.f.length - 1) * 5 + j * 10, nd.y + rad - 6, 3, 0, 7); c.fill(); }
-      var st = (SAVE.stars || [])[i] || 0;
+      var st = SP().stars[i] || 0;
       for (j = 0; j < 3; j++) uiStar(c, nd.x - 16 + j * 16, nd.y + rad + 12, 7, j < st);
     } else if (icon(c, 'ui-lock', nd.x, nd.y, 26)) { /* painted lock */
     } else { c.fillStyle = 'rgba(255,255,255,.35)'; rr(c, nd.x - 8, nd.y - 3, 16, 12, 3); c.fill(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(nd.x, nd.y - 4, 6, Math.PI, 0); c.stroke(); }
   }
   // info card for selected level
-  var S = STREET[game.mapSel], cy = 486;
-  c.fillStyle = 'rgba(25,14,48,.92)'; rr(c, 200, cy - 34, 560, 68, 16); c.fill();
+  var S = LV()[game.mapSel], cy = 486;
+  c.fillStyle = 'rgba(25,14,48,.92)'; rr(c, 196, cy - 34, 568, 68, 16); c.fill();
   S.f.forEach(function (d, k2) { var im = img(CHARS[d[0]].head); if (im) { var s1 = 40 / im.width; c.drawImage(im, 214 + k2 * 44, cy - 22, 40, im.height * s1); } });
-  var info = T('levelOf', game.mapSel + 1, STREET.length) + (levelSub(S) ? ' · ' + levelSub(S) : '');
+  var info = T('levelOf', game.mapSel + 1, LV().length) + (levelSub(S) ? ' · ' + levelSub(S) : '');
   fitText(c, info, 486, cy - 10, 18, 290, '#fff', 'center');
   fitText(c, T('foeHp', S.f.map(function (d) { return d[2]; }).join(' / ')), 486, cy + 16, 15, 290, '#d8c8f0', 'center');
   UI.mapPlay = { x: 640, y: cy - 26, w: 110, h: 52 };
   drawButton(c, UI.mapPlay, '#ff7a3a', '#a8401a', T('play'), 22);
   UI.mapBack = { x: 24, y: 24, w: 110, h: 46 };
   drawButton(c, UI.mapBack, '#5a4a8a', '#2c2050', T('back'), 18);
+  UI.mapDaily = { x: 24, y: 456, w: 160, h: 60 }; UI.mapGear = { x: 776, y: 456, w: 160, h: 60 };
+  var dDone = SAVE.daily === todayKey();
+  drawButton(c, UI.mapDaily, dDone ? '#5a4a8a' : '#3fa36b', dDone ? '#2c2050' : '#227a3a', T('daily'), 18);
+  if (!dDone) fragIcon(c, UI.mapDaily.x + 146, UI.mapDaily.y + 10, 10, 'king');
+  drawButton(c, UI.mapGear, '#4a8ef0', '#25549c', T('gear'), 18);
   if (!isTouch) text(c, T('mapKeys'), 480, 530, 13, 'rgba(255,255,255,.75)', 'center', false);
 }
 function mapClick(p) {
+  for (var t = 0; t < STREETS.length; t++) if (UI['tab' + t] && inside(UI['tab' + t], p)) { if (!streetOpen(t)) { sfx2('no'); return; } game.streetIdx = t; game.mapSel = Math.min(SP().at, LV().length - 1); sfx2('ui'); return; }
+  if (UI.mapDaily && inside(UI.mapDaily, p)) { startDaily(); return; }
+  if (UI.mapGear && inside(UI.mapGear, p)) { openGear('map'); return; }
   if (UI.mapPlay && inside(UI.mapPlay, p)) { startLevel(game.mapSel); return; }
   if (UI.mapBack && inside(UI.mapBack, p)) { toTitle(); sfx2('ui'); return; }
-  for (var i = 0; i < STREET.length; i++) { var n = mapNode(i); if (Math.hypot(p.x - n.x, p.y - n.y) < 34) { if (!levelOpen(i)) { sfx2('no'); return; } if (game.mapSel === i) startLevel(i); else { game.mapSel = i; sfx2('ui'); } return; } }
+  for (var i = 0; i < LV().length; i++) { var n = mapNode(i); if (Math.hypot(p.x - n.x, p.y - n.y) < 34) { if (!levelOpen(i)) { sfx2('no'); return; } if (game.mapSel === i) startLevel(i); else { game.mapSel = i; sfx2('ui'); } return; } }
 }
 function mapKey(code) {
-  var mx = Math.min(SAVE.street || 0, STREET.length - 1);
+  var mx = Math.min(SP().at, LV().length - 1);
   if (code === 'ArrowRight' || code === 'KeyD') { game.mapSel = Math.min(mx, game.mapSel + 1); sfx2('ui'); }
   else if (code === 'ArrowLeft' || code === 'KeyA') { game.mapSel = Math.max(0, game.mapSel - 1); sfx2('ui'); }
   else if (code === 'Enter' || code === 'Space' || code === 'KeyJ') startLevel(game.mapSel);
   else if (code === 'Escape') toTitle();
+  else if (code === 'KeyG') openGear('map');
+}
+// ───────────── gear screen: craft, upgrade and wear vendor gear ─────────────
+function openGear(from) { gearInit(); game.gearFrom = from || 'title'; game.state = 'gear'; game.gearSel = game.gearSel || { set: 'bbq', slot: 'hat' }; sfx2('ui'); }
+function closeGear() { if (game.gearFrom === 'map') { game.state = 'map'; } else { game.state = 'title'; } sfx2('ui'); }
+function gearCell(r, c) { return { x: 300 + c * 74, y: 92 + r * 58, w: 68, h: 52 }; }
+function slotIcon(c, slot, x, y, s, col, col2) {
+  c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.strokeStyle = col2; c.lineWidth = 2.5;
+  if (slot === 'hat') { c.beginPath(); c.ellipse(0, 4, 16, 5, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-11, 4); c.quadraticCurveTo(-12, -14, 0, -14); c.quadraticCurveTo(12, -14, 11, 4); c.fill(); c.beginPath(); c.moveTo(-10, -2); c.lineTo(10, -2); c.stroke(); }
+  else if (slot === 'apron') { c.beginPath(); c.moveTo(-9, -14); c.lineTo(9, -14); c.lineTo(13, 14); c.lineTo(-13, 14); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-9, -14); c.lineTo(-13, -20); c.moveTo(9, -14); c.lineTo(13, -20); c.stroke(); rr(c, -6, 0, 12, 8, 2); c.stroke(); }
+  else if (slot === 'gloves') { c.beginPath(); c.arc(0, -2, 11, 0, 7); c.fill(); c.fillRect(-9, 6, 18, 8); c.beginPath(); c.moveTo(-9, 8); c.lineTo(9, 8); c.stroke(); }
+  else { c.beginPath(); c.moveTo(-14, 8); c.lineTo(-14, -4); c.quadraticCurveTo(-12, -10, -4, -10); c.lineTo(2, -2); c.quadraticCurveTo(14, 0, 15, 8); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-14, 8); c.lineTo(15, 8); c.stroke(); }
+  c.restore();
+}
+function drawGear(c) {
+  gearInit();
+  c.fillStyle = 'rgba(10,5,25,.9)'; c.fillRect(0, 0, W, H);
+  text(c, T('gearTitle'), 480, 40, 32, '#ffd75e', 'center', '#4a1a3a');
+  coinIcon(c, 808, 40, 12); text(c, String(SAVE.coins), 826, 41, 20, '#fff', 'left');
+  UI.gearBack = { x: 24, y: 18, w: 110, h: 44 }; drawButton(c, UI.gearBack, '#5a4a8a', '#2c2050', T('back'), 18);
+  SLOTS.forEach(function (sl, ci) { fitText(c, T('slot_' + sl), gearCell(0, ci).x + 34, 80, 13, 70, '#d8c8f0', 'center', false); });
+  GEAR_SETS.forEach(function (g, ri) {
+    var y = gearCell(ri, 0).y + 26, n = SAVE.frags[g.id] || 0;
+    fragIcon(c, 132, y, 11, g.id); fitText(c, T('set_' + g.id), 150, y - 8, 15, 140, g.legend ? '#ffd75e' : '#fff', 'left');
+    fitText(c, T('fragCount', n), 150, y + 11, 12, 140, '#d8c8f0', 'left', false);
+    SLOTS.forEach(function (sl, ci) {
+      var b = gearCell(ri, ci), st = partStars(g.id, sl), sel = game.gearSel.set === g.id && game.gearSel.slot === sl, worn = SAVE.equip[sl] === g.id && st;
+      c.fillStyle = st ? 'rgba(60,45,100,.95)' : 'rgba(35,25,55,.9)'; rr(c, b.x, b.y, b.w, b.h, 10); c.fill();
+      if (worn) { c.strokeStyle = '#7aff9a'; c.lineWidth = 3; rr(c, b.x, b.y, b.w, b.h, 10); c.stroke(); }
+      if (sel) { c.strokeStyle = '#ffd75e'; c.lineWidth = 3; rr(c, b.x - 2, b.y - 2, b.w + 4, b.h + 4, 12); c.stroke(); }
+      c.globalAlpha = st ? 1 : 0.35; slotIcon(c, sl, b.x + b.w / 2, b.y + 22, 0.9, g.col, g.col2); c.globalAlpha = 1;
+      if (st) for (var k = 0; k < 5; k++) uiStar(c, b.x + 12 + k * 11, b.y + b.h - 8, 4.5, k < st);
+      else { var kk = Math.min(1, n / CRAFT); c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, b.x + 8, b.y + b.h - 12, b.w - 16, 6, 3); c.fill(); if (kk > 0) { c.fillStyle = kk >= 1 ? '#7aff9a' : g.col; rr(c, b.x + 8, b.y + b.h - 12, Math.max(6, (b.w - 16) * kk), 6, 3); c.fill(); } }
+      UI['gc' + ri + '_' + ci] = b;
+    });
+  });
+  // right column: what you wear and which set bonuses are on
+  var e = equipped(); c.fillStyle = 'rgba(25,14,48,.9)'; rr(c, 610, 84, 326, 196, 16); c.fill();
+  text(c, T('wearing'), 773, 104, 17, '#ffd75e');
+  SLOTS.forEach(function (sl, i) { var x = 650 + i * 74; c.fillStyle = 'rgba(60,45,100,.9)'; rr(c, x - 30, 120, 60, 54, 10); c.fill(); if (e[sl]) { var g = setInfo(e[sl]); slotIcon(c, sl, x, 142, 0.85, g.col, g.col2); for (var k = 0; k < 5; k++) uiStar(c, x - 22 + k * 11, 166, 4, k < partStars(e[sl], sl)); } else fitText(c, '—', x, 146, 18, 50, 'rgba(255,255,255,.3)', 'center'); });
+  var y2 = 196, any = false;
+  GEAR_SETS.forEach(function (g) { var n = setCount(g.id); if (n >= 2 && y2 < 250) { any = true; fitText(c, T('set_' + g.id) + ' (' + n + '/4)', 773, y2, 14, 300, '#7aff9a', 'center'); fitText(c, T('bonus2_' + g.id), 773, y2 + 17, 12, 300, '#c8ffd8', 'center', false); if (n >= 4) fitText(c, T('bonus4_' + g.id), 773, y2 + 32, 12, 300, '#c8ffd8', 'center', false); y2 += n >= 4 ? 50 : 36; } });
+  if (!any) fitText(c, T('noSetBonus'), 773, y2, 13, 310, '#d8c8f0', 'center', false);
+  var ml = masteryLevel(SAVE.ch); fitText(c, T('c_' + SAVE.ch) + ' · ' + T('masteryLv', ml) + (ml >= 10 ? ' ★' : ''), 773, 266, 14, 310, '#9fe7ff', 'center', false);
+  // bottom: the selected part
+  var S = game.gearSel, g0 = setInfo(S.set), st0 = partStars(S.set, S.slot), have = SAVE.frags[S.set] || 0;
+  c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, 610, 292, 326, 236, 16); c.fill();
+  slotIcon(c, S.slot, 650, 330, 1.4, g0.col, g0.col2);
+  fitText(c, T('set_' + S.set) + ' · ' + T('slot_' + S.slot), 690, 320, 17, 236, '#fff', 'left');
+  fitText(c, T('stat_' + S.slot, st0 ? st0 : 1), 690, 342, 13, 236, '#d8c8f0', 'left', false);
+  fitText(c, '2/4: ' + T('bonus2_' + S.set), 626, 372, 13, 300, '#9fe7ff', 'left', false);
+  fitText(c, '4/4: ' + T('bonus4_' + S.set), 626, 392, 13, 300, '#9fe7ff', 'left', false);
+  fitText(c, T('dropsFrom_' + S.set), 626, 412, 12, 300, '#d8c8f0', 'left', false);
+  UI.gearAct = { x: 626, y: 440, w: 170, h: 56 }; UI.gearWear = { x: 806, y: 440, w: 116, h: 56 };
+  if (!st0) { var can = have >= CRAFT; drawButton(c, UI.gearAct, can ? '#3fa36b' : '#4a4060', can ? '#227a3a' : '#2c2540', T('craft', have, CRAFT), 16); }
+  else if (st0 < 5) { var cost = upCost(st0), can2 = have >= cost.frags && SAVE.coins >= cost.coins; drawButton(c, UI.gearAct, can2 ? '#ff7a3a' : '#4a4060', can2 ? '#a8401a' : '#2c2540', T('upgrade', cost.frags, cost.coins), 14); }
+  else drawButton(c, UI.gearAct, '#4a4060', '#2c2540', T('maxed'), 16);
+  if (st0) drawButton(c, UI.gearWear, SAVE.equip[S.slot] === S.set ? '#5a4a8a' : '#4a8ef0', SAVE.equip[S.slot] === S.set ? '#2c2050' : '#25549c', SAVE.equip[S.slot] === S.set ? T('takeOff') : T('wear'), 16);
+}
+function gearClick(p) {
+  if (inside(UI.gearBack, p)) { closeGear(); return; }
+  for (var r = 0; r < GEAR_SETS.length; r++) for (var ci = 0; ci < SLOTS.length; ci++) { var b = UI['gc' + r + '_' + ci]; if (b && inside(b, p)) { game.gearSel = { set: GEAR_SETS[r].id, slot: SLOTS[ci] }; sfx2('ui'); return; } }
+  var S = game.gearSel, st0 = partStars(S.set, S.slot);
+  if (UI.gearAct && inside(UI.gearAct, p)) { if (!st0 ? craftPart(S.set, S.slot) : upgradePart(S.set, S.slot)) { sfx2('unlock'); } else sfx2('no'); return; }
+  if (st0 && UI.gearWear && inside(UI.gearWear, p)) { SAVE.equip[S.slot] = SAVE.equip[S.slot] === S.set ? null : S.set; save(); sfx2('pickup'); return; }
+}
+function gearKey(code) {
+  var S = game.gearSel, r = GEAR_SETS.map(function (g) { return g.id; }).indexOf(S.set), ci = SLOTS.indexOf(S.slot);
+  if (code === 'ArrowRight' || code === 'KeyD') ci = Math.min(3, ci + 1); else if (code === 'ArrowLeft' || code === 'KeyA') ci = Math.max(0, ci - 1);
+  else if (code === 'ArrowDown' || code === 'KeyS') r = Math.min(GEAR_SETS.length - 1, r + 1); else if (code === 'ArrowUp' || code === 'KeyW') r = Math.max(0, r - 1);
+  else if (code === 'Escape' || code === 'KeyG') { closeGear(); return; }
+  else if (code === 'Enter' || code === 'Space' || code === 'KeyJ') { var st0 = partStars(S.set, S.slot); if (!st0 ? craftPart(S.set, S.slot) : upgradePart(S.set, S.slot)) sfx2('unlock'); else sfx2('no'); return; }
+  else if (code === 'KeyE') { if (partStars(S.set, S.slot)) { SAVE.equip[S.slot] = SAVE.equip[S.slot] === S.set ? null : S.set; save(); sfx2('pickup'); } return; }
+  else return;
+  game.gearSel = { set: GEAR_SETS[r].id, slot: SLOTS[ci] }; sfx2('ui');
 }
 function drawPause(c) {
   c.fillStyle = 'rgba(10,5,25,.65)'; c.fillRect(0, 0, W, H);
@@ -2011,6 +2228,7 @@ function render() {
   if (game.state === 'title') drawTitle(c);
   if (game.state === 'lobby') drawLobby(c);
   if (game.state === 'map') drawMap(c);
+  if (game.state === 'gear') drawGear(c);
   if (game.state === 'matchEnd') drawMatchEnd(c);
   if (paused) drawPause(c);
   else if (!isTouch && !hasFocus() && inFight()) { c.fillStyle = 'rgba(10,5,25,.6)'; c.fillRect(0, 0, W, H); drawButton(c, { x: 300, y: 220, w: 360, h: 80 }, '#ff7a3a', '#a8401a', T('clickToPlay'), 28); }
@@ -2070,7 +2288,7 @@ function frame(ts) {
 
 // test hooks (no gameplay effect)
 window.NMB_DEBUG = {
-  game: function () { return game; }, save: function () { return SAVE; }, start: startMatch, level: startLevel, map: openMap, levels: STREET,
+  game: function () { return game; }, save: function () { return SAVE; }, start: startMatch, level: startLevel, map: openMap, get levels() { return LV(); }, streets: function () { return STREETS; }, daily: startDaily, craft: craftPart, upgrade: upgradePart, gear: function () { openGear('title'); }, streetOpen: streetOpen,
   kb: function (v, d, fd) { KB_SCALE = v; if (d) DMG_SCALE = d; if (fd !== undefined) FALL_DMG = fd; },
   audio: function () { return { names: SFX_NAMES, loaded: Object.keys(BUF).filter(function (k) { return k !== 'music'; }), music: !!BUF.music, playing: !!musicSrc, ext: AUDIO_EXT }; },
   view: function () { return { scale: scale, offX: offX, offY: offY, cam: { x: game.cam.x, y: game.cam.y, z: game.cam.z }, W: W, H: H }; },
