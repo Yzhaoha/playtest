@@ -191,7 +191,9 @@ function outOfBounds(p) { return p.y > H + 90 || p.x < -140 || p.x > W + 140; }
 // ───────────────────────── save ─────────────────────────
 var SAVE = { trophies: 0, tour: 0, laps: 0, street: 0, stars: [], ch: 'hero', seen: {}, wins: 0, matches: 0, firstMatch: true };
 try { var sv = JSON.parse(localStorage.getItem('nmb_save') || 'null'); if (sv) for (var key in sv) SAVE[key] = sv[key]; } catch (e) {}
-function save() { try { localStorage.setItem('nmb_save', JSON.stringify(SAVE)); } catch (e) {} }
+function save() { var js = JSON.stringify(SAVE); try { localStorage.setItem('nmb_save', js); } catch (e) {} if (window.NMM_ADS && NMM_ADS.dataSet) NMM_ADS.dataSet('nmb_save', js); }
+// platform cloud save: keep whichever save has played more
+function mergeCloudSave() { try { var raw = window.NMM_ADS && NMM_ADS.dataGet && NMM_ADS.dataGet('nmb_save'); if (!raw) { save(); return; } var cs = JSON.parse(raw); if (cs && (cs.matches || 0) > (SAVE.matches || 0)) { for (var k in cs) SAVE[k] = cs[k]; try { localStorage.setItem('nmb_save', raw); } catch (e) {} } else save(); } catch (e) {} }
 function has(kind, id) {
   if (kind === 'char') return SAVE.trophies >= CHARS[id].unlock;
   if (kind === 'weapon') return SAVE.trophies >= (WEAPONS[id].unlock || 0);
@@ -1140,7 +1142,7 @@ function drawTutorial(c) {
   c.restore();
   if (T0.step < 4) for (var i = 0; i < 4; i++) { c.fillStyle = i < T0.step ? '#ffd75e' : i === T0.step ? '#fff' : 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(456 + i * 16, y - 44, 5, 0, 7); c.fill(); }
 }
-function openMap() { ADS.gameplayStop(); if (game.mode !== 'demo') { startMatch('demo'); } game.state = 'map'; game.mapSel = Math.min(SAVE.street || 0, LV().length - 1); sfx2('ui'); }
+function openMap() { ADS.gameplayStop(); if (game.mode !== 'demo') { startMatch('demo'); } game.state = 'map'; game.mapSel = Math.min(SP().at, LV().length - 1); sfx2('ui'); }
 function tourOpp() { var o = TOUR[SAVE.tour % TOUR.length], lap = SAVE.laps || 0; return { ch: o.ch, skill: Math.min(1.1, o.skill + lap * 0.1), boss: o.boss, idx: SAVE.tour % TOUR.length }; }
 function onKO(f) { sfx('ouch'); if (game.state !== 'fight' || !teamDown(f.team)) return; finalBlow(f, 0.22); endRound(1 - f.team, T('ko')); sfx('cheer'); }
 function onOut(f) { sfx('fall'); if (game.state !== 'fight' || !teamDown(f.team)) return; finalBlow(f, 0.35); endRound(1 - f.team, T('ringOut')); sfx('cheer'); game.shake = 0.6; }
@@ -1184,6 +1186,7 @@ function finishMatch(won) {
     }
   }
   if (game.mode !== 'pvp' && game.mode !== 'demo') awardDrops(r, won);
+  if (won && (r.stars >= 3 || r.chest || r.champion)) ADS.happytime();
   save();
   game.reward = r;
   if (r.unlocks.length) sfx('unlock');
@@ -1370,7 +1373,7 @@ function readInput(f) {
 }
 var paused = false;
 function inFight() { return game.state === 'fight' || game.state === 'intro' || game.state === 'roundEnd'; }
-function togglePause() { if (inFight()) paused = !paused; }
+function togglePause() { if (inFight()) { paused = !paused; if (paused) ADS.gameplayStop(); else ADS.gameplayStart(); } }
 document.addEventListener('visibilitychange', function () { if (document.hidden && inFight()) paused = true; });
 
 var UI = {
@@ -2308,13 +2311,37 @@ window.NMB_DEBUG = {
   },
 };
 
+// loading screen: wait (max ~6 s) for the platform SDK and the art the first screens need, with a progress bar
+var loadT = 0, loadDone = false;
+function artProgress() { var n = 0, k = 0; for (var key in IMG) { n++; if (IMG[key].complete) k++; } return n ? k / n : 1; }
+function drawLoading(c) {
+  c.setTransform(scale * dpr, 0, 0, scale * dpr, offX * dpr, offY * dpr);
+  c.fillStyle = '#120a26'; c.fillRect(0, 0, W, H);
+  if (!icon(c, 'logo', 480, 200, 200)) text(c, T('title'), 480, 200, 56, '#ffd75e', 'center', '#4a1a3a');
+  var k = artProgress(); c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, 300, 340, 360, 16, 8); c.fill(); c.fillStyle = '#ffd75e'; rr(c, 300, 340, Math.max(16, 360 * k), 16, 8); c.fill();
+  text(c, T('loading') + ' ' + Math.round(k * 100) + '%', 480, 380, 18, '#d8c8f0');
+}
+function loadingFrame(ts) {
+  loadT += 1 / 60; resize0(); drawLoading(ctx);
+  if (loadDone && (artProgress() >= 0.98 || loadT > 6)) { ADS.loadingStop(); finishBoot(); return; }
+  requestAnimationFrame(loadingFrame);
+}
+var resizedOnce = false; function resize0() { if (!resizedOnce) { resize(); resizedOnce = true; } }
+function finishBoot() {
+  mergeCloudSave();
+  if (!game.f.length) { // (tests may already have started something)
+    startMatch('demo'); game.state = 'title';
+    // very first visit: no menus, straight into Snack Street level 1 with step-by-step prompts
+    if (!SAVE.tutDone && !SAVE.matches && !/[?&]notut/.test(location.search)) startTutorial();
+  }
+  requestAnimationFrame(frame);
+}
 function boot() {
   resize();
-  startMatch('demo'); game.state = 'title';
-  // very first visit: no menus, straight into Snack Street level 1 with step-by-step prompts
-  if (!SAVE.tutDone && !SAVE.matches && !/[?&]notut/.test(location.search)) startTutorial();
-  ADS.init();
-  requestAnimationFrame(frame);
+  ADS.muteHook = function (on) { try { if (AC) { if (on) AC.suspend(); else if (!muted) AC.resume(); } } catch (e) {} };
+  ADS.loadingStart && ADS.loadingStart();
+  Promise.resolve(ADS.init()).then(function () { ADS.loadingStart(); loadDone = true; }, function () { loadDone = true; });
+  requestAnimationFrame(loadingFrame);
 }
 if (document.fonts && document.fonts.load) Promise.race([document.fonts.load('700 20px Fredoka'), new Promise(function (r) { setTimeout(r, 1200); })]).then(boot, boot);
 else boot();
