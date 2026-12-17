@@ -1,7 +1,8 @@
 (function () {
 'use strict';
-// "Wreck Run": a demolition truck drives down the street on its own. One button: hold to swing the
-// wrecking ball forward, let go and it swings back. Knock buildings down before the truck reaches them.
+// "Wreck Run": a demolition truck drives down the street on its own. Drag in any direction to swing the
+// wrecking ball that way, tap to slam it down, and fire a charged special. Knock buildings down before
+// the truck reaches them.
 var M = window.Matter;
 var Engine = M.Engine, Bodies = M.Bodies, Body = M.Body, Composite = M.Composite, Events = M.Events, Sleeping = M.Sleeping;
 
@@ -30,6 +31,9 @@ var ICONS = {
   chain: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><rect x="3" y="9" width="9" height="6" rx="3"/><rect x="12" y="9" width="9" height="6" rx="3"/></svg>',
   fuel: '<svg viewBox="0 0 24 24"><path d="M5 4h9v16H5z" fill="#fff"/><path d="M7 7h5v4H7z" fill="#4fc3f7"/><path d="M14 9l3 2v7a1.5 1.5 0 003 0V8l-3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
   value: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#fff"/><path d="M12 6.5v11M15 8.8c-.7-.9-1.8-1.3-3-1.3-1.8 0-3 .9-3 2.2 0 3.3 6.2 1.6 6.2 5 0 1.3-1.3 2.3-3.2 2.3-1.3 0-2.5-.5-3.2-1.4" fill="none" stroke="#2c3550" stroke-width="2" stroke-linecap="round"/></svg>',
+  mega: '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="9" fill="#fff"/><path d="M12 1v4M4 4l3 3M20 4l-3 3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  bomb: '<svg viewBox="0 0 24 24"><circle cx="11" cy="14" r="8" fill="#fff"/><path d="M15 7l3-3" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M19 2l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#ffd23f"/></svg>',
+  spin: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M20 12a8 8 0 11-3-6.2"/><path d="M17 2v4h-4"/><circle cx="12" cy="12" r="2.5" fill="#fff"/></svg>',
   coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#c48a00" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c48a00" stroke-width="2"/></svg>',
   musicOn: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/></svg>',
   musicOff: '<svg viewBox="0 0 24 24" fill="#fff" opacity=".55"><path d="M9 17V5l11-2v12" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="3"/><circle cx="17.5" cy="15.5" r="3"/><path d="M3 3l18 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
@@ -61,6 +65,11 @@ Composite.add(world, ground);
 
 var truck = { x: 0, v: 0, wheel: 0, bump: 0 };
 var ball = null, holding = false, held = 0;
+// drag-to-swing input: drag vector from where the finger went down (screen px)
+var drag = { on: false, sx: 0, sy: 0, x: 0, y: 0, keys: {} };
+var slamT = 0, slamCool = 0, slamHit = false, ropeMul = 1;
+var energy = 0, spType = 'mega', spEnd = 0, spActive = '', ballScale = 1, bombArmed = false;
+var SP_TYPES = ['mega', 'bomb', 'spin'];
 var bldgs = [], debris = [], dusts = [], pops = [], kills = [], queue = [];
 var nextX = 0, now = 0, freeze = 0, freezeCool = 0, trauma = 0, flash = 0, cashBump = 0;
 var run = null; // { state: 'ready'|'go'|'over', fuel, coins, built, cleared, best, combo, feverT }
@@ -80,6 +89,8 @@ function stat() {
     value: Math.pow(1.18, lv('value'))
   };
 }
+function ballR() { return stat().r * ballScale; }
+function ropeL() { return stat().L * ropeMul; }
 function cost(u) { return Math.ceil(u.base * Math.pow(u.mul, lv(u.id))); }
 function pivot() { var st = stat(); return { x: truck.x + 165, y: GROUND - st.L - st.r - 40 }; }
 function level() { return 1 + Math.floor(truck.x / 2600); }
@@ -91,31 +102,108 @@ function makeBall() {
   var x = ball ? ball.position.x : p.x, y = ball ? ball.position.y : p.y + st.L;
   var v = ball ? ball.velocity : { x: 0, y: 0 };
   if (ball) Composite.remove(world, ball);
-  ball = Bodies.circle(x, y, st.r, { density: st.dens, frictionAir: 0.004, restitution: 0.1, friction: 0.4, label: 'ball' });
+  ball = Bodies.circle(x, y, st.r * ballScale, { density: st.dens * (ballScale > 1 ? 1.6 : 1), frictionAir: 0.004, restitution: 0.1, friction: 0.4, label: 'ball' });
   ball.sleepThreshold = Infinity;
   Body.setVelocity(ball, v);
   Composite.add(world, ball);
 }
-// holding the button drives the ball forward around the hook, like a motor on the boom
+// dragging steers the ball around the hook toward the drag direction, like a motor on the boom
+function dragVec() {
+  var k = drag.keys, kx = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), ky = (k.ArrowDown || k.KeyS ? 1 : 0) - (k.ArrowUp || k.KeyW ? 1 : 0);
+  if (kx || ky) return { x: kx, y: ky, s: 1 };
+  if (!holding) return null;
+  var dx = drag.x - drag.sx, dy = drag.y - drag.sy, d = Math.hypot(dx, dy);
+  if (d < 14) return null;
+  return { x: dx / d, y: dy / d, s: clamp(d / (CH * 0.15), 0.5, 1) };
+}
+function angDiff(a, b) { var d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; }
 function swingForce() {
-  if (!holding || run.state === 'over') return;
+  if (run.state === 'over') return;
   var p = pivot(), dx = ball.position.x - p.x, dy = ball.position.y - p.y;
   var th = Math.atan2(dx, dy); // 0 = hanging straight down, positive = forward
-  if (th > 1.75) return;
-  var t = { x: Math.cos(th), y: -Math.sin(th) };
-  var f = ball.mass * engine.gravity.y * engine.gravity.scale * 1.35;
-  Body.applyForce(ball, ball.position, { x: t.x * f, y: t.y * f });
+  var t = { x: Math.cos(th), y: -Math.sin(th) }, g = ball.mass * engine.gravity.y * engine.gravity.scale;
+  var k = 0;
+  if (spActive === 'spin') k = 3.2;
+  else {
+    var v = dragVec();
+    if (!v) return;
+    var e = angDiff(Math.atan2(v.x, v.y), th);
+    k = clamp(e * 2.2, -1, 1) * 1.7 * v.s;
+  }
+  Body.applyForce(ball, ball.position, { x: t.x * g * k, y: t.y * g * k });
 }
 function ropeStep() {
-  var st = stat(), p = pivot();
+  var L = ropeL(), p = pivot();
   var dx = ball.position.x - p.x, dy = ball.position.y - p.y, d = Math.hypot(dx, dy) || 1;
-  if (d <= st.L) return;
+  if (d <= L) return;
   var nx = dx / d, ny = dy / d;
-  Body.setPosition(ball, { x: p.x + nx * st.L, y: p.y + ny * st.L });
+  Body.setPosition(ball, { x: p.x + nx * L, y: p.y + ny * L });
   var tvx = truck.v * STEP / 1000;
   var rvx = ball.velocity.x - tvx, rvy = ball.velocity.y;
   var radial = rvx * nx + rvy * ny;
   if (radial > 0) Body.setVelocity(ball, { x: ball.velocity.x - nx * radial, y: ball.velocity.y - ny * radial });
+}
+
+// ---------- slam & specials ----------
+// tap: let the chain out and drive the ball straight down; the first thing it hits gets a shockwave
+function slam() {
+  if (run.state !== 'go' || now < slamCool) return;
+  slamCool = now + 0.8; slamT = now + 0.7; slamHit = false;
+  var tv = truck.v * STEP / 1000;
+  Body.setVelocity(ball, { x: tv + (ball.velocity.x - tv) * 0.35, y: Math.max(0, ball.velocity.y) + 11 });
+  S.tutSlam = true;
+  SFX.pop();
+}
+function slamming() { return now < slamT; }
+function shockwave(x, y, R, power) {
+  var st = stat();
+  bldgs.forEach(function (B) {
+    if (B.x1 < x - R || B.x0 > x + R) return;
+    var hit = false;
+    B.blocks.forEach(function (b) {
+      var d = Math.hypot(b.position.x - x, b.position.y - y);
+      if (d > R || b.wt.dead) return;
+      hit = true;
+      var f = 1 - d / R;
+      damage(b, power * f * st.dmg * (b.wt.cap ? 2 : 1), null);
+      Body.applyForce(b, b.position, { x: (b.position.x - x) / (d || 1) * b.mass * 0.02 * f, y: -b.mass * 0.03 * f });
+    });
+    if (hit) { wakeBuilding(B); if (now - B.lastHit > 0.5) { B.hits++; B.lastHit = now; } }
+  });
+  dusts.push({ x: x, y: y, r: R * 0.35, vr: R * 1.6, life: 0.45, t: 0 });
+  trauma = Math.min(1, trauma + 0.3 + power * 0.01); vibrate(35);
+}
+function addEnergy(n) {
+  if (!run || run.state !== 'go' || spActive) return;
+  var was = energy;
+  energy = Math.min(1, energy + n);
+  if (energy >= 1 && was < 1) { spType = SP_TYPES[Math.floor(Math.random() * SP_TYPES.length)]; SFX.upgrade(); }
+}
+function fireSpecial() {
+  if (energy < 1 || spActive || !run || run.state !== 'go') return;
+  energy = 0; spActive = spType; S.tutSp = true;
+  banner(t('sp_' + spType)); flash = 0.2; SFX.fanfare();
+  if (spType === 'mega') { ballScale = 1.6; makeBall(); spEnd = now + 6; }
+  else if (spType === 'bomb') { bombArmed = true; spEnd = now + 6; }
+  else { spEnd = now + 4; }
+}
+function endSpecial() {
+  if (spActive === 'mega') { ballScale = 1; makeBall(); }
+  bombArmed = false; spActive = '';
+}
+function explode(x, y) {
+  bombArmed = false; spEnd = now + 0.3;
+  shockwave(x, y, 300, 40);
+  for (var i = 0; i < 14; i++) debris.push({ x: x, y: y, vx: rand(-500, 500), vy: rand(-700, -100), s: rand(8, 14), rot: 0, vr: rand(-10, 10), c: i % 2 ? '#ff8a3d' : '#ffd23f', age: 0, delay: 0.5, mag: false, val: 0 });
+  flash = 0.45; SFX.collapse(1.6); freeze = 0.08;
+}
+function updateSlam(dt) {
+  // chain lets out during a slam, then reels back in
+  var want = slamming() ? 1.4 : 1;
+  ropeMul += (want - ropeMul) * Math.min(1, dt * (want > ropeMul ? 20 : 3));
+  if (slamming() && !slamHit && ball.position.y + ballR() >= GROUND - 4) { slamHit = true; slamT = now + 0.1; shockwave(ball.position.x, GROUND - 10, 170, 9); SFX.collapse(0.8); }
+  if (bombArmed && ball.position.y + ballR() >= GROUND - 4) explode(ball.position.x, GROUND - 20);
+  if (spActive && now > spEnd) endSpecial();
 }
 
 // ---------- buildings ----------
@@ -159,6 +247,11 @@ function bOffice(B, cx, floors) {
     xs.forEach(function (x) { blk(B, x, y - fh / 2, cw, fh, 'conc'); });
     for (var k = 0; k < 3; k++) { var gx = (xs[k] + xs[k + 1]) / 2, gw = xs[k + 1] - xs[k] - cw - 4; blk(B, gx, y - fh / 2 + 4, gw, fh - 8, 'glass'); }
     y -= fh; blk(B, cx, y - sh / 2, w + 10, sh, 'conc', { col: '#9aa5b2' }); y -= sh;
+  }
+  if (floors === 3 && B.lvl >= 2 && Math.random() < 0.6) {
+    // armored roof: side hits barely scratch it, a slam from above cracks it
+    var cap = blk(B, cx, y - 14, w + 10, 28, 'steel', { col: '#f2b632', dark: '#7a5a10' });
+    cap.wt.cap = true; B.capped = true;
   }
   B.w = w + 10;
 }
@@ -212,7 +305,11 @@ function processHits() {
       wakeBuilding(B);
       if (rv > 1.2 && now - B.lastHit > 0.5) { B.hits++; B.lastHit = now; }
       maxRv = Math.max(maxRv, rv);
-      if (damage(o, rv * st.dmg, null)) { broke++; hard = Math.max(hard, HARD[o.wt.m]); }
+      if (bombArmed && rv > 1) { explode(ball.position.x, ball.position.y); continue; }
+      var mul = (slamming() ? 1.6 : 1) * (spActive === 'mega' ? 2.5 : 1) * (spActive === 'spin' ? 1.5 : 1);
+      if (o.wt.cap) mul *= slamming() && ball.position.y < o.position.y ? 3 : 0.25;
+      if (slamming() && !slamHit && rv > 2) { slamHit = true; slamT = now + 0.15; queue.push({ t: now, fn: (function (x, y) { return function () { shockwave(x, y, 130, 7); }; })(ball.position.x, ball.position.y + ballR()) }); pops.push({ x: ball.position.x, y: ball.position.y - 50, text: t('slam'), c: '#ff8a3d', size: 26, t: 0, life: 0.7, vy: -40 }); }
+      if (damage(o, rv * st.dmg * mul, null)) { broke++; hard = Math.max(hard, HARD[o.wt.m]); }
       else if (rv > 1) { SFX.thud(); trauma = Math.min(1, trauma + 0.08); }
     } else {
       if (rv < 4) continue;
@@ -253,6 +350,7 @@ function processKills() {
     spawnDebris(body, val);
     popAcc += val; popX = body.position.x; popY = body.position.y;
     comboN++; comboT = 1.6;
+    if (!k.swept) addEnergy(0.012);
     if (k.chain && Math.random() < 0.5) pops.push({ x: body.position.x, y: body.position.y - 20, text: t('chain'), c: '#ff8a3d', size: 22, t: 0, life: 0.9, vy: -40 });
   }
   if (kills.length > 1) SFX.crunch(0.4, kills.length > 4);
@@ -277,10 +375,10 @@ function sweepRubble(dt) {
       if (!w.loose && (b.position.y - w.oy > 40 || Math.abs(b.angle) > 0.7 || Math.abs(b.position.x - w.ox) > 120)) w.loose = true;
       var behind = b.bounds.max.x < truck.x - 60;
       var underTruck = b.bounds.min.x < front && b.bounds.max.x > truck.x - 80 && (w.loose || b.bounds.min.y > GROUND - 40);
-      if (behind || underTruck) { w.dead = true; kills.push({ body: b }); return; }
+      if (behind || underTruck) { w.dead = true; kills.push({ body: b, swept: true }); return; }
       if (!w.loose) return;
       w.rest = b.speed < 0.4 ? (w.rest || 0) + dt : 0;
-      if (w.rest > 0.9) { w.dead = true; kills.push({ body: b }); }
+      if (w.rest > 0.9) { w.dead = true; kills.push({ body: b, swept: true }); }
     });
   });
 }
@@ -298,11 +396,12 @@ function checkBuildings() {
 function clearBuilding(B) {
   B.cleared = true;
   B.blocks.slice().forEach(function (b, i) {
-    queue.push({ t: now + 0.05 + i * 0.02, fn: function () { if (!b.wt.dead) { b.wt.dead = true; kills.push({ body: b }); } } });
+    queue.push({ t: now + 0.05 + i * 0.02, fn: function () { if (!b.wt.dead) { b.wt.dead = true; kills.push({ body: b, swept: true }); } } });
   });
   if (!run || run.state !== 'go') return;
   run.cleared++;
   var perfect = B.hits <= 1;
+  addEnergy(perfect ? 0.22 : 0.12);
   run.fuel = Math.min(stat().fuel, run.fuel + (perfect ? 10 : 6));
   run.combo++;
   if (run.combo >= 3 && !fever()) { run.feverT = now + 6; banner(t('fever')); SFX.fanfare(); flash = 0.25; }
@@ -381,6 +480,7 @@ function newRun() {
   bldgs.forEach(function (B) { B.blocks.forEach(function (b) { Composite.remove(world, b); }); });
   bldgs = []; debris.length = 0; kills.length = 0; queue.length = 0; hitBuf.length = 0;
   truck.x = 0; truck.v = 0;
+  energy = 0; spActive = ''; bombArmed = false; ballScale = 1; slamT = 0; ropeMul = 1;
   run = { state: 'ready', fuel: stat().fuel, coins: 0, cleared: 0, combo: 0, feverT: 0, dist: 0 };
   ball = null; makeBall();
   nextX = 380;
@@ -390,6 +490,7 @@ function newRun() {
 function endRun() {
   if (run.state === 'over') return;
   run.state = 'over'; run.fuel = 0; holding = false;
+  if (spActive) endSpecial();
   var best = S.best || 0, isBest = run.dist > best;
   if (isBest) S.best = run.dist;
   S.runs = (S.runs || 0) + 1;
@@ -512,8 +613,8 @@ function drawTruck() {
   ctx.fillStyle = '#3a3f4d'; ctx.beginPath(); ctx.arc(bx, by, 12, 0, 6.283); ctx.fill();
 }
 function drawBall() {
-  var p = ball.position, r = stat().r, q = pivot(), spd = Math.hypot(ball.velocity.x - truck.v * STEP / 1000, ball.velocity.y);
-  var d = Math.hypot(p.x - q.x, p.y - q.y), slack = Math.max(0, stat().L - d);
+  var p = ball.position, r = ballR(), q = pivot(), spd = Math.hypot(ball.velocity.x - truck.v * STEP / 1000, ball.velocity.y);
+  var d = Math.hypot(p.x - q.x, p.y - q.y), slack = Math.max(0, ropeL() - d);
   ctx.strokeStyle = '#2b2f3a'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(q.x, q.y);
   if (slack > 2) ctx.quadraticCurveTo((q.x + p.x) / 2, (q.y + p.y) / 2 + slack * 0.7, p.x, p.y); else ctx.lineTo(p.x, p.y);
@@ -525,8 +626,9 @@ function drawBall() {
       ctx.beginPath(); ctx.arc(p.x - (ball.velocity.x - truck.v * STEP / 1000) * i * 2.2, p.y - ball.velocity.y * i * 2.2, r * (1 - i * 0.08), 0, 6.283); ctx.fill();
     }
   }
+  if (spActive === 'spin' || slamming()) { ctx.strokeStyle = 'rgba(255,170,80,0.55)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, r + 8, 0, 6.283); ctx.stroke(); }
   ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(ball.angle);
-  ctx.fillStyle = '#2f3440'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
+  ctx.fillStyle = bombArmed ? '#c0392b' : spActive === 'mega' ? '#5b2a86' : '#2f3440'; ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#4a5162'; ctx.beginPath(); ctx.arc(-r * 0.15, -r * 0.15, r * 0.8, 0, 6.283); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.35, r * 0.28, 0, 6.283); ctx.fill();
   ctx.restore();
@@ -545,6 +647,7 @@ function drawBlock(b) {
   var hw = w.w / 2, hh = w.h / 2;
   if (w.m === 'glass') { ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-hw * 0.6, hh * 0.5); ctx.lineTo(-hw * 0.1, -hh * 0.6); ctx.moveTo(-hw * 0.2, hh * 0.6); ctx.lineTo(hw * 0.2, -hh * 0.1); ctx.stroke(); }
   else if (w.m === 'brick') { ctx.strokeStyle = 'rgba(80,30,20,0.45)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-hw, 0); ctx.lineTo(hw, 0); ctx.moveTo(0, -hh); ctx.lineTo(0, 0); ctx.moveTo(-hw / 2, 0); ctx.lineTo(-hw / 2, hh); ctx.moveTo(hw / 2, 0); ctx.lineTo(hw / 2, hh); ctx.stroke(); }
+  else if (w.cap) { ctx.strokeStyle = 'rgba(30,25,10,0.7)'; ctx.lineWidth = 6; ctx.beginPath(); for (var sx2 = -hw + 8; sx2 < hw; sx2 += 22) { ctx.moveTo(sx2, hh); ctx.lineTo(sx2 + 14, -hh); } ctx.stroke(); }
   else if (w.m === 'conc' || w.m === 'stone') { ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(-hw + 2, -hh + 2, w.w - 4, Math.min(4, w.h / 4)); }
   var dmg = 1 - w.hp / w.mhp;
   if (dmg > 0.03) {
@@ -556,16 +659,26 @@ function drawBlock(b) {
   if (jit) { ctx.fillStyle = 'rgba(255,255,255,' + (jit / 5).toFixed(2) + ')'; ctx.fillRect(-hw, -hh, w.w, w.h); }
   ctx.restore();
 }
-// first-run hint: a pressing hand next to the truck, no words needed
-var handEl = document.getElementById('hand');
+// first-run hints, no words needed: a hand dragging forward; later a hand tapping when a steel roof shows up
+var handEl = document.getElementById('hand'), capHintShown = false;
 function drawHint() {
-  var show = !S.tutHold || (run.state === 'ready');
-  if (!show && !handTarget) { handEl.hidden = true; return; }
+  var mode = '';
+  if (!S.tutHold || run.state === 'ready') mode = 'drag';
+  else if (!S.tutSlam && run.state === 'go' && bldgs.some(function (B) { return B.capped && !B.cleared && B.x0 - truck.x < 700; })) {
+    mode = 'tap';
+    if (!capHintShown) { capHintShown = true; banner(t('steel_roof')); }
+  }
+  if (!mode && !handTarget) { handEl.hidden = true; return; }
   var x, y;
-  if (show) {
-    var ph = (now * 1.2) % 1;
-    x = CW * 0.62; y = CH * 0.45 + (ph < 0.5 ? ph * 24 : (1 - ph) * 24);
-    if (ph < 0.5) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(x, y - 8, 18 + ph * 20, 0, 6.283); ctx.fill(); }
+  if (mode === 'drag') {
+    var ph = (now * 0.8) % 1, e = ph < 0.7 ? ph / 0.7 : 1;
+    x = CW * 0.45 + e * CW * 0.2; y = CH * 0.55 - e * CH * 0.12;
+    ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * (1 - Math.max(0, ph - 0.7) / 0.3)).toFixed(2) + ')'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(CW * 0.45, CH * 0.55 - 8); ctx.lineTo(x, y - 8); ctx.stroke(); ctx.lineCap = 'butt';
+  } else if (mode === 'tap') {
+    var ph2 = (now * 1.6) % 1;
+    x = CW * 0.6; y = CH * 0.4 + (ph2 < 0.5 ? ph2 * 20 : (1 - ph2) * 20);
+    if (ph2 < 0.5) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(x, y - 8, 16 + ph2 * 30, 0, 6.283); ctx.fill(); }
   } else {
     var rc = handTarget.getBoundingClientRect();
     x = rc.left + rc.height * 0.4; y = rc.top + rc.height * 0.45 - Math.abs(Math.sin(now * 5)) * 12;
@@ -626,6 +739,16 @@ function updateHud(force) {
   });
   handTarget = (!S.tutUpg && S.tutHold && cheapest && run.state === 'over') ? upgEls[cheapest.id].el : null;
   $('boost').hidden = !Platform.ads.rewardedAvailable();
+  var sp = $('sp'); if (spActive || energy > 0.3 || run.cleared >= 2) run.spSeen = true;
+  var showSp = run.state !== 'over' && (S.runs > 0 || run.spSeen);
+  sp.hidden = !showSp;
+  if (showSp) {
+    var full = energy >= 1 && !spActive, ic = spActive || (full ? spType : 'mega');
+    sp.style.setProperty('--e', (spActive ? 100 * Math.max(0, spEnd - now) / (spActive === 'spin' ? 4 : 6) : energy * 100).toFixed(1) + '%');
+    sp.classList.toggle('full', full);
+    if (sp._ic !== ic) { sp.firstChild.innerHTML = ICONS[ic]; sp._ic = ic; }
+    sp.style.opacity = full || spActive ? 1 : 0.75;
+  }
 }
 var bannerTimer = null;
 function banner(main, sub) {
@@ -638,7 +761,7 @@ function setMuteIcon() { $('mute').innerHTML = SFX.isMuted() ? ICONS.soundOff : 
 function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
 // ---------- save ----------
-function defaults() { return { v: 1, coins: 0, earned: 0, lv: {}, best: 0, runs: 0, lastSeen: Date.now(), rate: 0, muted: false, tutHold: false, tutUpg: false }; }
+function defaults() { return { v: 1, coins: 0, earned: 0, lv: {}, best: 0, runs: 0, lastSeen: Date.now(), rate: 0, muted: false, tutHold: false, tutUpg: false, tutSlam: false, tutSp: false }; }
 function load() {
   var raw = Platform.storage.get(SAVE_KEY), d = defaults();
   if (raw) { try { var o = JSON.parse(raw); for (var k in o) d[k] = o[k]; } catch (e) {} }
@@ -646,29 +769,55 @@ function load() {
 }
 function save() { if (!S) return; S.lastSeen = Date.now(); S.muted = SFX.isMuted(); Platform.storage.set(SAVE_KEY, JSON.stringify(S)); }
 
-// ---------- input: one button ----------
-function press(e) {
-  if (!$('modal').hidden) return;
+// ---------- input: drag to swing, tap to slam ----------
+function start() {
+  if (!$('modal').hidden) return false;
   SFX.init();
   if (!started) { started = true; Platform.gameplayStart(); }
   if (run.state === 'ready') { run.state = 'go'; }
-  if (run.state !== 'go') return;
+  return run.state === 'go';
+}
+function press(e) {
+  if (!start()) return;
   holding = true; held = 0;
+  var x = e && e.clientX != null ? e.clientX : 0, y = e && e.clientY != null ? e.clientY : 0;
+  drag.sx = drag.x = x; drag.sy = drag.y = y; drag.max = 0;
   if (e && e.pointerId != null) { try { cv.setPointerCapture(e.pointerId); } catch (er) {} }
   if (e && e.preventDefault) e.preventDefault();
 }
-function release() { if (holding && held > 0.15) { S.tutHold = true; } holding = false; }
+function move(e) {
+  if (!holding) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  var d = Math.hypot(drag.x - drag.sx, drag.y - drag.sy);
+  drag.max = Math.max(drag.max || 0, d);
+  // drift the anchor so a long drag can change direction without lifting the finger
+  var lim = CH * 0.22;
+  if (d > lim) { drag.sx = drag.x - (drag.x - drag.sx) / d * lim; drag.sy = drag.y - (drag.y - drag.sy) / d * lim; }
+}
+function release() {
+  if (!holding) return;
+  holding = false;
+  if ((drag.max || 0) < 14 && held < 0.3) slam();
+  else if (held > 0.2) S.tutHold = true;
+}
 cv.addEventListener('pointerdown', press);
+cv.addEventListener('pointermove', move);
 cv.addEventListener('pointerup', release);
-cv.addEventListener('pointercancel', release);
-window.addEventListener('keydown', function (e) { if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'KeyD') { if (!e.repeat) press(e); e.preventDefault(); } });
-window.addEventListener('keyup', function (e) { if (e.code === 'Space' || e.code === 'ArrowRight' || e.code === 'KeyD') release(); });
-window.addEventListener('blur', release);
+cv.addEventListener('pointercancel', function () { holding = false; });
+var MOVE_KEYS = { ArrowRight: 1, ArrowLeft: 1, ArrowUp: 1, ArrowDown: 1, KeyA: 1, KeyD: 1, KeyW: 1, KeyS: 1 };
+window.addEventListener('keydown', function (e) {
+  if (MOVE_KEYS[e.code]) { if (start()) { drag.keys[e.code] = true; S.tutHold = true; } e.preventDefault(); }
+  else if (e.code === 'Space') { if (!e.repeat && start()) slam(); e.preventDefault(); }
+  else if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') { if (start()) fireSpecial(); }
+});
+window.addEventListener('keyup', function (e) { if (MOVE_KEYS[e.code]) drag.keys[e.code] = false; });
+window.addEventListener('blur', function () { holding = false; drag.keys = {}; });
+$('sp').addEventListener('pointerdown', function (e) { e.stopPropagation(); e.preventDefault(); fireSpecial(); });
 $('mute').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
 $('music').addEventListener('pointerdown', function (e) { e.stopPropagation(); });
 $('music').addEventListener('click', function () { SFX.init(); SFX.setMusic(!SFX.isMusicOn()); setMuteIcon(); });
 $('mute').addEventListener('click', function () { SFX.init(); SFX.setMuted(!SFX.isMuted()); setMuteIcon(); save(); });
-document.addEventListener('visibilitychange', function () { if (document.hidden) { save(); release(); } });
+document.addEventListener('visibilitychange', function () { if (document.hidden) { save(); holding = false; drag.keys = {}; } });
 window.addEventListener('pagehide', save);
 
 // ---------- loop ----------
@@ -691,6 +840,7 @@ function tick(rdt) {
   if (window.__bot) window.__bot(rdt);
   if (holding) held += rdt;
   updateTruck(rdt);
+  if (run.state !== 'over') updateSlam(rdt);
   fillStreet();
   acc += rdt * 1000;
   var steps = 0;
@@ -732,7 +882,9 @@ window.__WT = {
   get S() { return S; }, get run() { return run; }, truck: truck, get ball() { return ball; }, get bldgs() { return bldgs; },
   press: function () { press(null); }, release: release, get holding() { return holding; }, pivot: pivot, stat: stat,
   buy: function (id) { buy(UPG.filter(function (u) { return u.id === id; })[0]); }, cost: function (id) { return cost(UPG.filter(function (u) { return u.id === id; })[0]); },
-  again: function () { newRun(); }, get now() { return now; }
+  again: function () { newRun(); }, get now() { return now; },
+  drag: drag, slam: slam, fire: fireSpecial, get energy() { return energy; }, set energy(v) { energy = v; }, get sp() { return spActive; },
+  setDrag: function (x, y) { if (x == null) { holding = false; return; } start(); holding = true; var n = Math.hypot(x, y) || 1; drag.sx = 0; drag.sy = 0; drag.x = x / n * CH * 0.2; drag.y = y / n * CH * 0.2; drag.max = 99; }
 };
 
 boot();

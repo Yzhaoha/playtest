@@ -57,6 +57,11 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 #banner{top:30%;left:0;right:0;text-align:center;font-size:calc(var(--u)*4.4);line-height:1.1;text-shadow:0 4px 0 #1d2333,0 0 20px rgba(0,0,0,.35);opacity:0;transition:opacity .25s,transform .25s;transform:scale(.7);padding:0 var(--u)}
 #banner small{display:block;font-size:.45em;margin-top:.3em}
 #banner.on{opacity:1;transform:scale(1)}
+#sp{position:fixed;z-index:6;right:calc(env(safe-area-inset-right,0px) + var(--u)*1.2);bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*9.6);width:calc(var(--u)*8);height:calc(var(--u)*8);border-radius:50%;padding:calc(var(--u)*.55);background:conic-gradient(var(--gold) var(--e,0%),rgba(12,16,32,.55) 0);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#sp i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--ui)}
+#sp i svg{width:66%;height:66%}
+#sp.full i{background:#ff6a3d}
+#sp.full{animation:pulse .7s infinite}
 #hand{z-index:4;left:0;top:0;width:calc(var(--u)*4.4);height:calc(var(--u)*5.8);margin:calc(var(--u)*-.45) 0 0 calc(var(--u)*-1.85)}
 #gbtn{position:relative;background:#2c6b3c}
 #gbtn.pulse{animation:pulse 1s infinite}
@@ -114,6 +119,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 </div>
 
 <div class="hud" id="upgrades"></div>
+<button id="sp" aria-label="Special" hidden><i></i></button>
 <div class="hud" id="banner"></div>
 <div id="modal" hidden></div>
 <div id="garage" hidden></div>
