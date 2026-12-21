@@ -126,6 +126,7 @@ body.ui2i .coin{background:var(--ui2-ic-coin) center/contain no-repeat!important
 body.ui2i #stars i{clip-path:none;background:var(--ui2-ic-star0) center/contain no-repeat}
 body.ui2i #stars i.on{background:var(--ui2-ic-star) center/contain no-repeat}
 .ic img.p2{width:100%;height:100%;object-fit:contain;transform:scale(1.15)}
+img.shd2{height:1.15em;width:auto;vertical-align:-0.22em;margin:0 1px}
 .cburst{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;pointer-events:none;z-index:60}
 #mixCard{position:fixed;left:50%;top:22%;transform:translate(-50%,-20px) scale(calc(var(--u,1)*.9));opacity:0;pointer-events:none;z-index:70;min-width:230px;max-width:88vw;padding:10px 18px 12px;border-radius:14px;text-align:center;color:#fff3c4;background:linear-gradient(#4a2a3a,#241521);border:2px solid #e8b44a;box-shadow:0 6px 18px #000a,0 0 22px #ffb04a66;transition:opacity .25s,transform .25s}
 #mixCard.show{opacity:1;transform:translate(-50%,0) scale(calc(var(--u,1)*.9))}
@@ -857,7 +858,7 @@ function loadUI2(){
     'mp-room','mp-boss-room','mp-unknown','mp-done','mp-fight','mp-elite','mp-rest','mp-chest','mp-miniboss','mp-boss','mp-bigboss','mp-hero'];
   for (var r=0;r<4;r++) for (var k in GEARF) n.push('gr'+r+'-'+GEARF[k]);
   n=n.concat(['ic-hero','ic-mon','ic-sword','ic-ring','ic-ad','ic-coin','ic-star','ic-star0','ic-broke','ic-chest','ic-coins','ic-up-atk','ic-up-shd','ic-up-heal','ic-lock','ic-ok',
-    'fx-chain','fx-shield','fx-slash','fx-heal','fx-poison','fx-stun','fx-crit','fx-coins']);
+    'fx-chain','fx-shield','fx-slash','fx-heal','fx-poison','fx-stun','fx-crit','fx-coins','set-badge-0','set-badge-1','set-badge-2','set-badge-3','shard-0','shard-1','shard-2','shard-3']);
   var css=['ic-coin','ic-star','ic-star0'], cssN=0;
   // what the first screen shows loads now; gear, cards, doors, stairs and effects wait until the page has loaded
   var first=function(nm){ return /^(pi-|mp-|ic-(hero|mon|sword|ring|coin|star))/.test(nm); }, one=function(nm){ var im=new Image(); im.onload=function(){ UI2[nm]=im; if (nm==='door-arrow') ui2Arrows();
@@ -1114,6 +1115,8 @@ var SLOTS=['hat','top','glv','pnt','sho','rng','amu'], RAR=['#e9e9f0','#5fd86a',
 // ---------- sets: shards drop from every room; 20/40/90/200 of a set's shards make or upgrade one of its parts;
 // wearing 2, 4 or all 7 parts of one set turns on its bonuses ----------
 var SETC=['#7ee07a','#8fd2ff','#ff9a4a','#c98aff'], SCOST=[20,40,90,200], SHBACK=[10,20,45,100];
+function shardify(el,q){ if (!el || !UI2['shard-'+q]) return; var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), ns=[], t; while ((t=w.nextNode())) if (t.nodeValue.indexOf('◆')>=0) ns.push(t);
+  ns.forEach(function(t){ var f=document.createDocumentFragment(); t.nodeValue.split('◆').forEach(function(part,i){ if (i){ var im=document.createElement('img'); im.className='shd2'; im.alt=''; im.src=UI2P+'shard-'+q+'.webp'; f.appendChild(im); } if (part) f.appendChild(document.createTextNode(part)); }); t.parentNode.replaceChild(f,t); }); }
 function setOf(lv){ return (lv>96 || Math.random()>=0.8)? Math.floor(Math.random()*4) : chOf(lv); }
 function setCount(q){ var n=0; SLOTS.forEach(function(sl){ if (SAVE.gear[sl]>=0 && SAVE.wear[sl]===q) n++; }); return n; }
 function setLv(q){ var n=setCount(q); return n>=7? 3 : (n>=4? 2 : (n>=2? 1 : 0)); }
@@ -2716,7 +2719,7 @@ $('mini').addEventListener('pointerdown', function(){ Snd.unlock(); if (!$('mapM
 // ---------------- rooms, loot, skills ----------------
 function afterKill(){
   var shS=setOf(L.level), shN=Math.max(1,(L.king? (L.kind==='big'? 22 : 12) : (L.final? 6 : (L.elite? 5 : 2)))+Math.floor(Math.random()*3)-1); SAVE.shards[shS]+=shN;
-  later(0.45, function(){ var g0=stg(); floatTx(g0.mx, g0.gy-96*g0.k, '+'+shN+' ◆', SETC[shS], true); Snd.coin(); });
+  later(0.45, function(){ var g0=stg(), pic=UI2['shard-'+shS]; floatTx(g0.mx-(pic? 12*g0.k : 0), g0.gy-96*g0.k, '+'+shN+(pic? '' : ' ◆'), SETC[shS], true); if (pic) fx.push({ty:'spr', nm:'shard-'+shS, x:g0.mx+26*g0.k, y:g0.gy-98*g0.k, t:0, d:1.2, s:46*g0.k, up:26*g0.k}); Snd.coin(); });
   var fin=L.final, it= L.king ? null : rollDrop(), bonus= L.elite? (fin? 10 : 12) : 0;
   if (fin){ SAVE.level=L.level+1; var hr=F.hHp/F.heroMax; winStars=revived?1:(hr>=0.7?3:(hr>=0.4?2:1)); lastReward=10+winStars*5+(L.kind==='big'?80:(L.kind==='boss'?25:bonus)); SAVE.coins+=lastReward; Snd.win(); confetti(); PF.happy(); }
   else { Snd.buy(); if (bonus){ SAVE.coins+=bonus; var g0=stg(); floatTx(g0.mx, g0.gy-60*g0.k, '+'+bonus, '#ffe98a', true); Snd.coin(); } }
@@ -2750,7 +2753,7 @@ function showCards(cont){
 function cardFace(fc, d){ var fr=fc.querySelector('.fr'), it=d.it; fr.innerHTML='';
   if (it){ fr.style.setProperty('--rc',RAR[it.r]); fr.style.setProperty('--ra',[0.12,0.22,0.3,0.42][it.r]); var cv3=document.createElement('canvas'); cv3.width=cv3.height=104; gearTile(cv3, it.slot, it.r); fr.appendChild(cv3); gearTile(cv3, it.slot, it.r, it.set);
     var nm=document.createElement('div'); nm.textContent=tl('r'+it.r)+' · '+tl('g_'+it.slot); nm.style.color=RAR[it.r]; fr.appendChild(nm); var st2=document.createElement('div'); st2.textContent=gearVal(it.slot,it.r); fr.appendChild(st2); }
-  else { fr.style.setProperty('--rc',SETC[d.q]); fr.style.setProperty('--ra',0.2); var sg=document.createElement('canvas'); sg.width=sg.height=64; sg.style.cssText='width:40px;height:40px;margin:4px auto'; setBadge(sg.getContext('2d'),32,32,26,d.q); fr.appendChild(sg); var gb=document.createElement('b'); gb.textContent='+'+d.sh+' ◆'; gb.style.color=SETC[d.q]; fr.appendChild(gb); var gn=document.createElement('div'); gn.textContent=tl('set'+d.q); fr.appendChild(gn); } }
+  else { fr.style.setProperty('--rc',SETC[d.q]); fr.style.setProperty('--ra',0.2); var sg=document.createElement('canvas'); sg.width=sg.height=64; sg.style.cssText='width:40px;height:40px;margin:4px auto'; if (!ui2(sg.getContext('2d'),'shard-'+d.q,32,32,62)) setBadge(sg.getContext('2d'),32,32,26,d.q); fr.appendChild(sg); var gb=document.createElement('b'); gb.textContent='+'+d.sh+' ◆'; gb.style.color=SETC[d.q]; fr.appendChild(gb); shardify(gb,d.q); var gn=document.createElement('div'); gn.textContent=tl('set'+d.q); fr.appendChild(gn); } }
 function pickCard(){
   var fc=this, d=cardDeck[fc.dataset.i]; if (cardLeft<=0 || d.open) return; cardLeft--; d.open=true; $('cardTimer').className='hide';
   cardFace(fc, d); fc.className='fc up pick'; Snd.cork(); var it=d.it, rs=$('cardRs'); rs.textContent='';
@@ -2758,7 +2761,7 @@ function pickCard(){
   setTimeout(function(){ var r=fc.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
     for (var k=0;k<(it? 14+it.r*10 : 12);k++){ var an=Math.random()*6.28, sp=120+Math.random()*260; parts.push({x:x,y:y,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-60,t:0.8+Math.random()*0.5,c: it? RAR[it.r] : '#ffd84a',r:2+Math.random()*3,g:300}); }
     if (it && it.r>=2){ Snd.win(); shk=0.6; } else if (it) Snd.buy(); else Snd.coin(); }, 380);
-  if (!it){ SAVE.shards[d.q]+=d.sh; saveNow(); updHud(); setTimeout(function(){ rs.textContent=tl('set'+d.q)+'  +'+d.sh+' ◆'; $('cardBtns').className='on'; }, 700); }
+  if (!it){ SAVE.shards[d.q]+=d.sh; saveNow(); updHud(); setTimeout(function(){ rs.textContent=tl('set'+d.q)+'  +'+d.sh+' ◆'; shardify(rs,d.q); $('cardBtns').className='on'; }, 700); }
   else setTimeout(function(){ showLoot(it, function(){ rs.textContent=it.msg||''; $('cardBtns').className='on'; }); }, 1100);
 }
 $('cardAgain').onclick=function(){ var b2=this; if (PF.adBusy) return; b2.disabled=true; PF.rewarded(function(ok){ if (!ok){ b2.disabled=false; return; } cardLeft=1; b2.style.display='none'; $('cardBtns').className=''; $('cardRs').textContent=''; }); };
@@ -2783,7 +2786,7 @@ function rollDrop(){
 }
 var RARBG=['#4a4458','#1f5a2c','#1d3c78','#4a2378'];
 function gearTile(cvs, sl, r, q){ gearTile0(cvs, sl, r); if (r>=0 && q>=0) setBadge(cvs.getContext('2d'), cvs.width*0.8, cvs.width*0.2, cvs.width*0.13, q); }
-function setBadge(c2,x,y,rad,q){ c2.save(); c2.translate(x,y); c2.beginPath(); c2.moveTo(0,-rad); c2.lineTo(rad,0); c2.lineTo(0,rad); c2.lineTo(-rad,0); c2.closePath(); c2.fillStyle=SETC[q]; c2.fill(); c2.lineWidth=Math.max(1.5,rad*0.28); c2.strokeStyle='#1a0f20'; c2.stroke(); c2.fillStyle='rgba(255,255,255,0.6)'; c2.beginPath(); c2.moveTo(0,-rad*0.6); c2.lineTo(rad*0.35,-rad*0.1); c2.lineTo(-rad*0.35,-rad*0.1); c2.closePath(); c2.fill(); c2.restore(); }
+function setBadge(c2,x,y,rad,q){ if (ui2(c2,'set-badge-'+q,x,y,rad*2.4)) return; c2.save(); c2.translate(x,y); c2.beginPath(); c2.moveTo(0,-rad); c2.lineTo(rad,0); c2.lineTo(0,rad); c2.lineTo(-rad,0); c2.closePath(); c2.fillStyle=SETC[q]; c2.fill(); c2.lineWidth=Math.max(1.5,rad*0.28); c2.strokeStyle='#1a0f20'; c2.stroke(); c2.fillStyle='rgba(255,255,255,0.6)'; c2.beginPath(); c2.moveTo(0,-rad*0.6); c2.lineTo(rad*0.35,-rad*0.1); c2.lineTo(-rad*0.35,-rad*0.1); c2.closePath(); c2.fill(); c2.restore(); }
 function gearTile0(cvs, sl, r){ var c2=cvs.getContext('2d'), w=cvs.width, m=w*0.05, R=w*0.2; c2.clearRect(0,0,w,w);
   // outer dark rim + gold frame
   c2.beginPath(); c2.roundRect(m,m,w-2*m,w-2*m,R); c2.fillStyle='#1a0f20'; c2.fill();
@@ -2812,11 +2815,11 @@ function showLoot(it, cont){
   $('lootOldNm').textContent=tl('worn')+': '+(old>=0? tl('r'+old) : tl('empty'));
   $('lootSt').textContent=tl('st_'+GSTAT[it.slot].k)+'  '+(old>=0? gearVal(it.slot,old) : '0')+'  →  '+gearVal(it.slot,it.r)+'  ·  '+tl(better? 'wearHint' : 'worseHint'); $('lootSt').style.color= better? '#8df07a' : '#c8b8d4';
   $('lootRs').textContent=''; $('lootBtns').style.display=''; $('lootOk').style.display='none';
-  $('lootEq').className='btn'+(better? '' : ' sec'); var sb=$('lootSell'); sb.className='btn'+(better? ' sec' : ''); sb.textContent= dup? tl('toShards',{n:SHBACK[it.r]}) : tl('keepIt');
+  $('lootEq').className='btn'+(better? '' : ' sec'); var sb=$('lootSell'); sb.className='btn'+(better? ' sec' : ''); sb.textContent= dup? tl('toShards',{n:SHBACK[it.r]}) : tl('keepIt'); shardify(sb,it.set);
   $('lootIc').style.animation='none'; void $('lootIc').offsetWidth; $('lootIc').style.animation='';
   $('lootM').classList.add('show'); updHud(); Snd.cork(); startDolls();
 }
-function lootDone(msg){ lootItem.msg=msg; $('lootRs').textContent=msg; $('lootBtns').style.display='none'; $('lootOk').style.display=''; saveNow(); updHud(); }
+function lootDone(msg){ lootItem.msg=msg; $('lootRs').textContent=msg; if (lootItem.set>=0) shardify($('lootRs'),lootItem.set); $('lootBtns').style.display='none'; $('lootOk').style.display=''; saveNow(); updHud(); }
 $('lootEq').onclick=function(){ var it=lootItem; if (!it || it.msg) return; var back=gainPart(it.set,it.slot,it.r); wearPart(it.set,it.slot); lootFlash=1.4; Snd.win();
   lootDone(tl('equipped')+' → '+tl('g_'+it.slot)+(back? '  ·  +'+back+' ◆' : '')); };
 $('lootSell').onclick=function(){ var it=lootItem; if (!it || it.msg) return; var back=gainPart(it.set,it.slot,it.r); Snd.coin(); lootDone(back? tl('toShards',{n:back}) : tl('kept')); };
@@ -2856,7 +2859,7 @@ function showGTab(){ var m=$('gearM'); m.classList.remove('g1','g2'); if (gTab) 
   if (gTab===0) buildGear(); else if (gTab===1) buildSets(); else buildBook(); }
 // sets tab: one row per set (shards, worn count), its seven parts; the picked part can be made, upgraded or worn
 function buildSets(){ var box=$('gp1'); box.innerHTML='';
-  for (var q=0;q<4;q++) (function(q){ var row=document.createElement('div'); row.className='srow'; var hd=document.createElement('div'); hd.className='shd'; hd.style.color=SETC[q]; hd.textContent=tl('set'+q); var sm=document.createElement('small'); sm.textContent=SAVE.shards[q]+' ◆  ·  '+setCount(q)+'/7'; hd.appendChild(sm); row.appendChild(hd);
+  for (var q=0;q<4;q++) (function(q){ var row=document.createElement('div'); row.className='srow'; var hd=document.createElement('div'); hd.className='shd'; hd.style.color=SETC[q]; hd.textContent=tl('set'+q); var sm=document.createElement('small'); sm.textContent=SAVE.shards[q]+' ◆  ·  '+setCount(q)+'/7'; shardify(sm,q); hd.appendChild(sm); row.appendChild(hd);
     SLOTS.forEach(function(sl){ var cv=document.createElement('canvas'); cv.width=cv.height=76; var r=SAVE.parts[q][sl]; gearTile(cv, sl, r, r>=0? q : -1); if (setSel && setSel.q===q && setSel.sl===sl) cv.className='on'; if (r>=0 && SAVE.wear[sl]===q && SAVE.gear[sl]>=0) cv.classList.add('wear');
       cv.onclick=function(){ setSel={q:q, sl:sl}; Snd.pop(); buildSets(); }; row.appendChild(cv); }); box.appendChild(row); })(q);
   var inf=document.createElement('div'); inf.id='setInfo'; box.appendChild(inf);
@@ -2865,7 +2868,7 @@ function buildSets(){ var box=$('gp1'); box.innerHTML='';
   var t=document.createElement('div'); t.style.color=SETC[q]; t.textContent=tl('set'+q)+' · '+slotLine(sl,r)+(r>=0? '  ·  '+tl('st_'+GSTAT[sl].k)+' '+gearVal(sl,r) : ''); inf.appendChild(t);
   [2,4,7].forEach(function(n,i){ var d=document.createElement('div'); d.className='bl'+(lv>i? ' on' : ''); d.textContent=n+': '+tl('sb'+q+'_'+i); inf.appendChild(d); });
   var bt=document.createElement('button'); bt.className='btn'; bt.id='setAct'; inf.appendChild(bt);
-  if (r<3){ bt.textContent=(r<0? tl('craft') : tl('upgrade'))+'  '+cost+' ◆'; bt.disabled=SAVE.shards[q]<cost;
+  if (r<3){ bt.textContent=(r<0? tl('craft') : tl('upgrade'))+'  '+cost+' ◆'; shardify(bt,q); bt.disabled=SAVE.shards[q]<cost;
     bt.onclick=function(){ if (SAVE.shards[q]<cost) return; SAVE.shards[q]-=cost; SAVE.parts[q][sl]=r+1; if (r<0 && SAVE.gear[sl]<0) wearPart(q,sl); else if (SAVE.wear[sl]===q && SAVE.gear[sl]>=0) SAVE.gear[sl]=r+1; saveNow(); updHud(); Snd.win(); lootFlash=1; buildSets(); }; }
   if (r>=0 && !worn){ var bw2=document.createElement('button'); bw2.className='btn sec'; bw2.id='setWear'; bw2.textContent=tl('wear'); bw2.style.marginLeft='6px'; bw2.onclick=function(){ wearPart(q,sl); saveNow(); updHud(); Snd.clank(); buildSets(); }; inf.appendChild(bw2); }
   if (r>=3){ bt.textContent=tl('maxed'); bt.disabled=true; }
