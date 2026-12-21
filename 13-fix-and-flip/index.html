@@ -1827,7 +1827,7 @@ window.FF = window.FF || {};
   if (ART_ON) ['coin', 'star', 'gem', 'chest', 'chest_gold', 'gift', 'calendar', 'book', 'wrench', 'shop', 'crate', 'gavel', 'plane', 'eye', 'shelf', 'lock'].forEach((n) => { FF.ICON_FILES[n] = ART + 'icons/' + n + '.webp'; });
   if (ART_ON) ['pip', 'rosa', 'bo', 'mei', 'otto', 'lulu', 'gus', 'vera'].forEach((n) => { FF.ICON_FILES['staff_' + n] = ART + 'staff/' + n + '.webp'; });
   // workshop pictures (ChatGPT list part 2): switch on once assets/art/workshop/ is filled
-  const WS_ART = false;
+  const WS_ART = true;
   if (ART_ON && WS_ART) [...FF.FRAGS.map((f) => 'frag_' + f), ...FF.PARTS.map((p) => 'part_' + p.id)].forEach((n) => { FF.ICON_FILES[n] = ART + 'workshop/' + n + '.webp'; });
   if (ART_ON && WS_ART) FF.DECOR_SETS.forEach((d) => FF.DECOR_SLOTS.forEach((sl) => { FF.ICON_FILES['deco_' + d.id + '_' + sl] = ART + 'workshop/deco_' + d.id + '_' + sl + '.webp'; }));
   FF.icon = function (name, c, x, y, s, extra) {
@@ -4768,7 +4768,7 @@ window.FF = window.FF || {};
       if (sl === 'rug') drawDecoIcon(best, sl, 830, 452, 110);
       else if (sl === 'counter') drawDecoIcon(best, sl, 690, 432, 96);
       else if (sl === 'lamp') drawDecoIcon(best, sl, 676, 92, 64);
-      else drawDecoIcon(best, sl, 800, 112, 84);
+      else drawDecoIcon(best, sl, 764, 112, 80);
     });
   }
   function drawCollection() {
