@@ -820,11 +820,11 @@ function stepPlats() {
 }
 // ───────────────────────── stall machines: "the night market is a weapon" ─────────────────────────
 // Knock someone into one of these and it fires. Two or more in a row (within 1.6 s) = NIGHT MARKET COMBO (slow-mo, double damage).
-var MACHINE_ART = false; // set true once art/mc-*.webp exist (avoids 404s for art that hasn't been drawn yet)
+var MACHINE_ART = true; // set true once art/mc-*.webp exist (avoids 404s for art that hasn't been drawn yet)
 var MACHINES = {
   counter: [{ type: 'fryer', x: 152, y: 420, w: 54, h: 44 }, { type: 'lanternrow', x: 480, y: 262, w: 120, h: 40 }, { type: 'steamer', x: 806, y: 420, w: 50, h: 62 }],
   rooftop: [{ type: 'clothesline', x: 96, y: 430, w: 26, h: 120 }, { type: 'acfan', x: 398, y: 430, w: 44, h: 38 }, { type: 'watertank', x: 790, y: 340, w: 56, h: 70 }],
-  kitchen: [{ type: 'ricebag', x: 150, y: 420, w: 44, h: 50 }, { type: 'rack', x: 300, y: 250, w: 100, h: 34 }, { type: 'fridge', x: 818, y: 420, w: 44, h: 96 }],
+  kitchen: [{ type: 'ricebag', x: 150, y: 420, w: 44, h: 50 }, { type: 'rack', x: 300, y: 282, w: 100, h: 66 }, { type: 'fridge', x: 818, y: 420, w: 44, h: 96 }],
 };
 function setupMachines() { game.machines = (MACHINES[game.stage] || []).map(function (m) { var q = {}; for (var k in m) q[k] = m[k]; q.cd = 0; q.fx = 0; return q; }); game.hype = 0; game.slipT = 0; game.combos = 0; }
 function inMachine(m, p) { return p.x > m.x - m.w / 2 && p.x < m.x + m.w / 2 && p.y > m.y - m.h && p.y < m.y; }
@@ -883,11 +883,17 @@ function hypeUp(n) {
     for (var i = 0; i < 3; i++) { var x = rnd(200, 760), isBun = i === 0; game.items.push({ type: isBun ? 'bun' : pick(weaponPool()), dur: 0, x: x, y: H + 10, vx: rnd(-80, 80), vy: -rnd(900, 1100), ang: 0, va: rnd(-10, 10), cool: 0.4, chute: false }); }
   }
 }
+// how big each painted machine is drawn: h = height, w = width, top = hang from the top of its box, ax = where the box centre sits across the image
+var MC_DRAW = { fryer: { h: 54 }, lanternrow: { w: 132, top: -14 }, steamer: { h: 72 }, clothesline: { h: 100, ax: 0.1 }, acfan: { h: 46 }, watertank: { h: 84 }, ricebag: { h: 60 }, rack: { w: 112, top: 0 }, fridge: { h: 104 } };
 function drawMachines(c) {
   (game.machines || []).forEach(function (m) {
     var shake = m.fx > 0 ? Math.sin(game.time * 60) * 3 * m.fx : 0, im = MACHINE_ART ? img('mc-' + m.type) : null;
     c.save(); c.translate(m.x + shake, m.y);
-    if (im) { var h = m.h * 1.15, w = im.width * h / im.height; c.drawImage(im, -w / 2, -h, w, h); }
+    if (im) {
+      var D = MC_DRAW[m.type] || {}, h = D.h || (D.w ? D.w * im.height / im.width : m.h * 1.15), w = im.width * h / im.height, y0 = D.top !== undefined ? -m.h + D.top : -h;
+      if (m.drop && (m.type === 'lanternrow' || m.type === 'rack')) c.globalAlpha = 0.45; // its lantern / ladles are falling
+      c.drawImage(im, -w * (D.ax || 0.5), y0, w, h); c.globalAlpha = 1;
+    }
     else drawMachineShape(c, m);
     c.restore();
     if (m.cd > 0 && m.cd < 2.4) { c.globalAlpha = 0.5; c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(m.x, m.y - m.h - 12, 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - m.cd / 2.4)); c.stroke(); c.globalAlpha = 1; }
@@ -1159,7 +1165,7 @@ function afterRound() {
   if (game.mode === 'street' || game.wins[0] >= 2 || game.wins[1] >= 2 || game.round >= 5) {
     if (game.mode === 'demo') { startMatch('demo'); game.state = 'title'; return; }
     game.state = 'matchEnd'; game.endT = 0; game.banner = null;
-    ADS.gameplayStop(); ADS.showInterstitial('match_end'); sfx('bell');
+    ADS.gameplayStop(); sfx('bell'); // mid-roll ads are only requested from the Next / Retry / Menu buttons (user input)
     finishMatch(game.wins[0] > game.wins[1]);
     return;
   }
@@ -1209,11 +1215,11 @@ function stepGame(dt) {
     if (game.endReal > 1.0) game.slow = Math.min(1, game.slow + dt * 3);
     if (game.endReal > ROUND_PAUSE) afterRound();
   }
-  if ((game.state === 'title' || game.state === 'map') && game.f.length && (teamDown(0) || teamDown(1))) {
+  if ((game.state === 'title' || game.state === 'map' || game.state === 'splash' || game.state === 'gear') && game.f.length && (teamDown(0) || teamDown(1))) {
     game.titleT = (game.titleT || 0) + dt; if (game.titleT > 2) { game.titleT = 0; var keepSt = game.state; game.round = 1; game.wins = [0, 0]; setupRound(); game.state = keepSt; }
   }
   if (game.state === 'matchEnd' || !game.f.length) return;
-  var live = game.state === 'fight' || game.state === 'title' || game.state === 'map' || game.state === 'gear';
+  var live = game.state === 'fight' || game.state === 'title' || game.state === 'map' || game.state === 'gear' || game.state === 'splash';
   game.f.forEach(function (f, i) {
     if (!live) { f.inp = { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0 }; return; }
     f.foe = nearestFoe(f);
@@ -1342,6 +1348,7 @@ var tapped = {}, keys = {}, mouseAtk = false, mouseSup = false, touch = { l: 0, 
 window.addEventListener('keydown', function (e) {
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].indexOf(e.code) >= 0) e.preventDefault();
   keys[e.code] = true; audio();
+  if (game.state === 'splash' && !e.repeat) { leaveSplash(); return; }
   if (!e.repeat) tapped[e.code] = true; // quick taps are never lost, even if released within one frame
   if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
   if (e.code === 'KeyM' && !e.repeat) toggleMusic();
@@ -1350,7 +1357,7 @@ window.addEventListener('keydown', function (e) {
   if (e.code === 'KeyG' && game.state === 'title' && !e.repeat) { openGear('title'); return; }
   if (game.state === 'roundEnd' && !e.repeat && game.endReal > 0.6 && ['Space', 'Enter', 'KeyJ', 'KeyF', 'KeyL'].indexOf(e.code) >= 0) { afterRound(); return; }
   if (game.state === 'matchEnd' && !e.repeat && game.endT > 0.5 && ['Space', 'Enter', 'KeyR', 'KeyJ', 'KeyF', 'KeyL'].indexOf(e.code) >= 0) playAgain();
-  if (game.state === 'matchEnd' && e.code === 'Escape') { if (game.mode === 'street') openMap(); else toTitle(); }
+  if (game.state === 'matchEnd' && e.code === 'Escape') { ADS.showInterstitial('between_matches'); if (game.mode === 'street') openMap(); else toTitle(); }
   if (game.state === 'map' && !e.repeat) mapKey(e.code);
   if (game.state === 'gear' && !e.repeat) gearKey(e.code);
 });
@@ -1405,6 +1412,7 @@ function touchZones() { var z = { l: 0, r: 0, jump: 0, atk: 0, sup: 0, toss: 0 }
 cv.addEventListener('pointerdown', function (e) {
   e.preventDefault(); audio(); grabFocus();
   if (e.pointerType === 'touch') isTouch = true;
+  if (game.state === 'splash') { leaveSplash(); return; }
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
   var p = toGame(e), zone = null;
   if (clickUI(p)) return;
@@ -1450,7 +1458,7 @@ function clickUI(p) {
   if (game.state === 'matchEnd') {
     if (game.endT < 0.5) return true;
     if (inside(UI.next, p)) { playAgain(); return true; }
-    if (inside(UI.menu, p)) { if (game.mode === 'street') openMap(); else toTitle(); return true; }
+    if (inside(UI.menu, p)) { ADS.showInterstitial('between_matches'); if (game.mode === 'street') openMap(); else toTitle(); return true; }
     return true;
   }
   if (paused) { if (inside(UI.resume, p)) paused = false; if (inside(UI.pmenu, p)) { paused = false; toTitle(); } return true; }
@@ -1461,6 +1469,7 @@ function clickUI(p) {
 }
 function sfx2(n) { if (SFX[n]) SFX[n](0); }
 function playAgain() {
+  if (game.state === 'matchEnd') ADS.showInterstitial('between_matches');
   if (game.mode === 'street' && game.daily) { if (game.wins[0] > game.wins[1]) openMap(); else startDaily(); return; }
   if (game.mode === 'street') { var won = game.wins[0] > game.wins[1]; if (won && game.levelIdx + 1 < LV().length) startLevel(game.levelIdx + 1); else if (won) openMap(); else startLevel(game.levelIdx); return; }
   var m = game.mode; startMatch(m);
@@ -1649,9 +1658,11 @@ function legDraw(c, hip, knee, foot, C, fa, shade) {
 // equipped vendor gear drawn on the body (placeholder shapes until the gear art arrives)
 function drawGearBody(c, f) {
   var G = f.gear, pel = P(f, 0), ch = P(f, 1);
-  if (G.apron) { var ga = setInfo(G.apron); c.save(); c.translate((pel.x + ch.x) / 2, (pel.y + ch.y) / 2 + 2); c.rotate(Math.atan2(ch.y - pel.y, ch.x - pel.x) + Math.PI / 2); slotIcon(c, 'apron', 0, 0, 0.95, ga.col, ga.col2); c.restore(); }
-  if (G.shoes) { var gs = setInfo(G.shoes); [8, 10].forEach(function (i) { var q = P(f, i); c.fillStyle = gs.col; c.beginPath(); c.ellipse(q.x + f.face * 5, q.y + 4, 12, 6, 0, 0, 7); c.fill(); c.fillStyle = gs.col2; c.fillRect(q.x + f.face * 5 - 10, q.y + 6, 20, 2.5); }); }
-  if (G.gloves) { var gg = setInfo(G.gloves); [4, 6].forEach(function (i) { var q = P(f, i); c.fillStyle = gg.col; c.beginPath(); c.arc(q.x, q.y, 8, 0, 7); c.fill(); c.strokeStyle = gg.col2; c.lineWidth = 2; c.stroke(); }); }
+  if (G.apron) { var ga = setInfo(G.apron); c.save(); c.translate((pel.x + ch.x) / 2, (pel.y + ch.y) / 2 + 2); c.rotate(Math.atan2(ch.y - pel.y, ch.x - pel.x) + Math.PI / 2); slotIcon(c, 'apron', 0, 2, 1.15, ga.col, ga.col2, G.apron); c.restore(); }
+  if (G.shoes && img('gear-' + G.shoes + '-shoes')) { [8, 10].forEach(function (i) { var q = P(f, i); c.save(); c.translate(q.x + f.face * 4, q.y + 1); c.scale(f.face, 1); icon(c, 'gear-' + G.shoes + '-shoes', 0, 0, 20); c.restore(); }); }
+  else if (G.shoes) { var gs = setInfo(G.shoes); [8, 10].forEach(function (i) { var q = P(f, i); c.fillStyle = gs.col; c.beginPath(); c.ellipse(q.x + f.face * 5, q.y + 4, 12, 6, 0, 0, 7); c.fill(); c.fillStyle = gs.col2; c.fillRect(q.x + f.face * 5 - 10, q.y + 6, 20, 2.5); }); }
+  if (G.gloves && img('gear-' + G.gloves + '-gloves')) { [6].forEach(function (i) { var q = P(f, i); c.save(); c.translate(q.x, q.y); c.scale(f.face, 1); icon(c, 'gear-' + G.gloves + '-gloves', 0, 0, 20); c.restore(); }); }
+  else if (G.gloves) { var gg = setInfo(G.gloves); [4, 6].forEach(function (i) { var q = P(f, i); c.fillStyle = gg.col; c.beginPath(); c.arc(q.x, q.y, 8, 0, 7); c.fill(); c.strokeStyle = gg.col2; c.lineWidth = 2; c.stroke(); }); }
   if (f.sets && f.sets.king >= 4) { c.strokeStyle = 'rgba(255,215,94,' + (0.4 + Math.sin(game.time * 6) * 0.25) + ')'; c.lineWidth = 4; c.beginPath(); c.ellipse(ch.x, ch.y + 10, 34, 52, 0, 0, 7); c.stroke(); }
 }
 function drawFighter(c, f) {
@@ -1711,12 +1722,13 @@ function drawFighter(c, f) {
   if (f.boss && icon(c, 'ui-crown', 0, -40, 22)) { /* painted crown */ } else if (f.boss) { c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(-14, -30); c.lineTo(-14, -42); c.lineTo(-7, -35); c.lineTo(0, -46); c.lineTo(7, -35); c.lineTo(14, -42); c.lineTo(14, -30); c.fill(); }
   if (im) { var s = (art ? 56 : 50) / im.width; c.drawImage(im, -im.width * s / 2, -im.height * s * (art ? 0.66 : 0.62), im.width * s, im.height * s); }
   else { c.fillStyle = C.skin; c.beginPath(); c.arc(0, 0, 19, 0, 7); c.fill(); }
-  if (f.gear && f.gear.hat) { var gh = setInfo(f.gear.hat); slotIcon(c, 'hat', 0, -30, 1.15, gh.col, gh.col2); }
+  if (f.gear && f.gear.hat) { var gh = setInfo(f.gear.hat); slotIcon(c, 'hat', 2, -34, 1.3, gh.col, gh.col2, f.gear.hat); }
   if (f.flash > 0) { c.globalAlpha = alpha * 0.5; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 20, 0, 7); c.fill(); c.globalAlpha = alpha; }
   c.restore();
   if (f.rag > 0 || f.ko) for (var i = 0; i < 3; i++) { var a = game.time * 6 + i * 2.1; drawStar(c, hd.x + Math.cos(a) * 22 * hs, hd.y - 26 * hs + Math.sin(a) * 6, 5, '#ffd75e'); }
   if (f.burn > 0) for (i = 0; i < 3; i++) { c.fillStyle = 'rgba(255,' + (120 + i * 40) + ',40,.7)'; c.beginPath(); c.ellipse(ch.x + Math.sin(game.time * 20 + i * 2) * 8, ch.y - 10 - i * 8, 6 - i, 10 - i * 2, 0, 0, 7); c.fill(); }
-  if (art) { drawWeaponAt(c, f, true); FRONT_ARM.forEach(function (q) { partDraw(c, q[0] + f.chId, P(f, q[1]), P(f, q[2]), q[3], q[4], fa); }); }
+  if (art) { drawWeaponAt(c, f, true); FRONT_ARM.forEach(function (q) { partDraw(c, q[0] + f.chId, P(f, q[1]), P(f, q[2]), q[3], q[4], fa); });
+    if (f.gear && f.gear.gloves && img('gear-' + f.gear.gloves + '-gloves')) { var q4 = P(f, 4); c.save(); c.translate(q4.x, q4.y); c.scale(fa, 1); icon(c, 'gear-' + f.gear.gloves + '-gloves', 0, 0, 20); c.restore(); } }
   else { seg(c, ch, P(f, 3), 10, C.shirt); seg(c, P(f, 3), P(f, 4), 8, C.skin); joint(c, P(f, 3), 5, C.shirt); drawWeaponAt(c, f); }
   if ((f.atk.st === 'wind') && f.atk.charge > 0.05) {
     c.strokeStyle = 'rgba(255,215,94,' + (0.3 + f.atk.charge * 0.6) + ')'; c.lineWidth = 3 + f.atk.charge * 3;
@@ -1780,7 +1792,7 @@ function drawScooter(c) {
   c.restore();
 }
 function drawHud(c) {
-  if (game.state === 'title' || game.state === 'lobby' || game.state === 'map' || game.state === 'gear' || !game.f.length) return;
+  if (game.state === 'title' || game.state === 'lobby' || game.state === 'map' || game.state === 'gear' || game.state === 'splash' || !game.f.length) return;
   [0, 1].forEach(function (team) {
     var mem = game.f.filter(function (f) { return f.team === team; }), two = mem.length > 1;
     mem.forEach(function (f, row) {
@@ -1921,7 +1933,7 @@ function drawTitle(c) {
   drawButton(c, tb, '#ff7a3a', '#a8401a', T('onePlayer') + ' · ' + T('streetBtn', Math.min(SAVE.street || 0, LV().length - 1) + 1, LV().length), 24);
   drawButton(c, qb, '#8b5bd6', '#55308f', T('quick'), 20);
   UI.tgear = isTouch ? { x: 170, y: 318, w: 132, h: 132 } : { x: 24, y: 318, w: 116, h: 132 };
-  drawButton(c, UI.tgear, '#4a8ef0', '#25549c', '', 18); slotIcon(c, 'hat', UI.tgear.x + UI.tgear.w / 2, UI.tgear.y + 52, 1.6, '#ffd75e', '#a8401a'); fitText(c, T('gear'), UI.tgear.x + UI.tgear.w / 2, UI.tgear.y + 104, 20, UI.tgear.w - 12, '#fff', 'center', 'rgba(20,10,40,.5)');
+  drawButton(c, UI.tgear, '#4a8ef0', '#25549c', '', 18); slotIcon(c, 'hat', UI.tgear.x + UI.tgear.w / 2, UI.tgear.y + 52, 1.6, '#ffd75e', '#a8401a', (equipped().hat) || 'bbq'); fitText(c, T('gear'), UI.tgear.x + UI.tgear.w / 2, UI.tgear.y + 104, 20, UI.tgear.w - 12, '#fff', 'center', 'rgba(20,10,40,.5)');
   gearInit(); coinIcon(c, UI.tgear.x + 22, UI.tgear.y + 14, 9); fitText(c, String(SAVE.coins), UI.tgear.x + 36, UI.tgear.y + 15, 14, UI.tgear.w - 40, '#ffd75e', 'left', false);
   if (!isTouch) {
     text(c, T('twoPlayers'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 196, 22, '#9fe7ff');
@@ -2017,6 +2029,7 @@ function drawMatchEnd(c) {
 function setInfo(id) { for (var i = 0; i < GEAR_SETS.length; i++) if (GEAR_SETS[i].id === id) return GEAR_SETS[i]; return GEAR_SETS[0]; }
 function coinIcon(c, x, y, r) { if (!icon(c, 'ui-coin', x, y, r * 2.2)) { c.fillStyle = '#f2b51f'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = '#ffd75e'; c.beginPath(); c.arc(x, y, r * 0.65, 0, 7); c.fill(); } }
 function fragIcon(c, x, y, r, id) {
+  if (icon(c, 'frag-' + id, x, y, r * 2.3)) return;
   var g = setInfo(id); c.save(); c.translate(x, y); c.rotate(0.15);
   c.fillStyle = g.col; c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.8, -r * 0.1); c.lineTo(r * 0.35, r); c.lineTo(-r * 0.55, r * 0.75); c.lineTo(-r * 0.85, -r * 0.25); c.closePath(); c.fill();
   c.fillStyle = g.col2; c.globalAlpha *= 0.8; c.beginPath(); c.moveTo(0, -r * 0.7); c.lineTo(r * 0.4, -r * 0.1); c.lineTo(-r * 0.3, -r * 0.05); c.closePath(); c.fill();
@@ -2125,7 +2138,9 @@ function mapKey(code) {
 function openGear(from) { gearInit(); game.gearFrom = from || 'title'; game.state = 'gear'; game.gearSel = game.gearSel || { set: 'bbq', slot: 'hat' }; sfx2('ui'); }
 function closeGear() { if (game.gearFrom === 'map') { game.state = 'map'; } else { game.state = 'title'; } sfx2('ui'); }
 function gearCell(r, c) { return { x: 300 + c * 74, y: 92 + r * 58, w: 68, h: 52 }; }
-function slotIcon(c, slot, x, y, s, col, col2) {
+var GEAR_SZ = { hat: 34, apron: 34, gloves: 30, shoes: 26 };
+function slotIcon(c, slot, x, y, s, col, col2, set) {
+  if (set && icon(c, 'gear-' + set + '-' + slot, x, y, GEAR_SZ[slot] * s)) return;
   c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.strokeStyle = col2; c.lineWidth = 2.5;
   if (slot === 'hat') { c.beginPath(); c.ellipse(0, 4, 16, 5, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(-11, 4); c.quadraticCurveTo(-12, -14, 0, -14); c.quadraticCurveTo(12, -14, 11, 4); c.fill(); c.beginPath(); c.moveTo(-10, -2); c.lineTo(10, -2); c.stroke(); }
   else if (slot === 'apron') { c.beginPath(); c.moveTo(-9, -14); c.lineTo(9, -14); c.lineTo(13, 14); c.lineTo(-13, 14); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-9, -14); c.lineTo(-13, -20); c.moveTo(9, -14); c.lineTo(13, -20); c.stroke(); rr(c, -6, 0, 12, 8, 2); c.stroke(); }
@@ -2149,7 +2164,7 @@ function drawGear(c) {
       c.fillStyle = st ? 'rgba(60,45,100,.95)' : 'rgba(35,25,55,.9)'; rr(c, b.x, b.y, b.w, b.h, 10); c.fill();
       if (worn) { c.strokeStyle = '#7aff9a'; c.lineWidth = 3; rr(c, b.x, b.y, b.w, b.h, 10); c.stroke(); }
       if (sel) { c.strokeStyle = '#ffd75e'; c.lineWidth = 3; rr(c, b.x - 2, b.y - 2, b.w + 4, b.h + 4, 12); c.stroke(); }
-      c.globalAlpha = st ? 1 : 0.35; slotIcon(c, sl, b.x + b.w / 2, b.y + 22, 0.9, g.col, g.col2); c.globalAlpha = 1;
+      c.globalAlpha = st ? 1 : 0.35; slotIcon(c, sl, b.x + b.w / 2, b.y + 22, 0.9, g.col, g.col2, g.id); c.globalAlpha = 1;
       if (st) for (var k = 0; k < 5; k++) uiStar(c, b.x + 12 + k * 11, b.y + b.h - 8, 4.5, k < st);
       else { var kk = Math.min(1, n / CRAFT); c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, b.x + 8, b.y + b.h - 12, b.w - 16, 6, 3); c.fill(); if (kk > 0) { c.fillStyle = kk >= 1 ? '#7aff9a' : g.col; rr(c, b.x + 8, b.y + b.h - 12, Math.max(6, (b.w - 16) * kk), 6, 3); c.fill(); } }
       UI['gc' + ri + '_' + ci] = b;
@@ -2158,7 +2173,7 @@ function drawGear(c) {
   // right column: what you wear and which set bonuses are on
   var e = equipped(); c.fillStyle = 'rgba(25,14,48,.9)'; rr(c, 610, 84, 326, 196, 16); c.fill();
   text(c, T('wearing'), 773, 104, 17, '#ffd75e');
-  SLOTS.forEach(function (sl, i) { var x = 650 + i * 74; c.fillStyle = 'rgba(60,45,100,.9)'; rr(c, x - 30, 120, 60, 54, 10); c.fill(); if (e[sl]) { var g = setInfo(e[sl]); slotIcon(c, sl, x, 142, 0.85, g.col, g.col2); for (var k = 0; k < 5; k++) uiStar(c, x - 22 + k * 11, 166, 4, k < partStars(e[sl], sl)); } else fitText(c, '—', x, 146, 18, 50, 'rgba(255,255,255,.3)', 'center'); });
+  SLOTS.forEach(function (sl, i) { var x = 650 + i * 74; c.fillStyle = 'rgba(60,45,100,.9)'; rr(c, x - 30, 120, 60, 54, 10); c.fill(); if (e[sl]) { var g = setInfo(e[sl]); slotIcon(c, sl, x, 142, 0.85, g.col, g.col2, e[sl]); for (var k = 0; k < 5; k++) uiStar(c, x - 22 + k * 11, 166, 4, k < partStars(e[sl], sl)); } else fitText(c, '—', x, 146, 18, 50, 'rgba(255,255,255,.3)', 'center'); });
   var y2 = 196, any = false;
   GEAR_SETS.forEach(function (g) { var n = setCount(g.id); if (n >= 2 && y2 < 250) { any = true; fitText(c, T('set_' + g.id) + ' (' + n + '/4)', 773, y2, 14, 300, '#7aff9a', 'center'); fitText(c, T('bonus2_' + g.id), 773, y2 + 17, 12, 300, '#c8ffd8', 'center', false); if (n >= 4) fitText(c, T('bonus4_' + g.id), 773, y2 + 32, 12, 300, '#c8ffd8', 'center', false); y2 += n >= 4 ? 50 : 36; } });
   if (!any) fitText(c, T('noSetBonus'), 773, y2, 13, 310, '#d8c8f0', 'center', false);
@@ -2166,7 +2181,7 @@ function drawGear(c) {
   // bottom: the selected part
   var S = game.gearSel, g0 = setInfo(S.set), st0 = partStars(S.set, S.slot), have = SAVE.frags[S.set] || 0;
   c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, 610, 292, 326, 236, 16); c.fill();
-  slotIcon(c, S.slot, 650, 330, 1.4, g0.col, g0.col2);
+  slotIcon(c, S.slot, 650, 330, 1.4, g0.col, g0.col2, S.set);
   fitText(c, T('set_' + S.set) + ' · ' + T('slot_' + S.slot), 690, 320, 17, 236, '#fff', 'left');
   fitText(c, T('stat_' + S.slot, st0 ? st0 : 1), 690, 342, 13, 236, '#d8c8f0', 'left', false);
   fitText(c, '2/4: ' + T('bonus2_' + S.set), 626, 372, 13, 300, '#9fe7ff', 'left', false);
@@ -2231,6 +2246,7 @@ function render() {
   if (game.state === 'title') drawTitle(c);
   if (game.state === 'lobby') drawLobby(c);
   if (game.state === 'map') drawMap(c);
+  if (game.state === 'splash') drawSplash(c);
   if (game.state === 'gear') drawGear(c);
   if (game.state === 'matchEnd') drawMatchEnd(c);
   if (paused) drawPause(c);
@@ -2275,6 +2291,7 @@ function frame(ts) {
   var dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
   var unfocused = !isTouch && !hasFocus() && inFight();
   if (unfocused) keys = {};
+  if (adPaused) { render(); requestAnimationFrame(frame); return; } // an ad is playing: game frozen and muted
   if (!paused && !unfocused) {
     if (game.freeze > 0) game.freeze -= dt;
     if (game.slowT > 0) { game.slowT -= dt; if (game.slowT <= 0 && game.state === 'fight') game.slow = 1; }
@@ -2312,7 +2329,7 @@ window.NMB_DEBUG = {
 };
 
 // loading screen: wait (max ~6 s) for the platform SDK and the art the first screens need, with a progress bar
-var loadT = 0, loadDone = false;
+var loadT = 0, loadDone = false, adPaused = false;
 function artProgress() { var n = 0, k = 0; for (var key in IMG) { n++; if (IMG[key].complete) k++; } return n ? k / n : 1; }
 function drawLoading(c) {
   c.setTransform(scale * dpr, 0, 0, scale * dpr, offX * dpr, offY * dpr);
@@ -2327,10 +2344,24 @@ function loadingFrame(ts) {
   requestAnimationFrame(loadingFrame);
 }
 var resizedOnce = false; function resize0() { if (!resizedOnce) { resize(); resizedOnce = true; } }
+// "Tap to play" screen (GameDistribution build): the pre-roll ad must come from a user action
+function leaveSplash() {
+  if (game.state !== 'splash') return;
+  ADS.showPreroll && ADS.showPreroll();
+  game.state = 'title'; sfx2('ui');
+  if (!SAVE.tutDone && !SAVE.matches && !/[?&]notut/.test(location.search)) startTutorial();
+}
+function drawSplash(c) {
+  c.fillStyle = 'rgba(10,5,25,.7)'; c.fillRect(0, 0, W, H);
+  if (!icon(c, 'logo', 480, 190, 230)) text(c, T('title'), 480, 190, 60, '#ffd75e', 'center', '#4a1a3a');
+  var k = 1 + Math.sin(game.time * 4) * 0.05; c.save(); c.translate(480, 400); c.scale(k, k);
+  drawButton(c, { x: -150, y: -38, w: 300, h: 76 }, '#ff7a3a', '#a8401a', T('tapToPlay'), 30); c.restore();
+}
 function finishBoot() {
   mergeCloudSave();
   if (!game.f.length) { // (tests may already have started something)
     startMatch('demo'); game.state = 'title';
+    if (ADS.wantsPreroll) { game.state = 'splash'; requestAnimationFrame(frame); return; }
     // very first visit: no menus, straight into Snack Street level 1 with step-by-step prompts
     if (!SAVE.tutDone && !SAVE.matches && !/[?&]notut/.test(location.search)) startTutorial();
   }
@@ -2338,6 +2369,7 @@ function finishBoot() {
 }
 function boot() {
   resize();
+  ADS.pauseHook = function (on) { adPaused = on; };
   ADS.muteHook = function (on) { try { if (AC) { if (on) AC.suspend(); else if (!muted) AC.resume(); } } catch (e) {} };
   ADS.loadingStart && ADS.loadingStart();
   Promise.resolve(ADS.init()).then(function () { ADS.loadingStart(); loadDone = true; }, function () { loadDone = true; });
