@@ -155,6 +155,23 @@ FF.STRINGS = {
     sup_lasts: 'Next {n} items', sup_lasts_one: 'Next item', sup_left: '{n} left', sup_hint: 'Prices follow what your items earn.',
     dept_name: '{name} Section', dept_d: 'Sells for +{n}%', dept_cap: 'More after chapter {n}', dept_cap_end: 'More soon', dept_hint: 'Each section raises prices for its theme.', dept_open: 'Open its source first',
     src_chapter: 'Finish chapter {n}',
+    // achievements, mastery, ranks, training
+    achievements: 'Achievements', unlock_achievements: 'Achievements: look in the Collection', unlock_mastery: 'Mastery: restore an item again and again', unlock_train: 'Staff training is open',
+    ach_restore: 'Restoring', ach_collect: 'Collecting', ach_business: 'Business', ach_tools: 'Tools', ach_people: 'People', ach_explore: 'Exploring', ach_hidden: 'Secrets',
+    al_clean: 'Items restored', al_star3: '3-star restores', al_gold: 'Golden finds', al_rare: 'Rare finds', al_steps: 'Steps finished', al_parts: 'Parts replaced',
+    al_found: 'Collection slots', al_sets: 'Sets completed', al_newitems: 'Kinds of items', al_mastery: 'Mastery levels', al_mastered: 'Items mastered', al_story: 'Chapters finished',
+    al_earned: 'Coins earned', al_spent: 'Coins spent', al_sold: 'Items sold', al_best: 'Best single sale', al_dept: 'Section levels', al_decor: 'Decor pieces',
+    al_levels: 'Tool levels', al_rank2: 'Tools at rank 2', al_rank3: 'Tools at rank 3', al_skill: 'Skill levels', al_crafted: 'Parts crafted', al_master: 'Master tools',
+    al_orders: 'Orders finished', al_regulars: 'Friendship levels', al_staff: 'Staff hired', al_stars: 'Staff stars', al_train: 'Training levels', al_chests: 'Chests opened',
+    al_sources: 'Sources opened', al_themes: 'Themes opened', al_supplies: 'Supplies used', al_days: 'Days checked in', al_offline: 'Welcome backs', al_tries: 'Items tried out',
+    ar_frag: 'Fragments', ar_coins: 'Coins', ar_p05: 'Prices +0.5%', ar_chest: 'Gold chest', ar_p1: 'Prices +1%', ar_gems: '30 gems', claim: 'Claim', claim_all: 'Claim all', more_soon: 'More soon', all_done: 'Complete!', ach_bonus: 'Prices +{n}%', ach_next: '{n} to next title',
+    title_0: 'Newcomer', title_1: 'Handy Helper', title_2: 'Skilled Fixer', title_3: 'Trusted Restorer', title_4: 'Expert', title_5: 'Master Restorer', title_6: 'Antique Legend', title_7: 'Grand Legend',
+    ah_streak10: 'Ten perfect items in a row', ah_rip5: 'Rip off 5 stickers in 6 seconds', ah_dents: 'Fix every dent in 5 seconds', ah_theme6: 'Six of one theme in a row', ah_crowd: 'Four customers at once', ah_aldergold: 'Sell gold to Mr. Alder',
+    ah_quiet: 'Restore 10 items with music off', ah_sleep: 'Come back after 8 hours', ah_bigsale: 'One sale over 100,000', ah_goldshelf: 'Every shelf full of gold', ah_week: 'Check in 7 days', ah_listener: 'Hear 3 chapters again',
+    ah_found: 'Secret found!',
+    mastery: 'Mastery', mastery_d: 'Sells for +{n}%', mastery_max: 'Mastered', mastery_up: '{name}: mastery {n}!',
+    rank_up: 'Rank {n}!', pick_talent: 'Pick a talent', rank_needs: 'Rank up', tal_wide: 'Wide', tal_wide_d: '15% bigger', tal_strong: 'Strong', tal_strong_d: '15% stronger', tal_bright: 'Bright', tal_bright_d: 'Prices +2%', tal_thrifty: 'Thrifty', tal_thrifty_d: 'More fragments',
+    training: 'Training', hire_stars: 'Stars', train_d: 'Skill up, prices +{n}%', train_cap: 'Needs a star', train_hint: 'Each star opens 6 training levels.',
     // story
     story: 'Story', side_tasks: 'Side Tasks', chapter: 'Chapter {n}', chapter_done: 'Chapter {n} complete!', story_to_be: 'More chapters are on the way!', continue_: 'Continue', skip: 'Skip', keepsake: 'Keepsake', story_piece: 'Story piece', replay: 'Watch again',
     story_1: 'The Old Stall', story_2: 'First Regulars', story_3: 'A Real Shop', story_4: 'Clever Hands', story_5: 'Word Gets Around', story_6: 'Across the Sea',
@@ -661,13 +678,13 @@ FF.ITEMS.push(...FF.STORY_ITEMS);
 // goals: [counter, target]; special: something to do in a different way, counted from the start of the chapter
 FF.STORY = [
   { who: 'alder', item: 'handbell', goals: [['clean', 4], ['upg', 2], ['sold', 3]] },
-  { who: 'sunny', item: 'tricycle', goals: [['clean', 14], ['orders', 1], ['found', 10]], special: { k: 'streak3', n: 2 } },
+  { who: 'sunny', item: 'tricycle', goals: [['clean', 11], ['orders', 1], ['found', 9]], special: { k: 'streak3', n: 2 } },
   { who: 'alder', item: 'register', goals: [['clean', 34], ['tier', 1], ['found', 22]], special: { k: 'theme', set: 'street', n: 4 } },
   { who: 'milo', item: 'guitar', goals: [['clean', 72], ['crafted', 3], ['sources', 3], ['set', 4]], special: { k: 'rare', n: 4 } },
   { who: 'clara', item: 'typewriter', goals: [['clean', 130], ['sources', 4], ['dept', 40]], special: { k: 'streak3', n: 5 } },
-  { who: 'hugo', item: 'modelship', goals: [['orders', 60], ['tier', 3], ['stars', 9], ['dept', 72]], special: { k: 'theme', set: 'travel', n: 8 } },
+  { who: 'hugo', item: 'modelship', goals: [['orders', 40], ['tier', 3], ['stars', 9], ['dept', 72]], special: { k: 'theme', set: 'travel', n: 8 } },
 ];
-FF.STORY_REWARD = { items: [5, 10, 16, 22, 25, 25], stars: 3, gems: 10 }; // coins = what that many items earn right now; plus a gold chest
+FF.STORY_REWARD = { items: [8, 20, 16, 22, 25, 25], stars: 3, gems: 10 }; // coins = what that many items earn right now; plus a gold chest
 FF.SOURCE_CHAPTER = { auction: 2, overseas: 4 };      // chapters to finish before a source can open
 
 // departments: one per theme, coins only, +2% price for that theme per level; the story raises the limit
@@ -681,6 +698,27 @@ FF.SUPPLIES = [
   { id: 'glitter', items: 1.5, lasts: 5, icon: 'gem' },    // twice the fragments
   { id: 'flyer', items: 1.4, lasts: 1, icon: 'calendar' }, // a new order now, pays double
 ];
+
+</script>
+<script>
+// Achievements: 6 categories, one row per line, five levels each. Targets from tools/plan_data.js.
+// `top`: how many levels can be reached with what this version of the game has; the rest shows as "more soon".
+FF.ACH = [
+  ['restore', 'hose', [['clean', [10, 60, 250, 900, 3000], 5], ['star3', [5, 40, 180, 700, 2400], 5], ['gold', [1, 10, 45, 160, 500], 5], ['rare', [3, 25, 120, 450, 1500], 5], ['steps', [50, 300, 1200, 4500, 15000], 5], ['parts', [2, 15, 70, 260, 900], 5]]],
+  ['collect', 'book', [['found', [6, 25, 55, 95, 126], 3], ['sets', [1, 4, 8, 12, 15], 3], ['newitems', [6, 14, 24, 34, 42], 3], ['mastery', [5, 30, 80, 140, 210], 4], ['mastered', [1, 5, 14, 28, 42], 4], ['story', [1, 3, 6, 9, 12], 3]]],
+  ['business', 'coin', [['earned', [1e3, 1e5, 5e6, 2e8, 5e9], 5], ['spent', [1e3, 1e5, 5e6, 2e8, 4e9], 5], ['sold', [10, 80, 400, 1500, 4000], 5], ['best', [300, 5e3, 8e4, 8e5, 4e6], 5], ['dept', [5, 40, 120, 260, 420], 2], ['decor', [2, 8, 16, 24, 32], 3]]],
+  ['tools', 'wrench', [['levels', [10, 50, 110, 190, 300], 3], ['rank2', [1, 3, 6, 8, 9], 5], ['rank3', [1, 3, 5, 7, 9], 0], ['skill', [20, 60, 110, 150, 180], 5], ['crafted', [3, 15, 50, 120, 260], 5], ['master', [1, 3, 6, 9, 10], 5]]],
+  ['people', 'staff_rosa', [['orders', [3, 20, 80, 250, 700], 5], ['regulars', [1, 5, 12, 24, 36], 5], ['staff', [1, 3, 5, 7, 8], 5], ['stars', [3, 10, 20, 32, 40], 5], ['train', [5, 40, 100, 170, 240], 5], ['chests', [3, 20, 80, 250, 700], 5]]],
+  ['explore', 'plane', [['sources', [2, 3, 4, 5, 6], 3], ['themes', [4, 6, 9, 11, 14], 3], ['supplies', [3, 25, 100, 300, 800], 5], ['days', [2, 5, 10, 20, 40], 5], ['offline', [1, 5, 15, 40, 100], 5], ['tries', [10, 60, 250, 800, 2500], 5]]],
+];
+FF.ACH_HIDDEN = ['streak10', 'rip5', 'dents', 'theme6', 'crowd', 'aldergold', 'quiet', 'sleep', 'bigsale', 'goldshelf', 'week', 'listener'];
+// what a level gives: 1 fragments (coins before the workshop), 2 prices +0.5%, 3 gold chest, 4 prices +1%, 5 gems and a jewelled badge
+FF.ACH_TITLES = [0, 10, 25, 45, 70, 100, 130, 160]; // levels claimed for title_0 .. title_7
+
+FF.MASTERY = { need: [3, 8, 18, 35, 60], price: 0.03 };
+// tools past level 10: slower growth, a limit set by the story, parts at each rank, one of two talents
+FF.TOOL2 = { max: 30, k: 1.25, cap: [10, 10, 10, 10, 10, 13, 16], parts: { 10: { handle: 1, head: 1 }, 20: { handle: 2, head: 2, lacquer: 1 } }, talents: { 10: ['wide', 'strong'], 20: ['bright', 'thrifty'] } };
+FF.TRAIN = { k: 1.29, perStar: 6, price: 0.004, role: 0.1, base: { common: 2500, rare: 6000, epic: 15000 } };
 
 </script>
 <script>
@@ -2442,16 +2480,19 @@ window.FF = window.FF || {};
     { key: 'auto', at: 7, text: 'unlock_auto', icon: 'robot' },
     { key: 'sign', at: 8, text: 'unlock_sign', icon: 'star' },
     { key: 'orders', at: 9, text: 'unlock_orders', icon: 'chest' },
-    { key: 'daily', at: 10, text: 'unlock_daily', icon: 'gift' },
-    { key: 'shop', at: 11, text: 'unlock_shop', icon: 'shop' },
+    { key: 'shop', at: 10, text: 'unlock_shop', icon: 'shop' },
+    { key: 'daily', at: 11, text: 'unlock_daily', icon: 'gift' },
+    { key: 'luck', at: 12, text: 'unlock_luck', icon: 'eye' },
     { key: 'skills', at: 13, text: 'unlock_skills', icon: 'task' },
+    { key: 'achievements', at: 15, text: 'unlock_achievements', icon: 'star' },
     { key: 'staff', at: 17, text: 'unlock_staff', icon: 'staff' },
     { key: 'workshop', at: 20, text: 'unlock_workshop', icon: 'frag_gear' },
-    { key: 'luck', at: 26, text: 'unlock_luck', icon: 'eye' },
+    { key: 'mastery', at: 24, text: 'unlock_mastery', icon: 'star' },
     { key: 'supplies', at: 30, text: 'unlock_supplies', icon: 'gift' },
     { key: 'storage', at: 34, text: 'unlock_storage', icon: 'crate' },
     { key: 'theme', at: 37, text: 'unlock_theme', icon: 'star' },
     { key: 'depts', at: 42, text: 'unlock_depts', icon: 'shop' },
+    { key: 'train', at: 70, text: 'unlock_train', icon: 'staff' },
   ];
   // what a save from before v4 had already opened stays open
   const OLD_AT = { sign: 2, daily: 3, skills: 6, orders: 8, shop: 9, staff: 10, luck: 11, storage: 12, theme: 13, workshop: 14 };
@@ -2468,7 +2509,7 @@ window.FF = window.FF || {};
       window: 0, win: null, sources: { flea: 1 }, src: 'flea', quality: {},
       stars: 0, gems: 0, markets: { street: 1, parlor: 1, garden: 1 }, decor: {}, task: 0, earned: 0, rareN: 0, legendN: 0,
       shelves: 1, tier: 0,
-      openF: {}, story: null, dept: {}, sup: {}, avg: 50, ordersDone: 0, crafted: 0, streak3: 0, love: {},
+      openF: {}, story: null, dept: {}, sup: {}, avg: 50, ordersDone: 0, crafted: 0, streak3: 0, love: {}, n: null, ach: {}, hid: {}, train: {}, tal: {},
       shelf: [], stock: [], found: {}, sets: {}, seen: {},
       daily: '', queue: [], cur: null, mute: false, lastSeen: Date.now(), lastId: '',
     };
@@ -2528,7 +2569,7 @@ window.FF = window.FF || {};
   function setBonus() { let b = 0; FF.SETS.forEach((s) => { if (S.sets[s.id]) b += s.bonus; }); return b; }
   // ---------- crew (staff) ----------
   function crewStar(id) { return (S.crew && S.crew[id] && S.crew[id].star) || 0; }
-  function roleStar(role) { let n = 0; FF.STAFF.forEach((st) => { if (st.role === role) n += crewStar(st.id); }); return n; }
+  function roleStar(role) { let n = 0; FF.STAFF.forEach((st) => { if (st.role === role && crewStar(st.id)) n += crewStar(st.id) + FF.TRAIN.role * (S.train[st.id] || 0); }); return n; }
   const milestones = () => Math.floor(S.task / 3);
   const decorCount = () => Object.keys(S.decor).length;
   // ---------- workshop (零件工坊): fragments -> parts -> master tools / shop decor ----------
@@ -2552,7 +2593,7 @@ window.FF = window.FF || {};
   function rollDrops(def, rarity) {
     const out = {};
     const bias = FF.FRAG_BIAS[def.set] || ['gear', 'screw'];
-    let n = (supOn('glitter') ? 2 : 1) * 1 + (supOn('glitter') ? 1 : 0) + (rarity === 'rare' ? 1 : 0) + (rarity === 'legendary' ? 2 : 0) + (Math.random() < 0.3 ? 1 : 0);
+    let n = (supOn('glitter') ? 2 : 1) * 1 + (supOn('glitter') ? 1 : 0) + (rarity === 'rare' ? 1 : 0) + (rarity === 'legendary' ? 2 : 0) + (Math.random() < 0.3 + 0.12 * talCount('thrifty') ? 1 : 0);
     while (n--) { const f = Math.random() < 0.7 ? bias[Math.floor(Math.random() * 2)] : FF.FRAGS[Math.floor(Math.random() * 5)]; out[f] = (out[f] || 0) + 1; }
     if (rarity === 'legendary' || (rarity === 'rare' && Math.random() < 0.08) || (S.src === 'overseas' && Math.random() < 0.1)) out.gold = (out.gold || 0) + 1;
     Object.keys(out).forEach((k) => { S.ws.frags[k] += out[k]; });
@@ -2605,6 +2646,7 @@ window.FF = window.FF || {};
     if (masterCount() >= 10) p *= 1.15;
     p *= 1 + FF.DEPT.bonus * (S.dept[def.set] || 0);
     if (supOn('wax')) p *= 1.25;
+    p *= (1 + FF.MASTERY.price * mastOf(def.id)) * (1 + achPrice() / 100 + FF.TRAIN.price * trainSum() + 0.02 * talCount('bright'));
     if (decoSetDone('retro')) p *= 1.1;
     if (decoAll()) p *= 1.1;
     return Math.round(p);
@@ -2675,26 +2717,31 @@ window.FF = window.FF || {};
     // Lv5 changes the tool's form, not just its numbers:
     // fan nozzle (wide sweep), wide blade (two-edge scrape), electric sander / orbital buffer
     // (work while you hold still), airbrush (much bigger mist).
-    hose: { r: () => 30 + 3 * S.up.hose, power: () => 0.3 * (1 + 0.1 * S.up.hose), spread: () => (formOn('hose') ? [-0.9, 0, 0.9] : [0]) },
-    scraper: { r: () => 24 + 1.5 * S.up.scraper, power: () => 0.28 * (1 + 0.2 * S.up.scraper), spread: () => (formOn('scraper') ? [-0.6, 0.6] : [0]) },
-    buffer: { r: () => (36 + 1.5 * S.up.buffer) * (formOn('buffer') ? 1.25 : 1), power: () => 0.2 * (1 + 0.2 * S.up.buffer), hold: () => formOn('buffer') },
-    sander: { r: () => 32 + 1.5 * S.up.sander, power: () => 0.24 * (1 + 0.2 * S.up.sander), hold: () => formOn('sander') },
-    spray: { r: () => (36 + 1.5 * S.up.spray) * (formOn('spray') ? 1.4 : 1), power: () => 0.3 * (1 + 0.2 * S.up.spray) },
+    hose: { r: () => 30 + 3 * lvOf('hose'), power: () => 0.3 * (1 + 0.1 * lvOf('hose')), spread: () => (formOn('hose') ? [-0.9, 0, 0.9] : [0]) },
+    scraper: { r: () => 24 + 1.5 * lvOf('scraper'), power: () => 0.28 * (1 + 0.2 * lvOf('scraper')), spread: () => (formOn('scraper') ? [-0.6, 0.6] : [0]) },
+    buffer: { r: () => (36 + 1.5 * lvOf('buffer')) * (formOn('buffer') ? 1.25 : 1), power: () => 0.2 * (1 + 0.2 * lvOf('buffer')), hold: () => formOn('buffer') },
+    sander: { r: () => 32 + 1.5 * lvOf('sander'), power: () => 0.24 * (1 + 0.2 * lvOf('sander')), hold: () => formOn('sander') },
+    spray: { r: () => (36 + 1.5 * lvOf('spray')) * (formOn('spray') ? 1.4 : 1), power: () => 0.3 * (1 + 0.2 * lvOf('spray')) },
     // v3 tools: feather duster (huge light sweeps), heat gun (stickers pop off whole),
     // glue syringe (small, trace the cracks), mallet (tap to knock dents out)
     screwdriver: { r: () => 22, power: () => 0 },
-    duster: { r: () => 48 + 2.5 * S.up.duster, power: () => 0.2 * (1 + 0.15 * S.up.duster) },
-    heatgun: { r: () => 30 + 2 * S.up.heatgun, power: () => 0.2 * (1 + 0.2 * S.up.heatgun) },
-    glue: { r: () => 20 + 1.5 * S.up.glue, power: () => 0.5 * (1 + 0.2 * S.up.glue) },
-    mallet: { r: () => 44 + 2 * S.up.mallet, power: () => 0.05 * (1 + 0.2 * S.up.mallet), tap: () => 1.5 * (1 + 0.18 * S.up.mallet) },
+    duster: { r: () => 48 + 2.5 * lvOf('duster'), power: () => 0.2 * (1 + 0.15 * lvOf('duster')) },
+    heatgun: { r: () => 30 + 2 * lvOf('heatgun'), power: () => 0.2 * (1 + 0.2 * lvOf('heatgun')) },
+    glue: { r: () => 20 + 1.5 * lvOf('glue'), power: () => 0.5 * (1 + 0.2 * lvOf('glue')) },
+    mallet: { r: () => 44 + 2 * lvOf('mallet'), power: () => 0.05 * (1 + 0.2 * lvOf('mallet')), tap: () => 1.5 * (1 + 0.18 * lvOf('mallet')) },
   };
   // master tools (workshop) make their tool stronger
   Object.keys(TOOLS).forEach((k) => {
     const T0 = TOOLS[k], p0 = T0.power, tp0 = T0.tap;
-    T0.power = () => p0() * toolBoost(k);
+    const r0 = T0.r;
+    T0.r = () => r0() * (hasTal(k, 'wide') ? 1.15 : 1);
+    T0.power = () => p0() * toolBoost(k) * (hasTal(k, 'strong') ? 1.15 : 1);
     if (tp0) T0.tap = () => tp0() * toolBoost(k);
   });
   function helperLevel(tool) { return tool === 'buffer' ? S.up.auto : tool === 'hose' ? roleStar('wash') * 0.8 : tool === 'scraper' ? roleStar('scrape') * 0.8 : 0; }
+  const lvOf = (k) => (S.up[k] <= 10 ? S.up[k] : 10 + (S.up[k] - 10) * 0.4);
+  const hasTal = (k, id) => !!(S.tal[k] && S.tal[k].includes(id));
+  const talCount = (id) => Object.values(S.tal).filter((q) => q.includes(id)).length;
   function formOn(tool) { return S.up[tool] >= 5; }
   const thumbCache = {};
   function thumb(id, rarity) {
@@ -3144,6 +3191,7 @@ window.FF = window.FF || {};
 
   function popPiece(L, pc, vx, vy) {
     pc.gone = true;
+    achRip();
     const c = L.c;
     c.save();
     c.globalCompositeOperation = 'destination-out';
@@ -3256,6 +3304,7 @@ window.FF = window.FF || {};
     const removed = dab(L, (x - OX()) / STAGE.s, (y - OY()) / STAGE.s, tool.r(), power);
     C.tapT = 0.18;
     C.taps = (C.taps || 0) + 1;
+    if (!L.tap0) L.tap0 = perfNow;
     C.idle = 0;
     bump = 0.12;
     FF.Audio.knock(removed > 0.05);
@@ -3405,6 +3454,7 @@ window.FF = window.FF || {};
   }
   function completeStep() {
     const L = curLayer();
+    if (L.tap0 && perfNow - L.tap0 < 5) secret('dents');
     L.done = true;
     S.gest = S.gest || {};
     S.gest[L.stepKey] = 1;
@@ -3456,6 +3506,7 @@ window.FF = window.FF || {};
     if (!C || C.phase !== 'done' || C.tryT != null) return;
     C.tryT = 0;
     C.fxT = 0;
+    S.n.tries++;
     FF.Audio.tryIt(tryOf(C.spec.id).snd);
   }
   // transform of the whole item while it is being tried
@@ -3552,6 +3603,7 @@ window.FF = window.FF || {};
     confetti(STAGE.cx, STAGE.cy + 40, 50);
     sparkleBurst(STAGE.cx, STAGE.cy, 40, 380);
     storyCount();
+    achFinish();
     if (C.def.story) { C.price = 0; C.isNew = true; C.drops = null; S.story.item = 1; markSave(); return; }
     S.avg = S.avg * 0.92 + C.price * 0.08;
     const fk = C.spec.id + ':' + C.spec.rarity;
@@ -3606,8 +3658,9 @@ window.FF = window.FF || {};
     if (S.itemsDone % 10 === 0) { S.stars++; floatText('+1 \u2605', 200, 60, '#ffd23f', 26); }
     onProgress();
     markSave();
-    if (!S.queue.length && curSource().auction && S.itemsDone >= FF.SCRIPTED.length) { startAuction(); return; }
-    const next = nextSpec();
+    const wanted = wantedSpec();
+    if (!wanted && curSource().auction && S.itemsDone >= FF.SCRIPTED.length) { startAuction(); return; }
+    const next = wanted || nextSpec();
     if (S.itemsDone % 6 === 0) FF.Ads.showInterstitial(() => newJob(next));
     else newJob(next);
   }
@@ -3629,7 +3682,7 @@ window.FF = window.FF || {};
   }
   function pickLot(l) {
     if (l && S.coins < l.cost) { FF.Audio.deny(); return; }
-    if (l) { S.coins -= l.cost; FF.Audio.buy(); }
+    if (l) { spend(l.cost); FF.Audio.buy(); }
     lots = null;
     modal = null;
     newJob(l ? { id: l.id, rarity: l.rarity } : (() => { const p = ITEMS.filter((i) => i.set === 'street' || i.set === 'parlor'); const d = p[Math.floor(Math.random() * p.length)]; return { id: d.id, rarity: rollRarity() }; })());
@@ -3644,14 +3697,21 @@ window.FF = window.FF || {};
     for (let i = 0; i < 70; i++) { x.fillStyle = cols[Math.floor(R() * 4)]; x.beginPath(); x.arc(R() * ART, R() * ART, 20 + R() * 50, 0, 7); x.fill(); }
     return c;
   }
-  function nextSpec() {
+  // pieces somebody is waiting for arrive whatever source is in use, the auction included
+  function wantedSpec() {
     if (S.queue.length) return S.queue.shift();
-    const want = chapterNow() && chapterNow().special, wantSet = want && want.set; // the story asks for a theme: it turns up more often
-    if (wantSet && S.markets[wantSet] && !goalDone(want.k, want.n) && S.itemsDone >= FF.SCRIPTED.length && Math.random() < 0.35) {
-      const w = ITEMS.filter((i) => i.set === wantSet && i.unlockAt <= S.itemsDone && i.id !== S.lastId);
-      if (w.length) return { id: w[Math.floor(Math.random() * w.length)].id, rarity: rollRarity(false, curSource().rare) };
-    }
-    if (S.order && S.itemsDone >= FF.SCRIPTED.length && Math.random() < (S.ordersDone ? 0.35 : 0.75)) return { id: S.order.id, rarity: rollRarity(false, curSource().rare) };
+    if (S.itemsDone < FF.SCRIPTED.length) return null;
+    const bonus = curSource().rare, pick = (sets) => { const w = ITEMS.filter((i) => sets.includes(i.set) && i.unlockAt <= S.itemsDone && i.id !== S.lastId); return w.length ? { id: w[Math.floor(Math.random() * w.length)].id, rarity: rollRarity(false, bonus) } : null; };
+    const want = chapterNow() && chapterNow().special;
+    if (want && want.set && S.markets[want.set] && !goalDone(want.k, want.n) && Math.random() < 0.35) { const w = pick([want.set]); if (w) return w; }
+    if (S.order && Math.random() < (S.ordersDone ? 0.35 : 0.75)) return { id: S.order.id, rarity: rollRarity(false, bonus) };
+    // later on, two in five come from an older source: the old themes stay alive
+    if (S.itemsDone >= 40 && Math.random() < 0.4) { const old = FF.SOURCES.filter((q) => S.sources[q.id] && !q.auction && q.id !== S.src); if (old.length) return pick(old[Math.floor(Math.random() * old.length)].sets); }
+    return null;
+  }
+  function nextSpec() {
+    const w = wantedSpec();
+    if (w) return w;
     if (S.itemsDone < FF.SCRIPTED.length) return Object.assign({}, FF.SCRIPTED[S.itemsDone]);
     const src = curSource();
     let pool = ITEMS.filter((i) => src.sets.includes(i.set) && i.unlockAt <= S.itemsDone && i.id !== S.lastId);
@@ -3757,7 +3817,7 @@ window.FF = window.FF || {};
     if (!staffCanUp(st)) { FF.Audio.deny(); return; }
     const c = S.crew[st.id] || (S.crew[st.id] = { star: 0, shards: 0 });
     c.shards -= staffNeed(st);
-    S.coins -= staffCoin(st);
+    spend(staffCoin(st));
     c.star++;
     if (c.star === 1) banner(t('staff_hired', { name: t(st.name) }), FF.STAFF_RARITY[st.rarity].color);
     else banner(t('staff_starred', { name: t(st.name), n: c.star }), FF.STAFF_RARITY[st.rarity].color);
@@ -3767,8 +3827,8 @@ window.FF = window.FF || {};
   }
   function staffAnyReady() { return FF.STAFF.some((st) => staffCanUp(st)); }
   function roleText(st) {
-    const n = Math.max(1, crewStar(st.id));
-    const v = { sales: 5 * n, guard: 50 * n, tips: 4 * n, master: 15 * n }[st.role];
+    const n = Math.max(1, crewStar(st.id) + FF.TRAIN.role * (S.train[st.id] || 0)), r1 = (q) => Math.round(q * 10) / 10;
+    const v = { sales: r1(5 * n), guard: Math.round(50 * n), tips: r1(4 * n), master: Math.round(15 * n) }[st.role];
     return t('role_' + st.role, { n: v });
   }
   function drawChest(time) {
@@ -3995,14 +4055,133 @@ window.FF = window.FF || {};
     FF.Audio.buy();
     markSave();
   }
+  // ---------- mastery, training, talents ----------
+  function timesOf(id) { return FF.RARITY_ORDER.reduce((a, r) => a + (S.found[id + ':' + r] || 0), 0); }
+  function mastOf(id) { if (!has('mastery')) return 0; const n = timesOf(id); return FF.MASTERY.need.filter((q) => n >= q).length; }
+  function trainSum() { return Object.values(S.train).reduce((a, v) => a + v, 0); }
+  let staffMode = 0, talentPick = null, buyer = -1;
+  const trainCost = (st) => Number((FF.TRAIN.base[st.rarity] * Math.pow(FF.TRAIN.k, S.train[st.id] || 0)).toPrecision(3));
+  function trainUp(st) {
+    const l = S.train[st.id] || 0;
+    if (l >= crewStar(st.id) * FF.TRAIN.perStar || S.coins < trainCost(st)) { FF.Audio.deny(); return; }
+    spend(trainCost(st));
+    S.train[st.id] = l + 1;
+    FF.Audio.buy();
+    markSave();
+  }
+  function takeTalent(id) {
+    const k = talentPick.tool;
+    S.tal[k] = (S.tal[k] || []).concat(id);
+    talentPick = null;
+    modal = 'upgrades';
+    FF.Audio.buy();
+    markSave();
+  }
+  // a save closed between a rank and its talent: ask again
+  function talentDue() {
+    for (const u of UPG) if (isTool(u)) { const have = (S.tal[u.id] || []).length, due = S.up[u.id] > 20 ? 2 : S.up[u.id] > 10 ? 1 : 0; if (have < due) return { tool: u.id, at: have ? 20 : 10 }; }
+    return null;
+  }
+  function spend(n) { S.coins -= n; S.n.spent += n; }
+  // ---------- achievements ----------
+  function achInit() {
+    const old = !S.n;
+    S.n = Object.assign({ star3: 0, steps: 0, parts: 0, best: 0, spent: 0, supplies: 0, offline: 0, tries: 0, replays: 0, quiet: 0, run: '', runN: 0 }, S.n);
+    if (old && S.itemsDone) { // a save from before achievements: fair guesses from what it does know
+      S.n.star3 = Math.round(S.itemsDone * 0.7); S.n.steps = Math.round(S.itemsDone * 3.7); S.n.parts = Math.round(S.itemsDone * 0.15);
+      S.n.spent = Math.max(0, S.earned - S.coins); S.n.best = Math.round((S.avg || 50) * 4); S.n.tries = Math.round(S.itemsDone * 0.8);
+    }
+  }
+  const LINES = {};
+  FF.ACH.forEach(([cat, icon, rows]) => rows.forEach(([id, need, top]) => { LINES[id] = { cat, need, top }; }));
+  function achVal(id) {
+    switch (id) {
+      case 'clean': return S.itemsDone;
+      case 'gold': return S.legendN; case 'rare': return S.rareN;
+      case 'sets': return Object.keys(S.sets).length;
+      case 'newitems': return ITEMS.filter((i) => !i.story && timesOf(i.id)).length;
+      case 'mastery': return ITEMS.reduce((a, i) => a + (i.story ? 0 : mastOf(i.id)), 0);
+      case 'mastered': return ITEMS.filter((i) => !i.story && mastOf(i.id) === 5).length;
+      case 'story': return chaptersDone(); case 'earned': return S.earned; case 'sold': return S.sold;
+      case 'dept': case 'crafted': case 'orders': case 'stars': case 'sources': return goalVal(id);
+      case 'decor': return Object.keys(S.ws.deco).length;
+      case 'levels': return UPG.filter(isTool).reduce((a, u) => a + S.up[u.id], 0);
+      case 'rank2': return UPG.filter((u) => isTool(u) && S.up[u.id] > 10).length;
+      case 'rank3': return UPG.filter((u) => isTool(u) && S.up[u.id] > 20).length;
+      case 'skill': return SKILL_KEYS.reduce((a, k) => a + skillLv(k), 0);
+      case 'master': return masterCount();
+      case 'regulars': return FF.PEOPLE.reduce((a, p) => a + Math.min(6, Math.floor((S.love[p.id] || 0) / 8)), 0);
+      case 'staff': return FF.STAFF.filter((st) => crewStar(st.id)).length;
+      case 'train': return trainSum(); case 'chests': return S.chestCount; case 'days': return S.login.n;
+      case 'themes': return Object.keys(S.markets).length;
+      case 'found': return Object.keys(S.found).length;
+    }
+    return S.n[id] || 0; // star3, steps, parts, best, spent, supplies, offline, tries
+  }
+  const achGot = (id) => S.ach[id] || 0;
+  function achOpen(id) { const L = LINES[id], n = achGot(id); return n < L.top && achVal(id) >= L.need[n]; }
+  let achSeen = 0, achAny = false; // looked at once a second, not every frame
+  function achReady() {
+    if (perfNow - achSeen > 1 || perfNow < achSeen) { achSeen = perfNow; achAny = has('achievements') && (Object.keys(LINES).some(achOpen) || FF.ACH_HIDDEN.some((h) => S.hid[h] === 1)); }
+    return achAny;
+  }
+  const achTotal = () => Object.values(S.ach).reduce((a, v) => a + v, 0) + FF.ACH_HIDDEN.filter((h) => S.hid[h] === 2).length;
+  function achPrice() { let p = 0; for (const k in S.ach) p += (S.ach[k] >= 2 ? 0.5 : 0) + (S.ach[k] >= 4 ? 1 : 0); return p; }
+  const achTitle = () => FF.ACH_TITLES.reduce((a, n, i) => (achTotal() >= n ? i : a), 0);
+  function achReward(lv) { return lv === 1 ? (has('workshop') ? ['frag_gear', 'ar_frag'] : ['coin', 'ar_coins']) : [null, null, ['coin', 'ar_p05'], ['chest_gold', 'ar_chest'], ['coin', 'ar_p1'], ['gem', 'ar_gems']][lv]; }
+  function achClaim(id, quiet) {
+    if (!achOpen(id)) { if (!quiet) FF.Audio.deny(); return false; }
+    const lv = achGot(id) + 1, before = achTitle();
+    if (lv === 1) { if (has('workshop')) FF.FRAGS.forEach((f) => { if (f !== 'gold') S.ws.frags[f] += 3; }); else { const c = Math.round(S.avg * 2); S.coins += c; S.earned += c; } }
+    if (lv === 3) giveChest('gold');
+    if (lv === 5) S.gems += 30;
+    S.ach[id] = lv;
+    achSeen = -9;
+    if (!quiet) { FF.Audio.buy(); sparkleBurst(ptr.x > 0 ? ptr.x : 700, ptr.y > 0 ? ptr.y : 270, 14, 160); }
+    if (achTitle() > before) { FF.Audio.gold(); toast(t('title_' + achTitle()), 'star'); }
+    markSave();
+    return true;
+  }
+  function achClaimAll() {
+    let n = 0;
+    Object.keys(LINES).forEach((id) => { while (achClaim(id, true)) n++; });
+    FF.ACH_HIDDEN.forEach((h) => { if (S.hid[h] === 1) { S.hid[h] = 2; S.gems += 15; n++; } });
+    achSeen = -9;
+    if (n) { FF.Audio.gold(); confetti(480, 220, 40); markSave(); } else FF.Audio.deny();
+  }
+  function secret(id) { if (S.hid[id]) return; S.hid[id] = 1; achSeen = -9; if (has('achievements')) toast(t('ah_found'), 'eye'); markSave(); }
+  // counted when a piece is finished
+  function achFinish() {
+    const N = S.n;
+    if (C.quality === 3) N.star3++;
+    N.steps += C.layers.length;
+    N.parts += C.layers.filter((l) => l.part).length;
+    if (S.streak3 >= 10) secret('streak10');
+    if (!S.music || S.mute) { if (++N.quiet >= 10) secret('quiet'); } else N.quiet = 0;
+    if (!C.def.story) { N.runN = N.run === C.def.set ? N.runN + 1 : 1; N.run = C.def.set; if (N.runN >= 6) secret('theme6'); }
+  }
+  function achSale(it, price) {
+    S.n.best = Math.max(S.n.best, price);
+    if (price >= 100000) secret('bigsale');
+    if (buyer === 3 && it.rarity === 'legendary') secret('aldergold');
+  }
+  let rips = [];
+  function achRip() { rips = rips.filter((q) => perfNow - q < 6).concat(perfNow); if (rips.length >= 5) secret('rip5'); }
+  function achLook() { // things to notice on screen
+    if (customers.length >= 4) secret('crowd');
+    if (S.shelves > 1 && S.shelf.length >= S.shelves && S.shelf.slice(0, S.shelves).every((q) => q && q.rarity === 'legendary')) secret('goldshelf');
+    if (S.login.n >= 7) secret('week');
+  }
+
   // ---------- the mall: supplies and sections ----------
   function supOn(id) { return (S.sup[id] || 0) > 0; }
   const supCost = (u) => Math.max(25, Number((u.items * S.avg).toPrecision(2)));
   function buySupply(u) {
     const cost = supCost(u);
     if (supOn(u.id) || S.coins < cost) { FF.Audio.deny(); return; }
-    S.coins -= cost;
+    spend(cost);
     S.sup[u.id] = u.lasts;
+    S.n.supplies++;
     if (u.id === 'flyer') makeOrder();
     FF.Audio.buy();
     floatText(t('sup_' + u.id), 480, 260, '#ffe066', 28);
@@ -4013,7 +4192,7 @@ window.FF = window.FF || {};
   function buyDept(id) {
     const cost = deptCost(id);
     if (!S.markets[id] || (S.dept[id] || 0) >= deptCap() || S.coins < cost) { FF.Audio.deny(); return; }
-    S.coins -= cost;
+    spend(cost);
     S.dept[id] = (S.dept[id] || 0) + 1;
     FF.Audio.buy();
     sparkleBurst(480, 280, 14, 180);
@@ -4073,7 +4252,7 @@ window.FF = window.FF || {};
         cu.face = -1;
         if (cu.x <= cu.tx) { cu.x = cu.tx; cu.state = cu.slot === null ? 'wait' : 'look'; cu.t = 0; }
       } else if (cu.state === 'look') {
-        if (cu.t > 1.0 / (1 + 0.3 * roleStar('sales'))) { sell(cu.slot); cu.state = 'out'; cu.t = 0; }
+        if (cu.t > 1.0 / (1 + 0.3 * roleStar('sales'))) { buyer = cu.look.i; sell(cu.slot); buyer = -1; cu.state = 'out'; cu.t = 0; }
       } else {
         cu.x += 210 * dt;
         cu.face = 1;
@@ -4090,6 +4269,7 @@ window.FF = window.FF || {};
     S.coins += item.price;
     S.earned += item.price;
     S.sold++;
+    achSale(item0, item.price);
     const p = slotPos(slot);
     floatText('+' + fmt(item.price), p.x, p.y - 30, '#ffe066', 26);
     coinsFly(p.x, p.y, Math.min(10, 3 + Math.floor(item.price / 40)));
@@ -4099,9 +4279,12 @@ window.FF = window.FF || {};
 
   // ---------- upgrades ----------
   function upLevel(u) { return u.id === 'shelf' ? S.shelves - 1 : u.id === 'shop' ? S.tier : u.id === 'window' ? S.window : S.up[u.id]; }
-  function upMax(u) { return u.id === 'shelf' ? 7 : u.costs.length; }
-  function upCost(u) { const l = upLevel(u); return u.id === 'shelf' ? SHELF_COST[l] : u.costs[l]; }
-  function upBlocked(u) { return u.id === 'shelf' && S.shelves >= tier().maxShelves && S.shelves < 8; }
+  const isTool = (u) => u.tab === 0 && u.costs && u.costs.length === 10;
+  function upMax(u) { return u.id === 'shelf' ? 7 : isTool(u) ? FF.TOOL2.max : u.costs.length; }
+  const toolCap = () => FF.TOOL2.cap[Math.min(chaptersDone(), FF.TOOL2.cap.length - 1)];
+  const rankNeed = (u) => (isTool(u) ? FF.TOOL2.parts[S.up[u.id]] : null); // parts for the step to 11 and to 21
+  function upCost(u) { const l = upLevel(u); return u.id === 'shelf' ? SHELF_COST[l] : isTool(u) && l >= 10 ? Number((u.costs[9] * Math.pow(FF.TOOL2.k, l - 9)).toPrecision(3)) : u.costs[l]; }
+  function upBlocked(u) { return (isTool(u) && S.up[u.id] >= 10 && S.up[u.id] >= toolCap() && S.up[u.id] < FF.TOOL2.max) || u.id === 'shelf' && S.shelves >= tier().maxShelves && S.shelves < 8; }
   function featOf(u) { return u.feat || (u.id === 'hose' || u.id === 'scraper' || u.id === 'buffer' ? 'upgrades' : u.id); }
   function upReq(u) {
     if (u.step && !stepOpen(u.step)) return stepReq(u.step);
@@ -4110,14 +4293,16 @@ window.FF = window.FF || {};
     return null;
   }
   function upVisible(u) { return !upReq(u); }
-  function canBuy(u) { return upVisible(u) && upLevel(u) < upMax(u) && !upBlocked(u) && S.coins >= upCost(u); }
+  function canBuy(u) { return upVisible(u) && upLevel(u) < upMax(u) && !upBlocked(u) && S.coins >= upCost(u) && (!rankNeed(u) || (has('workshop') && canPay(rankNeed(u), S.ws.parts))); }
   function buy(u) {
     if (!canBuy(u)) { FF.Audio.deny(); return; }
-    S.coins -= upCost(u);
+    spend(upCost(u));
     if (u.id === 'shelf') S.shelves++;
     else if (u.id === 'shop') S.tier++;
     else if (u.id === 'window') S.window++;
     else {
+      const need = rankNeed(u);
+      if (need) { pay(need, S.ws.parts); talentPick = { tool: u.id, at: S.up[u.id] }; modal = 'talent'; FF.Audio.gold(); }
       S.up[u.id]++;
       if (u.form && S.up[u.id] === 5) { banner(t('new_form'), '#ef8a3c', t(u.form)); FF.Audio.gold(); }
     }
@@ -4146,6 +4331,7 @@ window.FF = window.FF || {};
   }
   let offline = null;
   wsInit();
+  achInit();
   (function calcOffline() {
     const away = Math.min((8 + 4 * ((S.up && S.up.storage) || 0)) * 3600, (Date.now() - (S.lastSeen || Date.now())) / 1000);
     if (away < 90 || S.itemsDone < 1) return;
@@ -4158,7 +4344,7 @@ window.FF = window.FF || {};
     while (S.stock.length && n < canSell) { coins += S.stock.shift().price; n++; }
     S.sold += n;
     if (decoSetDone('grand')) coins = Math.round(coins * 1.5);
-    if (coins > 0) offline = { coins, items: n };
+    if (coins > 0) { offline = { coins, items: n }; S.n.offline++; if (away >= 8 * 3600) S.hid.sleep = S.hid.sleep || 1; }
   })();
 
   // ---------- modals ----------
@@ -4826,7 +5012,7 @@ window.FF = window.FF || {};
       const dy = button(bx, by, bw, 48, '#c24a6a', () => openModal('collection'), 'btn_col');
       FF.icon('book', ctx, bx + 22, by + 24 + dy, 30);
       txt(t('collection'), wide ? 888 : bx + 64, by + 24 + dy, wide ? 17 : 14, '#fff', 'center', { maxW: wide ? 104 : 60 });
-      if (!S.seen.collection || marketReady()) dot(bx + bw - 6, by + 4, time);
+      if (!S.seen.collection || marketReady() || achReady()) dot(bx + bw - 6, by + 4, time);
     }
     if (has('workshop')) {
       const dy = button(856, by, 100, 48, '#2f8fd8', () => openModal('workshop'), 'btn_ws');
@@ -5192,7 +5378,13 @@ window.FF = window.FF || {};
       return;
     }
     if (upTab === 2) {
+      if (has('train')) {
+        [t('hire_stars'), t('training')].forEach((lb, i) => { const on = (staffMode === 1) === (i === 1), dy = button(f.x + f.w / 2 - 158 + i * 162, f.y + 398, 154, 40, on ? '#ef8a3c' : '#d9c7a8', () => { staffMode = i; FF.Audio.click(); }, 'smode' + i); txt(lb, f.x + f.w / 2 - 81 + i * 162, f.y + 419 + dy, 18, on ? '#fff' : OL, 'center'); });
+        if (!S.seen.train && staffMode === 1) { S.seen.train = 1; markSave(); }
+      }
+      pager(FF.STAFF.length);
       FF.STAFF.forEach((st, i) => {
+        if (!onPage(i)) return;
         const { x, y } = pos(i);
         const c = S.crew[st.id] || { star: 0, shards: 0 };
         const rc = FF.STAFF_RARITY[st.rarity];
@@ -5209,6 +5401,7 @@ window.FF = window.FF || {};
         txt(roleText(st), x + 86, y + 68, 13, '#6b5446', 'left', { weight: 'normal', maxW: 144 });
         const bx = x + 236, bw = 110;
         if (!has('staff')) { lockedOver(x, y, t('req_items', { n: FEATURES.find((q) => q.key === 'staff').at })); return; }
+        if (staffMode === 1 && has('train')) { trainCell(st, c, bx, y, bw); return; }
         if (c.star >= FF.STAFF_MAX_STAR) { rrect(bx, y + 18, bw, 48, 14, '#36a98f', OL, 3); txt(t('max'), bx + bw / 2, y + 42, 20, '#fff'); return; }
         const need = staffNeed(st);
         rrect(bx, y + 8, bw, 18, 9, '#e6d6b8', OL, 2);
@@ -5237,12 +5430,14 @@ window.FF = window.FF || {};
         txt(t('max'), bx + bw / 2, y + 42, 20, '#fff');
       } else if (upBlocked(u)) {
         rrect(bx, y + 14, bw, 56, 14, '#d9c7a8', OL, 3);
-        txt(t('need_bigger_shop'), bx + bw / 2, y + 42, 13, OL, 'center', { maxW: 100 });
+        const nx = isTool(u) ? FF.TOOL2.cap.findIndex((c, q) => q > chaptersDone() && c > toolCap()) : 0;
+        txt(!isTool(u) ? t('need_bigger_shop') : nx > 0 ? t('dept_cap', { n: nx }) : t('dept_cap_end'), bx + bw / 2, y + 42, 13, OL, 'center', { maxW: 100 });
       } else {
         const ok = canBuy(u);
         const dy = button(bx, y + 18, bw, 48, ok ? '#36a98f' : '#b8aa98', () => buy(u), 'buy_' + u.id);
         FF.icon('coin', ctx, bx + 22, y + 42 + dy, 24);
         txt(fmt(upCost(u)), bx + 66, y + 43 + dy, 20, '#fff', 'center', { maxW: 72 });
+        if (rankNeed(u)) { rrect(x + 84, y + 56, 142, 22, 8, 'rgba(255,240,205,1)'); recipe(rankNeed(u), S.ws.parts, x + 90, y + 67, 20, (q) => 'part_' + q); }
         // first time: point at the cheapest upgrade
         if (upTotal() === 0 && i === 0 && ok) FF.icon('arrow', ctx, bx + bw / 2, y - 6 + Math.sin(perfNow * 8) * 6, 34);
       }
@@ -5394,6 +5589,7 @@ window.FF = window.FF || {};
         drawCell(it.id, 'legendary', got, x, y, 86, 50);
       });
       setCard(set, f.x + 584, gy, 216, 244);
+      achButton(f);
       return;
     }
     const m = FF.MARKETS[colTab];
@@ -5426,7 +5622,14 @@ window.FF = window.FF || {};
       FF.icon(so.icon, ctx, sx + 62, gy + 199 + dy, 34);
       txt(t('comes_from', { name: t(so.name) }), sx + 140, gy + 199 + dy, 15, '#fff', 'center', { maxW: 116 });
     }
-    txt(t('found', { n: foundN, m: ITEMS.filter((q) => !q.story).length * 3 }) + '   ·   ' + t('stars_hint'), f.x + f.w / 2, f.y + f.h - 22, 15, '#6b5446', 'center', { weight: 'normal', maxW: f.w - 40 });
+    if (has('mastery')) items.forEach((it, ii) => {
+      const m = mastOf(it.id), n = timesOf(it.id), next = FF.MASTERY.need[m], x = gx + ii * (cw + 8);
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(x + 14 + i * 14, gy + 262, 5.5, 0, 7); ctx.fillStyle = i < m ? '#f2b632' : '#d8c6a4'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.stroke(); }
+      txt(next ? n + '/' + next : t('mastery_max'), x + cw - 4, gy + 263, 13, '#6b5446', 'right', { maxW: 52 });
+    });
+    if (has('mastery')) txt(t('mastery'), gx - 10, gy + 263, 15, '#a1572a', 'right', { maxW: 84 });
+    achButton(f);
+    txt(t('found', { n: foundN, m: ITEMS.filter((q) => !q.story).length * 3 }) + '   ·   ' + t('stars_hint'), f.x + (has('achievements') ? 290 : f.w / 2), f.y + f.h - 22, 15, '#6b5446', 'center', { weight: 'normal', maxW: has('achievements') ? 520 : f.w - 40 });
   }
   function drawCell(id, r, got, x, y, w, h) {
     const sz = h - 8;
@@ -5677,8 +5880,90 @@ window.FF = window.FF || {};
       if (i) { ctx.fillStyle = OL; ctx.fillRect(x - 111, y - 3, 88, 6); if (i <= S.story.done) { ctx.fillStyle = '#36a98f'; ctx.fillRect(x - 111, y - 1.5, 88, 3); } }
       FF.sprite(ctx, i === S.story.done ? 'ui/token_on' : 'ui/token', x, y, 50);
       if (i <= S.story.done || done) drawPiece(c.item, x, y, 34, done); else FF.icon('lock', ctx, x, y, 22);
-      if (done) { FF.icon('check', ctx, x + 18, y + 16, 18); hit(x - 26, y - 26, 52, 52, () => say(i + 1, 0, 4, t('chapter', { n: i + 1 }) + ': ' + t('story_' + (i + 1)), () => { modal = 'story'; }), 'replay' + i); }
+      if (done) { FF.icon('check', ctx, x + 18, y + 16, 18); hit(x - 26, y - 26, 52, 52, () => { if (++S.n.replays >= 3) secret('listener'); say(i + 1, 0, 4, t('chapter', { n: i + 1 }) + ': ' + t('story_' + (i + 1)), () => { modal = 'story'; }); }, 'replay' + i); }
     });
+  }
+  function trainCell(st, c, bx, y, bw) {
+    const l = S.train[st.id] || 0, cap = c.star * FF.TRAIN.perStar;
+    txt(t('level', { n: l }) + ' / ' + cap, bx + bw / 2, y + 18, 14, OL, 'center', { maxW: bw });
+    if (l >= cap) { rrect(bx, y + 32, bw, 42, 14, '#d9c7a8', OL, 3); txt(cap >= 30 ? t('max') : t('train_cap'), bx + bw / 2, y + 54, 14, OL, 'center', { maxW: 98 }); return; }
+    const ok = S.coins >= trainCost(st), dy = button(bx, y + 30, bw, 44, ok ? '#36a98f' : '#b8aa98', () => trainUp(st), 'tr_' + st.id);
+    FF.icon('coin', ctx, bx + 20, y + 52 + dy, 22);
+    txt(fmt(trainCost(st)), bx + 66, y + 53 + dy, 18, '#fff', 'center', { maxW: 74 });
+  }
+  function drawTalent(time) {
+    if (!talentPick) { modal = null; return; }
+    const u = UPG.find((q) => q.id === talentPick.tool), rank = talentPick.at === 10 ? 2 : 3;
+    const f = modalFrame(t('up_' + u.id), 560, 330, '#ef8a3c', true);
+    txt(t('rank_up', { n: rank }) + ' ' + t('pick_talent'), W / 2, f.y + 54, 22, '#7a3416', 'center', { maxW: 500 });
+    FF.TOOL2.talents[talentPick.at].forEach((id, i) => {
+      const x = f.x + 34 + i * 252, y = f.y + 82, dy = pressedKey === 'tal_' + id ? 3 : 0;
+      rrect(x, y + dy, 240, 216, 16, '#f3e3c3', OL, 3);
+      FF.sprite(ctx, 'ui/token_on', x + 120, y + 62 + dy, 96);
+      const s = id === 'wide' ? 66 : 50;
+      if (id === 'wide' || id === 'strong') FF.icon(u.icon, ctx, x + 120, y + 62 + dy, s); else FF.icon(id === 'bright' ? 'coin' : 'frag_gear', ctx, x + 120, y + 62 + dy, 52);
+      txt(t('tal_' + id), x + 120, y + 136 + dy, 23, OL, 'center', { maxW: 210 });
+      txt(t('tal_' + id + '_d'), x + 120, y + 170 + dy, 17, '#6b5446', 'center', { weight: 'normal', maxW: 210 });
+      hit(x, y, 240, 216, () => takeTalent(id), 'tal_' + id);
+    });
+  }
+  function achButton(f) {
+    if (!has('achievements')) return;
+    const x = f.x + f.w - 246, y = f.y + f.h - 50, dy = button(x, y, 226, 40, '#ef8a3c', () => { modal = 'ach'; FF.Audio.click(); }, 'btn_ach');
+    FF.icon('star', ctx, x + 26, y + 20 + dy, 26);
+    txt(t('achievements'), x + 126, y + 21 + dy, 18, '#fff', 'center', { maxW: 170 });
+    if (achReady()) dot(x + 220, y + 4, perfNow);
+  }
+  const RING = ['#c9b48f', '#c07a3e', '#c9d3da', '#f2b632', '#8fd6e8', '#ff8fd0']; // none, bronze, silver, gold, platinum, jewelled
+  let achTab = 0, lookT = 0;
+  function medal(icon, x, y, size, lv) {
+    ctx.beginPath(); ctx.arc(x, y, size / 2 + 3, 0, 7); ctx.fillStyle = OL; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, size / 2 + 1, 0, 7); ctx.fillStyle = RING[lv]; ctx.fill();
+    FF.sprite(ctx, 'ui/token', x, y, size - 7);
+    ctx.globalAlpha = lv ? 1 : 0.45; FF.icon(icon, ctx, x, y, size * 0.52); ctx.globalAlpha = 1;
+  }
+  function drawAch(time) {
+    const f = modalFrame(t('achievements'), 860, 452, '#ef8a3c');
+    // left: categories; right: six lines, all on one page
+    FF.ACH.concat([['hidden', 'eye']]).forEach(([cat, icon, rows], i) => {
+      const y = f.y + 36 + i * 45, on = achTab === i, dy = button(f.x + 18, y, 158, 40, on ? '#ef8a3c' : '#d9c7a8', () => { achTab = i; FF.Audio.click(); }, 'acat' + i);
+      FF.icon(icon, ctx, f.x + 40, y + 20 + dy, 24);
+      txt(t('ach_' + cat), f.x + 112, y + 21 + dy, 16, on ? '#fff' : OL, 'center', { maxW: 112 });
+      if (rows ? rows.some((q) => achOpen(q[0])) : FF.ACH_HIDDEN.some((h) => S.hid[h] === 1)) dot(f.x + 172, y + 4, time);
+    });
+    const n = achTotal(), ti = achTitle(), nx = FF.ACH_TITLES[ti + 1];
+    txt(t('title_' + ti), f.x + 97, f.y + 372, 17, '#7a3416', 'center', { maxW: 164 });
+    txt(nx ? t('ach_next', { n: nx - n }) : t('all_done'), f.x + 97, f.y + 394, 13, '#6b5446', 'center', { weight: 'normal', maxW: 164 });
+    txt(t('ach_bonus', { n: achPrice() }), f.x + 97, f.y + 418, 15, '#1f8a70', 'center', { maxW: 164 });
+    const X = f.x + 190, WW = f.w - 208;
+    if (achTab === FF.ACH.length) {
+      FF.ACH_HIDDEN.forEach((h, i) => {
+        const x = X + (i % 2) * (WW / 2 + 2), y = f.y + 36 + Math.floor(i / 2) * 56, st = S.hid[h] || 0, w = WW / 2 - 4;
+        rrect(x, y, w, 52, 12, st ? '#fff3c4' : '#e6d6b8', OL, 3);
+        medal(st ? 'eye' : 'lock', x + 30, y + 26, 34, st ? 3 : 0);
+        txt(st ? t('ah_' + h) : '? ? ?', x + 56, y + 27, 15, st ? OL : '#8a7060', 'left', { maxW: st === 1 ? w - 146 : w - 66 });
+        if (st === 1) { const dy = button(x + w - 86, y + 9, 78, 34, '#36a98f', () => { S.hid[h] = 2; S.gems += 15; achSeen = -9; FF.Audio.gold(); markSave(); }, 'hid_' + h); FF.icon('gem', ctx, x + w - 66, y + 26 + dy, 18); txt('+15', x + w - 38, y + 27 + dy, 16, '#fff'); }
+      });
+    } else {
+      const [, , rows] = FF.ACH[achTab];
+      rows.forEach(([id, need, top], i) => {
+        const y = f.y + 36 + i * 56, lv = achGot(id), open = achOpen(id), more = lv >= top, v = achVal(id), goal = need[Math.min(lv, 4)];
+        rrect(X, y, WW, 52, 12, open ? '#fff3c4' : '#f3e3c3', OL, 3);
+        medal(FF.ACH[achTab][1], X + 32, y + 26, 36, lv);
+        txt(t('al_' + id), X + 62, y + 18, 17, OL, 'left', { maxW: 210 });
+        for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(X + 69 + k * 15, y + 37, 5.5, 0, 7); ctx.fillStyle = k < lv ? RING[k + 1] : '#e0d0b0'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.stroke(); }
+        if (more) { txt(top >= 5 ? t('all_done') : t('more_soon'), X + WW - 100, y + 27, 17, top >= 5 ? '#1f8a70' : '#8a7060', 'center', { maxW: 170 }); return; }
+        rrect(X + 276, y + 14, 150, 14, 7, '#e6d6b8', OL, 2);
+        if (v > 0) rrect(X + 276, y + 14, Math.max(14, 150 * Math.min(1, v / goal)), 14, 7, '#36a98f', OL, 2);
+        txt(fmt(Math.min(v, goal)) + ' / ' + fmt(goal), X + 351, y + 40, 14, '#6b5446', 'center', { maxW: 150 });
+        const [ic, key] = achReward(lv + 1), rx = X + WW - 206;
+        if (open) { const dy = button(X + WW - 108, y + 7, 98, 38, '#36a98f', () => achClaim(id), 'ac_' + id); txt(t('claim'), X + WW - 59, y + 27 + dy, 18, '#fff', 'center', { maxW: 86 }); }
+        FF.icon(ic, ctx, rx + 14, y + 26, 26);
+        txt(t(key), rx + 32, y + 27, 14, '#6b5446', 'left', { maxW: open ? 62 : 162 });
+      });
+    }
+    const ready = achReady(), dy = button(X + WW / 2 - 100, f.y + 386, 200, 44, ready ? '#36a98f' : '#b8aa98', achClaimAll, 'ac_all');
+    txt(t('claim_all'), X + WW / 2, f.y + 409 + dy, 20, '#fff', 'center', { maxW: 180 });
   }
   function drawSupplies(f, pos, card) {
     FF.SUPPLIES.forEach((u, i) => {
@@ -5930,6 +6215,7 @@ window.FF = window.FF || {};
     flash = Math.max(0, flash - dt * 2.5);
     if (!modal && offline) modal = 'offline';
     storyUpdate();
+    if (perfNow - lookT > 0.5) { lookT = perfNow; achLook(); if (!modal && !talk && C && C.phase === 'clean' && !talentPick) { talentPick = talentDue(); if (talentPick) modal = 'talent'; } }
     if (!modal && !talk && checkinAvailable() && C && C.phase === 'clean' && C.t > 0.5 && !(S.itemsDone === 1)) modal = 'checkin';
 
     // draw
@@ -5971,6 +6257,8 @@ window.FF = window.FF || {};
     else if (modal === 'workshop') drawWorkshop(time);
     else if (modal === 'sources') drawSources();
     else if (modal === 'story') drawStory(time);
+    else if (modal === 'ach') drawAch(time);
+    else if (modal === 'talent') drawTalent(time);
     else if (modal === 'talk') drawTalk(time);
     else if (modal === 'chapter') drawChapterDone(time);
     else if (modal === 'checkin') drawCheckin(time);
@@ -6035,7 +6323,8 @@ window.FF = window.FF || {};
   // debug helpers for testing in the console
   FF.debug = { gest: () => G, job: () => C && { phase: C.phase, step: C.step, n: C.layers.length, id: C.spec.id, tool: curLayer().st.tool }, state: () => S, addCoins: (n) => { S.coins += n; markSave(); }, skip: skipStep, start: (id, rarity, steps) => { modal = null; newJob({ id, rarity: rarity || 'common', steps }); }, tap: (x, y) => tapAt(x, y), layer: () => curLayer(), stage: () => ({ ox: OX(), oy: OY(), s: STAGE.s }), rub: (a, b, c2, d) => rub(a, b, c2, d), modal: (m) => { modal = m; }, story: () => ({ ch: chaptersDone(), goals: chapterNow() && chapterGoals(), talk: !!talk, modal }), tab: (n) => { upTab = n; upPage = 0; },
     // buys the cheapest thing on offer, opens the next source and chests: for playing through quickly in tests
-    shop: () => { let n = 0; for (;;) { const o = UPG.filter(canBuy).map((u) => [upCost(u), () => buy(u)]); if (has('depts')) FF.MARKETS.forEach((m) => { if (S.markets[m.id] && (S.dept[m.id] || 0) < deptCap()) o.push([deptCost(m.id), () => buyDept(m.id)]); }); o.sort((p, q) => p[0] - q[0]); if (!o.length || o[0][0] > S.coins || n++ > 60) break; o[0][1](); } FF.STAFF.forEach((st) => { if (has('staff') && staffCanUp(st)) staffUp(st); }); if (has('workshop')) FF.PARTS.forEach((p) => { if (canPay(p.cost, S.ws.frags)) craftPart(p); }); const m = nextSource(); if (m && marketReady()) openSource(m); return n; }, reset: () => { S = freshState(); save(); location.reload(); } };
+    pick: () => { if (modal === 'auction' && lots) pickLot(lots.find((l) => l.cost <= S.coins) || null); }, talent: () => { if (talentPick) takeTalent(FF.TOOL2.talents[talentPick.at][0]); }, claim: () => achClaimAll(),
+    shop: () => { let n = 0; while (!modal && has('staff') && (S.chests.wood || S.chests.gold)) { openNextChest(); chestView = null; modal = null; } for (;;) { const o = UPG.filter(canBuy).map((u) => [upCost(u), () => buy(u)]); if (has('depts')) FF.MARKETS.forEach((m) => { if (S.markets[m.id] && (S.dept[m.id] || 0) < deptCap()) o.push([deptCost(m.id), () => buyDept(m.id)]); }); if (has('train')) FF.STAFF.forEach((st) => { if ((S.train[st.id] || 0) < crewStar(st.id) * FF.TRAIN.perStar) o.push([trainCost(st), () => trainUp(st)]); }); o.sort((p, q) => p[0] - q[0]); if (!o.length || o[0][0] > S.coins || n++ > 60) break; o[0][1](); } FF.STAFF.forEach((st) => { if (has('staff') && staffCanUp(st)) staffUp(st); }); if (has('workshop')) FF.PARTS.forEach((p) => { if (canPay(p.cost, S.ws.frags)) craftPart(p); }); const m = nextSource(); if (m && marketReady()) openSource(m); return n; }, reset: () => { S = freshState(); save(); location.reload(); } };
   requestAnimationFrame(frame);
 })();
 
