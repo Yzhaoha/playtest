@@ -1291,13 +1291,29 @@ window.FF = window.FF || {};
     x.drawImage(im, 0, 0);
     const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
     if (rarity === 'legendary') {
-      // map brightness onto a gold ramp: dark gold -> gold -> pale gold
-      const ramp = [[90, 55, 10], [185, 125, 18], [242, 182, 50], [255, 236, 150]];
+      // polished gold: stretch the picture's own light and dark, add a curved-metal reflection, then a wide gold ramp
+      const W0 = c.width, H0 = c.height, hist = new Uint32Array(256);
+      const lum = (i) => 0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2];
+      let n = 0, x0 = W0, x1 = 0, y0 = H0, y1 = 0;
+      for (let i = 0; i < p.length; i += 4) {
+        if (p[i + 3] < 128) continue;
+        const px = (i / 4) % W0, py = (i / 4 / W0) | 0;
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+        const l = lum(i); if (l > 62) { hist[l | 0]++; n++; } // outlines do not count
+      }
+      const at = (f) => { let sum = 0; for (let v = 0; v < 256; v++) { sum += hist[v]; if (sum >= n * f) return v; } return 255; };
+      const lo = at(0.03), hi = Math.max(lo + 40, at(0.97));
+      const ramp = [[74, 34, 6], [138, 76, 10], [204, 134, 20], [246, 188, 46], [255, 226, 112], [255, 252, 224]];
+      const bell = (v, m, w) => Math.exp(-((v - m) * (v - m)) / (2 * w * w));
       for (let i = 0; i < p.length; i += 4) {
         if (!p[i + 3]) continue;
-        const l = (0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255 * 3;
-        const k = Math.min(2, Math.floor(l)), f = l - k, a = ramp[k], b = ramp[k + 1];
-        p[i] = a[0] + (b[0] - a[0]) * f; p[i + 1] = a[1] + (b[1] - a[1]) * f; p[i + 2] = a[2] + (b[2] - a[2]) * f;
+        const l0 = lum(i);
+        const u = ((i / 4) % W0 - x0) / (x1 - x0 || 1), v = ((i / 4 / W0) - y0) / (y1 - y0 || 1), d2 = u * 0.75 + v * 0.65;
+        let l = 0.34 + 0.44 * Math.max(0, Math.min(1.1, (l0 - lo) / (hi - lo)));
+        l += 0.34 * bell(d2, 0.36, 0.05) + 0.16 * bell(d2, 0.5, 0.025) - 0.17 * bell(d2, 0.72, 0.09) + 0.12 * bell(d2, 0.98, 0.05) - 0.1 * v;
+        const line = Math.max(0, Math.min(1, (l0 - 38) / 34)); // keep the drawn outline dark brown
+        const q = Math.max(0, Math.min(0.999, l)) * 5, k = Math.floor(q), f = q - k, a = ramp[k], b = ramp[k + 1];
+        for (let ch = 0; ch < 3; ch++) p[i + ch] = p[i + ch] * (1 - line) + (a[ch] + (b[ch] - a[ch]) * f) * line;
       }
     } else {
       // hue rotate by 150 degrees and a bit more saturation
@@ -2245,16 +2261,17 @@ window.FF = window.FF || {};
   function todayStr() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
   // names, buttons, numbers: the cover's title font; small print and long sentences stay in the plain one
-  const fontOf = (size, weight) => (!weight && size >= 14 ? size + 'px ' + FF.TITLE_FONT + FONT : (weight || 'bold') + ' ' + size + 'px ' + FONT);
+  const fontOf = (size, weight, asked) => (!weight && (asked || size) >= 14 ? size + 'px ' + FF.TITLE_FONT + FONT : (weight || 'bold') + ' ' + size + 'px ' + FONT);
   function txt(s, x, y, size, color, align, opts) {
     opts = opts || {};
-    ctx.font = fontOf(size, opts.weight);
+    const asked = size; // shrinking to fit must not change the typeface
+    ctx.font = fontOf(size, opts.weight, asked);
     ctx.textAlign = align || 'center';
     ctx.textBaseline = 'middle';
     if (opts.maxW) {
       while (ctx.measureText(s).width > opts.maxW && size > 12) {
         size -= 1;
-        ctx.font = fontOf(size, opts.weight);
+        ctx.font = fontOf(size, opts.weight, asked);
       }
     }
     if (opts.stroke) {
@@ -2622,6 +2639,14 @@ window.FF = window.FF || {};
       }
     };
     const dimg0 = useDirty && FF.getDirtyImage(def);
+    // the object without its outline (shape shrunk by a few pixels)
+    const inner = () => {
+      const m = mkCanvas(ART), g = m.getContext('2d');
+      g.drawImage(baseCv, 0, 0);
+      g.globalCompositeOperation = 'destination-in';
+      for (let i = 0; i < 12; i++) g.drawImage(baseCv, Math.cos(i * Math.PI / 6) * 6, Math.sin(i * Math.PI / 6) * 6);
+      return m;
+    };
     if (dimg0 && st.layer !== 'mud') {
       const s2 = Math.min(380 / dimg0.naturalWidth, 380 / dimg0.naturalHeight);
       c.drawImage(dimg0, 200 - (dimg0.naturalWidth * s2) / 2, 200 - (dimg0.naturalHeight * s2) / 2, dimg0.naturalWidth * s2, dimg0.naturalHeight * s2);
@@ -2670,7 +2695,13 @@ window.FF = window.FF || {};
       const painted = webs[0] && webs[1] && fluff[0] && fluff[1];
       if (painted) {
         if (!dimg0) blobs(60, 30, 80, ['rgba(196,188,172,0.5)', 'rgba(206,199,186,0.5)']);
-        for (let i = 0; i < 12; i++) stamp(fluff[i % 2], 40 + R() * 320, 50 + R() * 310, 120 + R() * 90, R() * 6, 0.85);
+        const dustCv = mkCanvas(ART), dc = dustCv.getContext('2d');
+        for (let i = 0; i < 12; i++) {
+          const im = fluff[i % 2], q = (120 + R() * 90) / Math.max(im.naturalWidth, im.naturalHeight);
+          dc.save(); dc.globalAlpha = 0.85; dc.translate(40 + R() * 320, 50 + R() * 310); dc.rotate(R() * 6); dc.scale(q, q); dc.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2); dc.restore();
+        }
+        dc.globalCompositeOperation = 'destination-in'; dc.drawImage(inner(), 0, 0);
+        c.drawImage(dustCv, 0, 0);
         for (let i = 0; i < 4; i++) stamp(webs[i % 2], 80 + (i % 2) * 210 + R() * 40, 80 + Math.floor(i / 2) * 190 + R() * 50, 150 + R() * 60, i % 2 ? Math.floor(R() * 4) * Math.PI / 2 : R() * 6, 1);
       } else if (dimg0) blobs(26, 20, 50, ['rgba(220,214,200,0.35)']);
       else blobs(60, 30, 80, ['rgba(196,188,172,0.62)', 'rgba(182,174,160,0.62)', 'rgba(206,199,186,0.62)']);
@@ -2761,6 +2792,7 @@ window.FF = window.FF || {};
         const im = dn[0], q = (r * 2.3) / im.naturalWidth; c.scale(q, q); c.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2);
         c.restore();
       }
+      if (spots.length) { c.globalCompositeOperation = 'destination-in'; c.drawImage(inner(), 0, 0); c.globalCompositeOperation = 'source-over'; }
       for (let k = 0; k < (spots.length ? 0 : 9); k++) {
         const x = 50 + R() * 300, y = 50 + R() * 300, r = 26 + R() * 22;
         const g = c.createRadialGradient(x - r * 0.25, y - r * 0.25, 2, x, y, r);
@@ -2791,6 +2823,7 @@ window.FF = window.FF || {};
         c.stroke();
       }
       blobs(20, 8, 20, ['rgba(90,80,70,0.35)']);
+      c.globalCompositeOperation = 'destination-in'; c.drawImage(inner(), 0, 0); c.globalCompositeOperation = 'source-over';
     }
     // later grime layers on an item with a hand-drawn dirty picture: the code blobs become
     // patches cut out of that picture, so every layer looks like the same old object
@@ -3094,14 +3127,36 @@ window.FF = window.FF || {};
       const corner = P(su * pc.w / 2, sv * pc.h / 2);
       const e1 = P(su * pc.w / 2 - su * pc.w * f, sv * pc.h / 2), e2 = P(su * pc.w / 2, sv * pc.h / 2 - sv * pc.h * f);
       const dirx = (pc.cx - pc.ax) * s, diry = (pc.cy - pc.ay) * s;
-      const tip = [corner[0] + dirx * 0.9, corner[1] + diry * 0.9];
+      const tip = [corner[0] + dirx * 0.72, corner[1] + diry * 0.72];
+      // paper curls: both edges bow outwards and the tip is round
+      const flap = () => {
+        const mx = (e1[0] + e2[0]) / 2, my = (e1[1] + e2[1]) / 2, bow = (e, k) => [lerp(e[0], tip[0], k) + (e[0] - mx) * 0.42, lerp(e[1], tip[1], k) + (e[1] - my) * 0.42];
+        const near = (e) => [lerp(tip[0], e[0], 0.16), lerp(tip[1], e[1], 0.16)], b1 = bow(e1, 0.55), b2 = bow(e2, 0.55), n1 = near(e1), n2 = near(e2);
+        ctx.beginPath(); ctx.moveTo(e1[0], e1[1]);
+        ctx.quadraticCurveTo(b1[0], b1[1], n1[0], n1[1]); ctx.quadraticCurveTo(tip[0], tip[1], n2[0], n2[1]); ctx.quadraticCurveTo(b2[0], b2[1], e2[0], e2[1]); ctx.closePath();
+      };
       ctx.save();
       ctx.fillStyle = 'rgba(40,28,20,0.35)';
       ctx.beginPath(); ctx.moveTo(e1[0], e1[1]); ctx.lineTo(corner[0], corner[1]); ctx.lineTo(e2[0], e2[1]); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#f7f1e3';
       ctx.strokeStyle = OL;
       ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(e1[0], e1[1]); ctx.lineTo(tip[0], tip[1]); ctx.lineTo(e2[0], e2[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+      flap(); ctx.fill();
+      const back = FF.pic('grime/back');
+      if (back) {
+        const mx = (e1[0] + e2[0]) / 2, my = (e1[1] + e2[1]) / 2, len = Math.max(8, Math.hypot(tip[0] - mx, tip[1] - my)), half = Math.max(8, Math.hypot(e1[0] - e2[0], e1[1] - e2[1]) / 2);
+        ctx.save(); ctx.clip();
+        ctx.translate(mx, my); ctx.rotate(Math.atan2(tip[1] - my, tip[0] - mx));
+        // plain worn paper from the lower left of the picture, then the roll of the fold: shade, light, shade
+        ctx.drawImage(back, 14, 40, 110, 84, -2, -half * 1.6, len + 4, half * 3.2);
+        ctx.fillStyle = 'rgba(255,226,170,0.4)'; ctx.fillRect(-2, -half * 1.6, len + 4, half * 3.2);
+        const g = ctx.createLinearGradient(0, 0, len, 0);
+        g.addColorStop(0, 'rgba(90,60,40,0.55)'); g.addColorStop(0.2, 'rgba(255,252,240,0.5)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(120,85,55,0.35)');
+        ctx.fillStyle = g; ctx.fillRect(-2, -half * 1.6, len + 4, half * 3.2);
+        ctx.restore();
+        flap();
+      }
+      ctx.lineJoin = 'round'; ctx.stroke();
       ctx.restore();
     });
   }
