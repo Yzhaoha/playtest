@@ -3144,18 +3144,18 @@ window.FF = window.FF || {};
   function skipStep() { if (C && C.phase === 'clean') completeStep(); }
 
   // ---------- "Try it!": a restored item comes to life ----------
-  // anim moves the whole item; fx is drawn at pos (in the 400x400 art box); snd is a sound in audio.js
+  // anim moves the whole item; fx is drawn at pos (in the 400x400 art box, measured on the pictures in assets/art/items); snd is a sound in audio.js
   const TRY = {
-    bike: ['drive', 'sparks', 'bell'], radio: ['wobble', 'notes', 'melody', [150, 235]], teapot: ['wobble', 'steam', 'whistle', [330, 170]],
-    sign: ['swing', 'sparks', 'creak'], lantern: ['wobble', 'light', 'click', [200, 250]], mailbox: ['bounce', 'letter', 'ding', [200, 140]],
-    wcan: ['tilt', 'water', 'splash', [40, 112]], gnome: ['bounce', 'sparks', 'boing'], birdhouse: ['bounce', 'bird', 'tweet', [200, 190]],
-    kettle: ['wobble', 'steam', 'whistle', [45, 175]], pan: ['shake', 'steam', 'sizzle', [165, 210]], grinder: ['shake', 'beans', 'grind', [200, 310]],
-    oilcan: ['tilt', 'oil', 'squirt', [360, 52]], toolbox: ['bounce', 'sparks', 'clank'], desklamp: ['wobble', 'light', 'click', [130, 170]],
+    bike: ['drive', 'sparks', 'bell'], radio: ['wobble', 'notes', 'melody', [116, 232]], teapot: ['wobble', 'steam', 'whistle', [44, 146]],
+    sign: ['swing', 'sparks', 'creak'], lantern: ['wobble', 'light', 'click', [200, 205]], mailbox: ['bounce', 'letter', 'ding', [131, 140]],
+    wcan: ['tilt', 'water', 'splash', [66, 170]], gnome: ['bounce', 'sparks', 'boing'], birdhouse: ['bounce', 'bird', 'tweet', [166, 166]],
+    kettle: ['wobble', 'steam', 'whistle', [47, 186]], pan: ['shake', 'steam', 'sizzle', [195, 228]], grinder: ['shake', 'beans', 'grind', [188, 110]],
+    oilcan: ['tilt', 'oil', 'squirt', [30, 72]], toolbox: ['bounce', 'sparks', 'clank'], desklamp: ['wobble', 'light', 'click', [130, 170]],
     robot: ['bounce', 'sparks', 'beep', [200, 40]], car: ['drive', 'sparks', 'honk'], top: ['spin', 'sparks', 'whirr'],
-    alarm: ['shake', 'ring', 'ring', [200, 70]], mantel: ['wobble', 'notes', 'chime', [200, 200]], cuckoo: ['wobble', 'bird', 'cuckoo', [200, 128]],
+    alarm: ['shake', 'ring', 'ring', [200, 105]], mantel: ['wobble', 'notes', 'chime', [200, 200]], cuckoo: ['wobble', 'bird', 'cuckoo', [200, 42]],
     suitcase: ['bounce', 'sparks', 'click'], camera: ['bounce', 'flash', 'shutter', [200, 250]], globe: ['wobble', 'sparks', 'whoosh'],
-    trumpet: ['wobble', 'notes', 'trumpet', [355, 200]], drum: ['shake', 'notes', 'drum', [200, 160]], gramophone: ['wobble', 'notes', 'melody', [300, 110]],
-    toaster: ['bounce', 'toast', 'pop', [150, 120]], fan: ['shake', 'wind', 'whirr', [200, 160]], tv: ['wobble', 'light', 'tvon', [162, 220]],
+    trumpet: ['wobble', 'notes', 'trumpet', [355, 200]], drum: ['shake', 'notes', 'drum', [200, 160]], gramophone: ['wobble', 'notes', 'melody', [165, 130]],
+    toaster: ['bounce', 'toast', 'pop', [165, 92]], fan: ['shake', 'wind', 'whirr', [200, 160]], tv: ['wobble', 'light', 'tvon', [169, 216]],
   };
   const TRY_DUR = 1.8;
   // before/after divider (0 = all "before", 1 = all "after")
@@ -3195,14 +3195,19 @@ window.FF = window.FF || {};
     }
     return tr;
   }
+  // where pos is on screen right now, following the item as it tilts, swings and bounces
+  function tryPoint(pos) {
+    const tt = tryTransform() || { dx: 0, dy: 0, rot: 0, sx: 1, sy: 1, pivY: 0 };
+    const x = (pos[0] - ART / 2) * STAGE.s * tt.sx, y = ((pos[1] - ART / 2) * STAGE.s - tt.pivY) * tt.sy, c = Math.cos(tt.rot), n = Math.sin(tt.rot);
+    return [STAGE.cx + tt.dx + x * c - y * n, STAGE.cy + tt.pivY + tt.dy + x * n + y * c];
+  }
   function updateTry(dt) {
     if (!C || C.tryT == null) return;
     C.tryT += dt;
     if (C.tryT > TRY_DUR) return;
     const tr = tryOf(C.spec.id);
-    const s = STAGE.s, ox = OX(), oy = OY();
     const tt = tryTransform() || { dx: 0, dy: 0 };
-    const px = ox + tr.pos[0] * s + tt.dx, py = oy + tr.pos[1] * s + tt.dy;
+    const [px, py] = tryPoint(tr.pos);
     C.fxT += dt;
     const every = { notes: 0.22, steam: 0.08, water: 0.03, oil: 0.06, beans: 0.05, wind: 0.06, sparks: 0.12, letter: 0.3, ring: 0.15 }[tr.fx];
     while (every && C.fxT > every) {
@@ -3221,8 +3226,7 @@ window.FF = window.FF || {};
   function drawTryFx(x, y, s) {
     if (!C || C.tryT == null || C.tryT > TRY_DUR) return;
     const tr = tryOf(C.spec.id), t2 = C.tryT, env = Math.sin(clamp(t2 / TRY_DUR, 0, 1) * Math.PI);
-    const tt = tryTransform() || { dx: 0, dy: 0 };
-    const px = x + tr.pos[0] * s + tt.dx, py = y + tr.pos[1] * s + tt.dy;
+    const [px, py] = tryPoint(tr.pos);
     ctx.save();
     if (tr.fx === 'light') {
       ctx.globalCompositeOperation = 'lighter';
@@ -3246,7 +3250,7 @@ window.FF = window.FF || {};
       ctx.fillStyle = OL; ctx.beginPath(); ctx.arc(6, -5, 3, 0, 7); ctx.fill();
     } else if (tr.fx === 'toast') {
       const up = Math.sin(clamp(t2 / 1.2, 0, 1) * Math.PI) * 80;
-      [[0, 0], [100, 0.1]].forEach(([dxx, dl]) => {
+      [[0, 0], [66, 0.1]].forEach(([dxx, dl]) => {
         const u = Math.sin(clamp((t2 - dl) / 1.2, 0, 1) * Math.PI) * 80;
         rrect(px + dxx * s - 30, py - up * 0 - u - 30, 60, 60, 12, '#d9a35f', OL, 3);
         rrect(px + dxx * s - 20, py - u - 20, 40, 40, 8, '#f2d48a');
