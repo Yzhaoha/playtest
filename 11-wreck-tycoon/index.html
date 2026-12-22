@@ -91,6 +91,57 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 .rt span{font-family:system-ui,sans-serif;font-weight:600;font-size:calc(var(--u)*1.25);opacity:.8;line-height:1.3}
 #rbtn{font-size:calc(var(--u)*1.7);white-space:nowrap}
 #rbtn:disabled{opacity:.5}
+#left{display:flex;flex-direction:column;gap:calc(var(--u)*.5);align-items:flex-start}
+#gems{font-size:calc(var(--u)*1.8);line-height:1;padding:calc(var(--u)*.35) calc(var(--u)*.9)}
+#gems svg{width:calc(var(--u)*1.8);height:calc(var(--u)*1.8)}
+#wbtn{position:relative;background:#8a4fd8}
+#wbtn.pulse{animation:pulse 1s infinite}
+#wico{display:grid;place-items:center;width:60%;height:60%}#wico svg{width:100%;height:100%}
+#wdot{position:absolute;top:calc(var(--u)*-.4);right:calc(var(--u)*-.4);width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);border-radius:50%;background:#ff4d4d;border:2px solid #fff}
+#book{position:fixed;inset:0;z-index:8;background:rgba(10,14,28,.7);display:grid;place-items:center;padding:var(--u)}
+.book{width:min(100%,calc(var(--u)*86));height:100%;max-height:calc(var(--u)*60);display:flex;flex-direction:column;padding:var(--u) calc(var(--u)*1.4)}
+.book .ghead{margin-bottom:calc(var(--u)*.6)}
+.gem{display:flex;align-items:center;gap:calc(var(--u)*.3);font-size:calc(var(--u)*1.8)}.gem svg,.act svg,.bp svg{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);vertical-align:middle}
+.tabs{display:flex;gap:calc(var(--u)*.5);margin-bottom:calc(var(--u)*.7)}
+.tab{position:relative;background:var(--ui2);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.45) calc(var(--u)*1.1);font-size:calc(var(--u)*1.55);opacity:.7}
+.tab.on{background:var(--yel);color:#1d2333;opacity:1}
+.tab .dot{position:absolute;top:calc(var(--u)*-.35);right:calc(var(--u)*-.35);width:calc(var(--u)*1.1);height:calc(var(--u)*1.1);border-radius:50%;background:#ff4d4d;border:2px solid #fff}
+.bbody{flex:1;overflow:auto;min-height:0;font-family:system-ui,sans-serif;font-weight:700}
+.bbody b{font-family:'Lilita One',system-ui,sans-serif;font-weight:400}
+.bbody small{display:block;font-size:calc(var(--u)*1.1);opacity:.8;line-height:1.25}
+.bbody .bar{display:block;height:calc(var(--u)*.6);background:#0c1020;border-radius:99px;overflow:hidden;margin-top:calc(var(--u)*.25)}
+.bbody .bar>i{display:block;height:100%;background:linear-gradient(#7af08f,#35b850);border-radius:99px}
+.si{display:grid;place-items:center;width:calc(var(--u)*3.2);height:calc(var(--u)*3.2);border-radius:calc(var(--u)*.7);flex:none}.si svg{width:70%;height:70%}
+.eqrow{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*.6);margin-bottom:calc(var(--u)*.6)}
+.eq{display:flex;align-items:center;gap:calc(var(--u)*.5);background:var(--ui2);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.4)}
+.eq b{font-size:calc(var(--u)*1.35)}
+.sets{display:flex;flex-direction:column;gap:calc(var(--u)*.5)}
+.setrow{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:calc(var(--u)*.5);align-items:stretch}
+.setrow.lock{opacity:.45}
+.sh{display:flex;flex-direction:column;justify-content:center}.sh b{font-size:calc(var(--u)*1.6)}
+.sh small.act{color:var(--good);opacity:1}
+.pc{background:var(--ui2);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.35);display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i s" "i n" "b b";column-gap:calc(var(--u)*.4);text-align:left;border:2px solid transparent;font-family:system-ui,sans-serif;font-weight:700}
+.pc .si{grid-area:i;width:calc(var(--u)*2.6);height:calc(var(--u)*2.6)}
+.pc .st{grid-area:s;font-size:calc(var(--u)*1);color:var(--gold);letter-spacing:-.05em}
+.pc .n{grid-area:n;font-size:calc(var(--u)*1.05);opacity:.8}
+.pc .bar{grid-area:b}
+.pc.on{border-color:var(--yel)}.pc.sel{border-color:#fff}.pc.can{box-shadow:0 0 0 2px var(--good) inset}
+.detail{position:sticky;bottom:0;display:flex;align-items:center;gap:calc(var(--u)*.7);background:#11172a;border-radius:calc(var(--u)*.9);padding:calc(var(--u)*.5) calc(var(--u)*.7);margin-top:calc(var(--u)*.6)}
+.dt{flex:1}.dt b{font-size:calc(var(--u)*1.5)}
+.act{background:#3b4566;color:var(--bad);border-radius:calc(var(--u)*.7);padding:calc(var(--u)*.45) calc(var(--u)*.9);font-size:calc(var(--u)*1.3);font-family:'Lilita One',system-ui,sans-serif;white-space:nowrap;display:flex;align-items:center;gap:calc(var(--u)*.25)}
+.act.can{background:#2c6b3c;color:var(--gold)}.act:disabled{cursor:default}
+.act.crate{background:#4b2a86;color:#fff}.act.crate.can{background:#7b3fe4}
+.tagon{font-family:'Lilita One',system-ui,sans-serif;color:var(--yel);font-size:calc(var(--u)*1.3);padding:0 calc(var(--u)*.5)}
+.msg{margin-top:calc(var(--u)*.4);font-size:calc(var(--u)*1.15);color:#cfa8ff}
+.note{font-size:calc(var(--u)*1.2);opacity:.85;margin-bottom:calc(var(--u)*.5)}
+.list{display:flex;flex-direction:column;gap:calc(var(--u)*.45)}
+.row{display:flex;align-items:center;gap:var(--u);background:var(--ui2);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.45) calc(var(--u)*.8)}
+.row.ready{box-shadow:0 0 0 2px var(--good) inset}
+.rt2{flex:1;min-width:0}.rt2 b{font-size:calc(var(--u)*1.45)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*14),1fr));gap:calc(var(--u)*.5)}
+.cc{background:var(--ui2);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.5) calc(var(--u)*.7)}
+.cc b{font-size:calc(var(--u)*1.45)}.cc .st{color:var(--gold);font-size:calc(var(--u)*1.1);display:block}
+.cc.lock{opacity:.5}
 #modal{position:fixed;inset:0;z-index:5;background:rgba(10,14,28,.6);display:grid;place-items:center}
 #modal .card{background:var(--ui);border-radius:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*3);text-align:center;box-shadow:0 8px 0 #0b0f1c;max-width:90vw}
 #modal h2{margin:0;font-size:calc(var(--u)*3);font-weight:400}
@@ -105,13 +156,15 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 <canvas id="game"></canvas>
 
 <div class="hud" id="top">
-  <div class="pill" id="cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#c48a00" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c48a00" stroke-width="2"/></svg><span id="cashv">0</span></div>
+  <div id="left"><div class="pill" id="cash"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd23f" stroke="#c48a00" stroke-width="2"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#c48a00" stroke-width="2"/></svg><span id="cashv">0</span></div>
+  <div class="pill" id="gems" hidden><svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 12L2 9z" fill="#5ee0ff" stroke="#1d6b8a" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="gemv">0</span></div></div>
   <div id="mid">
     <div class="pill" id="stagebox"><div id="stagelbl"></div><div class="bar"><i id="prog"></i></div></div>
     <div class="pill" id="bossbox" hidden><div id="bosslbl"></div><div class="bar"><i id="bossprog"></i></div></div>
   </div>
   <div id="right">
     <button id="boost" hidden></button>
+    <button class="icobtn" id="wbtn" aria-label="Workshop" hidden><span id="wico"></span><i id="wdot" hidden></i></button>
     <button class="icobtn" id="gbtn" aria-label="Garage" hidden><span id="gico"></span><i id="gdot" hidden></i></button>
     <button class="icobtn" id="music" aria-label="Music"></button>
     <button class="icobtn" id="mute" aria-label="Sound"></button>
@@ -123,6 +176,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 <div class="hud" id="banner"></div>
 <div id="modal" hidden></div>
 <div id="garage" hidden></div>
+<div id="book" hidden></div>
 <div id="hand" class="hud" hidden><svg viewBox="-14 -24 36 48" aria-hidden="true" width="100%" height="100%"><path d="M-3 2V-16a4 4 0 018 0V-4l8 2q5 2 4 8l-2 12-16 2-8-12q-2-5 3-5z" fill="#fff" stroke="#1d2333" stroke-width="2.5" stroke-linejoin="round"/></svg>
 
 <script src="js/strings.js"></script>
@@ -131,7 +185,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 <script src="js/lib/matter.min.js"></script>
 <script>
 (function () {
-  var q = location.search, f = /[?&](mode=crane|ctrl=)/.test(q) ? 'js/crane.js' : 'js/runner.js';
+  var q = location.search, f = /[?&](mode=crane|ctrl=)/.test(q) ? 'js/crane.js' : /[?&]mode=run/.test(q) ? 'js/runner.js' : 'js/game.js';
   var s = document.createElement('script'); s.src = f; document.body.appendChild(s);
 })();
 </script>
