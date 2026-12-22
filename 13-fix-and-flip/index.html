@@ -1890,7 +1890,7 @@ window.FF = window.FF || {};
   const MUSIC_VOL = 0.28;
 
   let ac = null, master = null, sfxBus = null, musicBus = null;
-  let muted = false, suspended = false, musicOn = true;
+  let muted = false, suspended = false, musicOn = true, away = false;
   const buffers = {};
   const loops = {};
   let music = null;
@@ -1925,14 +1925,27 @@ window.FF = window.FF || {};
   }
   function unlock() {
     init();
-    if (ac && ac.state === 'suspended') ac.resume();
-    startMusic();
+    away = false;
+    wake();
+  }
+  // 'interrupted' is what iOS Safari reports after a call or leaving the app
+  function wake() {
+    if (!ac) return;
+    if (ac.state === 'running') { startMusic(); return; }
+    const p = ac.resume();
+    if (p && p.then) p.then(startMusic, () => { /* next tap tries again */ });
+  }
+  // page hidden: stop everything (music too); page back: carry on from the same spot
+  function background(v) {
+    away = v;
+    if (!ac) return;
+    if (v) { const p = ac.suspend(); if (p && p.catch) p.catch(() => { /* ignore */ }); } else wake();
   }
   function applyVol() {
     if (master) master.gain.setTargetAtTime(muted || suspended ? 0 : 0.8, ac.currentTime, 0.03);
   }
   function startMusic() {
-    if (!ac || music || !buffers.music || ac.state !== 'running') return;
+    if (!ac || away || music || !buffers.music || ac.state !== 'running') return;
     music = ac.createBufferSource();
     music.buffer = buffers.music;
     music.loop = true;
@@ -1941,7 +1954,7 @@ window.FF = window.FF || {};
   }
   // one-shot: name, volume, playback rate, delay in seconds
   function play(name, vol, rate, when) {
-    if (!ac || !buffers[name]) return;
+    if (!ac || away || !buffers[name]) return;
     const s = ac.createBufferSource();
     s.buffer = buffers[name];
     if (rate) s.playbackRate.value = rate;
@@ -1969,6 +1982,7 @@ window.FF = window.FF || {};
 
   FF.Audio = {
     unlock,
+    background,
     get muted() { return muted; },
     setMuted(m) { muted = m; applyVol(); },
     suspend(v) { suspended = v; applyVol(); },
@@ -2269,7 +2283,7 @@ window.FF = window.FF || {};
   function markSave() { saveDirty = true; }
   setInterval(() => saveDirty && save(), 3000);
   window.addEventListener('pagehide', save);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); FF.Audio.tool(null, 0); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); FF.Audio.tool(null, 0); } FF.Audio.background(document.hidden); });
   if (location.search.includes('reset=1')) { S = freshState(); save(); }
   FF.Audio.setMuted(S.mute);
   if (S.music === undefined) S.music = true;
