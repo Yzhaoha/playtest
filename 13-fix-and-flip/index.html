@@ -295,7 +295,11 @@ FF.STRINGS = {
     set_complete: 'Set complete!',
     price_bonus: 'Prices +{n}%',
     // milestone tasks
-    task_clean: 'Restore {n} items',
+    task_clean: 'Restore {n} items', task_clean_one: 'Restore {n} item',
+    task_market_one: 'Open {n} new source', task_set_one: 'Complete {n} set', task_upg_one: 'Buy {n} upgrade',
+    task_sell_one: 'Sell {n} item', task_legend_one: 'Find {n} golden item',
+    req_items_one: 'After {n} item', market_need_one: 'Need {n} star', staff_starred_one: '{name} is now {n} star!', shards_one: '+{n} shard',
+    to_fix: 'To fix',
     task_earn: 'Earn {n} coins',
     task_upg: 'Buy {n} upgrades',
     task_rare: 'Find a rare item',
@@ -362,6 +366,8 @@ FF.STRINGS = {
 FF.lang = 'en';
 FF.t = function (key, vars) {
   const table = FF.STRINGS[FF.lang] || FF.STRINGS.en;
+  // one of something: 'Restore 1 item', not 'items'
+  if (vars && vars.n === 1 && table[key + '_one'] !== undefined) key += '_one';
   let s = table[key];
   if (s === undefined) s = FF.STRINGS.en[key];
   if (s === undefined) return key;
@@ -2090,6 +2096,31 @@ window.FF = window.FF || {};
   const cv = document.getElementById('game');
   const ctx = cv.getContext('2d');
   let scale = 1, offX = 0, offY = 0, dpr = 1;
+  // Safari before 18 has no canvas filters: do brightness()/grayscale() by hand there,
+  // otherwise silhouettes of locked items would show up in full color
+  if (!('filter' in ctx)) {
+    const save0 = ctx.save, restore0 = ctx.restore, draw0 = ctx.drawImage, stack = [];
+    const tmp = document.createElement('canvas'), tc = tmp.getContext('2d');
+    ctx.filter = 'none';
+    ctx.save = function () { stack.push(this.filter); save0.call(this); };
+    ctx.restore = function () { if (stack.length) this.filter = stack.pop(); restore0.call(this); };
+    ctx.drawImage = function (im, ...a) {
+      const m = /(brightness|grayscale)\(([\d.]+)\)/.exec(this.filter);
+      if (!m) { draw0.call(this, im, ...a); return; }
+      const n = a.length, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+      const [sx, sy, sw, sh] = n === 8 ? a : [0, 0, iw, ih];
+      const [dx, dy, dw, dh] = n === 8 ? a.slice(4) : n === 4 ? a : [a[0], a[1], iw, ih];
+      tmp.width = Math.max(1, Math.ceil(dw * 2)); tmp.height = Math.max(1, Math.ceil(dh * 2)); // also clears it
+      tc.drawImage(im, sx, sy, sw, sh, 0, 0, tmp.width, tmp.height);
+      if (m[1] === 'brightness') { tc.globalCompositeOperation = 'source-atop'; tc.fillStyle = 'rgba(0,0,0,' + (1 - m[2]) + ')'; tc.fillRect(0, 0, tmp.width, tmp.height); }
+      else {
+        tc.globalCompositeOperation = 'saturation'; tc.fillStyle = '#808080'; tc.fillRect(0, 0, tmp.width, tmp.height);
+        tc.globalCompositeOperation = 'destination-in'; tc.drawImage(im, sx, sy, sw, sh, 0, 0, tmp.width, tmp.height);
+      }
+      tc.globalCompositeOperation = 'source-over';
+      draw0.call(this, tmp, dx, dy, dw, dh);
+    };
+  }
 
   function resize() {
     const ww = window.innerWidth, wh = window.innerHeight;
@@ -2761,12 +2792,15 @@ window.FF = window.FF || {};
       ctx.restore();
       // tray with the new part
       rrect(TRAY.x, TRAY.y, TRAY.w, TRAY.h, 16, '#fff7e0', OL, 3);
-      txt(t('new_part'), TRAY.x + TRAY.w / 2, TRAY.y - 14, 16, OL, 'center', { maxW: TRAY.w + 10 });
+      txt(t('new_part'), TRAY.x + TRAY.w / 2, TRAY.y - 14, 16, '#fff7e0', 'center', { maxW: TRAY.w + 6, stroke: OL, sw: 5 });
       const pc = partCenter(P.pt);
+      const k = Math.min((TRAY.w - 20) / (pc.hw * 2), (TRAY.h - 20) / (pc.hh * 2));
       if (P.drag) {
+        ctx.save(); ctx.globalAlpha = 0.18;
+        ctx.drawImage(P.img, pc.x - pc.hw, pc.y - pc.hh, pc.hw * 2, pc.hh * 2, TRAY.x + TRAY.w / 2 - pc.hw * k, TRAY.y + TRAY.h / 2 - pc.hh * k, pc.hw * 2 * k, pc.hh * 2 * k);
+        ctx.restore();
         ctx.drawImage(P.img, P.px - (pc.x / ART) * ART * s, P.py - (pc.y / ART) * ART * s, ART * s, ART * s);
       } else {
-        const k = Math.min((TRAY.w - 20) / (pc.hw * 2), (TRAY.h - 20) / (pc.hh * 2));
         ctx.drawImage(P.img, pc.x - pc.hw, pc.y - pc.hh, pc.hw * 2, pc.hh * 2, TRAY.x + TRAY.w / 2 - pc.hw * k, TRAY.y + TRAY.h / 2 - pc.hh * k + Math.sin(perfNow * 4) * 3, pc.hw * 2 * k, pc.hh * 2 * k);
       }
       return;
@@ -3592,18 +3626,25 @@ window.FF = window.FF || {};
     if (S.win && !reserved[WIN]) free.push(WIN);
     for (let i = 0; i < S.shelves; i++) if (S.shelf[i] && !reserved[i]) free.push(i);
     spawnT -= dt;
-    if (free.length && spawnT <= 0 && customers.length < 4) {
+    if (free.length && spawnT <= 0 && customers.length < 4 && !customers.some((cu) => cu.slot === null)) { // whoever is already waiting goes first
       const slot = free[Math.floor(Math.random() * free.length)];
       reserved[slot] = true;
       customers.push({ x: 990, slot, tx: slotPos(slot).x + rand(-10, 10), state: 'in', t: 0, look: LOOKS[Math.floor(Math.random() * LOOKS.length)], face: -1 });
       spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (1 + 0.25 * S.tier) / (1 + 0.15 * S.up.sign) / (decoSetDone('rustic') ? 1.3 : 1);
     }
+    // nothing for sale yet: someone still drops by and waits for the piece you are working on
+    if (!free.length && !customers.length && spawnT <= 0) {
+      customers.push({ x: 990, slot: null, tx: 890, state: 'in', t: 0, look: LOOKS[Math.floor(Math.random() * LOOKS.length)], face: -1 });
+    }
     customers.forEach((cu) => {
       cu.t += dt;
-      if (cu.state === 'in') {
+      if (cu.state === 'wait') {
+        const slot = free.find((i) => !reserved[i]);
+        if (slot !== undefined) { reserved[slot] = true; cu.slot = slot; cu.tx = Math.min(cu.x, slotPos(slot).x + rand(-10, 10)); cu.state = 'in'; cu.t = 0; }
+      } else if (cu.state === 'in') {
         cu.x -= 190 * dt;
         cu.face = -1;
-        if (cu.x <= cu.tx) { cu.x = cu.tx; cu.state = 'look'; cu.t = 0; }
+        if (cu.x <= cu.tx) { cu.x = cu.tx; cu.state = cu.slot === null ? 'wait' : 'look'; cu.t = 0; }
       } else if (cu.state === 'look') {
         if (cu.t > 1.0 / (1 + 0.3 * roleStar('sales'))) { sell(cu.slot); cu.state = 'out'; cu.t = 0; }
       } else {
@@ -3884,13 +3925,14 @@ window.FF = window.FF || {};
       else FF.icon(L.st.tool === 'hose' ? 'staff_pip' : 'staff_otto', ctx, rx, ry, 56, L.st.tool === 'hose' ? '#3f9fb0' : '#a8663a');
     }
     // item name
-    txt(t(C.def.name), 356, 82, 24, OL, 'center', { maxW: 244 });
+    const ny = C.phase === 'done' ? 74 : 82; // finished: make room for the "Shiny!" stamp
+    txt(t(C.def.name), 356, ny, 24, '#fff7e0', 'center', { maxW: 244, stroke: OL, sw: 6 });
     if (C.revealed && C.spec.rarity !== 'common') {
       const rc = FF.RARITY[C.spec.rarity];
       ctx.font = 'bold 16px ' + FONT;
       const w = ctx.measureText(t(rc.name)).width + 24;
-      rrect(356 - w / 2, 98, w, 24, 12, rc.color, OL, 3);
-      txt(t(rc.name), 356, 110, 16, '#fff');
+      rrect(356 - w / 2, ny + 16, w, 24, 12, rc.color, OL, 3);
+      txt(t(rc.name), 356, ny + 28, 16, '#fff');
     }
     if (C.spec.daily) {
       rrect(486, 102, 140, 26, 13, '#e2563f', OL, 3);
@@ -3902,7 +3944,7 @@ window.FF = window.FF || {};
     if (!C || C.phase !== 'done') return;
     const k = easeOutBack(clamp(C.t / 0.4, 0, 1));
     ctx.save();
-    ctx.translate(320, 140);
+    ctx.translate(320, C.spec.rarity === 'common' ? 134 : 154);
     ctx.scale(k, k);
     ctx.rotate(-0.06);
     txt(t('shiny'), 0, 0, 54, '#fff', 'center', { stroke: OL, sw: 10 });
@@ -3963,7 +4005,7 @@ window.FF = window.FF || {};
     }
     if (C.t > 1.2) {
       ctx.globalAlpha = 0.5 + 0.5 * Math.sin(time * 5);
-      txt(C.tryT == null ? t('drag_compare') : t('tap_to_continue'), 120, 496, 18, OL, 'center', { maxW: 220 });
+      txt(C.tryT == null ? t('drag_compare') : t('tap_to_continue'), 130, 508, 18, '#fff7e0', 'center', { maxW: 230, stroke: OL, sw: 5 });
       ctx.globalAlpha = 1;
     }
   }
@@ -4000,10 +4042,10 @@ window.FF = window.FF || {};
       }
       if (L.done) FF.icon('check', ctx, cx, y, 30);
       else FF.icon(ti(L.st.tool), ctx, cx, y, active ? 44 : 32);
-      txt(t(L.st.name), cx, y + (active ? 46 : 38), 16, OL, 'center', { maxW: gap - 8 });
+      txt(t(L.st.name), cx, y + (active ? 46 : 38), 16, '#fff7e0', 'center', { maxW: gap - 8, stroke: OL, sw: 5 });
     }
     if (C.phase === 'clean' || C.phase === 'stepdone') {
-      txt(Math.floor(progress() * 100) + '%', px, y, 34, OL, 'center');
+      txt(Math.floor(progress() * 100) + '%', px, y, 32, '#fff7e0', 'center', { stroke: OL, sw: 7 });
       if (FF.Ads.rewardedAvailable() && C.phase === 'clean') {
         button(496, y - 24, 132, 48, '#2f8fd8', () => FF.Ads.showRewarded(skipStep), 'ad_skip');
         FF.icon('play', ctx, 518, y, 24);
@@ -4262,9 +4304,11 @@ window.FF = window.FF || {};
       rrect(686, 398, 30, 22, 11, '#e2563f', OL, 2);
       txt(String(S.stock.length), 701, 409, 14, '#fff');
     }
+    if (S.tier === 0) drawToFix(time);
     // customers
     customers.forEach((cu) => {
-      FF.drawCustomer(ctx, cu.x, FLOOR_Y, cu.look, cu.state === 'look' ? 0 : cu.t, cu.face);
+      FF.drawCustomer(ctx, cu.x, FLOOR_Y, cu.look, cu.state === 'look' || cu.state === 'wait' ? 0 : cu.t, cu.face);
+      if (cu.state === 'wait' && C && C.phase !== 'fly') drawWish(cu, time);
       if (cu.state === 'look') {
         const k = easeOutBack(clamp(cu.t / 0.3, 0, 1));
         ctx.save();
@@ -4311,6 +4355,35 @@ window.FF = window.FF || {};
       txt(t('workshop'), 920, by + 24 + dy, 14, '#fff', 'center', { maxW: 60 });
       if (wsReady() || !S.seen.workshop) dot(950, by + 4, time);
     }
+  }
+  // a waiting customer thinks of the piece on your bench, all shiny
+  function drawWish(cu, time) {
+    const k = easeOutBack(clamp(cu.t / 0.35, 0, 1)), by = FLOOR_Y - 168 + Math.sin(time * 2) * 3;
+    ctx.save();
+    ctx.translate(cu.x, by); ctx.scale(k, k);
+    for (const [dx, dy, r] of [[-2, 50, 5], [2, 41, 8]]) { ctx.beginPath(); ctx.arc(dx, dy, r, 0, 7); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 3; ctx.stroke(); }
+    rrect(-42, -36, 84, 70, 26, '#fff', OL, 3);
+    ctx.drawImage(thumb(C.spec.id, 'common'), -30, -31, 60, 60);
+    ctx.restore();
+  }
+  // street stall only: the next finds wait on a crate, still dirty
+  function drawToFix() {
+    const next = ITEMS.filter((i) => S.markets[i.set] && i.unlockAt > S.itemsDone - 1 && !(C && C.spec.id === i.id)).sort((a, b) => a.unlockAt - b.unlockAt).slice(0, 3);
+    if (!next.length || S.stock.length) return;
+    const spots = [[692, 356, 84], [770, 372, 76], [728, 292, 78]];
+    ctx.fillStyle = 'rgba(58,42,34,0.2)';
+    ctx.beginPath(); ctx.ellipse(730, 466, 84, 10, 0, 0, 7); ctx.fill();
+    FF.icon('crate', ctx, 694, 432, 76);
+    FF.icon('crate', ctx, 766, 436, 68);
+    next.forEach((def, i) => {
+      const [x, y, sz] = spots[i], im = FF.getDirtyImage(def);
+      if (!im) return;
+      const k = sz / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+      ctx.drawImage(im, x - w / 2, y + 42 - h, w, h);
+    });
+    if (has('upgrades') && !S.seen.upgrades && S.coins >= 25) return; // the "Buy an upgrade!" arrow goes here
+    rrect(696, 440, 72, 24, 8, '#fff7e0', OL, 3);
+    txt(t('to_fix'), 732, 452, 14, OL, 'center', { maxW: 64 });
   }
   function shape2(color, path) {
     ctx.beginPath();
