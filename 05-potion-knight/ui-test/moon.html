@@ -1181,12 +1181,14 @@ function layout(){
   if (wide){
     // fight on top, bottles below (what players of this genre expect), with the chips and the minimap moved beside the
     // fight panel and the skill bar sharing the bottom row with the buttons, so the height goes to the two things that matter
-    var topW= poki? 112*u : VH*0.082, availV=VH-topW-92*u-10*u, colW=Math.max(mnW+18, 186*u);
+    var topW= poki? 112*u : VH*0.1, availV=VH-topW-92*u-10*u, colW=Math.max(mnW+18, 186*u);
     STG.top=topW; STG.h=Math.round(Math.max(118, Math.min(VH*0.338,availV*0.438))); STG.w=Math.round(Math.max(260, Math.min(STG.h*3.45, VW-1.60*colW-12))); STG.x=Math.round((VW-STG.w)/2);
     BA={x0:10, x1:VW-10, top:STG.top+STG.h+10*u, bot:92*u};
     lv.style.left=Math.round(VW*0.31)+'px'; lv.style.top='6px'; lv.style.transform='scale('+Math.min(1,u)+')'; lv.style.transformOrigin='0 0';
     cb.style.left='auto'; cb.style.right='10px'; cb.style.top='10px';
     mn.style.right='auto'; mn.style.left=Math.round(VW*0.53)+'px'; mn.style.top='4px'; mn.style.transform='scale(.77)'; mn.style.transformOrigin='top left';
+    // the taller maps (boss floors) would hang over the monster's health bar: they go in the free space right of the fight panel
+    if (4+mnH*0.77 > topW+6){ mn.style.left=Math.round(STG.x+STG.w+8)+'px'; mn.style.top=Math.round(topW+8)+'px'; }
     if (mnW+16 > colW-70*u || true){ cb.style.top=Math.round(5)+'px'; cb.style.right='auto'; cb.style.left=Math.round(VW*0.71)+'px'; cb.style.transformOrigin='0 0'; }
     skRow= (300*u+24*u+284*u) <= VW-20;
   } else {
