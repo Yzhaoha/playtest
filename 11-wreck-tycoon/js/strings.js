@@ -122,3 +122,41 @@ window.t = function (key, vars) {
   if (vars) for (var k in vars) s = s.split('{' + k + '}').join(vars[k]);
   return s;
 };
+
+// Rush mode (js/rush.js)
+Object.assign(window.STRINGS.en, {
+  r_free: 'Free', r_site: 'Site {n}', r_goal: 'Wreck the {name} before time runs out!', r_clear: 'District flattened!', r_clear_sub: '+{n} seconds. Tougher blocks ahead!',
+  r_boss_sub: '+15 seconds. Keep wrecking!', r_done: 'Run over', r_timeup: "Time's up!", r_levelup: 'Level {n}! Pick one', r_evolves: 'Evolves {name}', r_needs: 'Evolves with {name}', r_evolution: 'EVOLUTION', r_new: 'NEW',
+  r_reroll: 'Reroll ({n})', r_codex: 'New evolution: +5% weapon damage forever', r_paused: 'Paused', r_resume: 'Resume', r_endrun: 'End run',
+  r_win: 'Site wrecked!', r_lose: 'The {name} still stands', r_s1: 'Landmark down', r_s2: 'With 25s to spare', r_s3: 'District flattened',
+  r_stats: '{b} blocks, {n} buildings, level {l}', r_unlocked: 'Site {n} unlocked!', r_toyard: 'To the yard', r_x2: 'Double it', r_start: 'WRECK!',
+  t_truck: 'Truck', t_parts: 'Parts', t_shop: 'Shop', t_arms: 'Weapons', t_yard: 'Yard', t_orders: 'Contracts', t_lab: 'Lab', t_ach: 'Achievements', t_coll: 'Collection',
+  m_wood: 'wood', m_brick: 'brick', m_glass: 'glass', m_stone: 'stone', m_steel: 'steel',
+  u_power: 'Power', ud_power: '{n} damage for truck and weapons', u_size: 'Size', ud_size: '{n} truck size', u_speed: 'Speed', ud_speed: '{n} top speed', u_value: 'Payday', ud_value: '{n} cash', u_time: 'Fuel Tank', ud_time: '{n} run time', u_xp: 'Know-how', ud_xp: '{n} experience',
+  r_needhq: 'Upgrade HQ', r_crew: 'Trucks that wreck beside you',
+  w_rocket: 'Rockets', wd_rocket: 'Fires rockets at nearby buildings', wu_rocket: 'More rockets, bigger blast',
+  w_saw: 'Saw Blades', wd_saw: 'Blades spin around the truck', wu_saw: '+1 blade, more damage',
+  w_quake: 'Quake Hammer', wd_quake: 'Slams the ground around you', wu_quake: 'Wider and harder slam',
+  w_tnt: 'Dynamite', wd_tnt: 'Throws dynamite with a big blast', wu_tnt: 'Bigger blast, more sticks',
+  w_zap: 'Lightning', wd_zap: 'Strikes several buildings at once', wu_zap: '+1 strike, more damage',
+  w_drone: 'Drones', wd_drone: 'Drones drop bombs around you', wu_drone: 'More drones, bigger bombs',
+  w_laser: 'Laser', wd_laser: 'Cuts through everything ahead', wu_laser: 'Longer beam, more damage',
+  w_twister: 'Twister', wd_twister: 'A tornado hunts for buildings', wu_twister: 'Bigger and lasts longer',
+  e_rocket: 'Carpet Bombing', ed_rocket: 'Six rockets, almost nonstop', e_saw: 'Buzz Storm', ed_saw: 'Eight blades in two rings', e_quake: 'Earthsplitter', ed_quake: 'Huge slams, twice as often', e_tnt: 'The Big One', ed_tnt: 'One giant bomb levels a block',
+  e_zap: 'Thunder God', ed_zap: 'Chain lightning everywhere', e_drone: 'Gold Bombers', ed_drone: 'Five drones, bombed blocks pay extra', e_laser: 'Death Ray', ed_laser: 'Two beams that never stop spinning', e_twister: 'Hurricane', ed_twister: 'Three giant tornados, all run long',
+  p_power: 'Muscle', pd_power: '+15% damage', p_area: 'Big Bang', pd_area: '+12% weapon area', p_haste: 'Quick Hands', pd_haste: 'Weapons fire 8% faster', p_engine: 'Turbo Engine', pd_engine: '+8% speed', p_size: 'Heavy Metal', pd_size: '+8% truck size', p_greed: 'Greed', pd_greed: '+15% cash and materials', p_xp: 'Fast Learner', pd_xp: '+12% experience', p_crit: 'Weak Spot', pd_crit: '10% chance of triple damage',
+  x_cash: 'Cash', xd_cash: 'A pile of cash',
+  r_armsnote: 'Mastery is permanent. Evolutions found give +{n}% weapon damage.', r_mast: '+{n}% damage', r_unlock: 'Unlock',
+  r_yardnote: 'Build up your yard with scrap from the sites.',
+  f_hq: 'Headquarters', fd_hq: 'Raises the level limit of truck upgrades by 5', f_smelter: 'Smelter', fd_smelter: '+10% materials from every block', f_scrap: 'Scrapyard', fd_scrap: 'Collects materials while you are away (up to 8 hours)', f_market: 'Market', fd_market: '3% cheaper shop, more items every 2 levels', f_radar: 'Radar', fd_radar: '+5% part drops, +1 reroll every 2 levels',
+  r_boosts: 'Boosts for the next run', r_stock: "In stock", r_restock: 'New stock in: {n} run(s)', r_refresh: 'Refresh', r_trade: 'Trade', r_gems: 'gems', r_gemsd: 'Swap cash for gems', r_crate: 'Parts Crate', r_crated: '{n} random parts, may be Legend', r_sold: 'Sold',
+  b_fuel: 'Spare Fuel', bd_fuel: '+15 seconds', b_head: 'Head Start', bd_head: '2 picks at the start', b_scrap: 'Double Scrap', bd_scrap: 'x2 materials', b_gold: 'Gold Permit', bd_gold: '4x gold buildings', b_tnt: 'Dynamite Kit', bd_tnt: 'Start with Dynamite Lv 2',
+  r_on: 'Equipped', r_deals: 'Deliveries', r_dealsd: 'Hand over materials for rare rewards', r_deliver: 'Deliver', r_daily: 'Daily orders', r_claim: 'Claim',
+  r_labnote: 'Landmarks and new stars give blueprints. All blueprints earned: +{n}% cash.',
+  l_cash: 'Investors', ld_cash: '+10% cash', l_dmg: 'Hardened Steel', ld_dmg: '+5% damage', l_time: 'Long Shift', ld_time: '+3 seconds per run', l_start: 'Prepared', ld_start: 'Start each run with +1 pick', l_shard: 'Scrap Sorting', ld_shard: '+15% part drops', l_crew: 'Crew Training', ld_crew: '+20% crew power', l_gold: 'Gold Nose', ld_gold: '+3% gold building chance',
+  r_evos: 'Evolutions', r_evosd: '+5% weapon damage each. Total: +{n}%',
+  k_bank: 'Grand Bank', k_plant: 'Power Plant', k_stadium: 'Stadium', k_castle: 'Old Castle',
+  a_runs: 'Regular', ad_runs: 'Finish {n} runs', a_level: 'On a Roll', ad_level: 'Reach level {n} in one run', a_evos: 'Mad Scientist', ad_evos: 'Evolve weapons {n} times', a_codex: 'Inventor', ad_codex: 'Discover {n} evolutions', a_mast: 'Weapon Master', ad_mast: 'Reach {n} total mastery', a_facs: 'Builder', ad_facs: 'Reach {n} total yard levels', a_arms: 'Arsenal', ad_arms: 'Own {n} weapons', a_buys: 'Big Spender', ad_buys: 'Buy {n} shop items', a_deals: 'Supplier', ad_deals: 'Make {n} deliveries', a_mats: 'Hoarder', ad_mats: 'Collect {n} materials',
+  ad_maxStage: 'Unlock site {n}', ad_stages: 'Flatten {n} districts',
+  o_runs: 'Finish {n} runs', o_bosses: 'Wreck {n} landmarks', o_evos: 'Evolve {n} weapons', o_level: 'Reach level {n} in one run'
+});

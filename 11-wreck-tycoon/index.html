@@ -151,6 +151,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 .big{background:var(--yel);color:#1d2333;font-size:calc(var(--u)*2.2);padding:calc(var(--u)*.9) calc(var(--u)*2.4);border-radius:calc(var(--u)*1.2);box-shadow:0 calc(var(--u)*.45) 0 #b07d00;margin:0 calc(var(--u)*.4)}
 .big.ad{background:#7b3fe4;color:#fff;box-shadow:0 calc(var(--u)*.45) 0 #46208d}
 </style>
+<link rel="stylesheet" href="css/rush.css">
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -185,7 +186,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;pointer-events:auto}
 <script src="js/lib/matter.min.js"></script>
 <script>
 (function () {
-  var q = location.search, f = /[?&](mode=crane|ctrl=)/.test(q) ? 'js/crane.js' : /[?&]mode=run/.test(q) ? 'js/runner.js' : 'js/game.js';
+  var q = location.search, f = /[?&](mode=crane|ctrl=)/.test(q) ? 'js/crane.js' : /[?&]mode=run/.test(q) ? 'js/runner.js' : /[?&]mode=dozer/.test(q) ? 'js/game.js' : 'js/rush.js';
   var s = document.createElement('script'); s.src = f; document.body.appendChild(s);
 })();
 </script>
