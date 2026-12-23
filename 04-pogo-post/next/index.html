@@ -175,11 +175,48 @@ html:lang(zh) #title .tb small:empty{display:none}
  #title .tb .btn{aspect-ratio:auto;min-height:44px}
  #title .tw{overflow-y:auto}
 }
+.chips{align-items:center}
 /* Keep the shop frame stationary when tab content changes height. */
 #shopL .panel{display:flex;flex-direction:column;height:min(650px,100%);overflow:hidden;filter:none}
 #shopL .panel>*{flex-shrink:0}
 #shopL #skGrid{flex:1 1 auto;min-height:0;align-content:start;align-items:stretch;overflow-y:auto;overscroll-behavior:contain;padding:5px;touch-action:pan-y}
 #shopL .skb{min-width:0}
+/* Phones held sideways: every button on screen without scrolling (node tools/test-panels.js). */
+@media(max-height:520px) and (min-aspect-ratio:6/5){
+ .layer{padding:8px}
+ /* win: result and buttons on the left, rewards on the right (only that side may scroll) */
+ #winL .panel{width:min(780px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto auto minmax(0,1fr) auto auto;column-gap:14px;max-height:100%;overflow:hidden}
+ #winL .panel>*{grid-column:1;min-width:0}
+ #winL h2{font-size:23px;margin:0 0 2px}
+ #winL .quip{margin:2px 0;font-size:15px}
+ #winL #wNext{grid-row:5}
+ #winL .panel>.row{grid-row:6}
+ #winL #wChips{grid-column:2;grid-row:1/7;align-content:flex-start;align-content:safe center;gap:4px 6px;overflow-y:auto;max-height:100%;margin:0}
+ #winL .chip{padding:3px 9px;font-size:12px}
+ #winL .gift{margin:2px auto 0;padding:3px 10px;font-size:14px}
+ #winL .goals{margin-top:2px}
+ #winL #wReturn{grid-column:2;grid-row:4/7;margin:4px 0 0;align-self:end}
+ #winL #wChips:has(+#wReturn:not([hidden])){grid-row:1/4}
+ #winL #wChips:has(+#wReturn:not([hidden]))>:last-child{display:none}
+ /* fail: buttons two by two */
+ #failL .panel{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
+ #failL .panel>:not(.btn){grid-column:1/-1}
+ /* shop: one line for the tabs, the two buttons side by side, the rest for the goods */
+ #shopL .panel{display:grid;width:min(780px,100%)!important;height:100%;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:10px}
+ #shopL h2{margin:0;font-size:22px;text-align:right}
+ #shopL .panel>.sub{align-self:center;text-align:left}
+ #shopL #shopTabs{grid-column:1/-1;flex-wrap:nowrap;margin:4px 0 2px}
+ #shopL #shopTabs .tab{flex:1 1 0;min-width:0;padding:5px 2px}
+ #shopL #skGrid{grid-column:1/-1;margin:0}
+ #shopL #sAd[hidden]+#sBack{grid-column:1/-1}
+}
+/* upright phones with little height (small ones, or the browser bar showing): the rewards part of the win panel shrinks and scrolls, the buttons stay */
+@media(max-height:760px) and (max-aspect-ratio:6/5){
+ #winL .panel{display:flex;flex-direction:column;max-height:100%;overflow:hidden}
+ #winL .panel>*{flex:0 0 auto}
+ #winL #wChips{flex:0 1 auto;min-height:0;overflow-y:auto}
+}
+@media(max-height:700px) and (max-aspect-ratio:6/5){#winL #wReturn{display:none}}
 </style>
 </head>
 <body>
