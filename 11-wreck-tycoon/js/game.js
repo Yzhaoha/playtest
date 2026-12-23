@@ -1260,7 +1260,7 @@ cv.addEventListener('pointerdown', pdown);
 cv.addEventListener('pointermove', pmove);
 cv.addEventListener('pointerup', pup);
 cv.addEventListener('pointercancel', pup);
-window.addEventListener('keydown', function (e) { input.keys[e.code] = true; SFX.init(); if (e.code.indexOf('Arrow') === 0) e.preventDefault(); });
+window.addEventListener('keydown', function (e) { if (Keys.isDrive(e.code)) input.active = false; input.keys[e.code] = true; SFX.init(); if (e.code.indexOf('Arrow') === 0) e.preventDefault(); });
 window.addEventListener('keyup', function (e) { input.keys[e.code] = false; });
 window.addEventListener('blur', function () { input.keys = {}; input.active = false; });
 $('mute').addEventListener('pointerdown', function (e) { e.stopPropagation(); });

@@ -371,6 +371,7 @@ var ball = { x: 0, y: 0, a: 0, on: false };
 var crews = [];
 var stamp = new Int32Array(N), stampN = 1;
 
+var keyTime = 0;
 function updateTruck(dt) {
   var st = stat();
   truck.R += (st.R - truck.R) * Math.min(1, dt * 6);
@@ -378,7 +379,7 @@ function updateTruck(dt) {
   if (input.thr > 0) { dirx = input.dx; diry = input.dy; thr = input.thr; }
   var kx = (input.keys.ArrowRight || input.keys.KeyD ? 1 : 0) - (input.keys.ArrowLeft || input.keys.KeyA ? 1 : 0);
   var ky = (input.keys.ArrowDown || input.keys.KeyS ? 1 : 0) - (input.keys.ArrowUp || input.keys.KeyW ? 1 : 0);
-  if (kx || ky) { var kd = Math.hypot(kx, ky); dirx = kx / kd; diry = ky / kd; thr = 1; input.thr = 0; }
+  if (kx || ky) { keyTime += dt; var kd = Math.hypot(kx, ky); dirx = kx / kd; diry = ky / kd; thr = 1; input.thr = 0; }
   if (thr > 0) {
     driveTime += dt;
     if (Math.random() < dt * 14) dusts.push({ x: truck.x - Math.cos(truck.a) * truck.R * 1.1, y: truck.y - Math.sin(truck.a) * truck.R * 1.1, r: truck.R * 0.25, vr: 10, life: 0.5, t: 0, c: 'rgba(90,90,90,', smoke: true });
@@ -954,7 +955,7 @@ function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x 
 var handMode = 0; // 0 none, 1 drag, 2 upgrade
 function drawHand() {
   var hx, hy, press;
-  if (!run || paused()) { handEl.hidden = true; return; }
+  if (!run || paused() || pcKeys()) { handEl.hidden = true; return; }
   if (!S.tutDrive) {
     var ts = worldToScreen(truck.x, truck.y);
     var tgt = nearestBuilding();
@@ -1429,6 +1430,7 @@ var hudT = 0, ldKey = '';
 function updateHud(force) {
   if (!force && --hudT > 0) return;
   hudT = 5;
+  updateKeyHint();
   var on = !!run && !run.over;
   $('top').hidden = !run; rh.hidden = !run; ld.hidden = !run; pb.hidden = !on;
   if (!run) return;
@@ -1476,6 +1478,20 @@ function toYard() {
   openHub(); save();
 }
 
+// computers get a picture of the keys until they have been used; phones keep the drag hand
+var keyHint = document.createElement('div'); keyHint.id = 'kh'; keyHint.className = 'hud'; keyHint.hidden = true;
+keyHint.innerHTML = '<div class="kc"><i class="k1">W</i><i>A</i><i>S</i><i>D</i></div><b>' + t('k_or') + '</b><div class="kc"><i class="k1">↑</i><i>←</i><i>↓</i><i>→</i></div><span></span>';
+document.body.appendChild(keyHint);
+var touched = false;
+window.addEventListener('pointerdown', function (e) { touched = e.pointerType === 'touch'; }, true);
+function pcKeys() { return !touched && !!window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches; }
+function updateKeyHint() {
+  if (!S.tutKeys && keyTime > 0.6) { S.tutKeys = true; save(); }
+  var lost = !document.hasFocus(), show = !!run && !run.over && !paused() && pcKeys() && (!S.tutKeys || lost);
+  keyHint.hidden = !show;
+  if (show) keyHint.lastChild.textContent = lost ? t('k_click') : t('k_drive');
+}
+
 // ---------- input: touch = floating thumb stick; mouse = hold to drive to the pointer; keys = WASD / arrows ----------
 var STICK = 52;
 function pdown(e) {
@@ -1507,6 +1523,7 @@ window.addEventListener('keydown', function (e) {
   SFX.init();
   if (!pick.hidden) { var n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n != null) choose(n); }
   else if (e.code === 'Escape' || e.code === 'KeyP') { if (!pauseEl.hidden) pauseEl.hidden = true; else openPause(); }
+  if (Keys.isDrive(e.code) && input.active) pup(); // keyboard wins over a held mouse button
   input.keys[e.code] = true;
   if (e.code.indexOf('Arrow') === 0) e.preventDefault();
 });
