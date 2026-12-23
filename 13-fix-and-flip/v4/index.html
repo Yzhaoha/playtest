@@ -698,7 +698,7 @@ FF.PEOPLE = [ // same order as the customer pictures w0..w5
   { id: 'alder', name: 'person_alder' }, { id: 'june', name: 'person_june' }, { id: 'milo', name: 'person_milo' },
 ];
 // The late game's new finds (chapters 8 and 10). `proxy`: borrows another item's picture until its own arrives
-FF.late = (id, set, price, unlockAt, proxy, steps) => { const p = FF.ITEMS.find((i) => i.id === proxy); return { id, name: 'item_' + id, set, price, unlockAt, art: { draw: proxy, proxy }, steps, part: p.part }; };
+FF.late = (id, set, price, unlockAt, proxy, steps) => { const p = FF.ITEMS.find((i) => i.id === proxy); return { id, late: true, name: 'item_' + id, set, price, unlockAt, art: { draw: proxy, proxy }, steps, part: p.part }; };
 FF.ITEMS.push(
   FF.late('jewelbox', 'royal', 320, 0, 'toolbox', ['dust', 'scrape', 'fix', 'polish']), FF.late('mirror', 'royal', 345, 0, 'cuckoo', ['dust', 'fix', 'sand', 'polish']), FF.late('crownclock', 'royal', 390, 330, 'mantel', ['dust', 'scrape', 'part', 'polish']),
   FF.late('pinball', 'games', 360, 0, 'robot', ['wash', 'unstick', 'part', 'polish']), FF.late('jukebox', 'games', 410, 0, 'tv', ['wash', 'unstick', 'dent', 'part', 'polish']), FF.late('dollhouse', 'games', 335, 420, 'birdhouse', ['dust', 'fix', 'paint', 'polish']),
@@ -713,21 +713,22 @@ FF.SOURCES.push(
 FF.SETS.splice(FF.SETS.length - 1, 0, ...[['royal', 6000], ['games', 7000], ['science', 12000], ['sea', 13000]].map(([id, coins]) => ({ id, name: 'set_' + id, items: FF.ITEMS.filter((i) => i.set === id).map((i) => i.id), coins, bonus: 15, stars: 8, gems: 12 })));
 FF.SETS.find((q) => q.id === 'gold').items = FF.ITEMS.map((i) => i.id); // all 42
 Object.assign(FF.FRAG_BIAS, { royal: ['brass', 'screw'], games: ['paint', 'gear'], science: ['brass', 'gear'], sea: ['brass', 'spring'] });
-// story pieces: restored once, never sold. `proxy`: borrows another item's picture until its own arrives
+// story pieces: restored once, never sold. `proxy`: borrows another item's picture until its own arrives;
+// `like`: which code drawing stands in when pictures can't load
 FF.STORY_ITEMS = [
-  { id: 'handbell', steps: ['wash', 'polish'], proxy: 'alarm' },
-  { id: 'tricycle', steps: ['wash', 'scrape', 'polish'], proxy: 'bike' },
-  { id: 'register', steps: ['dust', 'scrape', 'polish'], proxy: 'toolbox' },
-  { id: 'guitar', steps: ['dust', 'fix', 'polish'], proxy: 'drum' },
-  { id: 'typewriter', steps: ['dust', 'wash', 'scrape', 'polish'], proxy: 'camera' },
-  { id: 'modelship', steps: ['dust', 'fix', 'paint', 'polish'], proxy: 'globe' },
+  { id: 'handbell', steps: ['wash', 'polish'], like: 'alarm' },
+  { id: 'tricycle', steps: ['wash', 'scrape', 'polish'], like: 'bike' },
+  { id: 'register', steps: ['dust', 'scrape', 'polish'], like: 'toolbox' },
+  { id: 'guitar', steps: ['dust', 'fix', 'polish'], like: 'drum' },
+  { id: 'typewriter', steps: ['dust', 'wash', 'scrape', 'polish'], like: 'camera' },
+  { id: 'modelship', steps: ['dust', 'fix', 'paint', 'polish'], like: 'globe' },
   { id: 'popcorn', steps: ['wash', 'unstick', 'scrape', 'polish'], proxy: 'toaster' },
   { id: 'musicbox', steps: ['dust', 'fix', 'polish'], proxy: 'gramophone' },
   { id: 'glasslamp', steps: ['dust', 'wash', 'fix', 'polish'], proxy: 'desklamp' },
   { id: 'songbird', steps: ['dust', 'scrape', 'fix', 'polish'], proxy: 'birdhouse' },
   { id: 'carousel', steps: ['wash', 'sand', 'paint', 'polish'], proxy: 'gnome' },
   { id: 'cart', steps: ['dust', 'wash', 'fix', 'paint', 'polish'], proxy: 'wcan' },
-].map((i) => ({ id: i.id, name: 'item_' + i.id, set: 'story', story: true, price: 0, unlockAt: 0, art: { draw: i.proxy, proxy: i.proxy }, steps: i.steps }));
+].map((i) => ({ id: i.id, name: 'item_' + i.id, set: 'story', story: true, price: 0, unlockAt: 0, art: { draw: i.proxy || i.like, proxy: i.proxy }, steps: i.steps }));
 FF.ITEMS.push(...FF.STORY_ITEMS);
 // goals: [counter, target]; special: something to do in a different way, counted from the start of the chapter
 FF.STORY = [
@@ -751,11 +752,11 @@ FF.SOURCE_CHAPTER = { auction: 2, overseas: 4, estate: 7, museum: 9 };      // c
 FF.DEPT = { k: 1.235, bonus: 0.02, cap: [5, 5, 5, 5, 5, 8, 11, 14, 17, 21, 25, 28, 30], base: { street: 1500, parlor: 1700, garden: 2000, kitchen: 2600, workshop: 3200, toys: 4200, clocks: 5200, travel: 7500, music: 9500, electric: 11000, royal: 30000, games: 36000, science: 70000, sea: 82000 } };
 // supplies: priced in items' worth of coins, each lasts for the next few items
 FF.SUPPLIES = [
-  { id: 'wax', items: 1.6, lasts: 5, icon: 'buffer' },     // prices +25%
-  { id: 'foam', items: 1.2, lasts: 5, icon: 'hose' },      // tools 30% faster
-  { id: 'gloves', items: 1.8, lasts: 5, icon: 'hand' },    // rare finds more likely
-  { id: 'oil', items: 1.2, lasts: 5, icon: 'glue' },       // more time for 3 stars
-  { id: 'glitter', items: 1.5, lasts: 5, icon: 'gem' },    // twice the fragments
+  { id: 'wax', items: 1.6, lasts: 5, icon: 'm_wax' },     // prices +25%
+  { id: 'foam', items: 1.2, lasts: 5, icon: 'm_foam' },      // tools 30% faster
+  { id: 'gloves', items: 1.8, lasts: 5, icon: 'm_gloves' },    // rare finds more likely
+  { id: 'oil', items: 1.2, lasts: 5, icon: 'm_oil' },       // more time for 3 stars
+  { id: 'glitter', items: 1.5, lasts: 5, icon: 'm_glitter' },    // twice the fragments
   { id: 'flyer', items: 1.4, lasts: 1, icon: 'calendar' }, // a new order now, pays double
 ];
 // decor bought with coins: four more sets, prices +8% each. `proxy`: pictures borrowed from an old set for now
@@ -774,7 +775,7 @@ FF.HALL = {
 // mystery crate: one every `every` items, the odds are printed on it; every fifth one is gold for sure
 FF.CRATE = { every: 60, items: 9, pity: 5, odds: [['frags', 40], ['shards', 30], ['goldfrag', 15], ['rare', 10], ['gold', 5]] };
 // three offers, new ones every `every` items; each can be bought once
-FF.DEALS = { every: 80, list: [{ id: 'frags', items: 5, icon: 'frag_gear' }, { id: 'shards', items: 6, icon: 'staff_rosa' }, { id: 'chest', items: 7, icon: 'chest_gold' }, { id: 'goldfrag', items: 6, icon: 'frag_gold' }, { id: 'parts', items: 7, icon: 'part_trim' }, { id: 'rare', items: 5, icon: 'eye' }] };
+FF.DEALS = { every: 80, list: [{ id: 'frags', items: 5, icon: 'frag_gear' }, { id: 'shards', items: 6, icon: 'staff_rosa' }, { id: 'chest', items: 7, icon: 'chest_gold' }, { id: 'goldfrag', items: 6, icon: 'frag_gold' }, { id: 'parts', items: 7, icon: 'part_trim' }, { id: 'rare', items: 5, icon: 'm_find' }] };
 // the town fair: from chapter 7 on, prices +1% for good, as often as you like to throw one
 FF.FAIR = { chapter: 6, every: 60, items: 16, grow: 1, max: 45, price: 0.01 };
 
@@ -1439,8 +1440,9 @@ window.FF = window.FF || {};
     return im.complete && im.naturalWidth ? im : null;
   }
   FF.getImg = getImg;
+  FF.warmItem = (it) => { ['clean', 'dirty', 'rare', 'legendary'].forEach((k) => it.art[k] && getImg(it.art[k])); };
   FF.preloadItemImages = function () {
-    FF.ITEMS.forEach((it) => ['clean', 'dirty', 'rare', 'legendary'].forEach((k) => it.art[k] && getImg(it.art[k])));
+    FF.ITEMS.forEach((it) => it.story || it.late || FF.warmItem(it)); // the later ones when they come near: warmArt in game.js
     Object.values(FF.ICON_FILES).forEach(getImg);
     Object.values(FF.BG_FILES).forEach(getImg);
     FF.CUSTOMER_FILES.forEach(getImg);
@@ -2046,6 +2048,7 @@ window.FF = window.FF || {};
   FF.ICON_FILES = {};
   if (ART_ON) ['hose', 'scraper', 'buffer', 'sander', 'spray', 'duster', 'heatgun', 'glue', 'mallet', 'screwdriver', 'hand', 'robot'].forEach((n) => { FF.ICON_FILES[n] = ART + 'tools/' + n + '.webp'; });
   if (ART_ON) ['coin', 'star', 'gem', 'chest', 'chest_gold', 'gift', 'calendar', 'book', 'wrench', 'shop', 'crate', 'gavel', 'plane', 'eye', 'shelf', 'lock'].forEach((n) => { FF.ICON_FILES[n] = ART + 'icons/' + n + '.webp'; });
+  if (ART_ON) ['tools', 'supplies', 'depts', 'decor', 'train', 'crate', 'deals', 'hall', 'wax', 'foam', 'gloves', 'oil', 'find', 'glitter', 'plan', 'story'].forEach((n) => { FF.ICON_FILES['m_' + n] = ART + 'icons/m_' + n + '.webp'; });
   if (ART_ON) ['pip', 'rosa', 'bo', 'mei', 'otto', 'lulu', 'gus', 'vera'].forEach((n) => { FF.ICON_FILES['staff_' + n] = ART + 'staff/' + n + '.webp'; });
   // workshop pictures (ChatGPT list part 2): switch on once assets/art/workshop/ is filled
   const WS_ART = true;
@@ -2157,7 +2160,7 @@ window.FF = window.FF || {};
   // stickers and webs are baked into an item's dirt when it arrives, so they must be there by the second item
   FF.SKIN_FIRST = !ON ? [] : UI.filter((n) => !/panel|title|close|purple|sand|pink|blue/.test(n)).concat(FXS.slice(0, 10), each('shop/', 'shelf0 sign crates')).map(url);
   FF.GRIME = !ON ? [] : REST.filter((n) => /^grime/.test(n)).map(url);
-  FF.preloadSkin = () => { UI.concat(FXS, REST).forEach(P); };
+  FF.preloadSkin = () => { UI.concat(FXS, REST, ['bg/mall']).forEach(P); };
 })();
 
 </script>
@@ -3567,6 +3570,8 @@ window.FF = window.FF || {};
     oilcan: ['tilt', 'oil', 'squirt', [30, 72]], toolbox: ['bounce', 'sparks', 'clank'], desklamp: ['wobble', 'light', 'click', [130, 170]],
     robot: ['bounce', 'sparks', 'beep', [200, 40]], car: ['drive', 'sparks', 'honk'], top: ['spin', 'sparks', 'whirr'],
     alarm: ['shake', 'ring', 'ring', [200, 105]], mantel: ['wobble', 'notes', 'chime', [200, 200]], cuckoo: ['wobble', 'bird', 'cuckoo', [200, 42]],
+    handbell: ['swing', 'ring', 'bell', [200, 290]], tricycle: ['drive', 'sparks', 'bell'], register: ['bounce', 'sparks', 'ding'],
+    guitar: ['wobble', 'notes', 'melody', [170, 260]], typewriter: ['shake', 'letter', 'click', [195, 90]], modelship: ['wobble', 'sparks', 'whoosh'],
     suitcase: ['bounce', 'sparks', 'click'], camera: ['bounce', 'flash', 'shutter', [200, 250]], globe: ['wobble', 'sparks', 'whoosh'],
     trumpet: ['wobble', 'notes', 'trumpet', [355, 200]], drum: ['shake', 'notes', 'drum', [200, 160]], gramophone: ['wobble', 'notes', 'melody', [165, 130]],
     toaster: ['bounce', 'toast', 'pop', [165, 92]], fan: ['shake', 'wind', 'whirr', [200, 160]], tv: ['wobble', 'light', 'tvon', [169, 216]],
@@ -3939,7 +3944,7 @@ window.FF = window.FF || {};
     const sc = opened ? 1 : 1.6 + 0.1 * Math.sin(cv0.t * 12);
     ctx.scale(sc, sc);
     if (cv0.kind === 'gold' || (crate && cv0.got === 'gold')) { ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 30; }
-    FF.icon(crate ? 'crate' : cv0.kind === 'gold' ? 'chest_gold' : 'chest', ctx, 0, 0, 110);
+    FF.icon(crate ? (opened ? 'm_crate' : 'crate') : cv0.kind === 'gold' ? 'chest_gold' : 'chest', ctx, 0, 0, 110);
     ctx.restore();
     txt(t(crate ? 'crate' : 'chest_' + cv0.kind), W / 2, opened ? 60 : 340, 26, '#fff', 'center', { stroke: OL, sw: 6 });
     if (!opened) {
@@ -4132,7 +4137,7 @@ window.FF = window.FF || {};
     const lines = [];
     if (n === 13) lines.push(...['a_hugo', 'b_clara', 'c_sunny'].map((q) => [q.slice(2), 'say_13' + q]));
     else for (const part of 'abcd'.slice(from, to)) FF.PEOPLE.forEach((p) => { const key = 'say_' + n + part + '_' + p.id; if (t(key) !== key) lines.push([p.id, key]); });
-    talk = { lines, i: 0, title, end: end || null, t: 0 };
+    talk = { lines, i: 0, title, end: end || null, t: 0, scene: n };
     modal = 'talk';
   }
   function talkNext() {
@@ -4142,10 +4147,21 @@ window.FF = window.FF || {};
     talkEnd();
   }
   function talkEnd() { const end = talk.end; talk = null; modal = null; if (end) end(); }
+  // pictures of the later game are fetched one step ahead, not at the start
+  let warmT = -9;
+  function warmArt() {
+    if (perfNow - warmT < 2 && perfNow >= warmT) return;
+    warmT = perfNow;
+    const ch = chapterNow(), n = S.story.done, nx = nextSource();
+    if (ch) { FF.pic('scenes/' + (n + 1)); FF.warmItem(itemById(ch.item)); }
+    FF.PEOPLE.forEach((p) => { FF.pic('people/' + p.id + '_0'); FF.pic('people/' + p.id + '_1'); });
+    ITEMS.forEach((i) => { if (i.late && (S.markets[i.set] || (nx && nx.sets.includes(i.set)))) FF.warmItem(i); });
+  }
   // called every frame; speaks up only between two strokes of work, never over another window
   function storyUpdate() {
     const ch = chapterNow();
     if (!ch && !S.ended && !modal && !talk && C && C.phase === 'clean') { S.ended = 1; modal = 'ending'; chapterT = perfNow; confetti(480, 200, 80); return; } // closed right at the end
+    warmArt();
     if (!ch || modal || talk || !C || C.phase !== 'clean' || C.t < 0.5 || ptr.down || banners.length || S.itemsDone < 1) return;
     const st = S.story, n = st.done + 1;
     if (!st.intro) { st.intro = 1; markSave(); say(n, 0, 2, t('chapter', { n }) + ': ' + t('story_' + n)); return; }
@@ -5458,10 +5474,12 @@ window.FF = window.FF || {};
   }
 
   // ---------- modals ----------
-  function modalFrame(title, w, h, color, noClose) {
+  function modalFrame(title, w, h, color, noClose, back) {
     hit(0, 0, W, H, () => {}, 'blocker');
     ctx.fillStyle = 'rgba(30,20,14,0.6)';
     ctx.fillRect(0, 0, W, H);
+    const wall = back && FF.pic(back);
+    if (wall) { ctx.drawImage(wall, 0, -26, W, W * wall.naturalHeight / wall.naturalWidth); ctx.fillStyle = 'rgba(30,20,14,0.12)'; ctx.fillRect(0, 0, W, H); }
     const x = (W - w) / 2, y = (H - h) / 2 + 10;
     rrect(x, y + 6, w, h, 24, 'rgba(0,0,0,0.3)');
     if (FF.nine(ctx, 'panel', x - 8, y - 8, w + 16, h + 16)) FF.nine(ctx, 'title', W / 2 - Math.min(w - 130, 380) / 2, y - 27, Math.min(w - 130, 380), 58) || rrect(x + 20, y - 22, w - 40, 48, 18, color || '#ef8a3c', OL, 4);
@@ -5493,13 +5511,14 @@ window.FF = window.FF || {};
     sparkleBurst(480, 280, 20, 200);
     markSave();
   }
-  function tabs(list, cur, x, y, w, set, color, h) {
+  function tabs(list, cur, x, y, w, set, color, h, icons) {
     h = h || 40;
     list.forEach((label, i) => {
       const bx = x + i * (w + 8);
       const on = i === cur;
       const dy = button(bx, y, w, h, on ? color : '#d9c7a8', () => { set(i); FF.Audio.click(); }, 'tab_' + label);
-      txt(label, bx + w / 2, y + h / 2 + dy, 17, on ? '#fff' : OL, 'center', { maxW: w - 12 });
+      if (icons) FF.icon(icons[i], ctx, bx + 21, y + h / 2 + dy, h - 8);
+      txt(label, icons ? bx + w / 2 + 14 : bx + w / 2, y + h / 2 + dy, 17, on ? '#fff' : OL, 'center', { maxW: icons ? w - 46 : w - 12 });
     });
   }
   function card(x, y, icon, name, desc, lvlText, color) {
@@ -5518,13 +5537,13 @@ window.FF = window.FF || {};
     txt(req, bx + bw / 2, y + 56, 12, OL, 'center', { maxW: bw - 10 });
   }
   function drawUpgrades() {
-    const f = modalFrame(t('upgrades'), 780, 452, '#ef8a3c');
-    const TB = [[0, 'tab_tools'], [1, 'tab_shop'], [2, 'tab_staff'], [3, 'tab_skills'], [4, 'tab_gems'], [5, 'tab_supplies', 'supplies'], [6, 'tab_depts', 'depts'], [7, 'tab_decor', 'decor'], [9, 'tab_crates', 'crates'], [8, 'tab_hall', 'hall']].filter((q) => !q[2] || has(q[2]));
+    const f = modalFrame(t('upgrades'), 780, 452, '#ef8a3c', false, 'bg/mall');
+    const TB = [[0, 'tab_tools', 0, 'm_tools'], [1, 'tab_shop', 0, 'm_plan'], [2, 'tab_staff', 0, 'm_train'], [3, 'tab_skills', 0, 'hand'], [4, 'tab_gems', 0, 'gem'], [5, 'tab_supplies', 'supplies', 'm_supplies'], [6, 'tab_depts', 'depts', 'm_depts'], [7, 'tab_decor', 'decor', 'm_decor'], [9, 'tab_crates', 'crates', 'm_deals'], [8, 'tab_hall', 'hall', 'm_hall']].filter((q) => !q[2] || has(q[2]));
     if (!TB.some((q) => q[0] === upTab)) upTab = 0;
-    // up to seven sections fit in one row; after that two rows of five
-    const two = TB.length > 7, per = two ? 5 : TB.length, tw = Math.floor((732 + 8) / per) - 8, Y0 = two ? 28 : 0;
+    // five sections fit in one row; after that two rows of five
+    const two = TB.length > 5, per = two ? 5 : TB.length, tw = Math.floor((732 + 8) / per) - 8, Y0 = two ? 28 : 0;
     const go = (i) => { const n = TB[i][0]; if (upTab !== n) upPage = 0; upTab = n; if (n > 4) { S.seen['tab' + n] = 1; markSave(); } };
-    for (let q = 0; q < TB.length; q += per) tabs(TB.slice(q, q + per).map((x) => t(x[1])), TB.findIndex((x) => x[0] === upTab) - q, f.x + 24, f.y + (two ? 28 + (q / per) * 39 : 34), tw, (i) => go(q + i), '#ef8a3c', two ? 36 : 40);
+    for (let q = 0; q < TB.length; q += per) tabs(TB.slice(q, q + per).map((x) => t(x[1])), TB.findIndex((x) => x[0] === upTab) - q, f.x + 24, f.y + (two ? 28 + (q / per) * 39 : 34), tw, (i) => go(q + i), '#ef8a3c', two ? 36 : 40, TB.slice(q, q + per).map((x) => x[3]));
     TB.forEach((q, i) => { if (q[2] && !S.seen['tab' + q[0]]) dot(f.x + 24 + (i % per) * (tw + 8) + tw - 6, f.y + (two ? 32 + Math.floor(i / per) * 39 : 38), perfNow); });
     const pos0 = (i) => ({ x: f.x + 24 + (i % 2) * 372, y: f.y + 84 + Y0 + Math.floor(i / 2) * 88 });
     // long lists (tools, skills) show 6 cards per page
@@ -5956,8 +5975,8 @@ window.FF = window.FF || {};
   function person(id) { return FF.PEOPLE.findIndex((p) => p.id === id); }
   // a person's bust; the painted portraits (ui/person_<id>_0|1) take over once they exist
   function drawPerson(id, x, y, h, happy) {
-    const p = FF.PORTRAITS && FF.pic('people/' + id + (happy ? '_1' : '_0'));
-    if (p) { const w = (p.naturalWidth / p.naturalHeight) * h; ctx.drawImage(p, x - w / 2, y - h, w, h); return; }
+    const p = FF.pic('people/' + id + (happy ? '_1' : '_0'));
+    if (p) { const w = (p.naturalWidth / p.naturalHeight) * h; ctx.save(); ctx.translate(x, y); ctx.scale(-1, 1); ctx.drawImage(p, -w / 2, -h, w, h); ctx.restore(); return; } // painted facing left, shown facing the words
     const im = FF.getImg(FF.CUSTOMER_FILES[person(id) * 3]);
     if (!im) return;
     const part = 0.56, sh = im.naturalHeight * part, w = (im.naturalWidth / sh) * h; // head and shoulders of the shop picture
@@ -5976,9 +5995,15 @@ window.FF = window.FF || {};
     hit(0, 0, W, H, talkNext, 'talk_next');
     ctx.fillStyle = 'rgba(30,20,14,0.45)';
     ctx.fillRect(0, 0, W, H);
+    const pic = !/c_/.test(key) && FF.pic('scenes/' + talk.scene), ty = pic ? -62 : 0; // the chapter's picture, at its start and its end
+    if (pic) {
+      const s = 288, sx = 480 - s / 2 + 70, sy = 66;
+      rrect(sx - 7, sy - 7, s + 14, s + 14, 20, '#7b4a26', OL, 4);
+      ctx.save(); ctx.beginPath(); FF.rr(ctx, sx, sy, s, s, 14); ctx.clip(); ctx.drawImage(pic, sx, sy, s, s); ctx.restore();
+    }
     if (talk.title) {
-      if (!FF.nine(ctx, 'ribbon', 210, 74, 540, 92)) rrect(230, 84, 500, 62, 18, '#fff7e0', OL, 4);
-      txt(talk.title, 480, 114, 28, '#7a3416', 'center', { maxW: 390 });
+      if (!FF.nine(ctx, 'ribbon', 210, 74 + ty, 540, 92)) rrect(230, 84 + ty, 500, 62, 18, '#fff7e0', OL, 4);
+      txt(talk.title, 480, 114 + ty, 28, '#7a3416', 'center', { maxW: 390 });
     }
     const x = 96, y = 352, w = 768, h = 150;
     drawPerson(who, x + 110 - (1 - k) * 30, y + 26, 210, talk.i % 2 === 1 || /d_/.test(key));
@@ -6084,7 +6109,7 @@ window.FF = window.FF || {};
       txt(t('story_piece'), f.x + 706, f.y + 254, 15, '#a1572a', 'center', { maxW: 110 });
       wrap(t('say_' + n + 'b_' + (FF.PEOPLE.find((p) => t('say_' + n + 'b_' + p.id) !== 'say_' + n + 'b_' + p.id) || FF.PEOPLE[0]).id), 15, 200).forEach((ln, i) => txt(ln, f.x + 658, f.y + 288 + i * 21, 15, '#6b5446', 'center', { weight: 'normal' }));
     } else {
-      FF.icon('book', ctx, W / 2, f.y + 180, 110);
+      FF.icon('m_story', ctx, W / 2, f.y + 180, 120);
       txt(t('story_all'), W / 2, f.y + 266, 24, OL, 'center', { maxW: 640 });
       txt(t('story_all_d'), W / 2, f.y + 300, 16, '#6b5446', 'center', { weight: 'normal', maxW: 700 });
     }
@@ -6247,7 +6272,7 @@ window.FF = window.FF || {};
     // mystery crate, odds printed on it
     let x = f.x + 24;
     rrect(x, y, 392, 176, 16, '#f3e3c3', OL, 3);
-    FF.icon('crate', ctx, x + 68, y + 75, 84);
+    FF.icon('m_crate', ctx, x + 68, y + 75, 86);
     txt(t('crate'), x + 68, y + 20, 17, OL, 'center', { maxW: 124 });
     txt(t('crate_odds'), x + 142, y + 20, 15, '#a1572a', 'left', { maxW: 180 });
     FF.CRATE.odds.forEach(([id, w], i) => { txt(t('cr_' + id), x + 142, y + 43 + i * 20, 15, OL, 'left', { weight: 'normal', maxW: 176 }); txt(w + '%', x + 376, y + 43 + i * 20, 15, OL, 'right'); });
@@ -6623,7 +6648,7 @@ window.FF = window.FF || {};
   FF.preloadItemImages();
   FF.preloadSkin();
   // start as soon as what the first minute needs is here (first items, tools, backgrounds); the rest keeps loading
-  const firstArt = ['bike', 'radio', 'teapot'].flatMap((id) => [itemById(id).art.clean, itemById(id).art.dirty])
+  const firstArt = ['bike', 'radio', 'teapot'].concat(S.cur && itemById(S.cur.id) ? S.cur.id : []).flatMap((id) => [itemById(id).art.clean, itemById(id).art.dirty])
     .concat(['hose', 'scraper', 'buffer', 'hand', 'coin', 'star', 'wrench'].map((n) => FF.ICON_FILES[n]))
     .concat([FF.BG_FILES.workbench, FF.BG_FILES.shop0], FF.SKIN_FIRST, S.cur && S.cur.id ? FF.GRIME : []);
   FF.whenLoaded(firstArt, () => {
