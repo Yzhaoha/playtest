@@ -2160,7 +2160,7 @@ window.FF = window.FF || {};
   // stickers and webs are baked into an item's dirt when it arrives, so they must be there by the second item
   FF.SKIN_FIRST = !ON ? [] : UI.filter((n) => !/panel|title|close|purple|sand|pink|blue/.test(n)).concat(FXS.slice(0, 10), each('shop/', 'shelf0 sign crates')).map(url);
   FF.GRIME = !ON ? [] : REST.filter((n) => /^grime/.test(n)).map(url);
-  FF.preloadSkin = () => { UI.concat(FXS, REST, ['bg/mall']).forEach(P); };
+  FF.preloadSkin = () => { UI.concat(FXS, REST, ['bg/mall'], each('badges/', 'restore collect business tools people explore secret laurel f1 f2 f3 f4')).forEach(P); };
 })();
 
 </script>
@@ -6155,18 +6155,29 @@ window.FF = window.FF || {};
   }
   const RING = ['#c9b48f', '#c07a3e', '#c9d3da', '#f2b632', '#8fd6e8', '#ff8fd0']; // none, bronze, silver, gold, platinum, jewelled
   let achTab = 0, lookT = 0;
-  function medal(icon, x, y, size, lv) {
-    ctx.beginPath(); ctx.arc(x, y, size / 2 + 3, 0, 7); ctx.fillStyle = OL; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y, size / 2 + 1, 0, 7); ctx.fillStyle = RING[lv]; ctx.fill();
-    FF.sprite(ctx, 'ui/token', x, y, size - 7);
-    ctx.globalAlpha = lv ? 1 : 0.45; FF.icon(icon, ctx, x, y, size * 0.52); ctx.globalAlpha = 1;
+  // painted medal: the category's wooden medal; from level 1 a metal frame covers its rim (small enough that the
+  // picture stays inside the frame's hole), level 5 also gets a laurel wreath
+  function medal(cat, icon, x, y, size, lv) {
+    if (FF.sprite(ctx, 'badges/' + cat, -999, -999, 1)) {
+      if (lv === 5) FF.sprite(ctx, 'badges/laurel', x, y, size * 1.22);
+      const s = lv === 5 ? size * 0.88 : size;
+      ctx.globalAlpha = lv || cat === 'secret' ? 1 : 0.5; // nothing earned yet: faded
+      FF.sprite(ctx, 'badges/' + cat, x, y, lv && cat !== 'secret' ? s * 0.83 : s);
+      ctx.globalAlpha = 1;
+      if (lv && cat !== 'secret') FF.sprite(ctx, 'badges/f' + Math.min(lv, 4), x, y, s);
+      return;
+    }
+    ctx.beginPath(); ctx.arc(x, y, size / 2, 0, 7); ctx.fillStyle = OL; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, size / 2 - 2, 0, 7); ctx.fillStyle = RING[lv]; ctx.fill();
+    FF.sprite(ctx, 'ui/token', x, y, size - 11);
+    ctx.globalAlpha = lv ? 1 : 0.45; FF.icon(icon, ctx, x, y, size * 0.46); ctx.globalAlpha = 1;
   }
   function drawAch(time) {
     const f = modalFrame(t('achievements'), 860, 452, '#ef8a3c');
     // left: categories; right: six lines, all on one page
     FF.ACH.concat([['hidden', 'eye']]).forEach(([cat, icon, rows], i) => {
       const y = f.y + 36 + i * 45, on = achTab === i, dy = button(f.x + 18, y, 158, 40, on ? '#ef8a3c' : '#d9c7a8', () => { achTab = i; FF.Audio.click(); }, 'acat' + i);
-      FF.icon(icon, ctx, f.x + 40, y + 20 + dy, 24);
+      if (!FF.sprite(ctx, 'badges/' + (cat === 'hidden' ? 'secret' : cat), f.x + 41, y + 20 + dy, 32)) FF.icon(icon, ctx, f.x + 40, y + 20 + dy, 24);
       txt(t('ach_' + cat), f.x + 112, y + 21 + dy, 16, on ? '#fff' : OL, 'center', { maxW: 112 });
       if (rows ? rows.some((q) => achOpen(q[0])) : FF.ACH_HIDDEN.some((h) => S.hid[h] === 1)) dot(f.x + 172, y + 4, time);
     });
@@ -6179,7 +6190,8 @@ window.FF = window.FF || {};
       FF.ACH_HIDDEN.forEach((h, i) => {
         const x = X + (i % 2) * (WW / 2 + 2), y = f.y + 36 + Math.floor(i / 2) * 56, st = S.hid[h] || 0, w = WW / 2 - 4;
         rrect(x, y, w, 52, 12, st ? '#fff3c4' : '#e6d6b8', OL, 3);
-        medal(st ? 'eye' : 'lock', x + 30, y + 26, 34, st ? 3 : 0);
+        if (st) FF.sprite(ctx, 'badges/laurel', x + 30, y + 26, 48);
+        medal('secret', st ? 'eye' : 'lock', x + 30, y + 26, st ? 34 : 42, st ? 3 : 0);
         txt(st ? t('ah_' + h) : '? ? ?', x + 56, y + 27, 15, st ? OL : '#8a7060', 'left', { maxW: st === 1 ? w - 146 : w - 66 });
         if (st === 1) { const dy = button(x + w - 86, y + 9, 78, 34, '#36a98f', () => { S.hid[h] = 2; S.gems += 15; achSeen = -9; FF.Audio.gold(); markSave(); }, 'hid_' + h); FF.icon('gem', ctx, x + w - 66, y + 26 + dy, 18); txt('+15', x + w - 38, y + 27 + dy, 16, '#fff'); }
       });
@@ -6188,9 +6200,9 @@ window.FF = window.FF || {};
       rows.forEach(([id, need, top], i) => {
         const y = f.y + 36 + i * 56, lv = achGot(id), open = achOpen(id), more = lv >= top, v = achVal(id), goal = need[Math.min(lv, 4)];
         rrect(X, y, WW, 52, 12, open ? '#fff3c4' : '#f3e3c3', OL, 3);
-        medal(FF.ACH[achTab][1], X + 32, y + 26, 36, lv);
-        txt(t('al_' + id), X + 62, y + 18, 17, OL, 'left', { maxW: 210 });
-        for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(X + 69 + k * 15, y + 37, 5.5, 0, 7); ctx.fillStyle = k < lv ? RING[k + 1] : '#e0d0b0'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.stroke(); }
+        medal(FF.ACH[achTab][0], FF.ACH[achTab][1], X + 33, y + 26, 46, lv);
+        txt(t('al_' + id), X + 68, y + 18, 17, OL, 'left', { maxW: 210 });
+        for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(X + 75 + k * 15, y + 37, 5.5, 0, 7); ctx.fillStyle = k < lv ? RING[k + 1] : '#e0d0b0'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.stroke(); }
         if (more) { txt(top >= 5 ? t('all_done') : t('more_soon'), X + WW - 100, y + 27, 17, top >= 5 ? '#1f8a70' : '#8a7060', 'center', { maxW: 170 }); return; }
         rrect(X + 276, y + 14, 150, 14, 7, '#e6d6b8', OL, 2);
         if (v > 0) rrect(X + 276, y + 14, Math.max(14, 150 * Math.min(1, v / goal)), 14, 7, '#36a98f', OL, 2);
