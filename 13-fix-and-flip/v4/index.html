@@ -199,14 +199,14 @@ FF.STRINGS = {
     set_royal: 'Royal', set_games: 'Arcade', set_science: 'Science', set_sea: 'Seafaring', src_estate: 'Estate Sale', src_museum: 'Museum Vault',
     goal_train: 'Reach {n} training levels', goal_rank2: 'Bring {n} tools to rank 2', goal_rank3: 'Bring {n} tools to rank 3', goal_hall: 'Show {n} pieces in the hall', goal_mastered: 'Master {n} items fully', goal_master: 'Make {n} master tools',
     goal_order3: 'Finish {n} orders with 3 stars', goal_gold: 'Restore {n} golden finds', goal_decorset: 'Complete {n} new decor sets', goal_goldset: 'Find all {name} pieces in gold',
-    say_7a_june: 'The street needs a party. And you need a team!', say_7b_june: 'Keep the orders perfect. People will talk.',
-    say_7c_june: 'This popcorn machine has not popped in years.', say_7d_june: 'Smell that? The whole street is coming!',
+    say_7a_milo: 'The street needs a party. And you need a team!', say_7b_milo: 'Keep the orders perfect. People will talk.',
+    say_7c_milo: 'This popcorn machine has not popped in years.', say_7d_milo: 'Smell that? The whole street is coming!',
     say_8a_clara: 'The old manor is selling everything.', say_8b_clara: 'Royal pieces first. Then show the best in your hall.',
     say_8c_clara: 'I found this under the stairs. It should sing.', say_8d_clara: 'My grandmother hummed that tune. Thank you.',
-    say_9a_hugo: 'You are good. Now become great.', say_9b_hugo: 'Work on one piece again and again. That is mastery.',
-    say_9c_hugo: 'A hundred bits of glass. Take your time.', say_9d_hugo: 'Look at the walls. The whole room is singing.',
-    say_10a_june: 'The museum opened its vault. For you!', say_10b_june: 'Start with the sea. Nobody else dared.',
-    say_10c_june: 'They say this bird sang for a queen.', say_10d_june: 'It sang! The guard is crying. So am I.',
+    say_9a_june: 'You are good. Now become great.', say_9b_june: 'Work on one piece again and again. That is mastery.',
+    say_9c_june: 'A hundred bits of glass. Take your time.', say_9d_june: 'Look at the walls. The whole room is singing.',
+    say_10a_clara: 'The museum opened its vault. For you!', say_10b_clara: 'Start with the sea. Nobody else dared.',
+    say_10c_clara: 'They say this bird sang for a queen.', say_10d_clara: 'It sang! The guard is crying. So am I.',
     say_11a_sunny: 'Can the hall be ALL golden? Please?', say_11b_sunny: 'And new wallpaper! Three kinds!',
     say_11c_sunny: 'He was the fastest horse on the carousel.', say_11d_sunny: 'Giddy up! I will visit him every day.',
     say_12a_alder: 'I walked past your windows today. I had to sit down.', say_12b_alder: 'Science in gold. Then I will show you something.',
@@ -697,24 +697,24 @@ FF.PEOPLE = [ // same order as the customer pictures w0..w5
   { id: 'hugo', name: 'person_hugo' }, { id: 'clara', name: 'person_clara' }, { id: 'sunny', name: 'person_sunny' },
   { id: 'alder', name: 'person_alder' }, { id: 'june', name: 'person_june' }, { id: 'milo', name: 'person_milo' },
 ];
-// The late game's new finds (chapters 8 and 10). `proxy`: borrows another item's picture until its own arrives
-FF.late = (id, set, price, unlockAt, proxy, steps) => { const p = FF.ITEMS.find((i) => i.id === proxy); return { id, late: true, name: 'item_' + id, set, price, unlockAt, art: { draw: proxy, proxy }, steps, part: p.part }; };
+// The late game's new finds (chapters 8 and 10). `like`: which code drawing stands in when pictures can't load;
+// part: the piece that gets replaced, measured on the pictures (see items.js)
+FF.late = (id, set, price, unlockAt, like, steps, part) => ({ id, late: true, name: 'item_' + id, set, price, unlockAt, art: { draw: like }, steps, part });
 FF.ITEMS.push(
-  FF.late('jewelbox', 'royal', 320, 0, 'toolbox', ['dust', 'scrape', 'fix', 'polish']), FF.late('mirror', 'royal', 345, 0, 'cuckoo', ['dust', 'fix', 'sand', 'polish']), FF.late('crownclock', 'royal', 390, 330, 'mantel', ['dust', 'scrape', 'part', 'polish']),
-  FF.late('pinball', 'games', 360, 0, 'robot', ['wash', 'unstick', 'part', 'polish']), FF.late('jukebox', 'games', 410, 0, 'tv', ['wash', 'unstick', 'dent', 'part', 'polish']), FF.late('dollhouse', 'games', 335, 420, 'birdhouse', ['dust', 'fix', 'paint', 'polish']),
-  FF.late('telescope', 'science', 440, 0, 'camera', ['dust', 'scrape', 'part', 'polish']), FF.late('microscope', 'science', 425, 0, 'grinder', ['dust', 'wash', 'scrape', 'polish']), FF.late('orrery', 'science', 520, 700, 'fan', ['dust', 'scrape', 'fix', 'part', 'polish']),
-  FF.late('divehelmet', 'sea', 480, 0, 'kettle', ['wash', 'scrape', 'dent', 'polish']), FF.late('shipwheel', 'sea', 455, 0, 'alarm', ['wash', 'sand', 'part', 'polish']), FF.late('sextant', 'sea', 505, 900, 'desklamp', ['dust', 'scrape', 'fix', 'polish']),
+  FF.late('jewelbox', 'royal', 320, 0, 'toolbox', ['dust', 'scrape', 'fix', 'polish']), FF.late('mirror', 'royal', 345, 0, 'cuckoo', ['dust', 'fix', 'sand', 'polish']), FF.late('crownclock', 'royal', 390, 330, 'mantel', ['dust', 'scrape', 'part', 'polish'], { shape: 'circle', x: 216, y: 204, r: 76 }),
+  FF.late('pinball', 'games', 360, 0, 'robot', ['wash', 'unstick', 'part', 'polish'], { shape: 'circle', x: 253, y: 84, r: 44 }), FF.late('jukebox', 'games', 410, 0, 'tv', ['wash', 'unstick', 'dent', 'part', 'polish'], { shape: 'rect', x: 178, y: 208, w: 94, h: 112 }), FF.late('dollhouse', 'games', 335, 420, 'birdhouse', ['dust', 'fix', 'paint', 'polish']),
+  FF.late('telescope', 'science', 440, 0, 'camera', ['dust', 'scrape', 'part', 'polish'], { shape: 'circle', x: 311, y: 68, r: 44 }), FF.late('microscope', 'science', 425, 0, 'grinder', ['dust', 'wash', 'scrape', 'polish']), FF.late('orrery', 'science', 520, 700, 'fan', ['dust', 'scrape', 'fix', 'part', 'polish'], { shape: 'circle', x: 194, y: 122, r: 55 }),
+  FF.late('divehelmet', 'sea', 480, 0, 'kettle', ['wash', 'scrape', 'dent', 'polish']), FF.late('shipwheel', 'sea', 455, 0, 'alarm', ['wash', 'sand', 'part', 'polish'], { shape: 'circle', x: 200, y: 198, r: 46 }), FF.late('sextant', 'sea', 505, 900, 'desklamp', ['dust', 'scrape', 'fix', 'polish']),
 );
 FF.MARKETS.push({ id: 'royal', name: 'set_royal', icon: 'jewelbox' }, { id: 'games', name: 'set_games', icon: 'pinball' }, { id: 'science', name: 'set_science', icon: 'microscope' }, { id: 'sea', name: 'set_sea', icon: 'shipwheel' });
 FF.SOURCES.push(
-  { id: 'estate', name: 'src_estate', rep: 150, sets: ['royal', 'games'], rare: 11, icon: 'chest_gold' },
-  { id: 'museum', name: 'src_museum', rep: 240, sets: ['science', 'sea'], rare: 13, icon: 'book' },
+  { id: 'estate', name: 'src_estate', rep: 150, sets: ['royal', 'games'], rare: 11, icon: 'm_estate' },
+  { id: 'museum', name: 'src_museum', rep: 240, sets: ['science', 'sea'], rare: 13, icon: 'm_museum' },
 );
 FF.SETS.splice(FF.SETS.length - 1, 0, ...[['royal', 6000], ['games', 7000], ['science', 12000], ['sea', 13000]].map(([id, coins]) => ({ id, name: 'set_' + id, items: FF.ITEMS.filter((i) => i.set === id).map((i) => i.id), coins, bonus: 15, stars: 8, gems: 12 })));
 FF.SETS.find((q) => q.id === 'gold').items = FF.ITEMS.map((i) => i.id); // all 42
 Object.assign(FF.FRAG_BIAS, { royal: ['brass', 'screw'], games: ['paint', 'gear'], science: ['brass', 'gear'], sea: ['brass', 'spring'] });
-// story pieces: restored once, never sold. `proxy`: borrows another item's picture until its own arrives;
-// `like`: which code drawing stands in when pictures can't load
+// story pieces: restored once, never sold
 FF.STORY_ITEMS = [
   { id: 'handbell', steps: ['wash', 'polish'], like: 'alarm' },
   { id: 'tricycle', steps: ['wash', 'scrape', 'polish'], like: 'bike' },
@@ -722,13 +722,13 @@ FF.STORY_ITEMS = [
   { id: 'guitar', steps: ['dust', 'fix', 'polish'], like: 'drum' },
   { id: 'typewriter', steps: ['dust', 'wash', 'scrape', 'polish'], like: 'camera' },
   { id: 'modelship', steps: ['dust', 'fix', 'paint', 'polish'], like: 'globe' },
-  { id: 'popcorn', steps: ['wash', 'unstick', 'scrape', 'polish'], proxy: 'toaster' },
-  { id: 'musicbox', steps: ['dust', 'fix', 'polish'], proxy: 'gramophone' },
-  { id: 'glasslamp', steps: ['dust', 'wash', 'fix', 'polish'], proxy: 'desklamp' },
-  { id: 'songbird', steps: ['dust', 'scrape', 'fix', 'polish'], proxy: 'birdhouse' },
-  { id: 'carousel', steps: ['wash', 'sand', 'paint', 'polish'], proxy: 'gnome' },
-  { id: 'cart', steps: ['dust', 'wash', 'fix', 'paint', 'polish'], proxy: 'wcan' },
-].map((i) => ({ id: i.id, name: 'item_' + i.id, set: 'story', story: true, price: 0, unlockAt: 0, art: { draw: i.proxy || i.like, proxy: i.proxy }, steps: i.steps }));
+  { id: 'popcorn', steps: ['wash', 'unstick', 'scrape', 'polish'], like: 'toaster' },
+  { id: 'musicbox', steps: ['dust', 'fix', 'polish'], like: 'gramophone' },
+  { id: 'glasslamp', steps: ['dust', 'wash', 'fix', 'polish'], like: 'desklamp' },
+  { id: 'songbird', steps: ['dust', 'scrape', 'fix', 'polish'], like: 'birdhouse' },
+  { id: 'carousel', steps: ['wash', 'sand', 'paint', 'polish'], like: 'gnome' },
+  { id: 'cart', steps: ['dust', 'wash', 'fix', 'paint', 'polish'], like: 'wcan' },
+].map((i) => ({ id: i.id, name: 'item_' + i.id, set: 'story', story: true, price: 0, unlockAt: 0, art: { draw: i.like }, steps: i.steps }));
 FF.ITEMS.push(...FF.STORY_ITEMS);
 // goals: [counter, target]; special: something to do in a different way, counted from the start of the chapter
 FF.STORY = [
@@ -738,10 +738,10 @@ FF.STORY = [
   { who: 'milo', item: 'guitar', goals: [['clean', 72], ['crafted', 3], ['sources', 3], ['set', 4]], special: { k: 'rare', n: 4 } },
   { who: 'clara', item: 'typewriter', goals: [['clean', 130], ['sources', 4], ['dept', 40]], special: { k: 'streak3', n: 5 } },
   { who: 'hugo', item: 'modelship', goals: [['orders', 40], ['tier', 3], ['stars', 9], ['dept', 72]], special: { k: 'theme', set: 'travel', n: 8 } },
-  { who: 'june', item: 'popcorn', goals: [['orders', 100], ['train', 45], ['rank2', 4], ['dept', 100]], special: { k: 'order3', n: 8 } },
+  { who: 'milo', item: 'popcorn', goals: [['orders', 100], ['train', 45], ['rank2', 4], ['dept', 100]], special: { k: 'order3', n: 8 } },
   { who: 'clara', item: 'musicbox', goals: [['orders', 170], ['sources', 5], ['dept', 150], ['hall', 5]], special: { k: 'theme', set: 'royal', n: 15 } },
-  { who: 'hugo', item: 'glasslamp', goals: [['mastered', 5], ['master', 6], ['hall', 8]], special: { k: 'gold', n: 25 } },
-  { who: 'june', item: 'songbird', goals: [['sources', 6], ['found', 119], ['dept', 285]], special: { k: 'theme', set: 'sea', n: 40 } },
+  { who: 'june', item: 'glasslamp', goals: [['mastered', 5], ['master', 6], ['hall', 8]], special: { k: 'gold', n: 25 } },
+  { who: 'clara', item: 'songbird', goals: [['sources', 6], ['found', 119], ['dept', 285]], special: { k: 'theme', set: 'sea', n: 40 } },
   { who: 'sunny', item: 'carousel', goals: [['hall', 13], ['rank3', 6], ['mastered', 11]], special: { k: 'decorset', n: 3 } },
   { who: 'alder', item: 'cart', goals: [['hall', 16], ['dept', 360], ['mastered', 14]], special: { k: 'goldset', set: 'science', n: 3 } },
 ];
@@ -757,25 +757,23 @@ FF.SUPPLIES = [
   { id: 'gloves', items: 1.8, lasts: 5, icon: 'm_gloves' },    // rare finds more likely
   { id: 'oil', items: 1.2, lasts: 5, icon: 'm_oil' },       // more time for 3 stars
   { id: 'glitter', items: 1.5, lasts: 5, icon: 'm_glitter' },    // twice the fragments
-  { id: 'flyer', items: 1.4, lasts: 1, icon: 'calendar' }, // a new order now, pays double
+  { id: 'flyer', items: 1.4, lasts: 1, icon: 'm_flyer' }, // a new order now, pays double
 ];
-// decor bought with coins: four more sets, prices +8% each. `proxy`: pictures borrowed from an old set for now
+// decor bought with coins: four more sets, prices +8% each.
 FF.DECOR2 = [
-  { id: 'garden', color: '#5f8f3a', cost: 40000, proxy: 'rustic' }, { id: 'seaside', color: '#2f8fd8', cost: 220000, proxy: 'retro' },
-  { id: 'royal', color: '#b8323f', cost: 1000000, proxy: 'antique' }, { id: 'starlight', color: '#4a4fa8', cost: 4000000, proxy: 'grand' },
+  { id: 'garden', color: '#5f8f3a', cost: 40000 }, { id: 'seaside', color: '#2f8fd8', cost: 220000 },
+  { id: 'royal', color: '#b8323f', cost: 1000000 }, { id: 'starlight', color: '#4a4fa8', cost: 4000000 },
 ];
 FF.DECOR2_BONUS = 0.08;
 // the display hall: 24 pieces, bought in order; each can be polished three times
 FF.HALL = {
   k: 1.36, base: 60000, price: 0.015, cap: [0, 0, 0, 0, 0, 0, 2, 5, 8, 11, 15, 19, 24], shine: [0.12, 0.2, 0.32], shinePrice: 0.004,
-  // [id, picture borrowed for now]
-  items: [['vase', 'teapot'], ['pocketwatch', 'alarm'], ['elephant', 'gnome'], ['snowglobe', 'globe'], ['hourglass', 'lantern'], ['frog', 'wcan'], ['musicdisc', 'gramophone'], ['swan', 'kettle'], ['helmet', 'mailbox'], ['owl', 'birdhouse'], ['foldfan', 'fan'], ['chessking', 'top'],
-    ['spyglass', 'trumpet'], ['perfume', 'oilcan'], ['catbust', 'mantel'], ['egg', 'grinder'], ['carriage', 'car'], ['violin', 'drum'], ['peacock', 'cuckoo'], ['crown', 'camera'], ['goldglobe', 'radio'], ['dragonfly', 'desklamp'], ['phoenix', 'robot'], ['goldgear', 'toaster']],
+  items: ['vase', 'pocketwatch', 'elephant', 'snowglobe', 'hourglass', 'frog', 'musicdisc', 'swan', 'helmet', 'owl', 'foldfan', 'chessking', 'spyglass', 'perfume', 'catbust', 'egg', 'carriage', 'violin', 'peacock', 'crown', 'goldglobe', 'dragonfly', 'phoenix', 'goldgear'],
 };
 // mystery crate: one every `every` items, the odds are printed on it; every fifth one is gold for sure
 FF.CRATE = { every: 60, items: 9, pity: 5, odds: [['frags', 40], ['shards', 30], ['goldfrag', 15], ['rare', 10], ['gold', 5]] };
 // three offers, new ones every `every` items; each can be bought once
-FF.DEALS = { every: 80, list: [{ id: 'frags', items: 5, icon: 'frag_gear' }, { id: 'shards', items: 6, icon: 'staff_rosa' }, { id: 'chest', items: 7, icon: 'chest_gold' }, { id: 'goldfrag', items: 6, icon: 'frag_gold' }, { id: 'parts', items: 7, icon: 'part_trim' }, { id: 'rare', items: 5, icon: 'm_find' }] };
+FF.DEALS = { every: 80, list: [{ id: 'frags', items: 5, icon: 'm_fragbag' }, { id: 'shards', items: 6, icon: 'm_train' }, { id: 'chest', items: 7, icon: 'chest_gold' }, { id: 'goldfrag', items: 6, icon: 'frag_gold' }, { id: 'parts', items: 7, icon: 'm_partbox' }, { id: 'rare', items: 5, icon: 'm_find' }] };
 // the town fair: from chapter 7 on, prices +1% for good, as often as you like to throw one
 FF.FAIR = { chapter: 6, every: 60, items: 16, grow: 1, max: 45, price: 0.01 };
 
@@ -1418,8 +1416,8 @@ window.FF = window.FF || {};
   // Opened straight from disk (file://) the browser won't let the game read picture pixels, so use the code art there.
   const ART_ON = location.protocol !== 'file:';
   if (ART_ON) FF.ITEMS.forEach((it) => {
-    if (!it.art.clean) it.art.clean = ART + 'items/' + (it.art.proxy || it.id) + '_clean.webp';
-    if (!it.art.dirty) it.art.dirty = ART + 'items/' + (it.art.proxy || it.id) + '_dirty.webp';
+    if (!it.art.clean) it.art.clean = ART + 'items/' + it.id + '_clean.webp';
+    if (!it.art.dirty) it.art.dirty = ART + 'items/' + it.id + '_dirty.webp';
   });
   FF.artVersion = 0; // goes up whenever a picture finishes loading, so cached drawings get redrawn
   const imgCache = {};
@@ -1440,6 +1438,8 @@ window.FF = window.FF || {};
     return im.complete && im.naturalWidth ? im : null;
   }
   FF.getImg = getImg;
+  // both pictures of an item are here (or will never come)
+  FF.itemReady = (it) => ['clean', 'dirty'].every((k) => !it.art[k] || (imgCache[it.art[k]] && imgCache[it.art[k]].complete));
   FF.warmItem = (it) => { ['clean', 'dirty', 'rare', 'legendary'].forEach((k) => it.art[k] && getImg(it.art[k])); };
   FF.preloadItemImages = function () {
     FF.ITEMS.forEach((it) => it.story || it.late || FF.warmItem(it)); // the later ones when they come near: warmArt in game.js
@@ -2054,6 +2054,10 @@ window.FF = window.FF || {};
   const WS_ART = true;
   if (ART_ON && WS_ART) [...FF.FRAGS.map((f) => 'frag_' + f), ...FF.PARTS.map((p) => 'part_' + p.id)].forEach((n) => { FF.ICON_FILES[n] = ART + 'workshop/' + n + '.webp'; });
   if (ART_ON && WS_ART) FF.DECOR_SETS.forEach((d) => FF.DECOR_SLOTS.forEach((sl) => { FF.ICON_FILES['deco_' + d.id + '_' + sl] = ART + 'workshop/deco_' + d.id + '_' + sl + '.webp'; }));
+  if (ART_ON) ['estate', 'museum', 'fair', 'flyer', 'crateopen', 'goldcloth', 'fragbag', 'partbox', 'skills', 'goldsign', 'pedestal'].forEach((n) => { FF.ICON_FILES['m_' + n] = ART + 'icons/m_' + n + '.webp'; });
+  // the coin decor is looked at late in the game: fetched when it is first drawn
+  FF.LATE_FILES = {};
+  if (ART_ON) FF.DECOR2.forEach((d) => FF.DECOR_SLOTS.forEach((sl) => { FF.LATE_FILES['deco_' + d.id + '_' + sl] = ART + 'workshop/deco_' + d.id + '_' + sl + '.webp'; }));
   FF.icon = function (name, c, x, y, s, extra) {
     if (name.endsWith(':gold')) { c.drawImage(goldIcon(name.slice(0, -5)), x - s / 2, y - s / 2, s, s); return; }
     const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
@@ -2115,6 +2119,7 @@ window.FF = window.FF || {};
     pill: { f: 'ui/pill', l: 34, r: 34, t: 31, b: 31, k: 'h', max: 1 },
     panel: { f: 'ui/panel', l: 62, r: 62, t: 62, b: 62, k: 0.5 },
     title: { f: 'ui/title', l: 62, r: 62, t: 50, b: 50, k: 'h', max: 1 },
+    sign_gold: { f: 'shop/sign_gold', l: 74, r: 74, t: 50, b: 50, k: 0.62 },
     sign: { f: 'shop/sign', l: 74, r: 74, t: 100, b: 60, k: 0.4 },
   };
   ['orange', 'pink', 'blue', 'teal', 'red', 'grey', 'purple', 'sand'].forEach((c) => { N['btn_' + c] = Object.assign({ f: 'ui/btn_' + c }, btn); });
@@ -3209,6 +3214,20 @@ window.FF = window.FF || {};
 
   let C = null; // current job
   function newJob(spec, startStep) {
+    const late = itemById(spec.id);
+    if (late && !FF.itemReady(late)) { // its pictures are still on the way: hold the job for a moment, never start on a stand-in drawing
+      C = null;
+      S.cur = { id: spec.id, rarity: spec.rarity, daily: spec.daily, steps: spec.steps, step: startStep || 0 };
+      const mine = (jobWait = {});
+      FF.warmItem(late);
+      FF.whenLoaded([late.art.clean, late.art.dirty], () => { if (jobWait === mine) { jobWait = null; startJob(spec, startStep); } }, 6000);
+      return;
+    }
+    jobWait = null;
+    startJob(spec, startStep);
+  }
+  let jobWait = null;
+  function startJob(spec, startStep) {
     resetGesture();
     G.grab = null;
     const def = itemById(spec.id);
@@ -3572,6 +3591,12 @@ window.FF = window.FF || {};
     alarm: ['shake', 'ring', 'ring', [200, 105]], mantel: ['wobble', 'notes', 'chime', [200, 200]], cuckoo: ['wobble', 'bird', 'cuckoo', [200, 42]],
     handbell: ['swing', 'ring', 'bell', [200, 290]], tricycle: ['drive', 'sparks', 'bell'], register: ['bounce', 'sparks', 'ding'],
     guitar: ['wobble', 'notes', 'melody', [170, 260]], typewriter: ['shake', 'letter', 'click', [195, 90]], modelship: ['wobble', 'sparks', 'whoosh'],
+    popcorn: ['shake', 'popcorn', 'pop', [193, 195]], musicbox: ['wobble', 'notes', 'melody', [200, 120]], glasslamp: ['wobble', 'light', 'click', [200, 130]],
+    songbird: ['bounce', 'notes', 'tweet', [320, 60]], carousel: ['bounce', 'notes', 'melody', [200, 190]], cart: ['drive', 'sparks', 'creak'],
+    jewelbox: ['bounce', 'sparks', 'click'], mirror: ['wobble', 'flash', 'click', [200, 180]], crownclock: ['wobble', 'notes', 'chime', [216, 204]],
+    pinball: ['shake', 'ring', 'ding', [253, 84]], jukebox: ['wobble', 'notes', 'melody', [225, 110]], dollhouse: ['bounce', 'light', 'click', [249, 130]],
+    telescope: ['wobble', 'flash', 'click', [311, 68]], microscope: ['wobble', 'light', 'click', [170, 190]], orrery: ['wobble', 'sparks', 'whirr'],
+    divehelmet: ['bounce', 'water', 'splash', [157, 177]], shipwheel: ['spin', 'sparks', 'creak'], sextant: ['wobble', 'flash', 'click', [149, 77]],
     suitcase: ['bounce', 'sparks', 'click'], camera: ['bounce', 'flash', 'shutter', [200, 250]], globe: ['wobble', 'sparks', 'whoosh'],
     trumpet: ['wobble', 'notes', 'trumpet', [355, 200]], drum: ['shake', 'notes', 'drum', [200, 160]], gramophone: ['wobble', 'notes', 'melody', [165, 130]],
     toaster: ['bounce', 'toast', 'pop', [165, 92]], fan: ['shake', 'wind', 'whirr', [200, 160]], tv: ['wobble', 'light', 'tvon', [169, 216]],
@@ -3591,7 +3616,7 @@ window.FF = window.FF || {};
     return 1;
   }
   const autoTryAt = () => (autoCompare() ? 3.2 : 1.3);
-  function tryOf(id) { const it = itemById(id), e = TRY[id] || TRY[it && it.art.proxy] || ['bounce', 'sparks', 'click']; return { anim: e[0], fx: e[1], snd: e[2], pos: e[3] || [200, 200] }; }
+  function tryOf(id) { const e = TRY[id] || ['bounce', 'sparks', 'click']; return { anim: e[0], fx: e[1], snd: e[2], pos: e[3] || [200, 200] }; }
   function startTry() {
     if (!C || C.phase !== 'done' || C.tryT != null) return;
     C.tryT = 0;
@@ -3639,6 +3664,7 @@ window.FF = window.FF || {};
       else if (tr.fx === 'beans') addPart({ kind: 'dot', x: px + rand(-20, 20), y: py, vx: rand(-80, 80), vy: rand(-160, -60), g: 700, life: 0.8, size: rand(4, 6), color: '#5e3720' });
       else if (tr.fx === 'wind') addPart({ kind: 'rect', x: px + rand(-60, 60), y: py + rand(-90, 90), vx: rand(380, 520), vy: 0, g: 0, life: 0.5, size: 18, color: 'rgba(255,255,255,0.8)', rot: 0, vr: 0 });
       else if (tr.fx === 'sparks') sparkleBurst(STAGE.cx + rand(-130, 130) + tt.dx, STAGE.cy + rand(-130, 110) + tt.dy, 3, 140);
+      else if (tr.fx === 'popcorn') addPart({ kind: 'dot', x: px + rand(-30, 30), y: py, vx: rand(-90, 90), vy: rand(-260, -120), g: 520, life: 0.9, size: rand(5, 9), color: Math.random() < 0.6 ? '#fffaf0' : '#ffe39a' });
       else if (tr.fx === 'letter') addPart({ kind: 'text', text: '\u2709', x: px, y: py, vx: rand(-60, 60), vy: -160, g: 120, life: 1.1, max: 1.1, color: '#fff', size: 36 });
       else if (tr.fx === 'ring') for (const side of [-1, 1]) addPart({ kind: 'rect', x: px + side * 90, y: py + rand(-10, 10), vx: side * 160, vy: rand(-60, 0), g: 0, life: 0.3, size: 14, color: '#fff7c2', rot: side * 0.6, vr: 0 });
     }
@@ -3944,7 +3970,7 @@ window.FF = window.FF || {};
     const sc = opened ? 1 : 1.6 + 0.1 * Math.sin(cv0.t * 12);
     ctx.scale(sc, sc);
     if (cv0.kind === 'gold' || (crate && cv0.got === 'gold')) { ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 30; }
-    FF.icon(crate ? (opened ? 'm_crate' : 'crate') : cv0.kind === 'gold' ? 'chest_gold' : 'chest', ctx, 0, 0, 110);
+    FF.icon(crate ? (opened ? 'm_crateopen' : 'crate') : cv0.kind === 'gold' ? 'chest_gold' : 'chest', ctx, 0, 0, 110);
     ctx.restore();
     txt(t(crate ? 'crate' : 'chest_' + cv0.kind), W / 2, opened ? 60 : 340, 26, '#fff', 'center', { stroke: OL, sw: 6 });
     if (!opened) {
@@ -3957,7 +3983,7 @@ window.FF = window.FF || {};
         ctx.save(); ctx.translate(W / 2, 300); ctx.scale(k, k);
         rrect(-150, -100, 300, 200, 18, '#fff7e0', v.gold ? '#e2a21b' : '#c9862a', 5);
         FF.sprite(ctx, 'fx/rays', 0, -28, 150, cv0.t * 0.4);
-        if (v.staff) FF.icon('staff_' + v.staff.id, ctx, 0, -28, 92, v.staff.color); else if (v.find) { FF.icon('crate', ctx, 0, -28, 88); FF.icon('star', ctx, 34, -58, 36); } else FF.icon(v.icon, ctx, 0, -28, 88);
+        if (v.staff) FF.icon('staff_' + v.staff.id, ctx, 0, -28, 92, v.staff.color); else if (v.find) FF.icon(v.gold ? 'm_goldcloth' : 'm_find', ctx, 0, -28, 96); else FF.icon(v.icon, ctx, 0, -28, 88);
         txt(v.staff ? t(v.staff.name) + '  +10' : t('cr_' + cv0.got), 0, 48, 22, OL, 'center', { maxW: 270 });
         if (v.find) txt(t('cr_coming'), 0, 76, 15, '#6b5446', 'center', { weight: 'normal', maxW: 270 });
         ctx.restore();
@@ -4137,7 +4163,7 @@ window.FF = window.FF || {};
     const lines = [];
     if (n === 13) lines.push(...['a_hugo', 'b_clara', 'c_sunny'].map((q) => [q.slice(2), 'say_13' + q]));
     else for (const part of 'abcd'.slice(from, to)) FF.PEOPLE.forEach((p) => { const key = 'say_' + n + part + '_' + p.id; if (t(key) !== key) lines.push([p.id, key]); });
-    talk = { lines, i: 0, title, end: end || null, t: 0, scene: n };
+    talk = { lines, i: 0, title, end: end || null, t: 0, scene: Math.min(n, FF.STORY.length) };
     modal = 'talk';
   }
   function talkNext() {
@@ -4155,6 +4181,7 @@ window.FF = window.FF || {};
     const ch = chapterNow(), n = S.story.done, nx = nextSource();
     if (ch) { FF.pic('scenes/' + (n + 1)); FF.warmItem(itemById(ch.item)); }
     FF.PEOPLE.forEach((p) => { FF.pic('people/' + p.id + '_0'); FF.pic('people/' + p.id + '_1'); });
+    if (has('hall')) FF.HALL.items.slice(0, S.hall.length + 1).forEach((id) => FF.pic('hall/' + id));
     ITEMS.forEach((i) => { if (i.late && (S.markets[i.set] || (nx && nx.sets.includes(i.set)))) FF.warmItem(i); });
   }
   // called every frame; speaks up only between two strokes of work, never over another window
@@ -4339,7 +4366,7 @@ window.FF = window.FF || {};
   function buyHall(i) {
     if (i !== S.hall.length || i >= hallCap() || S.coins < hallCost(i)) { FF.Audio.deny(); return; }
     spend(hallCost(i)); S.hall.push(0);
-    FF.Audio.gold(); confetti(480, 220, 50); banner(t('hall_new'), '#e2a21b', t('hall_' + FF.HALL.items[i][0]));
+    FF.Audio.gold(); confetti(480, 220, 50); banner(t('hall_new'), '#e2a21b', t('hall_' + FF.HALL.items[i]));
     markSave();
   }
   function shineHall(i) {
@@ -4362,7 +4389,7 @@ window.FF = window.FF || {};
     let r = Math.random() * 100, got = 'gold';
     if (cratePity() > 1) for (const [id, w] of FF.CRATE.odds) if ((r -= w) < 0) { got = id; break; }
     S.cratePity = got === 'gold' ? 0 : (S.cratePity || 0) + 1;
-    const v = { icon: 'frag_gear' };
+    const v = { icon: 'm_fragbag' };
     if (got === 'frags') dropFrags(12);
     else if (got === 'shards') v.staff = dropShards(10);
     else if (got === 'goldfrag') { S.ws.frags.gold += 3; v.icon = 'frag_gold'; }
@@ -5115,7 +5142,8 @@ window.FF = window.FF || {};
       rrect(912, 425, 38, 40, 6, '#c9862a', OL, 3);
     }
     // shop name plate
-    if (!FF.nine(ctx, 'sign', 694, 36, 212, 67)) rrect(700, 66, 200, 34, 10, T.trim, OL, 3);
+    const goldSign = S.story && S.story.done >= FF.STORY.length;
+    if (!(goldSign && FF.nine(ctx, 'sign_gold', 694, 52, 212, 60)) && !FF.nine(ctx, 'sign', 694, 36, 212, 67)) rrect(700, 66, 200, 34, 10, T.trim, OL, 3);
     if (S.decor.neon) {
       ctx.save();
       ctx.shadowColor = '#ff5fd2';
@@ -5123,9 +5151,7 @@ window.FF = window.FF || {};
       FF.icon('star', ctx, 930, 83, 30);
       ctx.restore();
     }
-    const goldSign = S.story && S.story.done >= FF.STORY.length;
-    txt(t('shop_' + S.tier), 800, 85, 18, goldSign ? '#ffd23f' : '#fff7e0', 'center', { maxW: goldSign ? 124 : 176, stroke: OL, sw: 4 });
-    if (goldSign) { FF.icon('star', ctx, 722, 84, 24); FF.icon('star', ctx, 878, 84, 24); }
+    txt(t('shop_' + S.tier), 800, 85, 18, '#fff7e0', 'center', { maxW: goldSign ? 150 : 176, stroke: OL, sw: 4 });
     // window (becomes a display case once bought)
     if (!S.window && sbg) {
       // the picture already has a painted window here
@@ -5538,7 +5564,7 @@ window.FF = window.FF || {};
   }
   function drawUpgrades() {
     const f = modalFrame(t('upgrades'), 780, 452, '#ef8a3c', false, 'bg/mall');
-    const TB = [[0, 'tab_tools', 0, 'm_tools'], [1, 'tab_shop', 0, 'm_plan'], [2, 'tab_staff', 0, 'm_train'], [3, 'tab_skills', 0, 'hand'], [4, 'tab_gems', 0, 'gem'], [5, 'tab_supplies', 'supplies', 'm_supplies'], [6, 'tab_depts', 'depts', 'm_depts'], [7, 'tab_decor', 'decor', 'm_decor'], [9, 'tab_crates', 'crates', 'm_deals'], [8, 'tab_hall', 'hall', 'm_hall']].filter((q) => !q[2] || has(q[2]));
+    const TB = [[0, 'tab_tools', 0, 'm_tools'], [1, 'tab_shop', 0, 'm_plan'], [2, 'tab_staff', 0, 'm_train'], [3, 'tab_skills', 0, 'm_skills'], [4, 'tab_gems', 0, 'gem'], [5, 'tab_supplies', 'supplies', 'm_supplies'], [6, 'tab_depts', 'depts', 'm_depts'], [7, 'tab_decor', 'decor', 'm_decor'], [9, 'tab_crates', 'crates', 'm_deals'], [8, 'tab_hall', 'hall', 'm_hall']].filter((q) => !q[2] || has(q[2]));
     if (!TB.some((q) => q[0] === upTab)) upTab = 0;
     // five sections fit in one row; after that two rows of five
     const two = TB.length > 5, per = two ? 5 : TB.length, tw = Math.floor((732 + 8) / per) - 8, Y0 = two ? 28 : 0;
@@ -5774,11 +5800,8 @@ window.FF = window.FF || {};
   // a decor piece, drawn by code until the picture arrives (assets/art/workshop/deco_<set>_<slot>.webp)
   const DECOS = FF.DECOR_SETS.concat(FF.DECOR2);
   function drawDecoIcon(si, slot, x, y, s) {
-    const d = DECOS[si];
-    for (const id of [d.id, d.proxy]) {
-      const key = 'deco_' + id + '_' + slot;
-      if (FF.ICON_FILES[key] && FF.getImg(FF.ICON_FILES[key])) { FF.icon(key, ctx, x, y, s); return; }
-    }
+    const d = DECOS[si], key = 'deco_' + d.id + '_' + slot, im = FF.getImg(FF.ICON_FILES[key] || FF.LATE_FILES[key]);
+    if (im) { ctx.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
     FF.decoArt(ctx, slot, d.color, si === 3 || si === 7, x, y, s);
   }
   // decor shown in the shop: for each slot, the best set you own
@@ -6109,7 +6132,7 @@ window.FF = window.FF || {};
       txt(t('story_piece'), f.x + 706, f.y + 254, 15, '#a1572a', 'center', { maxW: 110 });
       wrap(t('say_' + n + 'b_' + (FF.PEOPLE.find((p) => t('say_' + n + 'b_' + p.id) !== 'say_' + n + 'b_' + p.id) || FF.PEOPLE[0]).id), 15, 200).forEach((ln, i) => txt(ln, f.x + 658, f.y + 288 + i * 21, 15, '#6b5446', 'center', { weight: 'normal' }));
     } else {
-      FF.icon('m_story', ctx, W / 2, f.y + 180, 120);
+      FF.icon('m_goldsign', ctx, W / 2, f.y + 178, 136);
       txt(t('story_all'), W / 2, f.y + 266, 24, OL, 'center', { maxW: 640 });
       txt(t('story_all_d'), W / 2, f.y + 300, 16, '#6b5446', 'center', { weight: 'normal', maxW: 700 });
     }
@@ -6253,15 +6276,15 @@ window.FF = window.FF || {};
     const N = FF.HALL.items.length, pages = 3, cw = 178, ch = 126;
     if (upPage >= pages) upPage = pages - 1;
     for (let k = 0; k < 8; k++) {
-      const i = upPage * 8 + k, x = f.x + 24 + (k % 4) * (cw + 7), y = f.y + 110 + Math.floor(k / 4) * (ch + 6), own = i < S.hall.length, next = i === S.hall.length, [id, pic] = FF.HALL.items[i];
+      const i = upPage * 8 + k, x = f.x + 24 + (k % 4) * (cw + 7), y = f.y + 110 + Math.floor(k / 4) * (ch + 6), own = i < S.hall.length, next = i === S.hall.length, id = FF.HALL.items[i], im = own || next ? FF.pic('hall/' + id) : null;
       rrect(x, y, cw, ch, 14, own ? '#fff3c4' : next ? '#f3e3c3' : '#e6d6b8', own ? '#e2a21b' : OL, 3);
       ctx.save();
       if (!own) { ctx.globalAlpha = next ? 0.4 : 0.2; ctx.filter = 'brightness(0)'; }
-      ctx.drawImage(thumb(pic, 'legendary'), x + 6, y + 26, 66, 66);
+      if (im) ctx.drawImage(im, x + 3, y + 28, 78, 78);
       ctx.restore();
-      if (own) { ctx.fillStyle = '#7b4a26'; ctx.fillRect(x + 12, y + 92, 54, 6); }
+      if (!own && !next) { ctx.globalAlpha = 0.45; FF.icon('m_pedestal', ctx, x + 42, y + 84, 58); ctx.globalAlpha = 1; }
       txt(own ? t('hall_' + id) : next ? t('hall_next') : '?', x + cw / 2, y + 16, 15, own ? '#7a3416' : '#8a7060', 'center', { maxW: cw - 16 });
-      const bx = x + 78, bw = 92;
+      const bx = x + 80, bw = 92;
       if (own) {
         for (let q = 0; q < 3; q++) { ctx.globalAlpha = q < S.hall[i] ? 1 : 0.22; FF.icon('star', ctx, bx + 24 + q * 22, y + 42, 20); }
         ctx.globalAlpha = 1;
@@ -6294,7 +6317,7 @@ window.FF = window.FF || {};
     // the town fair
     x = f.x + 428;
     rrect(x, y, 328, 176, 16, '#f3e3c3', OL, 3);
-    FF.icon('gift', ctx, x + 56, y + 66, 76);
+    FF.icon('m_fair', ctx, x + 56, y + 64, 88);
     txt(t('fair'), x + 108, y + 26, 21, '#b0405e', 'left', { maxW: 200 });
     wrap(t('fair_d'), 15, 206).forEach((ln, i) => txt(ln, x + 108, y + 52 + i * 20, 15, '#6b5446', 'left', { weight: 'normal' }));
     if (!fairOpen()) { FF.icon('lock', ctx, x + 124, y + 142, 24); txt(t('src_chapter', { n: FF.FAIR.chapter }), x + 144, y + 143, 16, OL, 'left', { maxW: 170 }); }
@@ -6601,6 +6624,7 @@ window.FF = window.FF || {};
     drawToasts(dt, time);
     drawToolCursor();
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + flash * 0.6 + ')'; ctx.fillRect(0, 0, W, H); }
+    if (jobWait && !C && !modal) txt(t('loading'), STAGE.cx, STAGE.cy, 26, '#fff', 'center', { stroke: OL, sw: 6 });
     if (modal === 'upgrades') drawUpgrades();
     else if (modal === 'collection') drawCollection();
     else if (modal === 'workshop') drawWorkshop(time);
