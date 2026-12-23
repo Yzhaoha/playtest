@@ -1821,6 +1821,7 @@ function renderHub() {
     act.map(function (b) { return '<button class="lb' + (S.boostOff[b.id] ? ' off' : '') + '" style="background:' + b.col + '" data-act="boff" data-arg="' + b.id + '" aria-label="' + t('b_' + b.id) + '">' + b.ic + '<b>' + S.boosts[b.id] + '</b></button>'; }).join('') + '</div><button class="big go" data-act="go">' + t('r_start') + '</button></div></div>';
   hub.innerHTML = h;
   var body = hub.querySelector('.bbody'); body.scrollTop = sc;
+  var tr = hub.querySelector('.tabs'), on = hub.querySelector('.tab.on'); tr.scrollLeft = on.offsetLeft - (tr.clientWidth - on.offsetWidth) / 2;
   hub.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { hubTab = b.getAttribute('data-tab'); hubMsg = ''; renderHub(); }; });
   hub.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg')); }; });
 }
