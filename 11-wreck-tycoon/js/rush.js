@@ -696,7 +696,7 @@ function draw() {
       i = r * GW + c;
       if (mat[i]) drawCell(i, c, r);
     }
-    if (run) faceRow(r);
+    if (run || stageState === 'home') faceRow(r);
   }
   while (ei < ents.length) drawE(ents[ei++]);
 
@@ -737,7 +737,7 @@ function draw() {
   // popups (screen space, so text is not squashed)
   ctx.setTransform(DPR, 0, 0, DPR, shakeX * DPR, shakeY * DPR);
   drawFx();
-  drawHeads();
+  if (run) drawHeads();
   drawLoot();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   var ps0 = Math.max(1.1, cam.scale * 1.15);
@@ -1495,7 +1495,7 @@ var BOOST = [
 function runTime() { return 75 + 2 * lv('time') + 3 * perk('time'); }
 function startRun(pre) {
   SFX.track('fight'); SFX.init(pre === true);
-  hub.hidden = true; result.hidden = true;
+  hub.hidden = true; result.hidden = true; home.hidden = true; setEl.hidden = true;
   var boost = {};
   BOOST.forEach(function (b) { if ((S.boosts[b.id] || 0) > 0 && !S.boostOff[b.id]) { S.boosts[b.id]--; boost[b.id] = true; } });
   bump('runs', 1);
@@ -1667,31 +1667,32 @@ function unpause() { pauseEl.hidden = true; SFX.hold(false); }
 function openPause() {
   if (!run || run.over || !pick.hidden) return;
   pup();
-  pauseEl.innerHTML = '<div class="pk"><h2>' + t('r_paused') + '</h2><button class="big" id="pres">' + t('r_resume') + '</button><button class="big gray" id="pend">' + t('r_endrun') + '</button>' + langPicker() + '</div>';
-  pauseEl.hidden = false; SFX.hold(true); bindLang(pauseEl, function () { openPause(); updateHud(true); });
+  pauseEl.innerHTML = '<div class="pk panel"><h2>' + t('r_paused') + '</h2><button class="big go" id="pres">' + t('r_resume') + '</button>' + optsHtml() + '<button class="big gray" id="pend">' + t('r_endrun') + '</button></div>';
+  pauseEl.hidden = false; SFX.hold(true); bindOpts(pauseEl, function () { openPause(); updateHud(true); });
   $('pres').onclick = unpause;
   $('pend').onclick = function () { unpause(); run.quit = true; endRun(); };
 }
 function showResult() {
-  var st = siteStars(), h = '<div class="gcard res"><h2>' + (run.boss ? t('r_win') : t('r_lose', { name: t('k_' + landOf(run.site).id) })) + '</h2><div class="stz">';
-  ['r_s1', 'r_s2', 'r_s3'].forEach(function (k, i) { h += '<div class="' + (st[i] ? 'on' : '') + '"><b>' + (st[i] ? '★' : '☆') + '</b><small>' + t(k) + '</small></div>'; });
+  var st = siteStars(), h = '<div class="pk panel res"><h2>' + (run.boss ? t('r_win') : t('r_lose', { name: t('k_' + landOf(run.site).id) })) + '</h2><div class="stz">';
+  ['r_s1', 'r_s2', 'r_s3'].forEach(function (k, i) { h += '<div class="' + (st[i] ? 'on' : '') + '"><b>★</b><small>' + t(k) + '</small></div>'; });
   h += '</div><div class="rr"><span>' + ICONS.coin + fmt(run.coins) + '</span>' + MATS.filter(function (m) { return run.mats[m] >= 1; }).map(function (m) { return '<span>' + ICONS[m] + fmt(run.mats[m]) + '</span>'; }).join('') +
     ((run.bp || 0) + run.fresh ? '<span>' + ICONS.bp + ((run.bp || 0) + run.fresh) + '</span>' : '') + (run.parts ? '<span>' + ICONS.wrench + run.parts + '</span>' : '') + (run.caught ? '<span class="ct"><canvas width="64" height="64"></canvas>x' + run.caught + '</span>' : '') + '</div>' +
-    '<p>' + t('r_stats', { b: fmt(run.blocks), n: run.blds, l: run.lvl }) + '</p>' + (run.unlocked ? '<p class="un">' + t('r_unlocked', { n: run.site + 1 }) + '</p>' : '') +
-    '<div class="btns"><button class="big" id="toyard">' + t('r_toyard') + '</button>' + (Platform.ads.rewardedAvailable() ? '<button class="big ad" id="rx2">' + t('r_x2') + '</button>' : '') + '</div></div>';
+    (run.unlocked ? '<p class="un">' + t('r_unlocked', { n: run.site + 1 }) + '</p>' : '') + bestBtn() +
+    '<button class="big go" id="again">' + t('h_again') + '</button><div class="btns"><button class="big gray" id="toyard">' + t('h_home') + '</button>' + (Platform.ads.rewardedAvailable() && !run.x2 ? '<button class="big ad" id="rx2">' + t('r_x2') + '</button>' : '') + '</div></div>';
   result.innerHTML = h; result.hidden = false;
   var fc = result.querySelector('.ct canvas'); if (fc) Faces.draw(fc.getContext('2d'), 32, 24, 13, 'dead', { t: 0, seed: 0 });
   var r = run;
+  result.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg')); }; });
+  $('again').onclick = function () { Platform.ads.showInterstitial('run_end'); leaveRun(); startRun(); };
   $('toyard').onclick = function () { Platform.ads.showInterstitial('run_end'); toYard(); };
-  if ($('rx2')) $('rx2').onclick = function () { this.disabled = true; Platform.ads.showRewarded('run_x2').then(function (ok) { if (ok) { S.coins += r.coins; for (var m in r.mats) S.mats[m] += r.mats[m]; } save(); toYard(); }); };
+  if ($('rx2')) $('rx2').onclick = function () { this.disabled = true; Platform.ads.showRewarded('run_x2').then(function (ok) { if (ok) { r.x2 = true; S.coins += r.coins; for (var m in r.mats) S.mats[m] += r.mats[m]; } save(); if (run === r) showResult(); }); };
 }
-function toYard() {
+function leaveRun() {
   if (run && run.unlocked) S.stage = S.maxStage;
-  var first = S.st.runs === 1;
+  ensureOrders(); ensureDeals(); if (!S.stock) restock();
   run = null; result.hidden = true; clearFx(); statCache = null;
-  if (first) hubTab = 'truck';
-  openHub(); save();
 }
+function toYard() { leaveRun(); hubTab = 'truck'; goHome(); save(); }
 
 // computers get a picture of the keys until they have been used; phones keep the drag hand
 var keyHint = document.createElement('div'); keyHint.id = 'kh'; keyHint.className = 'hud'; keyHint.hidden = true;
@@ -1711,7 +1712,8 @@ function updateKeyHint() {
 var STICK = 52;
 function pdown(e) {
   SFX.init();
-  if (!run || run.over || paused()) return;
+  if (!run) { pokeHome(e.clientX, e.clientY); return; }
+  if (run.over || paused()) return;
   input.mouse = e.pointerType === 'mouse';
   input.active = true; input.sx = input.ox = e.clientX; input.sy = input.oy = e.clientY;
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
@@ -1736,6 +1738,7 @@ function pup() { input.active = false; input.thr = 0; }
 cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pmove); cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
 window.addEventListener('keydown', function (e) {
   SFX.init();
+  if (!run) { if (e.code === 'Escape') { if (!setEl.hidden) setEl.hidden = true; else if (!hub.hidden) closeHub(); } else if (e.code === 'Enter' && hub.hidden && setEl.hidden && !home.hidden && !e.repeat) { e.preventDefault(); startRun(); } return; }
   if (!pick.hidden) { var n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n != null) choose(n); }
   else if (e.code === 'Escape' || e.code === 'KeyP') { if (!pauseEl.hidden) unpause(); else openPause(); }
   if (Keys.isDrive(e.code) && input.active) pup(); // keyboard wins over a held mouse button
@@ -1771,7 +1774,7 @@ function frame(ts) {
   last = ts;
   if (document.hidden) return;
   if (SIM > 1) { for (var n = 0; n < SIM; n++) step(1 / 60); } else step(rdt);
-  if (!hub.hidden && !run) return; // the yard covers the whole screen
+  if (!run) homeTick(rdt);
   draw(); updateHud();
 }
 function step(dt) {
@@ -2029,15 +2032,15 @@ var SLOT_ICON = {
 function stars(n) { var h = ''; for (var k = 0; k < MAXSTAR; k++) h += k < n ? '★' : '☆'; return h; }
 // tabs open one by one so the first minutes stay simple
 function tabsOpen() {
-  var r = S.st.runs || 0, a = ['truck', 'parts'];
-  if (r >= 2) a.push('shop'); if (r >= 3) a.push('arms'); if (r >= 4 || S.maxStage >= 2) a.push('yard');
-  if (r >= 5 || S.maxStage >= 2) a.push('orders'); if (S.bpTotal) a.push('lab');
-  a.push('ach'); a.push('coll');
+  var r = S.st.runs || 0, a = ['truck'];
+  if (S.maxStage >= 2 && r >= 2 || S.owned.length > 1) a.push('cars'); if (S.firstDrop) a.push('parts');
+  if (r >= 2) a.push('shop'); if (r >= 3) a.push('arms'); if (r >= 4) a.push('yard', 'orders', 'ach'); if (r >= 5) a.push('coll'); if (r >= 5 && S.bpTotal) a.push('lab');
   return a;
 }
 function pending() {
   var n = {};
-  n.truck = UPG.filter(function (u) { return lv(u.id) < upCap(u) && can(upCost(u)); }).length + VEH.filter(function (V) { return S.owned.indexOf(V.id) < 0 && S.maxStage >= V.stage && can(V.cost); }).length;
+  n.truck = UPG.filter(function (u) { return lv(u.id) < upCap(u) && can(upCost(u)); }).length;
+  n.cars = VEH.filter(function (V) { return S.owned.indexOf(V.id) < 0 && S.maxStage >= V.stage && can(V.cost); }).length;
   n.parts = 0; SETS.forEach(function (st) { SLOTS.forEach(function (sl) { if (setOpen(st) && canCraft(st.id, sl.id)) n.parts++; }); });
   n.arms = WEP.filter(function (w) { return owned(w.id) ? mastery(w.id) < MASTER && can(masterCost(w.id)) : S.maxStage >= w.stage && can(w.cost); }).length;
   n.yard = FAC.filter(function (F) { return fac(F.id) < F.max && can(facCost(F)); }).length;
@@ -2046,31 +2049,141 @@ function pending() {
   n.ach = ACH.filter(function (a) { var c = S.ach[a.id] || 0; return c < a.tiers.length && statVal(a.id) >= a.tiers[c]; }).length;
   return n;
 }
-function openHub() { SFX.track('yard'); ensureOrders(); ensureDeals(); if (!S.stock) restock(); hubMsg = ''; hub.hidden = false; $('top').hidden = true; renderHub(); updateHud(true); }
+// ---------- home: the same street the player wrecks, with a few big buttons on top ----------
+var home = el('div', '', 'home'), setEl = el('div', 'rover', 'settings');
+var homeT = 0, guest = null, guestAt = 3;
+var GROUPS = [
+  { id: 'garage', tabs: ['truck', 'cars', 'parts'], col: '#ff9f43', ic: ICONS.garage },
+  { id: 'arms', tabs: ['arms'], col: '#e23b3b', ic: ICONS.w_rocket },
+  { id: 'base', tabs: ['shop', 'yard', 'lab'], col: '#4a7fd6', ic: ICONS.wrench },
+  { id: 'tasks', tabs: ['orders', 'ach', 'coll'], col: '#35a852', ic: svg('<path d="M6 3h12a2 2 0 012 2v16l-4-2-4 2-4-2-4 2V5a2 2 0 012-2z" fill="#fff"/><path d="M8 9l2 2 4-4M8 15h8" fill="none" stroke="#1d2333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>') }
+];
+function groupOf(tab) { return GROUPS.filter(function (g) { return g.tabs.indexOf(tab) >= 0; })[0]; }
+function groupName(g) { return t(g.id === 'garage' ? 'garage' : g.id === 'arms' ? 't_arms' : g.id === 'base' ? 't_yard' : 'h_tasks'); }
+function homeScene() {
+  clearFx(); chunks.length = 0; dusts.length = 0; pops.length = 0; loot.length = 0; queue.length = 0; crews.length = 0; stageState = 'home'; combo = 0; trauma = 0; flash = 0; input.thr = 0; input.active = false;
+  genStage(S.stage, false, 0, 7);
+  buildings.forEach(function (b) { b.seed = (b.id * 7 + 3) % 97; });
+  // parked on the road right under the landmark
+  truck.x = (boss.x + boss.w / 2) * CELL; truck.y = ((Math.floor((curCfg.nby - 1) / 2) + 1) * BH + ROAD / 2) * CELL;
+  truck.a = 0; truck.spd = 0; truck.R = stat().R; ball.a = 0.6; ball.x = truck.x + 30; ball.y = truck.y + 20;
+  guest = null; guestAt = 2.5; homeCam(1);
+}
+function homeCam() {
+  var wide = CW > CH;
+  cam.scale = Math.min(CW / 262, CH / (wide ? 222 : 330));
+  cam.x = truck.x; cam.kx = cam.ky = 0;
+  // landmark face in the upper half, truck just above the big button
+  cam.y = truck.y - (wide ? 0.11 : -0.02) * CH / cam.scale / VK;
+}
+function homeTick(dt) {
+  now += dt; homeT += dt; flash = Math.max(0, flash - dt * 2.5);
+  truck.R += (stat().R - truck.R) * Math.min(1, dt * 6); truck.gulp = Math.max(0, truck.gulp - dt * 2.5); truck.squash = 0.12 * (1 + Math.sin(now * 14)) * 0.5;
+  if (ball.on = S.veh === 'crane') { ball.x = truck.x + truck.R * 2.6 + Math.sin(now * 1.3) * 6; ball.y = truck.y + 8; }
+  homeCam();
+  buildings.forEach(function (b, i) {
+    var d = b.dist = bdist(b), look = (now * 0.5 + b.seed * 0.31) % 3;
+    b.mood = now - (b.hitAt || -9) < 0.6 ? 'hurt' : b.boss ? (look < 2.3 ? { townhall: 'angry', bank: 'angry', plant: 'angry', stadium: 'cheer', castle: 'angry' }[b.lm] : 'peek') : d < 62 ? 'scared' : d < 190 && look < 2.2 ? 'peek' : 'idle';
+  });
+  // a gold house jogs past now and then
+  if (!guest && now && (guestAt -= dt) <= 0) {
+    var dir = Math.random() < 0.5 ? 1 : -1, half = CW / cam.scale / 2 + 40;
+    guest = { b: { gold: true, top: '#ffd23f', side: '#b38f1e', seed: 5, kind: 'house', total: 20 }, x: truck.x - dir * half, y: truck.y + (Math.random() < 0.6 ? -13 : 17), z: 0, vz: 0, w: 46, d: 32, H: 9, R: 20, a: dir > 0 ? 0 : Math.PI, st: 'sprint', ph: 'run', pt: 0, t: 1, step: 0, hit: -9, dir: dir, end: truck.x + dir * half };
+    runners.push(guest);
+  }
+  if (guest) {
+    var g = guest, dx = g.x - truck.x; g.pt += dt;
+    if (g.ph === 'run') {
+      g.x += g.dir * 92 * dt; g.step += dt * 19;
+      if (Math.random() < dt * 10) dusts.push({ x: g.x, y: g.y, r: 3, vr: 16, life: 0.35, t: 0, c: 'rgba(235,228,214,' });
+      if (g.z <= 0 && Math.abs(dx) < truck.R + 34 && dx * g.dir < 0) g.vz = 185; // leaps over the truck
+      if (!g.done && dx * g.dir > 62) { g.done = true; g.ph = 'taunt'; g.pt = 0; }
+      if (dx * g.dir > (g.end - truck.x) * g.dir) { runners.length = 0; guest = null; guestAt = 7 + Math.random() * 5; }
+    } else if (g.pt > 1.3) g.ph = 'run';
+    if (g.z > 0 || g.vz > 0) { g.vz -= 560 * dt; g.z = Math.max(0, g.z + g.vz * dt); if (g.z <= 0) { g.vz = 0; dustRing(g.x, g.y, 24); } }
+  }
+  for (var k = dusts.length - 1; k >= 0; k--) { var d2 = dusts[k]; d2.t += dt; d2.r += d2.vr * dt; if (d2.t >= d2.life) dusts.splice(k, 1); }
+  for (k = pops.length - 1; k >= 0; k--) { var p = pops[k]; p.t += dt; p.y += p.vy * dt; if (p.t >= p.life) pops.splice(k, 1); }
+}
+// poking a building on the home street makes it yelp
+function pokeHome(x, y) {
+  for (var k = buildings.length - 1; k >= 0; k--) {
+    var b = buildings[k], a = worldToScreen(b.x * CELL, b.y * CELL - zh(b.H)), z = worldToScreen((b.x + b.w) * CELL, (b.y + b.h) * CELL);
+    if (x > a.x && x < z.x && y > a.y && y < z.y) { b.hitAt = now; for (var i = 0; i < 5; i++) hitT[Math.floor(b.y + Math.random() * b.h) * GW + Math.floor(b.x + Math.random() * b.w)] = now; SFX.fx('ouch', 1, voiceOf(b)); return; }
+  }
+}
+// the one thing worth buying right now
+function bestBuy() {
+  var W = { power: 1, size: 0.85, value: 0.8, time: 0.75, speed: 0.7, xp: 0.65 }, best = null, bs = 1e99;
+  UPG.forEach(function (u) { if (lv(u.id) >= upCap(u)) return; var c = upCost(u), v = c.coins / W[u.id]; if (can(c) && v < bs) { bs = v; best = { act: 'up', arg: u.id, cost: c, col: u.color, ic: ICONS[u.id], name: t('u_' + u.id) }; } });
+  if (!best && tabsOpen().indexOf('yard') >= 0) { var F = FAC[0], fc = facCost(F); if (fac('hq') < F.max && can(fc)) best = { act: 'fac', arg: 'hq', cost: fc, col: F.col, ic: F.ic, name: t('f_hq') }; }
+  return best;
+}
+function bestBtn() {
+  var b = bestBuy(); if (!b) return '';
+  return '<button class="best" data-act="' + b.act + '" data-arg="' + b.arg + '" data-best="1"><span class="si" style="background:' + b.col + '">' + b.ic + '</span><b>' + t('h_up', { name: b.name }) + '</b>' + price(b.cost) + '</button>';
+}
+function bindActs(root) { root.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); S.tutHome = true; hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg'), b.hasAttribute('data-best')); }; }); }
+function goHome() {
+  SFX.track('yard'); ensureOrders(); ensureDeals(); if (!S.stock) restock();
+  hub.hidden = true; result.hidden = true; $('banner').classList.remove('on');
+  homeScene(); home.hidden = false; renderHome(); updateHud(true);
+}
+function renderHome() {
+  var st = S.sites[S.stage] || [0, 0, 0], n = st[0] + st[1] + st[2], tabs = tabsOpen(), pend = pending();
+  var gs = GROUPS.filter(function (g) { return g.tabs.some(function (x) { return tabs.indexOf(x) >= 0; }); });
+  var h = '<div class="h-top"><div class="pill h-cash">' + ICONS.coin + '<span>' + fmt(S.coins) + '</span></div>' +
+    '<div class="h-site"><button class="ar" data-act="site" data-arg="-1"' + (S.stage <= 1 ? ' disabled' : '') + ' aria-label="-">‹</button><div class="pill"><small>' + t('r_site', { n: S.stage }) + '</small><b>' + t('k_' + landOf(S.stage).id) + '</b><span class="h-st">' + '★★★'.slice(0, n) + '<i>' + '★★★'.slice(n) + '</i></span></div><button class="ar" data-act="site" data-arg="1"' + (S.stage >= S.maxStage ? ' disabled' : '') + ' aria-label="+">›</button></div>' +
+    '<button class="icobtn h-set" id="hset" aria-label="' + t('h_set') + '">' + svg('<path d="M10 2h4l.6 2.600 2.200 1 2.400-1.400 2.600 2.800-1.400 2.300.9 2.200 2.500.7v3.600l-2.600.7-.9 2.100 1.300 2.400-2.700 2.600-2.300-1.300-2.100.9L14 22h-4l-.6-2.700-2.100-.9L5 19.700 2.300 17l1.300-2.300-.9-2.200L.2 11.800V8.200l2.500-.7.9-2.100L2.400 3 5 .4z" transform="translate(1.500 1.500) scale(.88)" fill="#fff"/><circle cx="12" cy="12" r="3.600" fill="#1d2333"/>') + '</button></div>' +
+    '<div class="h-low">' + '<div class="h-mid">' + bestBtn() + '<button class="big go" data-act="go">' + t('r_start') + '</button></div><div class="h-nav n' + gs.length + '">' +
+    gs.map(function (g) { var dot = g.tabs.some(function (x) { return tabs.indexOf(x) >= 0 && pend[x]; }); return '<button class="ent" data-g="' + g.id + '"><span class="ci" style="background:' + g.col + '">' + g.ic + '</span><b>' + groupName(g) + '</b>' + (dot ? '<i class="dot"></i>' : '') + '</button>'; }).join('') + '</div></div>';
+  home.innerHTML = h; bindActs(home);
+  home.querySelectorAll('.ent').forEach(function (b) { b.onclick = function () { S.tutHome = true; SFX.init(); SFX.fx('card', 0.7); openHub(GROUPS.filter(function (g) { return g.id === b.getAttribute('data-g'); })[0].tabs[0]); }; });
+  $('hset').onclick = function () { SFX.init(); openSettings(); };
+  // first visit: one finger, no text
+  if (!S.tutHome) { var target = home.querySelector('.best') || home.querySelector('.go'), f = document.createElement('span'); f.className = 'finger'; f.innerHTML = handEl.innerHTML; target.appendChild(f); }
+}
+// language and sound, shared by the settings card and the pause card
+function optsHtml() {
+  function sw(id, on, ic, name) { return '<button class="opt" data-sw="' + id + '" aria-pressed="' + on + '"><span class="oi">' + ic + '</span><b>' + name + '</b><i class="tg' + (on ? ' on' : '') + '"></i></button>'; }
+  return '<div class="opts">' + sw('music', SFX.isMusicOn(), ICONS.musicOn, t('h_music')) + sw('sound', !SFX.isMuted(), ICONS.soundOn, t('h_sound')) + '<div class="opt">' + langPicker() + '</div></div>';
+}
+function bindOpts(root, redraw) {
+  root.querySelectorAll('[data-sw]').forEach(function (b) { b.onclick = function () { SFX.init(); if (b.getAttribute('data-sw') === 'music') SFX.setMusic(!SFX.isMusicOn()); else SFX.setMuted(!SFX.isMuted()); setMuteIcon(); save(); redraw(); }; });
+  bindLang(root, redraw);
+}
+function openSettings() {
+  setEl.innerHTML = '<div class="pk panel"><h2>' + t('h_set') + '</h2>' + optsHtml() + '<button class="big" id="sclose">' + t('h_ok') + '</button></div>';
+  setEl.hidden = false; bindOpts(setEl, function () { openSettings(); if (!home.hidden) renderHome(); });
+  $('sclose').onclick = function () { setEl.hidden = true; };
+}
+
+// ---------- panels: cards laid over the street ----------
+var USES = { truck: ['coins'].concat(MATS), cars: ['coins'].concat(MATS), parts: ['coins'].concat(MATS), arms: ['coins'].concat(MATS), yard: ['coins'].concat(MATS), shop: ['coins'].concat(MATS, 'gems'), lab: ['bp'], orders: MATS.concat('gems'), ach: ['gems'], coll: [] };
+function openHub(tab) { hubTab = tab || hubTab; hubMsg = ''; hub.hidden = false; renderHub(); hub.firstChild.classList.add('in'); }
+function closeHub() { hub.hidden = true; if (!home.hidden) renderHome(); }
+function refresh() { if (!hub.hidden) renderHub(); if (!home.hidden) renderHome(); if (!result.hidden) showResult(); }
 function renderHub() {
-  var tabs = tabsOpen(), pend = pending(), old = hub.querySelector('.bbody'), sc = old && hub._tab === hubTab ? old.scrollTop : 0;
-  if (tabs.indexOf(hubTab) < 0) hubTab = 'truck';
+  var all = tabsOpen(), pend = pending(), old = hub.querySelector('.bbody'), sc = old && hub._tab === hubTab ? old.scrollTop : 0;
+  if (all.indexOf(hubTab) < 0) hubTab = 'truck';
   hub._tab = hubTab;
-  var h = '<div class="hb"><div class="cur"><span>' + ICONS.coin + fmt(S.coins) + '</span>' + MATS.map(function (m) { return '<span>' + ICONS[m] + fmt(S.mats[m] || 0) + '</span>'; }).join('') + '<span>' + ICONS.gem + fmt(S.gems) + '</span>' + (S.bpTotal ? '<span>' + ICONS.bp + S.bp + '</span>' : '') + langPicker() + '</div><div class="tabs">';
-  tabs.forEach(function (tb) { h += '<button class="tab' + (tb === hubTab ? ' on' : '') + '" data-tab="' + tb + '">' + t('t_' + tb) + (pend[tb] ? '<i class="dot"></i>' : !S.seen[tb] && tb !== hubTab ? '<i class="dot nw"></i>' : '') + '</button>'; });
-  S.seen[hubTab] = 1;
-  h += '</div><div class="bbody">' + VIEW[hubTab]() + (hubMsg ? '<div class="msg">' + hubMsg + '</div>' : '') + '</div>';
-  var st = S.sites[S.stage] || [0, 0, 0], act = BOOST.filter(function (b) { return S.boosts[b.id] > 0; });
-  h += '<div class="ft"><div class="site"><button class="ar" data-act="site" data-arg="-1"' + (S.stage <= 1 ? ' disabled' : '') + ' aria-label="Previous site">‹</button><div><b>' + t('r_site', { n: S.stage }) + ' · ' + t('k_' + landOf(S.stage).id) + '</b><small>' + '★★★'.slice(0, st[0] + st[1] + st[2]) + '☆☆☆'.slice(st[0] + st[1] + st[2]) + '</small></div><button class="ar" data-act="site" data-arg="1"' + (S.stage >= S.maxStage ? ' disabled' : '') + ' aria-label="Next site">›</button></div><div class="bs">' +
-    act.map(function (b) { return '<button class="lb' + (S.boostOff[b.id] ? ' off' : '') + '" style="background:' + b.col + '" data-act="boff" data-arg="' + b.id + '" aria-label="' + t('b_' + b.id) + '">' + b.ic + '<b>' + S.boosts[b.id] + '</b></button>'; }).join('') + '</div><button class="big go" data-act="go">' + t('r_start') + '</button></div></div>';
+  var g = groupOf(hubTab), tabs = g.tabs.filter(function (x) { return all.indexOf(x) >= 0; });
+  var h = '<div class="sheet"><div class="s-head"><span class="ci" style="background:' + g.col + '">' + g.ic + '</span><h2>' + groupName(g) + '</h2><button class="x" id="hx" aria-label="Close">&times;</button></div>';
+  if (tabs.length > 1) h += '<div class="tabs">' + tabs.map(function (tb) { return '<button class="tab' + (tb === hubTab ? ' on' : '') + '" data-tab="' + tb + '">' + t('t_' + tb) + (pend[tb] ? '<i class="dot"></i>' : '') + '</button>'; }).join('') + '</div>';
+  if (USES[hubTab].length) h += '<div class="cur">' + USES[hubTab].map(function (m) { return '<span>' + ICONS[m] + fmt(have(m)) + '</span>'; }).join('') + '</div>';
+  h += '<div class="bbody">' + (hubMsg ? '<div class="msg">' + hubMsg + '</div>' : '') + VIEW[hubTab]() + '</div></div>';
   hub.innerHTML = h;
-  bindLang(hub, renderHub);
-  var body = hub.querySelector('.bbody'); body.scrollTop = sc;
-  var tr = hub.querySelector('.tabs'), on = hub.querySelector('.tab.on'); tr.scrollLeft = on.offsetLeft - (tr.clientWidth - on.offsetWidth) / 2;
+  hub.querySelector('.bbody').scrollTop = sc;
+  $('hx').onclick = closeHub; hub.onclick = function (e) { if (e.target === hub) closeHub(); };
   hub.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { hubTab = b.getAttribute('data-tab'); hubMsg = ''; renderHub(); }; });
-  hub.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg')); }; });
+  bindActs(hub);
 }
 function find(a, id) { return a.filter(function (x) { return x.id === id; })[0]; }
-function hubAct(a, arg) {
+function hubAct(a, arg, best) {
   var q, x; hubMsg = '';
   if (a === 'go') return startRun();
-  if (a === 'site') S.stage = clamp(S.stage + (+arg), 1, S.maxStage);
-  else if (a === 'up') { x = find(UPG, arg); if (lv(arg) < upCap(x) && pay(upCost(x))) { S.lv[arg] = lv(arg) + 1; SFX.upgrade(); } }
+  if (a === 'site') { S.stage = clamp(S.stage + (+arg), 1, S.maxStage); if (!home.hidden) homeScene(); SFX.fx('card', 0.7); }
+  else if (a === 'up') { x = find(UPG, arg); if (lv(arg) < upCap(x) && pay(upCost(x))) { S.lv[arg] = lv(arg) + 1; SFX.upgrade(); if (best) cheerTruck(t('u_' + arg) + ' +1', x.color); } }
   else if (a === 'veh') { x = vehDef(arg); if (S.owned.indexOf(arg) >= 0) { S.veh = arg; SFX.upgrade(); } else if (S.maxStage >= x.stage && pay(x.cost)) { S.owned.push(arg); S.veh = arg; SFX.fanfare(); } }
   else if (a === 'crew') { if (S.crew < crewMax() && pay(crewPrice())) { S.crew++; SFX.upgrade(); } }
   else if (a === 'arm') { x = wep(arg); if (!owned(arg)) { if (S.maxStage >= x.stage && pay(x.cost)) { S.arms[arg] = 1; SFX.fanfare(); } } else if (mastery(arg) < MASTER && pay(masterCost(arg))) { S.mast[arg] = mastery(arg) + 1; SFX.upgrade(); } }
@@ -2087,7 +2200,12 @@ function hubAct(a, arg) {
   else if (a === 'order') { x = S.orders.list[+arg]; if (x.done && !x.claimed) { x.claimed = true; S.gems += x.gems; bump('orders', 1); for (var k = 0; k < x.shards; k++) addShard(rollSet(), rollSlot(), 1); SFX.fanfare(); } }
   else if (a === 'deal') doDeal(+arg);
   else if (a === 'perk') { x = find(LAB, arg); if (perk(arg) < x.max && pay({ bp: perk(arg) + 1 })) { S.lab[arg] = perk(arg) + 1; SFX.upgrade(); } }
-  dirty(); renderHub(); save();
+  dirty(); refresh(); save();
+}
+// the truck on the street reacts to what was just bought
+function cheerTruck(text, col) {
+  if (run) return; truck.gulp = 2.4; flash = 0.15; dustRing(truck.x, truck.y, truck.R * 2);
+  pops.push({ x: truck.x, y: truck.y - truck.R * 2.2, text: text, c: col, size: 17, t: 0, life: 1.1, vy: -22 });
 }
 function btn(act, arg, c, label, off) { return '<button class="act' + (!off && can(c) ? ' can' : '') + '" data-act="' + act + '" data-arg="' + arg + '"' + (off ? ' disabled' : '') + '>' + (label ? '<em>' + label + '</em>' : '') + price(c) + '</button>'; }
 function tag(s) { return '<span class="tagon">' + s + '</span>'; }
@@ -2098,10 +2216,13 @@ var VIEW = {
     var h = '<div class="g2">';
     UPG.forEach(function (u) {
       var l = lv(u.id), cap = upCap(u);
-      h += card(u.color, ICONS[u.id], t('u_' + u.id) + ' <i>' + t('lv', { n: l }) + '</i>', t('ud_' + u.id, { n: u.per }), l >= u.max ? tag(t('max')) : l >= cap ? tag(t('r_needhq')) : btn('up', u.id, upCost(u)));
+      h += card(u.color, ICONS[u.id], t('u_' + u.id) + ' <i>' + t('lv', { n: l }) + '</i>', t('uh_' + u.id, { n: u.per }), l >= u.max ? tag(t('max')) : l >= cap ? tag(t('r_needhq')) : btn('up', u.id, upCost(u)));
     });
     h += card('#3d8bd0', ICONS.crew, t('crew') + ' <i>x' + S.crew + '</i>', t('r_crew'), S.crew >= crewMax() ? tag(t('max')) : btn('crew', '', crewPrice()));
-    h += '</div><h3>' + t('garage') + '</h3><div class="vrow">';
+    return h + '</div>';
+  },
+  cars: function () {
+    var h = '<div class="vrow">';
     VEH.forEach(function (V) {
       if (!previews[V.id]) previews[V.id] = vehPreview(V.id);
       var own = S.owned.indexOf(V.id) >= 0, open = own || S.maxStage >= V.stage;
@@ -2129,7 +2250,7 @@ var VIEW = {
   },
   shop: function () {
     var h = '<h3>' + t('r_boosts') + '</h3><div class="sgrid">';
-    BOOST.forEach(function (b) { var n = S.boosts[b.id] || 0; h += '<div class="sc"><span class="si" style="background:' + b.col + '">' + b.ic + '</span><b>' + t('b_' + b.id) + (n ? ' <i>x' + n + '</i>' : '') + '</b><small>' + t('bd_' + b.id) + '</small>' + (n >= 5 ? tag(t('max')) : btn('boost', b.id, boostCost(b))) + '</div>'; });
+    BOOST.forEach(function (b) { var n = S.boosts[b.id] || 0; h += '<div class="sc"><span class="si" style="background:' + b.col + '">' + b.ic + '</span><b>' + t('b_' + b.id) + (n ? ' <i>x' + n + '</i>' : '') + '</b><small>' + t('bd_' + b.id) + '</small>' + (n ? '<button class="act tgb' + (S.boostOff[b.id] ? '' : ' can') + '" data-act="boff" data-arg="' + b.id + '" aria-pressed="' + !S.boostOff[b.id] + '"><em>' + t('h_use') + '</em><i class="tg' + (S.boostOff[b.id] ? '' : ' on') + '"></i></button>' : '') + (n >= 5 ? tag(t('max')) : btn('boost', b.id, boostCost(b))) + '</div>'; });
     h += '</div><h3>' + t('r_stock') + ' <small>' + t('r_restock', { n: 2 - (S.shopRuns || 0) }) + '</small>' + btn('restock', '', { gems: 5 * ((S.rerollN || 0) + 1) }, t('r_refresh')) + '</h3><div class="sgrid">';
     S.stock.forEach(function (it, i) {
       var col, ic, nm, ds;
@@ -2148,7 +2269,7 @@ var VIEW = {
       h += '<div class="setrow' + (open ? '' : ' lock') + '"><div class="sh"><b style="color:' + st.col + '">' + t('set_' + st.id) + '</b><small class="' + (n >= 2 ? 'act2' : '') + '">2: ' + b2.join(', ') + '</small><small class="' + (n >= 4 ? 'act2' : '') + '">4: ' + t('b4_' + st.b4) + '</small>' + (open ? '' : '<small>' + (st.boss ? t('boss_only') : t('r_site', { n: st.from })) + '</small>') + '</div>';
       SLOTS.forEach(function (sl) {
         var key = partKey(st.id, sl.id), sv = starOf(st.id, sl.id), sh = S.shards[key] || 0, c = craftCost(st.id, sl.id), on = S.eq[sl.id] === st.id && sv > 0;
-        h += '<button class="pc' + (on ? ' on' : '') + (selPart === key ? ' sel' : '') + (open && canCraft(st.id, sl.id) ? ' can' : '') + '" data-act="sel" data-arg="' + key + '"' + (open ? '' : ' disabled') + '><span class="si" style="background:' + (sv ? st.col : '#3b4566') + '">' + SLOT_ICON[sl.id] + '</span><span class="st">' + stars(sv) + '</span><span class="bar"><i style="width:' + (c ? Math.min(100, sh / c.shards * 100) : 100).toFixed(0) + '%"></i></span><span class="n">' + (c ? sh + '/' + c.shards : t('max')) + '</span></button>';
+        h += '<button class="pc' + (on ? ' on' : '') + (selPart === key ? ' sel' : '') + (open && canCraft(st.id, sl.id) ? ' can' : '') + '" data-act="sel" data-arg="' + key + '"' + (open ? '' : ' disabled') + '><span class="si" style="background:' + (sv ? st.col : '#3b4566') + '">' + SLOT_ICON[sl.id] + '</span><span class="st">★' + sv + '</span><span class="bar"><i style="width:' + (c ? Math.min(100, sh / c.shards * 100) : 100).toFixed(0) + '%"></i></span><span class="n">' + (c ? sh + '/' + c.shards : t('max')) + '</span></button>';
       });
       h += '</div>';
     });
@@ -2202,14 +2323,14 @@ function boot() {
   ensureOrders();
   genStage(S.stage, false, 0, 0);
   truck.R = stat().R;
-  if (!S.st.runs) startRun(true); else openHub();
+  if (!S.st.runs) startRun(true); else goHome();
   Platform.loadingStop();
   requestAnimationFrame(function (ts) { last = ts; frame(ts); });
 }
 // debug/test hook
 window.__WT = {
   get S() { return S; }, get run() { return run; }, truck: truck, get boss() { return boss; }, get now() { return now; }, progress: progress, stat: stat, save: save, step: step, draw: draw,
-  start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { choose(i, true); }, tab: function (x) { hubTab = x; renderHub(); }, get picking() { return !pick.hidden; }, get result() { return !result.hidden; }, get hub() { return !hub.hidden; },
+  start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { choose(i, true); }, tab: function (x) { openHub(x); }, get picking() { return !pick.hidden; }, get result() { return !result.hidden; }, get hub() { return !home.hidden; }, get panel() { return !hub.hidden; }, home: goHome, homeTick: homeTick, tabs: tabsOpen, best: bestBuy,
   get runners() { return runners; }, get buildings() { return buildings; }, flee: startRunner, styles: STYLES,
   upg: UPG, wep: WEP, fac: FAC, lab: LAB, sets: SETS, slots: SLOTS, ach: ACH, boost: BOOST, upCost: upCost, upCap: upCap, facCost: facCost, masterCost: masterCost, canCraft: canCraft, wpos: function () { var t0 = nearestCellFrom(truck.x, truck.y, 0); return t0; },
   drive: function (x, y) { var d = Math.hypot(x - truck.x, y - truck.y) || 1; input.dx = (x - truck.x) / d; input.dy = (y - truck.y) / d; input.thr = 1; }, CELL: CELL

@@ -132,7 +132,7 @@ Object.assign(window.STRINGS.en, {
   r_reroll: 'Reroll ({n})', r_codex: 'New evolution: +5% weapon damage forever', r_paused: 'Paused', r_resume: 'Resume', r_endrun: 'End run',
   r_win: 'Site wrecked!', r_lose: 'The {name} still stands', r_s1: 'Landmark down', r_s2: 'With 25s to spare', r_s3: 'District flattened',
   r_stats: '{b} blocks, {n} buildings, level {l}', r_unlocked: 'Site {n} unlocked!', r_toyard: 'To the yard', r_x2: 'Double it', r_start: 'WRECK!',
-  t_truck: 'Truck', t_parts: 'Parts', t_shop: 'Shop', t_arms: 'Weapons', t_yard: 'Yard', t_orders: 'Contracts', t_lab: 'Lab', t_ach: 'Achievements', t_coll: 'Collection',
+  t_truck: 'Upgrades', t_parts: 'Parts', t_shop: 'Shop', t_arms: 'Weapons', t_yard: 'Yard', t_orders: 'Contracts', t_lab: 'Lab', t_ach: 'Achievements', t_coll: 'Collection',
   m_wood: 'wood', m_brick: 'brick', m_glass: 'glass', m_stone: 'stone', m_steel: 'steel',
   u_power: 'Power', ud_power: '{n} damage for truck and weapons', u_size: 'Size', ud_size: '{n} truck size', u_speed: 'Speed', ud_speed: '{n} top speed', u_value: 'Payday', ud_value: '{n} cash', u_time: 'Fuel Tank', ud_time: '{n} run time', u_xp: 'Know-how', ud_xp: '{n} experience',
   r_needhq: 'Upgrade HQ', r_crew: 'Trucks that wreck beside you',
@@ -184,4 +184,24 @@ Object.assign(window.STRINGS.en, {
   y_circle: "Circler",
   y_fake: "Faker",
   y_uturn: "U-Turner"
+});
+
+// Home screen
+Object.assign(window.STRINGS.en, {
+  h_tasks: "Tasks",
+  h_set: "Settings",
+  h_music: "Music",
+  h_sound: "Sound",
+  h_ok: "Done",
+  h_up: "Upgrade {name}",
+  h_again: "Play again",
+  h_home: "Home",
+  h_use: "Use",
+  t_cars: "Vehicles",
+  uh_power: "You and your weapons hit harder: {n}",
+  uh_size: "A bigger truck wrecks a wider path: {n}",
+  uh_speed: "Drive faster and catch runaways: {n}",
+  uh_value: "Earn more cash every run: {n}",
+  uh_time: "More time in every run: {n}",
+  uh_xp: "Level up sooner, pick more weapons: {n}"
 });
