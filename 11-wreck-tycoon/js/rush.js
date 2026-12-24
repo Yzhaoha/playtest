@@ -1007,7 +1007,7 @@ function drawEnt(e, type, T, isCrew) {
   if (Art.ready) {
     ctx.restore(); toScreen();
     var ts = worldToScreen(e.x, e.y), sq = isCrew ? 0 : e.squash, gu = isCrew ? 0 : e.gulp;
-    Art.vehicle(ctx, isCrew ? 'crew' : type, T, ts.x, ts.y, R * cam.scale, e.a, now, 1 + sq * 0.08 + gu * 0.05, 1 - sq * 0.12 + gu * 0.05);
+    Art.vehicle(ctx, isCrew ? 'crew' : type, T, ts.x, ts.y, R * cam.scale, e.a, now, 1 + sq * 0.08 + gu * 0.05, 1 - sq * 0.12 + gu * 0.05, isCrew ? null : bladeOn());
     toWorld(); return;
   }
   var lift = R * 0.55 / VK;
@@ -1345,7 +1345,7 @@ function truckGlow(e, over) {
     }
   } else {
     var bc = col('blade'); toScreen(); p = scr(e.x, e.y, R * 0.35);
-    if (bc || ms('power')) { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, VK); ctx.rotate(e.a); ctx.lineCap = 'round'; ctx.globalAlpha = 0.9; ctx.strokeStyle = bc || '#ffb52e'; ctx.lineWidth = R * (0.13 + 0.035 * st('blade')) * s; ctx.beginPath(); ctx.arc(0, 0, R * 1.42 * s, -0.62, 0.62); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth *= 0.35; ctx.stroke(); ctx.restore(); }
+    if (!(Art.ready && bc && S.veh !== 'drill') && (bc || ms('power'))) { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, VK); ctx.rotate(e.a); ctx.lineCap = 'round'; ctx.globalAlpha = 0.9; ctx.strokeStyle = bc || '#ffb52e'; ctx.lineWidth = R * (0.13 + 0.035 * st('blade')) * s; ctx.beginPath(); ctx.arc(0, 0, R * 1.42 * s, -0.62, 0.62); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth *= 0.35; ctx.stroke(); ctx.restore(); }
     var pc = col('plate'), nst = st('plate'); // plate stars circle the truck as little shields
     if (pc) for (k = 0; k < nst; k++) { var an = now * 1.4 + k / nst * 6.283, qx = p.x + Math.cos(an) * R * 1.5 * s, qy = p.y + Math.sin(an) * R * 1.5 * s * VK, z = R * 0.2 * s; ctx.fillStyle = pc; ctx.strokeStyle = '#1d2333'; ctx.lineWidth = Math.max(1, z * 0.28); ctx.beginPath(); ctx.moveTo(qx - z, qy - z); ctx.lineTo(qx + z, qy - z); ctx.lineTo(qx + z * 0.85, qy + z * 0.3); ctx.lineTo(qx, qy + z * 1.3); ctx.lineTo(qx - z * 0.85, qy + z * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     ctx.globalAlpha = 1; toWorld();
@@ -2603,10 +2603,17 @@ function portrait(key, o) {
     else { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#10162a'; g.fillRect(0, 0, 260, 220); }
   });
 }
+// the blade the player has fitted, as the art module wants it
+function bladeOn() { var q = S.eq.blade, st = q ? starOf(q, 'blade') : 0; return st ? { col: setDef(q).col, star: st } : null; }
+function partIcon(set, slot, star, col) {
+  if (slot !== 'blade' || !Art.ready) return SLOT_ICON[slot];
+  var c = star ? setDef(set).col : col || '#8b95ad', u = pic('pi' + c + Art.level(star), 96, 96, function (g) { g.drawImage(Art.bladeIcon(c, star), 0, 0); });
+  return u ? '<img class="pi" alt="" src="' + u + '">' : SLOT_ICON[slot];
+}
 function garagePic(id) {
-  return pic('veh' + id, 320, 240, function (g) {
+  var bo = bladeOn(); return pic('veh' + id + (bo ? bo.col + Art.level(bo.star) : ''), 320, 240, function (g) {
     var x = id === 'loader' ? 160 : id === 'crane' ? 128 : 134, r = id === 'loader' ? 77 : id === 'dozer' ? 62 : 60, a = id === 'loader' ? Math.PI / 4 : 0.5;
-    Art.vehicle(g, id, 0, x, id === 'loader' ? 160 : 136, r, a, 0);
+    Art.vehicle(g, id, 0, x, id === 'loader' ? 160 : 136, bo && id === 'loader' ? r * 0.84 : r, a, 0, 1, 1, bo);
     if (id === 'crane') { g.strokeStyle = Art.INK; g.lineWidth = 6; g.beginPath(); g.moveTo(x + 76, 128); g.lineTo(x + 122, 172); g.stroke(); Art.ball(g, x + 130, 182, 36); }
   }) || vehPreview(id);
 }
@@ -2662,7 +2669,7 @@ var VIEW = {
     h += '</div><h3>' + t('r_stock') + ' <small>' + t('r_restock', { n: 2 - (S.shopRuns || 0) }) + '</small>' + btn('restock', '', { gems: 5 * ((S.rerollN || 0) + 1) }, t('r_refresh')) + '</h3><div class="sgrid">';
     S.stock.forEach(function (it, i) {
       var col, ic, nm, ds;
-      if (it.t === 'shard') { col = setDef(it.set).col; ic = SLOT_ICON[it.slot]; nm = t('set_' + it.set) + ' ' + t('slot_' + it.slot); var c2 = craftCost(it.set, it.slot); ds = '+' + it.n + ' ' + t('shards') + (c2 ? ' (' + (S.shards[partKey(it.set, it.slot)] || 0) + '/' + c2.shards + ')' : ''); }
+      if (it.t === 'shard') { col = setDef(it.set).col; ic = partIcon(it.set, it.slot, 1); if (it.slot === 'blade' && Art.ready) col = '#2b3550'; nm = t('set_' + it.set) + ' ' + t('slot_' + it.slot); var c2 = craftCost(it.set, it.slot); ds = '+' + it.n + ' ' + t('shards') + (c2 ? ' (' + (S.shards[partKey(it.set, it.slot)] || 0) + '/' + c2.shards + ')' : ''); }
       else if (it.t === 'mat') { col = '#2b3550'; ic = ICONS[it.mat]; nm = '+' + fmt(it.n) + ' ' + t('m_' + it.mat); ds = t('r_trade'); }
       else if (it.t === 'gems') { col = '#1d6b8a'; ic = ICONS.gem; nm = '+' + it.n + ' ' + t('r_gems'); ds = t('r_gemsd'); }
       else { col = '#7b3fe4'; ic = ICONS.wrench; nm = t('r_crate'); ds = t('r_crated', { n: it.n }); }
@@ -2677,18 +2684,18 @@ var VIEW = {
     if (!selPart) selPart = partKey(S.eq.blade || SETS[0].id, 'blade');
     var cur = selPart.split('.')[0], ix = 0; SETS.forEach(function (st, n) { if (st.id === cur) ix = n; });
     var h = '<div class="rig">' + img(garagePic(S.veh), 'me');
-    SLOTS.forEach(function (sl) { var e = S.eq[sl.id], sv = e ? starOf(e, sl.id) : 0; h += '<button class="slot s-' + sl.id + (sv ? ' full' : '') + (selPart.split('.')[1] === sl.id ? ' sel' : '') + '" data-act="sel" data-arg="' + partKey(sv ? e : cur, sl.id) + '" aria-label="' + t('slot_' + sl.id) + '"><span class="si" style="background:' + (sv ? setDef(e).col : '#2b3550') + '">' + SLOT_ICON[sl.id] + '</span>' + (sv ? '<span class="st">' + '★'.repeat(sv) + '</span>' : '') + '</button>'; });
+    SLOTS.forEach(function (sl) { var e = S.eq[sl.id], sv = e ? starOf(e, sl.id) : 0; h += '<button class="slot s-' + sl.id + (sv ? ' full' : '') + (selPart.split('.')[1] === sl.id ? ' sel' : '') + '" data-act="sel" data-arg="' + partKey(sv ? e : cur, sl.id) + '" aria-label="' + t('slot_' + sl.id) + '"><span class="si" style="background:' + (sv && !(sl.id === 'blade' && Art.ready) ? setDef(e).col : '#2b3550') + '">' + partIcon(e, sl.id, sv) + '</span>' + (sv ? '<span class="st">' + '★' + sv + '</span>' : '') + '</button>'; });
     var st = SETS[ix], open = setOpen(st), n = g.cnt[st.id] || 0, b2 = []; for (var k in st.b2) b2.push('+' + pct(st.b2[k]) + '% ' + t('st_' + k));
     function to(d) { var q = SETS[(ix + d + SETS.length) % SETS.length]; return '<button class="ar" data-act="sel" data-arg="' + partKey(q.id, selPart.split('.')[1]) + '" aria-label="' + t('set_' + q.id) + '">' + (d < 0 ? '‹' : '›') + '</button>'; }
     h += '</div><div class="pager">' + to(-1) + '<div class="sh"><b style="color:' + st.col + '">' + t('set_' + st.id) + '</b><span class="dots">' + SETS.map(function (q, m) { var up = setOpen(q) && SLOTS.some(function (sl) { return canCraft(q.id, sl.id); }); return '<i class="' + (m === ix ? 'on' : '') + (up ? ' up' : '') + '"></i>'; }).join('') + '</span></div>' + to(1) + '</div><div class="setb"><small class="' + (n >= 2 ? 'act2' : '') + '"><u>2</u>' + b2.join(', ') + '</small><small class="' + (n >= 4 ? 'act2' : '') + '"><u>4</u>' + t('b4_' + st.b4) + '</small>' + (open ? '' : '<small class="lk">' + (st.boss ? t('boss_only') : t('r_site', { n: st.from })) + '</small>') + '</div><div class="four' + (open ? '' : ' lock') + '">';
     SLOTS.forEach(function (sl) {
       var key = partKey(st.id, sl.id), sv = starOf(st.id, sl.id), sh = S.shards[key] || 0, c = craftCost(st.id, sl.id), on = S.eq[sl.id] === st.id && sv > 0;
-      h += '<button class="pc' + (on ? ' on' : '') + (selPart === key ? ' sel' : '') + (open && canCraft(st.id, sl.id) ? ' can' : '') + '" data-act="sel" data-arg="' + key + '"' + (open ? '' : ' disabled') + '><span class="si" style="background:' + (sv ? st.col : '#2b3550') + '">' + SLOT_ICON[sl.id] + '</span><span class="st">' + stars(sv) + '</span><span class="bar"><i style="width:' + (c ? Math.min(100, sh / c.shards * 100) : 100).toFixed(0) + '%"></i></span><span class="n">' + (c ? sh + '/' + c.shards : t('max')) + '</span></button>';
+      h += '<button class="pc' + (on ? ' on' : '') + (selPart === key ? ' sel' : '') + (open && canCraft(st.id, sl.id) ? ' can' : '') + '" data-act="sel" data-arg="' + key + '"' + (open ? '' : ' disabled') + '><span class="si" style="background:' + (sv && !(sl.id === 'blade' && Art.ready) ? st.col : '#2b3550') + '">' + partIcon(st.id, sl.id, sv) + '</span><span class="st">' + stars(sv) + '</span><span class="bar"><i style="width:' + (c ? Math.min(100, sh / c.shards * 100) : 100).toFixed(0) + '%"></i></span><span class="n">' + (c ? sh + '/' + c.shards : t('max')) + '</span></button>';
     });
     h += '</div><div class="detail">';
     if (selPart && setOpen(setDef(selPart.split('.')[0]))) {
       var q = selPart.split('.'), sd = setDef(q[0]), slot = find(SLOTS, q[1]), sv2 = starOf(q[0], q[1]), cc = craftCost(q[0], q[1]);
-      h += '<span class="si" style="background:' + sd.col + '">' + SLOT_ICON[q[1]] + '</span><div class="dt"><b>' + t('set_' + q[0]) + ' ' + t('slot_' + q[1]) + '</b><small>+' + pct(slot.per * Math.max(1, sv2 + (cc ? 1 : 0))) + '% ' + t('st_' + slot.stat) + (cc && sv2 ? ' (' + t('next') + ')' : '') + '</small></div>';
+      h += '<span class="si" style="background:' + (q[1] === 'blade' && Art.ready ? '#2b3550' : sd.col) + '">' + partIcon(q[0], q[1], sv2, sd.col) + '</span><div class="dt"><b>' + t('set_' + q[0]) + ' ' + t('slot_' + q[1]) + '</b><small>+' + pct(slot.per * Math.max(1, sv2 + (cc ? 1 : 0))) + '% ' + t('st_' + slot.stat) + (cc && sv2 ? ' (' + t('next') + ')' : '') + '</small></div>';
       if (cc) h += '<button class="act' + (canCraft(q[0], q[1]) ? ' can' : '') + '" data-act="craft" data-arg="' + selPart + '"><em>' + (sv2 ? t('upgrade') : t('craft')) + '</em><span class="pr' + ((S.shards[selPart] || 0) >= cc.shards ? '' : ' no') + '">' + ICONS.wrench + cc.shards + '</span>' + price(cc.pay) + '</button>';
       if (sv2) h += S.eq[q[1]] !== q[0] ? '<button class="act can" data-act="equip" data-arg="' + selPart + '">' + t('equip') + '</button>' : tag(t('r_on'));
     } else h += '<div class="dt"><small>' + t('parts_hint') + '</small></div>';

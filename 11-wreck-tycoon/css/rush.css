@@ -228,3 +228,5 @@ html:is(:lang(zh),:lang(ja),:lang(ko),:lang(ru)) :is(b,h2,h3,button,.tagon,#bann
 .by{width:100%;display:grid;gap:5px}.by>small{font-size:14px;color:#c6cee2}.by>div{display:grid;grid-template-columns:28px minmax(0,8em) 1fr 3em;gap:9px;align-items:center;text-align:start;font-size:16px}.by b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.by .si{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}.by .si svg{width:72%;height:72%}.by .bar{height:11px}.by em{font-style:normal;text-align:end;color:#ffd23f}
 @media (max-width:600px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.s-head h2{padding:5px 12px;font-size:20px}.s-head{gap:7px}.might{font-size:17px;padding-inline-end:8px}}
 @media (max-height:430px){.by>div:nth-of-type(n+4){display:none}.by>small{display:none}.by{grid-template-columns:1fr 1fr}.by>div{grid-template-columns:24px minmax(0,1fr) 3em;font-size:14px}.by .bar{display:none}}
+/* v2.4 */
+.si .pi{width:100%;height:100%;object-fit:contain;display:block}
