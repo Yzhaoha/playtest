@@ -1407,7 +1407,7 @@ function kidState(pose,t){
  }else if(pose==='approve'){ // praise: points at you, nods, winks
   S.eyes=t<0.4?'open':blink(0.9)||blink(1.3)?'closed':'happy';S.brows=t<0.4?'flat':'up';S.mouth='smirk';S.tilt=t>0.4?Math.sin(t*10)*0.06:0;S.bob=t>0.4?Math.sin(t*10)*14:0;
   const u=kback(kcl(t,0.25,0.45));S.hands[1]=[a2('k_h_thumb_a')?'thumb_b':'point_b',klerp(215,330,u),klerp(1090,800,u),0];S.sparkle=t>0.4;
-  if(a2('k_p_medal'))S.props=[['medal',-300,klerp(1300,900,u),Math.sin(t*5)*0.12,0.8]];
+  if(a2('k_p_medal')){const my=klerp(1300,900,u),sw=Math.sin(t*5)*0.08;S.props=[['medal',-310-Math.sin(sw)*130,my,sw,0.8]];S.hands[0]=['thumb_a',-264,my-150,0.05,0.9,true]} // the ribbon runs through his fingers
  }else if(pose==='jump'){ // praise: jumps for joy
   const j=Math.max(0,Math.sin((t-0.2)*Math.PI*2.2));S.eyes='happy';S.brows='up';S.mouth='laugh';S.bob=t>0.2?-j*220:0;
   const th=a2('k_h_thumb_a');S.hands=[[th?'thumb_a':'open_a',-440,j>0.3?360:900,Math.sin(t*18)*0.3],[th?'thumb_b':'open_b',440,j>0.3?360:900,-Math.sin(t*18)*0.3]];S.sparkle=true;
@@ -1422,61 +1422,73 @@ function kidState(pose,t){
 // Close-ups for the fall taunts. The screen shows hw units left and right of the nose and hh units above and below cy
 // (head: 1001 wide, eyes at y 578, mouth 756, chin 875); hands and props are placed from the edges of that view, so they fill it on every shape of screen.
 function kidClose(pose,t,wide,hw,hh,cy){
- const P={faceNyah:'nyah',faceAkanbe:'akanbe',faceLaugh:'laugh'}[pose]||pose,S=kidState('idle',t);S.hs=wide?1.5:1.2;S.bubbleFrom=0.35;
- const X=hw-(wide?165:120),Y=wide?cy+30:cy+hh-250,low=cy+hh+420,bot=cy+hh,up=(a,b)=>kback(kcl(t,a,b)),blink=a=>t>a&&t<a+0.07;
- const both=(n,u,rot,dy)=>{S.hands=[[n+'_a',-X,klerp(low,Y+(dy||0),u),rot],[n+'_b',X,klerp(low,Y+(dy||0),u),-rot]]};
- if(P==='nyah'){const w=Math.sin(t*30)*0.3;S.brows=t<0.3?'sly':'up';S.eyes=blink(0.25)?'closed':t<0.4?'open':'happy';
+ const P={faceNyah:'nyah',faceAkanbe:'akanbe',faceLaugh:'laugh'}[pose]||pose,S=kidState('idle',t);S.hs=wide?1.35:1;S.bubbleFrom=0.35;
+ const X=hw-(wide?175:88),Y=wide?cy+20:Math.min(850,cy+hh-300),low=cy+hh+420,bot=cy+hh,up=(a,b)=>kback(kcl(t,a,b)),blink=a=>t>a&&t<a+0.07,lean=wide?0.12:0.2;
+ // one hand beside the face, elbow out; it waves from the elbow, not from the wrist. sd -1 left / 1 right of the screen, w the swing
+ const hand=(n,sd,u,w,dy,z,front)=>{const a=-sd*lean+w,L=wide?190:110;return [n+(sd<0?'_a':'_b'),sd*X+Math.sin(w)*L,klerp(low,Y+(dy||0),u),a,z,front]};
+ const both=(n,u,w,dy)=>{S.hands=[hand(n,-1,u,w,dy),hand(n,1,u,-w,dy)]};
+ // hold: a hand under / beside a thing at (px,py); gx,gy is the spot of the thing that sits between thumb and palm, seen from its middle
+ const hold=(n,sd,px,py,gx,gy,rot,z)=>{const [ox,oy]=n==='thumb'?[sd*-51,14]:[-sd*24,34],co=Math.cos(rot),si=Math.sin(rot);return [n+(sd<0?'_a':'_b'),px+gx-(ox*co-oy*si)*z,py+gy-(ox*si+oy*co)*z,rot,z,true]};
+ if(P==='nyah'){const w=Math.sin(t*30)*0.2;S.brows=t<0.3?'sly':'up';S.eyes=blink(0.25)?'closed':t<0.4?'open':'happy';
   if(t>0.38){S.mouth='open';S.tongue=Math.sin(t*22)*0.35;S.tongueS=1.05+0.3*kcl(t,1.2,1.5);S.tilt=Math.sin(t*8)*0.07}both('open',up(0.3,0.5),-w);
  }else if(P==='akanbe'){S.brows='sly';S.eyes=t<0.25?'open':t<0.55?'side':'open';if(t>0.55){S.akanbe=true;S.mouth=t>1.5?'laugh':'tongueout';S.tilt=Math.sin(t*16)*0.05}
-  const w=Math.sin(t*26)*0.3;S.hands=[['open_a',-X,klerp(low,Y,up(0.7,0.9)),-w],['index_b',190,klerp(low,700,up(0.45,0.62)),0,1.05]];
+  const w=Math.sin(t*26)*0.2;S.hands=[hand('open',-1,up(0.7,0.9),-w),['index_b',228,klerp(low,708,up(0.45,0.62)),-0.35,1.05]];
  }else if(P==='laugh'){S.eyes=t<0.2?'open':'happy';S.brows='up';S.mouth=t<0.2?'smirk':'laugh';S.bob=t>0.2?Math.sin(t*30)*14:0;S.tilt=Math.sin(t*9)*0.06;S.shake=t>0.2?10:0;S.tears=t>0.7?kcl(t,0.7,1.5):0;
-  S.hands=[['open_a',-X,klerp(low,Y+30,up(0.5,0.7)),Math.sin(t*24)*0.35],['point_b',X*0.92,klerp(low,Y+Math.sin(t*30)*26,up(0.25,0.42)),0,S.hs*1.15]];
- }else if(P==='giggle'){S.brows='up';if(t<0.95){S.eyes=t<0.35?'side':'happy';S.mouth='clench';S.hands=[['cover_a',-95,klerp(low,800,up(0.15,0.32)),0.12,1.25],['cover_b',95,klerp(low,800,up(0.15,0.32)),-0.12,1.25]];S.bob=Math.sin(t*44)*10}
-  else{const w=Math.sin(t*28)*0.35;S.eyes='happy';S.mouth='laugh';S.tears=kcl(t,1,1.5);S.shake=8;both('open',up(0.95,1.08),w)}S.bubbleFrom=0.95;
+  S.hands=[hand('open',-1,up(0.5,0.7),Math.sin(t*24)*0.2),hand('point',1,up(0.25,0.42),0,Math.sin(t*30)*26,S.hs*1.15)];
+ }else if(P==='giggle'){S.brows='up';if(t<0.95){S.eyes=t<0.35?'side':'happy';S.mouth='clench';S.hands=[['cover_a',-92,klerp(low,800,up(0.15,0.32)),0.1,1.15],['cover_b',92,klerp(low,800,up(0.15,0.32)),-0.1,1.15]];S.bob=Math.sin(t*44)*10}
+  else{const w=Math.sin(t*28)*0.2;S.eyes='happy';S.mouth='laugh';S.tears=kcl(t,1,1.5);S.shake=8;both('open',up(0.95,1.08),w)}S.bubbleFrom=0.95;
  }else if(P==='glass'){const press=t>0.35&&t<1.25;S.brows='up';S.eyes=t<0.25?'side':t<1.25?'wide':'happy';S.zoom=t<1.25?0.9+0.3*Math.pow(kcl(t,0.15,0.35),2):1.2-0.2*kback(kcl(t,1.25,1.42));
   if(press){S.hsx=1.2;S.hsy=0.88;S.dy=(t-0.35)*70;S.fog=0.6+0.15*Math.sin(t*12);S.mouth='o'}else if(t>=1.25){S.mouth='open';S.tongue=Math.sin(t*22)*0.35;S.tongueS=1.1}
   both('open',up(0.2,0.36),0.15,wide?-40:-60);S.bubbleFrom=1.25;
  }else if(P==='knock'){const kn=[0.4,0.65,0.9],hit=kn.some(x=>t>x-0.05&&t<x+0.05),near=kcl(t,0.2,0.38)*(1-kcl(t,1.1,1.25));S.cracks=kn.filter(x=>t>x).length;S.brows='sly';S.eyes=t<0.35?'side':t<1.1?'wide':'happy';S.mouth=t<1.1?'clench':'laugh';S.shake=hit?26:0;
-  S.hands=[['fist_a',-X,klerp(low,Y+40,up(0.15,0.35)),0.2],['fist_b',klerp(X,wide?hw*0.5:hw*0.3,near),klerp(klerp(low,Y+40,up(0.15,0.35)),wide?cy+60:cy+hh*0.42,near),0,S.hs*(1+0.55*near)+(hit?0.7:0)]];S.bubbleFrom=0.45;
- }else if(P==='mega'){S.eyes=(t*3|0)%2?'side':'happy';S.brows='sly';S.mouth='shout';S.tilt=Math.sin(t*14)*0.05;S.shake=t>0.35?7:0;const u=up(0.15,0.35),px=wide?X*0.86:205,py=klerp(low,wide?cy+110:890,u);
-  S.props=[['mega',px,py,-0.1+Math.sin(t*20)*0.05,wide?1.25:0.95]];S.hands=[['open_a',-X,klerp(low,Y,up(0.4,0.6)),Math.sin(t*22)*0.3],['fist_b',px-60,py+190,0]];
- }else if(P==='phone'){const u=up(0.15,0.35),dn=kcl(t,1.05,1.2),y=klerp(low,wide?cy+130:cy+hh*0.36,u)+dn*900;S.brows='sly';S.eyes=t<1.05?'side':'happy';if(t>1.05){S.mouth='open';S.tongue=Math.sin(t*22)*0.35;S.tongueS=1.1}
-  S.props=[['phone',0,y,Math.sin(t*5)*0.04,wide?1.35:1.6]];S.hands=[['fist_a',wide?-215:-235,y+70,0.1,1.25],['fist_b',wide?215:235,y+70,-0.1,1.25]];
-  if(t>1.15){const w=Math.sin(t*26)*0.3;both('open',up(1.15,1.3),-w)}S.flash=t>0.85&&t<1.05?1-kcl(t,0.85,1.05):0;S.bubbleFrom=1.12;
- }else if(P==='tissue'){const u=up(0.2,0.42);S.eyes=t<1.1?'side':'happy';S.brows='sly';S.mouth=t>1.1?'tongueout':'smirk';const ty=klerp(low,wide?cy-10:880,u),by=klerp(low,wide?cy+90:960,u);
-  S.props=[['tissue',-X*0.95,ty,Math.sin(t*10)*0.25,wide?1.5:1.35],['tissuebox',X*0.9,by,Math.sin(t*6)*0.04,wide?1.25:1.1]];S.hands=[['fist_a',-X*0.95,ty+(wide?230:240),0],['fist_b',X*0.9+20,by+(wide?205:225),0]];
- }else if(P==='award'){const u=up(0.15,0.38);S.eyes=t<0.25?'open':'happy';S.brows='up';S.mouth=t<0.8?'smirk':'laugh';S.confetti=t>0.25;S.tilt=Math.sin(t*7)*0.05;const ty=klerp(low,wide?cy+20:930,u);
-  S.props=[['trophy',X*0.92,ty,Math.sin(t*6)*0.08,wide?1.2:0.95],['card',-X*0.95,ty+30,-0.06+Math.sin(t*5)*0.05,wide?0.92:0.72]];S.hands=[['fist_a',-X*0.95,ty+(wide?260:235),0],['open_b',X*0.92,ty+(wide?285:265),0]];
- }else if(P==='dance'){const b=(t-0.15)*4.2,on=t>0.15,f=(b|0)%2;S.eyes='happy';S.brows='up';S.mouth=f?'tongueout':'laugh';if(on){S.bob=-Math.abs(Math.sin(b*Math.PI))*55;S.tilt=Math.sin(b*Math.PI)*0.2;S.dx=Math.sin(b*Math.PI/2)*85;const w=Math.sin(t*20)*0.4;
-   S.hands=[['open_a',-X,Y+(f?-120:110),w],['open_b',X,Y+(f?110:-120),-w]]}
+  S.hands=[hand('fist',-1,up(0.15,0.35),0,40),['fist_b',klerp(X,wide?hw*0.5:hw*0.3,near),klerp(klerp(low,Y+40,up(0.15,0.35)),wide?cy+60:cy+hh*0.42,near),-lean,S.hs*(1+0.55*near)+(hit?0.7:0)]];S.bubbleFrom=0.45;
+ }else if(P==='mega'){S.eyes=(t*3|0)%2?'side':'happy';S.brows='sly';S.mouth='shout';S.tilt=Math.sin(t*14)*0.05;S.shake=t>0.35?7:0;const u=up(0.15,0.35),px=wide?X*0.86:205,py=klerp(low,wide?cy+25:Math.min(880,bot-235),u);
+  const z=wide?1.25:0.95;S.props=[['mega',px,py,-0.08,z]];S.hands=[hand('open',-1,up(0.4,0.6),Math.sin(t*22)*0.2),hold('thumb',1,px,py,-122*z,158*z,-0.05,wide?1.1:0.85)];
+ }else if(P==='phone'){const u=up(0.15,0.35),dn=kcl(t,1.05,1.2),y=klerp(low,wide?cy+75:cy+hh*0.36,u)+dn*900;S.brows='sly';S.eyes=t<1.05?'side':'happy';if(t>1.05){S.mouth='open';S.tongue=Math.sin(t*22)*0.35;S.tongueS=1.1}
+  const z=wide?1.35:1.45;S.props=[['phone',0,y,0,z]];S.hands=[-1,1].map(sd=>hold('open',sd,0,y,sd*124*z,(wide?85:120)*z,-sd*0.3,wide?1.1:0.95));
+  if(t>1.15){const w=Math.sin(t*26)*0.2;both('open',up(1.15,1.3),-w)}S.flash=t>0.85&&t<1.05?1-kcl(t,0.85,1.05):0;S.bubbleFrom=1.12;
+ }else if(P==='tissue'){const u=up(0.2,0.42);S.eyes=t<1.1?'side':'happy';S.brows='sly';S.mouth=t>1.1?'tongueout':'smirk';const tz=wide?1.25:1.05,bz=wide?1.15:0.95,sw=Math.sin(t*10)*0.12,tx=-X-(wide?0:-6),bx=X-(wide?10:0),ty=klerp(low,wide?cy-60:740,u),by=klerp(low,wide?cy+30:Math.min(850,bot-255),u);
+  // the gathered end sits between thumb and fingers and he waves it at you; the box rests on the other hand
+  S.props=[['tissue',tx+Math.sin(sw)*165*tz,ty+165*tz*(1-Math.cos(sw)),Math.PI+sw,tz],['tissuebox',bx,by,0,bz]];S.hands=[hold('open',-1,tx,ty,0,158*tz,0.12,wide?1.25:0.95),hold('open',1,bx,by,bz*30,bz*150,-0.15,wide?1.25:1)];
+ }else if(P==='award'){const u=up(0.15,0.38);S.eyes=t<0.25?'open':'happy';S.brows='up';S.mouth=t<0.8?'smirk':'laugh';S.confetti=t>0.25;S.tilt=Math.sin(t*7)*0.05;const ty=klerp(low,wide?cy-20:Math.min(810,bot-250),u)+Math.sin(t*7)*8,z=wide?1.05:0.8,cz=wide?0.85:0.62,cx=-X+(wide?0:12),px=X-(wide?0:40);
+  S.props=[['trophy',px,ty,0,z],['card',cx,ty+10,-0.04,cz]];S.hands=[hold('open',-1,cx,ty+10,20*cz,230*cz,0.12,wide?1.2:0.95),hold('thumb',1,px,ty,0,92*z,-0.12,wide?1.1:0.85)];
+ }else if(P==='dance'){const b=(t-0.15)*4.2,on=t>0.15,f=(b|0)%2;S.eyes='happy';S.brows='up';S.mouth=f?'tongueout':'laugh';if(on){S.bob=-Math.abs(Math.sin(b*Math.PI))*55;S.tilt=Math.sin(b*Math.PI)*0.2;S.dx=Math.sin(b*Math.PI/2)*85;const w=Math.sin(t*20)*0.2,v=Math.sin(b*Math.PI*1.0)*(wide?90:75);
+   S.hands=[hand('open',-1,1,w,-v),hand('open',1,1,-w,v)]}
  }else if(P==='butt'){ // cheeky look, spins round, the bottom fills the screen and wiggles, spins back with the tongue out
   const back=t>0.36&&t<1.26;S.turn=Math.max(0.04,t<0.8?(back?kcl(t,0.36,0.44):1-kcl(t,0.28,0.36)):(back?1-kcl(t,1.18,1.26):kcl(t,1.26,1.34)));S.brows='sly';
   if(back){S.body='bodyback';S.head='headback';S.hands=[];S.wiggle=Math.sin((t-0.44)/0.8*4*Math.PI*2)*0.16;S.zoom=wide?2.1:2.15;S.dy=cy-(500+(1140-500)*S.zoom)}
-  else if(t<0.36)S.eyes='side';else{S.eyes='happy';S.mouth='open';S.tongue=Math.sin(t*22)*0.35;S.tongueS=1.1;both('open',up(1.3,1.42),-Math.sin(t*28)*0.3)}S.bubbleFrom=0.45;
+  else if(t<0.36)S.eyes='side';else{S.eyes='happy';S.mouth='open';S.tongue=Math.sin(t*22)*0.35;S.tongueS=1.1;both('open',up(1.3,1.42),-Math.sin(t*28)*0.2)}S.bubbleFrom=0.45;
  }else if(P==='roll'){ // laughs so hard he rolls right over, face first
   S.eyes=t<0.2?'open':'happy';S.brows='up';S.mouth=t<0.25?'clench':'laugh';S.tears=t>0.4?kcl(t,0.4,1.4):0;S.pivot=560;const u=kcl(t,0.4,1.2);S.rot=(u<0.5?2*u*u:1-2*(1-u)*(1-u))*Math.PI*2;S.dx=Math.sin(u*Math.PI*2)*70;S.shake=6;
-  both('open',up(0.25,0.4),Math.sin(t*30)*0.45);S.bubbleFrom=1.2;
+  both('open',up(0.25,0.4),Math.sin(t*30)*0.22);S.bubbleFrom=1.2;
  }else if(P==='mimic'){ // copies your fall: stiff, tips over, dizzy, pops back up and points
   const d=kcl(t,0.4,0.6),bk=kback(kcl(t,1.1,1.28)),down=t<1.1?d*d:1-bk;S.pivot=620;S.rot=-1.35*down;S.dx=-40*down;S.eyes=t<0.35?'side':t<0.6?'wide':t<1.15?'closed':'happy';S.brows='up';S.mouth=t<0.35?'smirk':t<1.15?'o':'laugh';
-  S.stars=t>0.6&&t<1.15;if(S.stars)S.rot+=Math.sin(t*40)*0.04;if(t>1.15){S.hands=[['open_a',-X,klerp(low,Y+30,up(1.2,1.35)),Math.sin(t*24)*0.3],['point_b',X*0.92,klerp(low,Y+Math.sin(t*30)*20,up(1.15,1.3)),0,S.hs*1.1]]}S.bubbleFrom=1.15;
- }else if(P==='stomp'){const B=kidState('stomp',t),st=Math.abs(Math.sin(t*Math.PI*3));S.eyes=B.eyes;S.brows=B.brows;S.mouth=B.mouth;S.vein=B.vein;S.steam=B.steam;S.tilt=B.tilt;S.bob=-st*60;S.shake=st<0.3?22:4;S.hands=[['fist_a',-X,Y+klerp(-90,120,st),0.3],['fist_b',X,Y+klerp(120,-90,st),-0.3]];
+  S.stars=t>0.6&&t<1.15;if(S.stars)S.rot+=Math.sin(t*40)*0.04;if(t>1.15){S.hands=[hand('open',-1,up(1.2,1.35),Math.sin(t*24)*0.2),hand('point',1,up(1.15,1.3),0,Math.sin(t*30)*20,S.hs*1.1)]}S.bubbleFrom=1.15;
+ }else if(P==='stomp'){const B=kidState('stomp',t),st=Math.abs(Math.sin(t*Math.PI*3));S.eyes=B.eyes;S.brows=B.brows;S.mouth=B.mouth;S.vein=B.vein;S.steam=B.steam;S.tilt=B.tilt;S.bob=-st*60;S.shake=st<0.3?22:4;S.hands=[hand('fist',-1,1,0,klerp(-90,90,st)),hand('fist',1,1,0,klerp(90,-90,st))];
  }else if(P==='clap'){const B=kidState('clap',t);S.eyes=t<0.3?'side':'happy';S.brows='flat';S.mouth=t<0.3?'smirk':'laugh';const cl=Math.abs(Math.sin((t-0.35)*Math.PI*5)),y=klerp(low,wide?bot-10:bot-240,up(0.15,0.32));
-  S.hands=cl<0.45&&a2('k_h_clap')?[['clap',0,y,Math.sin(t*20)*0.05,1.15]]:[['open_a',-90-cl*170,y,0.25],['open_b',90+cl*170,y,-0.25]];S.sparkle=false;S.tilt=B.tilt;
+  S.hands=cl<0.45&&a2('k_h_clap')?[['clap',0,y,Math.sin(t*20)*0.05,1.15]]:[['open_a',-90-cl*(wide?170:110),y,0.25],['open_b',90+cl*(wide?170:110),y,-0.25]];S.sparkle=false;S.tilt=B.tilt;
  }
- if(!S.hands.length&&S.body==='body')S.hands=[['fist_a',-215,1090,0,1],['fist_b',215,1090,0,1]]; // never empty sleeves (user 12-13: 还是没有手臂呀)
+ if(!S.hands.length&&S.body==='body')S.hands=[['fist_a',-262,1330,Math.PI+0.12,1],['fist_b',262,1330,Math.PI-0.12,1]]; // never empty sleeves (user 12-13: 还是没有手臂呀)
  return S}
 function kidBackdrop(c,t,a){ // comic burst behind the close-up: nothing of the level shows between the hair, the hands and the edges
  if(a<=0)return;const R=Math.hypot(CW,CH)*0.62,n=14;c.save();c.globalAlpha=Math.min(1,a);c.fillStyle='#ffd45a';c.fillRect(-60,-60,CW+120,CH+120);c.translate(CW/2,CH/2);c.rotate(t*0.35);c.fillStyle='#ffb02e';
  c.beginPath();for(let i=0;i<n;i++){const u=i/n*Math.PI*2;c.moveTo(0,0);c.lineTo(Math.cos(u)*R,Math.sin(u)*R);c.lineTo(Math.cos(u+Math.PI/n)*R,Math.sin(u+Math.PI/n)*R);c.closePath()}c.fill();c.restore()}
-function kidArm(c,sx,sy,wx,wy,side,w){ // cartoon arm from shoulder to wrist with a soft elbow bend
- const mx=(sx+wx)/2,my=(sy+wy)/2,dx=wx-sx,dy=wy-sy,L=Math.hypot(dx,dy)||1,ex=mx+(-dy/L)*side*-55,ey=my+(dx/L)*side*-55;
- const U=a2('k_arm_up'),F=a2('k_forearm');
- if(U&&F){ // ChatGPT V1 pieces: the elbow sits where the soft bend peaks; one upper arm drawn for both sides, mirrored on the right
-  const k=w/95,elx=0.25*sx+0.5*ex+0.25*wx,ely=0.25*sy+0.5*ey+0.25*wy,ua=Math.atan2(ely-sy,elx-sx)-Math.PI/2,uw=U.width*k,uh=Math.max(uw*0.7,Math.min(U.height*k,Math.hypot(elx-sx,ely-sy)*1.15));
-  const jx=sx-Math.sin(ua)*uh*0.8,jy=sy+Math.cos(ua)*uh*0.8,fl=Math.hypot(wx-jx,wy-jy),fa=Math.atan2(wy-jy,wx-jx)-Math.PI/2,fw=w*1.2;
-  if(fl>fw*0.3){c.save();c.translate(jx,jy);c.rotate(fa);c.drawImage(F,-fw/2,-fw*0.35,fw,fl+fw*0.55);c.restore()}
-  c.save();c.translate(sx,sy);c.rotate(ua);if(side>0)c.scale(-1,1);c.drawImage(U,-uw/2,-uh*0.1,uw,uh);c.restore();return}
- c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(ex,ey,wx,wy);c.strokeStyle=INK;c.lineWidth=w+20;c.stroke();c.strokeStyle='#fcb894';c.lineWidth=w;c.stroke();c.restore()}
+// Where the cuff sits on each hand (share of its size from the middle) and how far the hand leans; "_b" hands are the mirror image.
+const KID_CUFF={open:[0.036,0.4,0],fist:[-0.05,0.36,0],cover:[-0.21,0.29,0.5],index:[-0.055,0.36,0],point:[-0.02,0.35,0],thumb:[0.065,0.37,0],l:[-0.15,0.38,0]};
+// The part of a hand that lies in front of the thing it holds: [outline, ink line along the cut], in pixels of the "_a" picture.
+const KID_FRONT={open:[[[222,147],[186,156],[166,178],[163,206],[176,240],[232,226],[312,196],[312,96],[262,98],[227,128]],4],thumb:[[[166,116],[173,165],[163,190],[151,250],[143,300],[92,322],[-4,302],[-4,98],[130,96]],0]};
+const KID_INK='#370a20'; // the outline colour of his pictures
+// user 12-24: 小孩的手和胳膊还是不太连着. One bent arm: the forearm leaves the cuff in the direction of the hand (dir, 0 = fingers up), the elbow follows from it.
+function kidArm(c,sx,sy,wx,wy,side,w,dir){const fl=w*2.6;let ex=wx-Math.sin(dir)*fl,ey=wy+Math.cos(dir)*fl,d=Math.hypot(ex-sx,ey-sy);
+ if(d>340){const u=Math.min(1,(d-340)/260);ex+=((sx+wx)/2-ex)*u;ey+=((sy+wy)/2-ey)*u;d=Math.hypot(ex-sx,ey-sy)} // far reach: the arm straightens
+ const seg=(x1,y1,x2,y2)=>{const o=side*w*0.1,ln=(a,b,e,f)=>{c.beginPath();c.moveTo(a,b);c.lineTo(e,f);c.stroke()};c.strokeStyle=KID_INK;c.lineWidth=w*1.3;ln(x1,y1,x2,y2);c.strokeStyle='#ef9a7c';c.lineWidth=w;ln(x1,y1,x2,y2);c.strokeStyle='#feb390';c.lineWidth=w*0.78;ln(x1+o,y1,x2+o,y2)};
+ c.save();c.lineCap='round';c.lineJoin='round';const U=a2('k_arm_up'),k=w/97,cut=212,sl=U?Math.min(cut*k,Math.max(d*0.95,cut*k*0.62)):0,ua=Math.cos(dir)<0?Math.atan2(wy-sy,wx-sx)-Math.PI/2:Math.atan2(ey-sy,ex-sx)-Math.PI/2;
+ const hang=Math.cos(dir)<0;if(hang){seg(sx,sy,wx,wy);ex=wx;ey=wy} // hanging down: one straight line, the sleeve on top
+ else seg(sx,sy,ex,ey);
+ if(U){c.save();c.translate(sx,sy);c.rotate(ua);if(side>0)c.scale(-1,1);c.drawImage(U,0,0,U.width,cut,-U.width*k*0.49,-sl*0.28,U.width*k,sl);c.restore()}
+ if(hang){c.restore();return}
+ seg(ex,ey,wx,wy);
+ c.restore()}
 function drawKidRig(c,q,k){const t=q.t*(q.slow||KID_SLOW),full=KID_SIZE==='full',cl=full&&!q.slow, // cl: a fall taunt, always a close-up (praise keeps the whole kid)
   asp=CW/CH,wide=asp>1,vw=wide?Math.max(1060,Math.min(1180,545*asp)):600,ccs=CW/vw,hh=CH/2/ccs,ccy=wide?662:Math.max(600,Math.min(700,hh+30)),S=cl?kidClose(q.pose,t,wide,vw/2,hh,ccy):kidState(q.pose,t); // user 12-13: 嘲讽太快了，都看不清楚，慢点 -> the 1.8 s gag is played over TAUNT_DUR
  const sc=full?Math.min(CH*1.15/KR.tall,CW*1.02/KR.headW):Math.min(CH*0.5/KR.tall,CW*0.62/KR.headW);
@@ -1490,8 +1502,8 @@ function drawKidRig(c,q,k){const t=q.t*(q.slow||KID_SLOW),full=KID_SIZE==='full'
  c.translate(S.dx,S.dy);c.translate(0,500);c.scale(S.zoom,S.zoom);c.translate(0,-500);c.translate(0,S.pivot);c.rotate(S.rot);c.translate(0,-S.pivot);
  // body (and the wiggle pivot at the hips when seen from behind)
  if(S.body==='bodyback'){c.save();c.translate(0,KR.neck+420);c.rotate(S.wiggle||0);const sw=Math.sin(t*26)*30;
-  kidArm(c,-150,-330,-235,-120+sw,-1,86);kidArm(c,150,-330,235,-120-sw,1,86); // arms hang at the sides when seen from behind
-  kpart(c,'bodyback',0,-420+260,1,0,false,0.5,0.5);kpart(c,'h_fist_a',-240,-60+sw,0.9,0.2);kpart(c,'h_fist_b',240,-60-sw,0.9,-0.2);
+  kidArm(c,-150,-300,-240,-175+sw,-1,86,Math.PI-0.12);kidArm(c,150,-300,240,-175-sw,1,86,Math.PI+0.12); // arms hang at the sides when seen from behind
+  kpart(c,'bodyback',0,-420+260,1,0,false,0.5,0.5);kpart(c,'h_fist_a',-250,-90+sw,0.9,Math.PI+0.12);kpart(c,'h_fist_b',250,-90-sw,0.9,Math.PI-0.12);
   // back of the head sits on the collar (user 12-13: 头没连着，也可以动起来): it bobs and swings against the wiggle
   c.save();c.translate(-5,-440+Math.abs(Math.sin(t*13))*-18);c.rotate(-(S.wiggle||0)*0.8+Math.sin(t*13)*0.09);kpart(c,'headback',22,0,1.4,0,false,0.5,1);c.restore();c.restore()}
  else kpart(c,S.body,0,KR.neck-30,1,0,false,0.5,0);
@@ -1511,17 +1523,22 @@ function drawKidRig(c,q,k){const t=q.t*(q.slow||KID_SLOW),full=KID_SIZE==='full'
  if(S.steam){const SM=a2('k_steam');for(const sd of [-1,1]){const u=(t*1.5+(sd>0?0.5:0))%1;if(SM){c.save();c.globalAlpha=1-u;if(cl)kpart(c,'steam',sd*(vw/2-150),ccy-hh*0.35-u*160,1+u*0.5);else kpart(c,'steam',sd*380,-60-u*200,0.8+u*0.4);c.restore()}else{c.save();c.globalAlpha=(1-u)*0.8;c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=8;c.beginPath();c.arc(sd*380,-40-u*200,50+u*30,0,7);c.fill();c.stroke();c.restore()}}}
  if(S.stars){const DZ=a2('fx_dizzy');if(DZ){c.save();c.translate(0,cl?330:130);c.scale(1,0.42);c.rotate(t*7);c.drawImage(DZ,-430,-430*DZ.height/DZ.width,860,860*DZ.height/DZ.width);c.restore()}else for(let i=0;i<4;i++){const a=t*9+i*1.57;tStar(c,Math.cos(a)*380,120+Math.sin(a)*90,55,'#ffc23d')}}
  c.restore();
+ // arms from the sleeves to the cuffs, then the hands, then what they hold, then the thumbs / fingers that close over it
+ const HS=([n,,,,hsc])=>hsc||S.hs||(S.handS&&n==='fist_b'?S.handS:1),HN=n=>n==='thumb_b'?'thumb_a':n;
+ if(S.body!=='bodyback')S.hands.forEach((h,i)=>{const [n,hx,hy,rot]=h,im=a2('k_h_'+HN(n));if(!im)return;const z=HS(h),side=i?1:-1,sy=S.body==='bodylaugh'?1050:1020,w=86*(1+z)/2;
+  const cuff=(sd,fx,fy,ax)=>{const x=fx*im.width*z,y=fy*im.height*z,co=Math.cos(rot),si=Math.sin(rot);kidArm(c,sd*165,sy,hx+x*co-y*si,hy+x*si+y*co,sd,w,rot+ax)};
+  if(n==='clap'){cuff(-1,-0.27,0.27,0.5);cuff(1,0.27,0.27,-0.5);return}
+  const m=n.endsWith('_b')?-1:1,[fx,fy,ax]=KID_CUFF[n.replace(/_[ab]$/,'')]||[0,0.36,0];cuff(side,m*fx,fy,m*ax)});
+ for(const h of S.hands)kpart(c,'h_'+HN(h[0]),h[1],h[2],HS(h),h[3],h[0]==='thumb_b');
  for(const [n,px2,py2,rot,ps] of S.props){if(n==='card'){const G=a2('k_g_card');if(G){c.save();c.translate(px2,py2);c.rotate(rot);if(ps)c.scale(ps,ps);const w=460,h=w*G.height/G.width;c.drawImage(G,-w/2,-h/2,w,h);{tFont(c,52);const cw=c.measureText(T('tt_champ')).width;if(cw>w*0.58)tFont(c,52*w*0.58/cw)}c.fillStyle=INK;c.fillText(T('tt_champ'),w*0.04,-h*0.12);tFont(c,64);c.fillStyle='#e0303f';c.fillText('×'+Math.max(1,q.n),0,h*0.16);c.restore()}continue}
   if(n==='trophy'&&!a2('k_p_trophy')){const I=a2('i_trophy');if(I){c.save();c.translate(px2,py2);c.rotate(rot);c.drawImage(I,-170,-170,340,340);c.restore()}continue}
   kpart(c,'p_'+n,px2,py2,ps||1,rot)}
  if(S.dust>0){const DU=a2('fx_dust');if(DU)for(const sd of [-1,1]){c.save();c.globalAlpha=Math.min(1,S.dust*1.4);c.translate(sd*260,1560-S.bob);c.scale(sd*(0.9+0.5*(1-S.dust)),0.9+0.5*(1-S.dust));c.drawImage(DU,-DU.width*1.1,-DU.height*1.6,DU.width*2.2,DU.height*2.2);c.restore()}}
  if(S.sparkle){const SP=a2('fx_sparkle');if(SP)for(let i=0;i<4;i++){const ph=(t*1.6+i*0.27)%1,a=Math.sin(ph*Math.PI),r=140*a;c.save();c.globalAlpha=a;c.translate([-560,560,-470,480][i],[260,420,820,700][i]);c.rotate(ph);c.drawImage(SP,-r/2,-r/2,r,r);c.restore()}}
- // arms: noodle arms from the sleeves to the wrists (user 12-13: 手没连着呀), drawn under the hands so the cuffs cover the ends
- if(S.body!=='bodyback')S.hands.forEach(([n,hx,hy,rot,hsc],i)=>{const im=a2('k_h_'+n);if(!im)return;const sc2=hsc||S.hs||(S.handS&&n==='fist_b'?S.handS:1),side=i?1:-1;
-  const sx=side*178,sy=(S.body==='bodylaugh'?1040:1010),r=im.height*0.36*sc2,wx=hx-Math.sin(rot)*r,wy=hy+Math.cos(rot)*r;
-  if(n==='clap'){for(const sd of [-1,1])kidArm(c,sd*178,sy,hx+sd*110,hy+im.height*0.3,sd,86);return}
-  kidArm(c,sx,sy,wx,wy,side,86*(1+sc2)/2)});
- for(const [n,hx,hy,rot,hsc] of S.hands)kpart(c,'h_'+(n==='thumb_b'?'thumb_a':n),hx,hy,hsc||S.hs||(S.handS&&n==='fist_b'?S.handS:1),rot,n==='thumb_b');
+ for(const h of S.hands)if(h[5]){const [n,hx,hy,rot]=h,F=KID_FRONT[n.replace(/_[ab]$/,'')],im=a2('k_h_'+HN(n));if(!F||!im)continue;const z=HS(h),W2=im.width/2,H2=im.height/2;
+  c.save();c.translate(hx,hy);c.rotate(rot);c.scale(n.endsWith('_b')?-z:z,z);const pth=k=>{c.beginPath();F[0].slice(0,k).forEach(([x,y],i)=>i?c.lineTo(x-W2,y-H2):c.moveTo(x-W2,y-H2))};
+  c.save();pth(99);c.closePath();c.clip();if(n==='open_b')c.scale(-1,1);c.drawImage(im,-W2,-H2);c.restore();
+  if(F[1]){const q=F[0];c.beginPath();c.moveTo(q[0][0]-W2,q[0][1]-H2);for(let i=1;i<F[1]-1;i++)c.quadraticCurveTo(q[i][0]-W2,q[i][1]-H2,(q[i][0]+q[i+1][0])/2-W2,(q[i][1]+q[i+1][1])/2-H2);c.lineTo(q[F[1]-1][0]-W2,q[F[1]-1][1]-H2);c.strokeStyle=KID_INK;c.lineWidth=10;c.lineCap=c.lineJoin='round';c.stroke()}c.restore()}
  c.restore();
  // screen effects: fog on the glass, cracks, camera flash, confetti
  if(S.fog>0){c.save();c.globalAlpha=S.fog;const g=c.createRadialGradient(CW/2,CH*0.62,10,CW/2,CH*0.62,cl?Math.max(CW,CH)*0.5:Math.min(CW,CH)*0.28);g.addColorStop(0,'#ffffffcc');g.addColorStop(1,'#ffffff00');c.fillStyle=g;c.fillRect(0,0,CW,CH);c.restore()}
