@@ -1,6 +1,6 @@
 // Drawn art (assets/art, cut by tools/slice-art.py). Until everything has loaded, or if it fails, the game keeps its code-drawn look.
 window.Art = (function () {
-  var V = '23', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
+  var V = '24', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
   var INK = '#1d2333';
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   FILES.forEach(function (f) { var i = new Image(); i.onload = function () { im[f] = i; if (!--left) { try { prepare(); A.ready = true; if (A.onready) A.onready(); } catch (e) { A.error = e; } } }; i.src = 'assets/art/' + f + '.webp?v=' + V; });
@@ -14,6 +14,8 @@ window.Art = (function () {
   }
   function prepare() {
     A.trucks = [im.truck, repaint(im.truck, function (r, g, b) { return [r, g * 0.78, b]; }), repaint(im.truck, function (r, g, b) { return [r, g * 0.5, b + 20]; }), repaint(im.truck, function (r, g, b) { return [r * 0.93, g * 0.3, g * 0.5]; })];
+    function tint(R, G, B) { return function (r, g) { var k = Math.max(0, g / 190), w = Math.max(0, g - 205) * 1.6; return [Math.min(255, R * k + w), Math.min(255, G * k + w), Math.min(255, B * k + w)]; }; }
+    A.alt = { dozer: repaint(im.truck, tint(255, 128, 20)), crane: repaint(im.truck, tint(150, 82, 214)), drill: repaint(im.truck, tint(24, 186, 190)) }; // stand-ins until these three get their own drawings
     A.crew = repaint(im.truck, function (r, g, b) { return [r * 0.28, g * 0.72, r]; });
     A.pat = [0, 1, 2, 3].map(function (k) { var c = canvas(256, 256); c.getContext('2d').drawImage(im.ground, k * 256, 0, 256, 256, 0, 0, 256, 256); return c; });
   }
@@ -28,7 +30,11 @@ window.Art = (function () {
     if (win) x.drawImage(im.blocks, 24, 2 * 96 + 23, 48, 50, 14, 13, 36, 38);
     cache[key] = c; return c;
   };
-  A.cube = function (tint) { var key = 'c' + tint, c = cache[key]; if (c) return c; c = canvas(40, 40); var x = c.getContext('2d'); x.drawImage(im.props, 3 * 128, 0, 128, 128, 0, 0, 40, 40); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.82; x.globalCompositeOperation = 'multiply'; x.fillStyle = tint; x.fillRect(0, 0, 40, 40); x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in'; x.drawImage(im.props, 3 * 128, 0, 128, 128, 0, 0, 40, 40); cache[key] = c; return c; };
+  A.cube = function (tint, n) {
+    n = n || 40; var key = 'c' + tint + n, c = cache[key]; if (c) return c;
+    c = canvas(n, n); var x = c.getContext('2d'), m = n * 0.06; function put() { x.drawImage(im.props, 3 * 128, 0, 128, 128, -m, -m, n + m * 2, n + m * 2); }
+    put(); x.globalCompositeOperation = 'multiply'; x.fillStyle = tint; x.fillRect(0, 0, n, n); x.globalCompositeOperation = 'destination-in'; put(); cache[key] = c; return c;
+  };
   A.prop = function (ctx, k, x, y, w, h) { ctx.drawImage(im.props, k * 128, 0, 128, 128, x, y, w, h); };
 
   // which cube faces a building is made of
@@ -49,6 +55,29 @@ window.Art = (function () {
     var v = [2, 3, 4, 3, 2, 1, 0, 1][o], flip = o === 3 || o === 4 || o === 5;
     ctx.save(); ctx.translate(x, y); ctx.rotate(rest * 0.8); ctx.scale((flip ? -1 : 1) * (sx || 1), sy || 1); ctx.drawImage(img, v * 224, 0, 224, 224, -size / 2, -size / 2, size, size); ctx.restore();
   };
+
+  // what the other three vehicles carry; a = heading on the ground, r = truck radius in pixels
+  A.gadget = function (c, type, x, y, r, a, t) {
+    c.save(); c.translate(x, y); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = Math.max(1.5, r * 0.11);
+    function flat(dy, f) { c.save(); c.translate(0, dy); c.scale(1, 0.72); c.rotate(a); f(); c.restore(); }
+    if (type === 'drill') flat(r * 0.18, function () {
+      function cone() { c.beginPath(); c.moveTo(r * 0.85, -r * 0.7); c.quadraticCurveTo(r * 1.7, -r * 0.42, r * 2.25, 0); c.quadraticCurveTo(r * 1.7, r * 0.42, r * 0.85, r * 0.7); c.closePath(); }
+      c.fillStyle = '#c3ccd9'; cone(); c.fill(); c.save(); c.clip();
+      c.strokeStyle = '#6d778b'; c.lineWidth = r * 0.17; c.beginPath(); for (var k = -1; k < 5; k++) { var u = r * (0.7 + (k + (t * 5) % 1) * 0.36); c.moveTo(u, -r); c.lineTo(u + r * 0.4, r); } c.stroke(); c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillRect(r * 0.8, -r * 0.5, r * 1.6, r * 0.2); c.restore(); cone(); c.stroke();
+      c.fillStyle = '#ffc91f'; c.beginPath(); c.rect(r * 0.68, -r * 0.8, r * 0.24, r * 1.6); c.fill(); c.stroke();
+    });
+    else if (type === 'dozer') [0.42, 0.02].forEach(function (d, k) { flat(r * d, function () { c.fillStyle = k ? '#dfe5ee' : '#7b8598'; c.beginPath(); c.moveTo(r * 0.95, -r * 1.5); c.quadraticCurveTo(r * 1.42, 0, r * 0.95, r * 1.5); c.lineTo(r * 1.24, r * 1.5); c.quadraticCurveTo(r * 1.72, 0, r * 1.24, -r * 1.5); c.closePath(); c.fill(); c.stroke(); if (k) { c.strokeStyle = '#ffb21f'; c.lineWidth = r * 0.1; c.beginPath(); c.moveTo(r * 1.13, -r * 1.36); c.quadraticCurveTo(r * 1.58, 0, r * 1.13, r * 1.36); c.stroke(); c.strokeStyle = INK; } }); });
+    else if (type === 'crane') flat(-r * 0.62, function () { c.fillStyle = '#ffc91f'; c.beginPath(); c.rect(-r * 0.3, -r * 0.17, r * 1.75, r * 0.34); c.fill(); c.stroke(); c.fillStyle = INK; for (var k = 0; k < 4; k++) c.fillRect(r * (0.1 + k * 0.32), -r * 0.17, r * 0.13, r * 0.34); c.fillStyle = '#e8443a'; c.beginPath(); c.arc(-r * 0.2, 0, r * 0.4, 0, 6.283); c.fill(); c.stroke(); });
+    c.restore();
+  };
+  // any vehicle, whole: the thing it carries goes behind when it drives away from us
+  A.vehicle = function (c, type, T, x, y, r, a, t, sx, sy) {
+    var img = type === 'crew' ? A.crew : A.alt[type] || A.trucks[T || 0], up = Math.sin(a) < -0.35, sa = Math.atan2(Math.sin(a) * 0.72, Math.cos(a)), has = !!A.alt[type];
+    if (has && up && type !== 'crane') A.gadget(c, type, x, y, r, a, t);
+    A.truck(c, img, x, y - r * 0.5, r * 3.05, sa, sx, sy);
+    if (has && (!up || type === 'crane')) A.gadget(c, type, x, y, r, a, t);
+  };
+  A.ball = function (c, x, y, r) { c.fillStyle = '#4a5266'; c.strokeStyle = INK; c.lineWidth = Math.max(1.5, r * 0.16); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.stroke(); c.fillStyle = '#8f9bb5'; c.beginPath(); c.arc(x - r * 0.32, y - r * 0.34, r * 0.34, 0, 6.283); c.fill(); c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.arc(x - r * 0.4, y - r * 0.44, r * 0.13, 0, 6.283); c.fill(); };
 
   // ---- faces ----
   var E = { white: 0, pupil: 1, shut: 8, x: 9, spiral: 10, beg: 11, worry: 16, angry: 17, up: 18 }, M = { smile: 4, wavy: 5, scream: 6, sad: 7, teeth: 12, pant: 13, dot: 14, taunt: 15, sweat: 20, tear: 21, puff: 22, note: 23 };

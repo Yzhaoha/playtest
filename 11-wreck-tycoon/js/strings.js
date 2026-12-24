@@ -205,3 +205,6 @@ Object.assign(window.STRINGS.en, {
   uh_time: "More time in every run: {n}",
   uh_xp: "Level up sooner, pick more weapons: {n}"
 });
+
+// v2.2: truck skills, weapon ranks, run report
+Object.assign(STRINGS.en, {"sk_power": "Shock Ram", "sd_power": "Ramming a wall sends out a shockwave", "sk_size": "Giant Mode", "sd_size": "Ram enough blocks and turn giant for {n}s", "sk_speed": "Fire Trail", "sd_speed": "Top speed leaves burning tracks", "sk_value": "Jackpot", "sd_value": "{n}% chance a falling building pays x5", "sk_time": "Overtime Rage", "sd_time": "Last {n}s of a run: hit {m}% harder", "sk_xp": "Level Blast", "sd_xp": "Every level-up blows up all around you", "sk_new": "{name} is stronger!", "ms_area": "Range +15%", "ms_more": "One more each time", "ms_echo": "Aftershock", "ms_long": "Longer beam", "by_title": "Who wrecked the most", "by_ram": "Ramming", "by_skill": "Truck skills"});
