@@ -14,6 +14,7 @@ window.Faces = (function () {
     if (lid) { c.save(); c.beginPath(); c.ellipse(x, y, rx + rx * 0.2, ry + rx * 0.2, 0, 0, TAU); c.clip(); c.fillStyle = INK; c.fillRect(x - rx * 2, y - ry * 2, rx * 4, ry * 2 * lid + ry); c.restore(); }
   }
   function draw(c, x, y, s, mood, o) {
+    if (window.Art && Art.ready) { Art.face(c, x, y, s, mood, o, function () { extra(c, x, y, s, mood, o, s * 1.25, Math.max(1, s * 0.26)); }); return; }
     var t = o.t, sd = o.seed || 0, v = sd % 3, gap = s * 1.25, rx = s * (v === 1 ? 0.86 : 1), ry = s * (v === 1 ? 1.2 : 1), lx = o.lx || 0, ly = o.ly || 0, my = y + s * 2.1, k, w = Math.max(1, s * 0.26);
     var big = v === 2 ? 1.22 : 1; // one eye larger on some buildings
     if (mood === 'idle') {
@@ -100,6 +101,7 @@ window.Faces = (function () {
   }
   // two cartoon legs under a running building; ph = step phase, z = height in pixels
   function legs(c, x, y, w, len, ph, col) {
+    if (window.Art && Art.ready) { Art.legs(c, x, y, w, len, ph, col === '#7b3fe4'); return; }
     for (var k = -1; k <= 1; k += 2) {
       var a = Math.sin(ph + (k > 0 ? Math.PI : 0)), fx = x + k * w * 0.26 + a * len * 0.7, fy = y + len * (0.85 - Math.max(0, Math.cos(ph + (k > 0 ? Math.PI : 0))) * 0.45);
       line(c, Math.max(2, len * 0.2), [x + k * w * 0.26, y - 1, x + k * w * 0.26 + a * len * 0.45, y + len * 0.4, fx, fy], INK);

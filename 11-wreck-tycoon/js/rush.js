@@ -9,8 +9,8 @@ var GW = 5 * BW + ROAD, GH = 4 * BH + ROAD;
 var N = GW * GH;
 var SAVE_KEY = 'wreck-tycoon-rush-v1';
 // 3/4 view: the ground is squashed vertically and heights are stretched, like a tilted camera
-var VK = 0.66, ZS = 1.75;
-function zh(H) { return H * ZS / VK; }
+var VK = 0.66, ZS = 1.75, ZB = 2.4; // ZB: walls are drawn taller than flying things so faces fit on them
+function zh(H) { return (H > 11 ? 11 + (H - 11) * 0.55 : H) * ZB / VK; } // tall ones are squeezed so they do not hide the street behind
 
 // materials: hp, value per block, chunks, hardness (sound/slowdown)
 var M_NONE = 0, M_WOOD = 1, M_BRICK = 2, M_GLASS = 3, M_CONC = 4, M_STEEL = 5, M_TREE = 6, M_FENCE = 7;
@@ -665,7 +665,7 @@ function draw() {
   var sc = cam.scale * DPR;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#5a9a47';
-  ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!Art.ready) ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.setTransform(sc, 0, 0, sc * VK, (CW / 2 - cam.x * cam.scale + shakeX) * DPR, (CH / 2 - cam.y * VK * cam.scale + shakeY) * DPR);
   var vw = CW / cam.scale, vh = CH / cam.scale / VK;
   var x0 = cam.x - vw / 2 - 30, x1 = cam.x + vw / 2 + 30, y0 = cam.y - vh / 2 - 40, y1 = cam.y + vh / 2 + 40;
@@ -693,9 +693,12 @@ function draw() {
   function drawE(o) { if (o.e === truck) { drawTruck(); drawBall(); } else if (o.e.b) drawRunner(o.e); else drawEnt(o.e, 'loader', 0, true); }
   for (r = r0; r <= r1; r++) {
     while (ei < ents.length && r > ents[ei].row) drawE(ents[ei++]);
+    var lastB = -1;
     for (c = c0; c <= c1; c++) {
       i = r * GW + c;
-      if (mat[i]) drawCell(i, c, r);
+      if (!mat[i]) continue;
+      if (Art.ready && bid[i] >= 0) { if (bid[i] !== lastB) { lastB = bid[i]; drawStrip(buildings[lastB], r); } }
+      else drawCell(i, c, r);
     }
     if (run || stageState === 'home') faceRow(r);
   }
@@ -709,6 +712,7 @@ function draw() {
     ctx.fillStyle = gold > 0.5 ? '#ffd23f' : ch.c;
     var cs = Math.cos(ch.rot), sn = Math.sin(ch.rot), s2 = ch.s * (1 - gold * 0.25);
     ctx.setTransform(sc * cs, sc * sn, -sc * sn, sc * cs, (CW / 2 + (ch.x - cam.x) * cam.scale + shakeX) * DPR, (CH / 2 + ((ch.y - cam.y) * VK - ch.z * ZS) * cam.scale + shakeY) * DPR);
+    if (Art.ready) { if (gold > 0.5) Art.prop(ctx, 2, -s2 * 0.8, -s2 * 0.8, s2 * 1.6, s2 * 1.6); else ctx.drawImage(Art.cube(ch.c), -s2 * 0.72, -s2 * 0.72, s2 * 1.44, s2 * 1.44); continue; }
     ctx.fillRect(-s2 / 2, -s2 / 2, s2, s2);
     ctx.fillStyle = gold > 0.5 ? '#c48a00' : ch.c2; ctx.fillRect(-s2 / 2, s2 / 5, s2, s2 * 0.3);
   }
@@ -733,7 +737,7 @@ function draw() {
   }
 
   // ghost of the truck when it drives behind tall buildings
-  ctx.globalAlpha = 0.32; drawTruck(); drawBall(); ctx.globalAlpha = 1;
+  ctx.globalAlpha = Art.ready ? 0.6 : 0.32; drawTruck(); drawBall(); ctx.globalAlpha = 1;
 
   // popups (screen space, so text is not squashed)
   ctx.setTransform(DPR, 0, 0, DPR, shakeX * DPR, shakeY * DPR);
@@ -768,6 +772,7 @@ function spawnK(i) {
 }
 
 function drawGround(x0, y0, x1, y1) {
+  if (Art.ready) return artGround(x0, y0, x1, y1);
   // playable area
   ctx.fillStyle = '#8fd16a';
   ctx.fillRect(0, 0, area.w, area.h);
@@ -797,6 +802,95 @@ function drawGround(x0, y0, x1, y1) {
   ctx.strokeRect(-6, -6, area.w + 12, area.h + 12); ctx.setLineDash([]);
 }
 
+// ---------- drawn art: buildings are cached one row of cubes at a time and only redrawn when that row changes ----------
+function drawStrip(b, r) {
+  var mid = r * GW + b.x + (b.w >> 1), sp = spawnK(mid); if (sp <= 0) return;
+  var sig = 7, hit = -9, x, i, H = zh(b.H), row = r - b.y;
+  for (x = b.x; x < b.x + b.w; x++) {
+    i = r * GW + x; var on = mat[i] && bid[i] === b.id;
+    if (on && hitT[i] > hit) hit = hitT[i];
+    sig = (sig * 31 + (on ? mat[i] + (mat[i + GW] && bid[i + GW] === b.id ? 8 : 0) + (mat[i - GW] && bid[i - GW] === b.id ? 16 : 0) + (Math.ceil((1 - hp[i] / mhp[i]) * 3) << 5) : 1)) | 0;
+  }
+  var st = b.strips || (b.strips = []), s = st[row];
+  if (!s) { var q = ctx.getTransform().a > 3.3 ? 4 : 3; s = st[row] = { q: q, c: Art.canvas(Math.ceil(b.w * CELL * q), Math.ceil((CELL + H) * q * VK)), sig: 0 }; }
+  if (s.sig !== sig) { s.sig = sig; paintStrip(b, r, s.c, H, s.q); }
+  var j = now - hit < 0.14 ? (1 - (now - hit) / 0.14) * 1.6 : 0, drop = sp === 1 ? 0 : clamp(1 - (now - spawnT[mid]) / 0.35, 0, 1);
+  ctx.drawImage(s.c, b.x * CELL + (Math.random() - 0.5) * j * 2, r * CELL - H - drop * drop * 30 + (Math.random() - 0.5) * j, b.w * CELL, CELL + H);
+}
+function paintStrip(b, r, c, H, SR) {
+  var g = c.getContext('2d'), n = Math.max(2, Math.round(H * VK / CELL)), fh = H / n, INK = Art.INK;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(SR, 0, 0, SR * VK, 0, 0);
+  for (var x = b.x; x < b.x + b.w; x++) {
+    var i = r * GW + x; if (!mat[i] || bid[i] !== b.id) continue;
+    var X = (x - b.x) * CELL, m = mat[i], k = Art.skin(b, m === M_GLASS ? 'glass' : m === M_STEEL ? 'steel' : '', vari[i], shade);
+    var L = mat[i - 1] && bid[i - 1] === b.id && x > b.x, R = mat[i + 1] && bid[i + 1] === b.id && x < b.x + b.w - 1, U = mat[i - GW] && bid[i - GW] === b.id, D = mat[i + GW] && bid[i + GW] === b.id;
+    g.drawImage(k.top, X, 0, CELL + 0.1, CELL);
+    if (!D) {
+      for (var f = 0; f < n; f++) g.drawImage(f > 0 && (n > 3 || (x - b.x) % 2 === 1) ? k.win : k.wall, X, CELL + f * fh, CELL + 0.1, fh + 0.2);
+      var sh = g.createLinearGradient(0, CELL, 0, CELL + H); sh.addColorStop(0, 'rgba(20,24,50,0.30)'); sh.addColorStop(0.16, 'rgba(20,24,50,0.04)'); sh.addColorStop(1, 'rgba(20,24,50,0.22)'); g.fillStyle = sh; g.fillRect(X, CELL, CELL, H);
+      g.fillStyle = INK; g.fillRect(X, CELL + H - 1.5, CELL, 1.5); g.fillRect(X, CELL - 0.7, CELL, 1.2);
+    }
+    g.fillStyle = INK; var hh = CELL + (D ? 0 : H);
+    if (!L) g.fillRect(X, 0, 1, hh); if (!R) g.fillRect(X + CELL - 1, 0, 1, hh); if (!U) g.fillRect(X, 0, CELL, 1.5);
+    var dm = 1 - hp[i] / mhp[i];
+    if (dm > 0.02) {
+      var h1 = (i * 2654435761) >>> 0; g.strokeStyle = 'rgba(29,22,40,' + (0.5 + dm * 0.4).toFixed(2) + ')'; g.lineWidth = 0.9 + dm * 0.7; g.beginPath();
+      g.moveTo(X + (h1 % 9) + 1, 1); g.lineTo(X + 4 + ((h1 >> 3) % 4), 6); g.lineTo(X + ((h1 >> 6) % 9) + 1, CELL);
+      if (!D) { g.lineTo(X + 3 + ((h1 >> 8) % 6), CELL + H * 0.35); g.lineTo(X + 2 + ((h1 >> 10) % 8), CELL + H * (0.45 + dm * 0.5)); }
+      if (dm > 0.45) { g.moveTo(X + 1, 4 + ((h1 >> 9) % 5)); g.lineTo(X + 6, 6); g.lineTo(X + CELL - 1, 3 + ((h1 >> 12) % 6)); }
+      g.stroke();
+    }
+  }
+}
+function runnerBody(r) {
+  var b = r.b, cols = Math.max(2, Math.round(r.w / CELL)), rows = Math.max(2, Math.round(r.d / CELL)), fl = Math.max(2, Math.round(r.H * ZB / CELL)), U = 40, c = Art.canvas(cols * U, Math.round((rows * VK + fl) * U)), g = c.getContext('2d'), k = Art.skin(b, '', 0, shade), top = rows * U * VK;
+  for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) g.drawImage(k.top, x * U, y * U * VK, U, U * VK);
+  for (y = 0; y < fl; y++) for (x = 0; x < cols; x++) g.drawImage(y > 0 && (x === 0 || x === cols - 1) ? k.win : k.wall, x * U, top + y * U, U, U);
+  g.fillStyle = 'rgba(20,24,50,0.25)'; g.fillRect(0, top, c.width, 5); g.strokeStyle = Art.INK; g.lineWidth = 6; g.strokeRect(3, 3, c.width - 6, c.height - 6); g.lineWidth = 3; g.beginPath(); g.moveTo(0, top); g.lineTo(c.width, top); g.stroke();
+  return c;
+}
+// the whole district's ground is painted once and then only blitted; wrecked lots are stamped on as they fall
+var gnd = null;
+function artGround(x0, y0, x1, y1) {
+  var P = 48;
+  if (!gnd || gnd.of !== buildings) {
+    var q = Math.min(2.7, Math.sqrt(6.5e6 / ((area.w + P * 2) * (area.h + P * 2) * VK))), old = gnd && gnd.c;
+    gnd = { of: buildings, q: q, c: old || Art.canvas(1, 1), done: {} };
+    gnd.c.width = Math.ceil((area.w + P * 2) * q); gnd.c.height = Math.ceil((area.h + P * 2) * q * VK);
+    paintGround(gnd.c.getContext('2d'), q, P);
+  }
+  for (var k = 0; k < buildings.length; k++) {
+    var b = buildings[k]; if (!b.collapsed || gnd.done[k]) continue;
+    gnd.done[k] = 1; var g = gnd.c.getContext('2d'), keep = ctx; ctx = g;
+    rr(b.x * CELL + 2, b.y * CELL + 2, b.w * CELL - 4, b.h * CELL - 4, 6); Art.fill(g, 3, 96); g.fill(); g.strokeStyle = 'rgba(70,35,15,0.5)'; g.lineWidth = 1.2; g.stroke(); ctx = keep;
+  }
+  if (x0 < -P || y0 < -P || x1 > area.w + P || y1 > area.h + P) { // open grass beyond the district, only the strips in view
+    Art.fill(ctx, 0, 96); var X0 = x0 - 40, X1 = x1 + 40, Y0 = y0 - 40, Y1 = y1 + 40, L = -P + 1, T = -P + 1, R = area.w + P - 1, B = area.h + P - 1;
+    for (var pass = 0; pass < 2; pass++) {
+      if (Y0 < T) ctx.fillRect(X0, Y0, X1 - X0, T - Y0);
+      if (Y1 > B) ctx.fillRect(X0, B, X1 - X0, Y1 - B);
+      if (X0 < L) ctx.fillRect(X0, T, L - X0, B - T);
+      if (X1 > R) ctx.fillRect(R, T, X1 - R, B - T);
+      ctx.fillStyle = 'rgba(16,70,20,0.28)';
+    }
+  }
+  var sx = Math.max(0, x0 + P - 4), sy = Math.max(0, y0 + P - 4), ex = Math.min(area.w + P * 2, x1 + P + 4), ey = Math.min(area.h + P * 2, y1 + P + 4), z = gnd.q;
+  if (ex > sx && ey > sy) ctx.drawImage(gnd.c, sx * z, sy * z * VK, (ex - sx) * z, (ey - sy) * z * VK, sx - P, sy - P, ex - sx, ey - sy);
+}
+function paintGround(g, q, P) {
+  var keep = ctx; ctx = g; g.setTransform(q, 0, 0, q * VK, P * q, P * q * VK);
+  Art.fill(g, 0, 96); g.fillRect(-P, -P, area.w + P * 2, area.h + P * 2); g.fillStyle = 'rgba(16,70,20,0.28)'; g.fillRect(-P, -P, area.w + P * 2, area.h + P * 2);
+  Art.fill(g, 1, 110); g.fillRect(0, 0, area.w, area.h);
+  for (var by = 0; by < curCfg.nby; by++) for (var bx = 0; bx < curCfg.nbx; bx++) {
+    var x = (bx * BW + ROAD) * CELL, y = (by * BH + ROAD) * CELL, w = (BW - ROAD) * CELL, h = (BH - ROAD) * CELL;
+    rr(x, y, w, h, 11); Art.fill(g, 2, 48); g.fill(); g.strokeStyle = Art.INK; g.lineWidth = 1.4; g.stroke();
+    rr(x + 6, y + 7, w - 12, h - 14, 7); Art.fill(g, 0, 96); g.fill(); g.strokeStyle = 'rgba(29,35,51,0.55)'; g.lineWidth = 1; g.stroke();
+  }
+  g.fillStyle = '#ffd21f';
+  for (bx = 0; bx <= curCfg.nbx; bx++) for (var yy = 0; yy < area.h; yy += 26) g.fillRect(bx * BW * CELL + ROAD * CELL / 2 - 1.5, yy, 3, 13);
+  for (by = 0; by <= curCfg.nby; by++) for (var xx = 0; xx < area.w; xx += 26) g.fillRect(xx, by * BH * CELL + ROAD * CELL / 2 - 2, 13, 3.6);
+  g.strokeStyle = Art.INK; g.lineWidth = 2; g.strokeRect(0, 0, area.w, area.h); ctx = keep;
+}
 function drawCell(i, c, r) {
   var sp = spawnK(i);
   if (sp <= 0) return;
@@ -806,6 +900,12 @@ function drawCell(i, c, r) {
   if (sp !== 1) {
     var drop = spawnT[i] > now - 0.35 ? (1 - (now - spawnT[i]) / 0.35) : 0;
     y -= drop * drop * 30;
+  }
+  if (m === M_TREE && Art.ready) {
+    var bush = (c * 5 + r * 3) % 4 === 0, tw = (bush ? 17 : 24) * sp;
+    ctx.fillStyle = 'rgba(20,40,20,0.25)'; ctx.beginPath(); ctx.ellipse(x + 8, y + 9, tw * 0.36, tw * 0.22, 0, 0, 6.283); ctx.fill();
+    Art.prop(ctx, bush ? 1 : 0, x + 6 - tw / 2, y + 11 - tw / VK, tw, tw / VK);
+    return;
   }
   if (m === M_TREE) {
     ctx.fillStyle = 'rgba(20,40,20,0.25)'; ctx.beginPath(); ctx.ellipse(x + 9, y + 9, 7, 4, 0, 0, 6.283); ctx.fill();
@@ -863,6 +963,12 @@ function drawEnt(e, type, T, isCrew) {
   ctx.translate(e.x, e.y);
   ctx.fillStyle = 'rgba(20,30,20,0.3)';
   ctx.beginPath(); ctx.ellipse(R * 0.25, R * 0.3, R * 1.25, R * 0.95, 0, 0, 6.283); ctx.fill();
+  if (Art.ready && type === 'loader') {
+    ctx.restore(); toScreen();
+    var ts = worldToScreen(e.x, e.y), z = R * 3.05 * cam.scale, sq = isCrew ? 0 : e.squash, gu = isCrew ? 0 : e.gulp;
+    Art.truck(ctx, isCrew ? Art.crew : Art.trucks[T], ts.x, ts.y - R * 0.5 * cam.scale, z, Math.atan2(Math.sin(e.a) * VK, Math.cos(e.a)), 1 + sq * 0.08 + gu * 0.05, 1 - sq * 0.12 + gu * 0.05);
+    toWorld(); return;
+  }
   var lift = R * 0.55 / VK;
   ctx.save(); ctx.translate(0, -lift * 0.35); ctx.rotate(e.a); ctx.fillStyle = '#2a2622'; ctx.fillRect(-R, -R * 0.75, R * 1.9, R * 1.5); ctx.restore();
   ctx.translate(0, -lift);
@@ -954,6 +1060,7 @@ function drawBall() {
 function vehPreview(type) {
   var c = document.createElement('canvas'); c.width = 160; c.height = 120;
   var save = ctx; ctx = c.getContext('2d');
+  if (Art.ready && type === 'loader') { Art.truck(ctx, Art.trucks[0], 80, 62, 118, Math.PI / 4); ctx = save; try { return c.toDataURL(); } catch (e) { return ''; } }
   ctx.translate(type === 'drill' ? 70 : 76, 62); ctx.rotate(-0.35);
   drawVeh(type, 26, 0, false);
   if (type === 'crane') { ctx.strokeStyle = '#3a3f4d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(56, 18); ctx.stroke(); ctx.fillStyle = '#2f3440'; ctx.beginPath(); ctx.arc(60, 20, 13, 0, 6.283); ctx.fill(); }
@@ -1457,8 +1564,12 @@ function faceRow(row) {
   for (var k = 0; k < buildings.length; k++) {
     var b = buildings[k]; if (b.collapsed || b.boss && 0 || !b.mood) continue;
     if (b.fa !== b.alive) { b.fa = b.alive; frontOf(b); }
+    if (Art.ready && b.lm === 'townhall' && row === b.y + (b.h >> 1) && b.alive / b.total > 0.7 && (b.born || 0) < now - 0.25) {
+      var tq = worldToScreen((b.x + b.w / 2) * CELL, (row + 1) * CELL - zh(b.H)), tz = 74 * cam.scale, tj = now - (b.hitAt || -9) < 0.15 ? 2 : 0;
+      toScreen(); ctx.drawImage(Art.im.townhall, 0, 0, 256, 256, tq.x - tz / 2 + (Math.random() - 0.5) * tj, tq.y - tz * 0.97, tz, tz); toWorld();
+    }
     if (b.fr !== row || (b.born || 0) > now - 0.25) continue;
-    var H = zh(b.H), p = worldToScreen(b.fx, (row + 1) * CELL - H), s = (b.boss ? 9 : clamp(b.fw * 0.09, 3, 5.4)) * cam.scale;
+    var H = zh(b.H), p = worldToScreen(b.fx, (row + 1) * CELL - H * 0.8), s = (b.boss ? 9 : clamp(b.fw * 0.09, 3, 5.4)) * cam.scale;
     if (p.x < -80 || p.x > CW + 80 || p.y < -80 || p.y > CH + 80) continue;
     var dx = truck.x - b.fx, dy = truck.y - row * CELL, D = Math.hypot(dx, dy) || 1, shake = b.mood === 'scared' || b.mood === 'beg' ? 1.3 * cam.scale : 0;
     toScreen(); Faces.draw(ctx, p.x + (Math.random() - 0.5) * shake * 2, p.y + (Math.random() - 0.5) * shake, s, b.mood, { t: now, seed: b.seed, lx: dx / D, ly: dy / D, lm: b.lm, lite: s < 6 }); toWorld();
@@ -1466,7 +1577,8 @@ function faceRow(row) {
 }
 function frontOf(b) {
   for (var y = b.y + b.h - 1; y >= b.y; y--) {
-    var x0 = -1, x1 = -1; for (var x = b.x; x < b.x + b.w; x++) if (mat[y * GW + x] && bid[y * GW + x] === b.id) { if (x0 < 0) x0 = x; x1 = x; }
+    // the longest unbroken stretch of wall, so a face never hangs over a hole
+    var x0 = -1, x1 = -2, st = -1; for (var x = b.x; x <= b.x + b.w; x++) { var on = x < b.x + b.w && mat[y * GW + x] && bid[y * GW + x] === b.id; if (on && st < 0) st = x; if (!on && st >= 0) { if (x - 1 - st > x1 - x0) { x0 = st; x1 = x - 1; } st = -1; } }
     if (x0 >= 0 && x1 - x0 >= 1 || x0 >= 0 && y === b.y) { b.fr = y; b.born = Math.max(spawnT[y * GW + x0], spawnT[y * GW + x1]); b.fx = (x0 + x1 + 1) / 2 * CELL; b.fw = (x1 - x0 + 1) * CELL; return; }
   }
   b.fr = -1;
@@ -1477,18 +1589,19 @@ function drawRunner(r) {
   toScreen();
   var s = cam.scale, b = r.b, p = worldToScreen(r.x, r.y), z = r.z * ZS * s, up = r.ph === 'up' ? clamp(r.pt / 0.35, 0, 1) : 1, still = r.ph === 'fake', leg = (still ? 0 : 9) * s * up;
   var moving = r.ph === 'run' || r.ph === 'gone', bob = moving ? Math.abs(Math.sin(r.step)) * 3 * s : r.ph === 'pant' ? Math.sin(now * 12) * 1.2 * s : 0;
-  var w = r.w * s, d = r.d * VK * s, H = r.H * ZS * s * 0.95, sq = r.ph === 'up' ? 1 + Math.sin(up * 3.14) * 0.25 : r.ph === 'pant' ? 0.94 + 0.05 * Math.sin(now * 12) : 1, lean = moving ? Math.cos(r.a) * 0.12 + (r.b.H > 16 ? Math.sin(r.step * 0.5) * 0.13 : 0) : r.ph === 'taunt' ? Math.sin(now * 16) * 0.12 : 0;
+  var w = r.w * s, d = r.d * VK * s, H = r.H * ZB * s * 0.95, sq = r.ph === 'up' ? 1 + Math.sin(up * 3.14) * 0.25 : r.ph === 'pant' ? 0.94 + 0.05 * Math.sin(now * 12) : 1, lean = moving ? Math.cos(r.a) * 0.12 + (r.b.H > 16 ? Math.sin(r.step * 0.5) * 0.13 : 0) : r.ph === 'taunt' ? Math.sin(now * 16) * 0.12 : 0;
   ctx.fillStyle = 'rgba(20,30,20,0.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, w * 0.55, d * 0.4, 0, 0, 6.283); ctx.fill();
   var y = p.y - z - leg - bob;
   if (leg > 0) Faces.legs(ctx, p.x, y - 1, w, leg + bob, moving ? r.step : 0, b.gold ? '#7b3fe4' : '#e8443a');
   ctx.translate(p.x, y); ctx.rotate(lean); ctx.scale(2 - sq, sq);
+  if (Art.ready) ctx.drawImage(r.cv || (r.cv = runnerBody(r)), -w / 2, -H - d, w, H + d); else {
   ctx.fillStyle = b.side; ctx.strokeStyle = '#1d2333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(-w / 2, -H, w, H); ctx.fill(); ctx.stroke();
   ctx.fillStyle = b.top; ctx.beginPath(); ctx.rect(-w / 2, -H - d, w, d); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-w / 2 + 2, -H - d + 2, w * 0.4, d * 0.4);
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-w / 2 + 2, -H - d + 2, w * 0.4, d * 0.4); }
   if (now - r.hit < 0.15) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(-w / 2, -H - d, w, H + d); }
   if (b.gold) { var g = (now * 1.5) % 1; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillRect(-w / 2 + g * w, -H - d, w * 0.08, H + d); }
   var tx = truck.x - r.x, ty = truck.y - r.y, D = Math.hypot(tx, ty) || 1, mood = { up: 'scream', run: 'panic', pant: 'pant', fake: 'whistle', hide: 'peek', taunt: 'taunt', gone: 'cheer' }[r.ph];
-  Faces.draw(ctx, 0, -H - d * 0.05, clamp(r.w * 0.125, 4.6, 7) * s, mood, { t: now, seed: b.seed, lx: tx / D, ly: ty / D });
+  Faces.draw(ctx, 0, -H * 0.86, clamp(r.w * 0.125, 4.6, 7) * s, mood, { t: now, seed: b.seed, lx: tx / D, ly: ty / D });
   toWorld();
 }
 function drawHeads() {
@@ -2126,6 +2239,7 @@ function homeScene() {
   buildings.forEach(function (b) { b.seed = (b.id * 7 + 3) % 97; });
   // parked on the road right under the landmark
   truck.x = (boss.x + boss.w / 2) * CELL; truck.y = ((Math.floor((curCfg.nby - 1) / 2) + 1) * BH + ROAD / 2) * CELL;
+  buildings.forEach(function (b) { if (b.y * CELL > truck.y) b.H *= 0.6; }); // keep the parked truck in view
   truck.a = 0; truck.spd = 0; truck.R = stat().R; ball.a = 0.6; ball.x = truck.x + 30; ball.y = truck.y + 20;
   guest = null; guestAt = 2.5; homeCam(1);
 }
