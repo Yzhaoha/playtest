@@ -145,7 +145,7 @@ function stageCfg(s, wave) {
     { house: 0.12, brick: 0.2, shop: 0.2, apt: 0.23, factory: 0.25, dens: 0.88, trees: 0.2 },
     { house: 0.1, brick: 0.15, shop: 0.2, apt: 0.2, factory: 0.2, tower: 0.15, dens: 0.9, trees: 0.15 }
   ];
-  return { nbx: sz[0], nby: sz[1], mix: mixes[Math.min(s, 7) - 1], boss: true, hpMul: 1.2 * Math.pow(1.72, Math.min(s - 1, 7)) * Math.pow(1.36, Math.max(0, s - 8)) * Math.pow(1.36, clamp(s - 2, 0, 4)) * Math.pow(1.14, clamp(s - 6, 0, 2)) * Math.pow(2.2, wave), valMul: Math.pow(1.48, s - 1) * Math.pow(1.1, wave) };
+  return { nbx: sz[0], nby: sz[1], mix: mixes[Math.min(s, 7) - 1], boss: true, hpMul: 1.2 * Math.pow(1.72, Math.min(s - 1, 7)) * Math.pow(1.5, Math.max(0, s - 8)) * Math.pow(1.36, clamp(s - 2, 0, 4)) * Math.pow(1.14, clamp(s - 6, 0, 2)) * Math.pow(2.2, wave), valMul: Math.pow(1.48, s - 1) * Math.pow(1.1, wave) };
 }
 var LANDS = [{ id: 'townhall', top: '#e8d8b0' }, { id: 'bank', top: '#bfe3c0' }, { id: 'plant', top: '#d9b3a0' }, { id: 'stadium', top: '#b7c7ee' }, { id: 'castle', top: '#c9b8d8' }];
 function landOf(s) { return LANDS[(s - 1) % LANDS.length]; }
@@ -1897,7 +1897,8 @@ var FAC = [
   { id: 'radar', max: 10, cost: { glass: 60, stone: 60 }, c2: 'brick', c3: 'steel', col: '#8a4fd8', ic: svg('<path d="M12 21a9 9 0 119-9M12 17a5 5 0 115-5" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><path d="M12 12l7 7" stroke="#fff" stroke-width="3"/>') }
 ];
 function fac(id) { return (S && S.fac[id]) || 0; }
-function facCost(F) { var l = fac(F.id), c = scaleCost(F.cost, 1.9 * Math.pow(1.75, l)); if (l >= 2) c[F.c2] = Math.round(90 * Math.pow(1.7, l)); if (l >= 5) c[F.c3] = Math.round(25 * Math.pow(1.7, l)); c.coins = Math.round(900 * Math.pow(2.3, l)); return c; }
+// HQ gates every truck upgrade, so it mostly costs cash: a lack of materials must never lock a player in
+function facCost(F) { var l = fac(F.id), c = scaleCost(F.cost, 1.9 * Math.pow(1.75, l)); if (l >= 2) c[F.c2] = Math.round(90 * Math.pow(1.7, l)); if (l >= 5) c[F.c3] = Math.round(25 * Math.pow(1.7, l)); c.coins = Math.round(900 * Math.pow(2.3, l)); if (F.id === 'hq') { var o = {}; for (var k in c) o[k] = k === 'coins' ? c[k] * 3 : Math.round(c[k] * 0.3); return o; } return c; }
 function perk(id) { return (S && S.lab[id]) || 0; }
 function upCap(u) { return Math.min(u.max, 5 + 5 * fac('hq')); }
 function upCost(u) { var l = lv(u.id), c = { coins: Math.ceil(u.base * Math.pow(u.mul, l)) }; if (l >= 3) c[u.mat] = Math.round((u.mat === 'steel' ? 9 : 30) * Math.pow(1.21, l)); return c; }
@@ -2048,7 +2049,7 @@ function newItem(k) {
     c[setDef(set).mat] = Math.round(q * 55 * MW[setDef(set).mat] * pm() * (set === 'legend' ? 4 : 1)); c.coins = Math.round(q * 60 * Math.pow(1.3, S.maxStage - 1));
     return { t: 'shard', set: set, slot: slot, n: q, cost: c };
   }
-  if (r < 0.72) { q = Math.round((130 + Math.random() * 130) * pm()); c[a] = Math.round(q * MW[a] * 1.35); return { t: 'mat', mat: b, n: Math.round(q * MW[b]), cost: c }; }
+  if (r < 0.72) { q = Math.round((130 + Math.random() * 130) * pm()); if (Math.random() < 0.5) c.coins = Math.round(2500 * Math.pow(1.5, S.maxStage - 1)); else c[a] = Math.round(q * MW[a] * 1.35); return { t: 'mat', mat: b, n: Math.round(q * MW[b]), cost: c }; }
   if (r < 0.86) { c.coins = Math.round(900 * Math.pow(1.38, S.maxStage - 1)); return { t: 'gems', n: 8 + Math.floor(Math.random() * 6), cost: c }; }
   c.gems = 25; return { t: 'bigcrate', n: 10, cost: c };
 }
@@ -2175,7 +2176,7 @@ function pokeHome(x, y) {
 function bestBuy() {
   var W = { power: 1, size: 0.85, value: 0.8, time: 0.75, speed: 0.7, xp: 0.65 }, best = null, bs = 1e99;
   UPG.forEach(function (u) { if (lv(u.id) >= upCap(u)) return; var c = upCost(u), v = c.coins / W[u.id]; if (can(c) && v < bs) { bs = v; best = { act: 'up', arg: u.id, cost: c, col: u.color, ic: ICONS[u.id], name: t('u_' + u.id) }; } });
-  if (!best && tabsOpen().indexOf('yard') >= 0) { var F = FAC[0], fc = facCost(F); if (fac('hq') < F.max && can(fc)) best = { act: 'fac', arg: 'hq', cost: fc, col: F.col, ic: F.ic, name: t('f_hq') }; }
+  if ((!best || lv('power') >= upCap(UPG[0]) && lv('power') < UPG[0].max) && tabsOpen().indexOf('yard') >= 0) { var F = FAC[0], fc = facCost(F); if (fac('hq') < F.max && can(fc)) best = { act: 'fac', arg: 'hq', cost: fc, col: F.col, ic: F.ic, name: t('f_hq') }; }
   return best;
 }
 function bestBtn() {
@@ -2275,7 +2276,7 @@ var VIEW = {
     var h = '<div class="g2">';
     UPG.forEach(function (u) {
       var l = lv(u.id), cap = upCap(u);
-      h += card(u.color, ICONS[u.id], t('u_' + u.id) + ' <i>' + t('lv', { n: l }) + '</i>', t('uh_' + u.id, { n: u.per }), l >= u.max ? tag(t('max')) : l >= cap ? tag(t('r_needhq')) : btn('up', u.id, upCost(u)));
+      h += card(u.color, ICONS[u.id], t('u_' + u.id) + ' <i>' + t('lv', { n: l }) + '</i>', t('uh_' + u.id, { n: u.per }), l >= u.max ? tag(t('max')) : l >= cap ? (tabsOpen().indexOf('yard') >= 0 ? btn('fac', 'hq', facCost(FAC[0]), t('r_needhq')) : tag(t('r_needhq'))) : btn('up', u.id, upCost(u)));
     });
     h += card('#3d8bd0', ICONS.crew, t('crew') + ' <i>x' + S.crew + '</i>', t('r_crew'), S.crew >= crewMax() ? tag(t('max')) : btn('crew', '', crewPrice()));
     return h + '</div>';
