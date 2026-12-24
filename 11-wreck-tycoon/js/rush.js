@@ -414,9 +414,11 @@ function moveEnt(e, dirx, diry, thr, dt, st, isPlayer) {
     var turn = 8.5 * dt;
     e.a += clamp(diff, -turn, turn);
     var align = Math.max(0.25, Math.cos(Math.min(Math.abs(diff), 1.4)));
+    if (e.spd < 0 && Math.abs(diff) > 0.7) e.spd = 0; // steering away ends the bounce at once
     var target = st.maxSpd * thr * align;
     e.spd += (target - e.spd) * Math.min(1, dt * (e.spd < 0 ? 6 : 3.2));
   } else e.spd *= Math.exp(-3.5 * dt);
+  pushOut(e, dt);
   var dist = Math.abs(e.spd) * dt;
   var steps = Math.max(1, Math.ceil(dist / (CELL * 0.35)));
   for (var s = 0; s < steps; s++) {
@@ -424,6 +426,12 @@ function moveEnt(e, dirx, diry, thr, dt, st, isPlayer) {
     var nx = clamp(e.x + mx, e.R, area.w - e.R), ny = clamp(e.y + my, e.R, area.h - e.R);
     var res = collide(e, nx, ny, st, isPlayer);
     if (res.blocked) {
+      // a wall met at an angle: slide along it instead of stopping
+      var len = Math.hypot(mx, my) || 1, tryX = Math.abs(mx) / len > 0.35, tryY = Math.abs(my) / len > 0.35, sx = clamp(e.x + mx, e.R, area.w - e.R), sy = clamp(e.y + my, e.R, area.h - e.R), first = Math.abs(mx) > Math.abs(my), slid = false;
+      for (var q = 0; q < 2 && !slid; q++) {
+        if ((q === 0) === first) { if (tryX && !opposed(e, sx, e.y)) { e.x = sx; slid = true; } } else if (tryY && !opposed(e, e.x, sy)) { e.y = sy; slid = true; }
+      }
+      if (slid) { e.stuckT = 0; e.spd = Math.max(e.spd * (1 - 1.2 * dt / steps), Math.min(e.spd, st.maxSpd * 0.4)); if (isPlayer && res.damaged) trauma = Math.max(trauma, 0.12); continue; }
       if (res.damaged && Math.abs(e.spd) > 25 && !V.push) {
         e.spd = -Math.abs(e.spd) * 0.32 * Math.sign(e.spd || 1);
         if (isPlayer) { e.squash = 1; SFX.thud(); trauma = Math.min(1, trauma + 0.12); }
@@ -452,6 +460,28 @@ function gatherHits(e, nx, ny, isPlayer) {
   return hits;
 }
 
+// The truck grows during a run and may end up overlapping a wall. A block stops us only if the move would bring
+// it closer than the closest block already is, so sliding along a wall and backing out work every time.
+function cellDist(i, x, y) { var cx = (i % GW) * CELL, cy = ((i / GW) | 0) * CELL; return Math.hypot(clamp(x, cx, cx + CELL) - x, clamp(y, cy, cy + CELL) - y); }
+function solid(i) { return mat[i] && spawnT[i] <= now; }
+function clearance(e) { var m = e.R * 0.92; forCells(e.x, e.y, m, function (i) { if (solid(i)) m = Math.min(m, cellDist(i, e.x, e.y)); }); return m; }
+function opposed(e, nx, ny) {
+  var hit = false, c = clearance(e) - 1e-3;
+  forCells(nx, ny, e.R * 0.92, function (i) { if (!hit && solid(i) && cellDist(i, nx, ny) < c) hit = true; });
+  return hit;
+}
+// overlapping after a growth spurt: ease out of the wall
+function pushOut(e, dt) {
+  var R = e.R * 0.92, px = 0, py = 0;
+  forCells(e.x, e.y, R - 0.6, function (i) {
+    if (!solid(i)) return; var cx = (i % GW) * CELL, cy = ((i / GW) | 0) * CELL, dx = e.x - clamp(e.x, cx, cx + CELL), dy = e.y - clamp(e.y, cy, cy + CELL), d = Math.hypot(dx, dy);
+    if (d < 0.01) { dx = e.x - cx - CELL / 2; dy = e.y - cy - CELL / 2; d = Math.hypot(dx, dy) || 1; }
+    px += dx / d * (R - d); py += dy / d * (R - d);
+  });
+  var l = Math.hypot(px, py); if (l < 0.3) return;
+  var m = Math.min(110 * dt, l), nx = clamp(e.x + px / l * m, e.R, area.w - e.R), ny = clamp(e.y + py / l * m, e.R, area.h - e.R);
+  if (!opposed(e, nx, ny)) { e.x = nx; e.y = ny; } else if (!opposed(e, nx, e.y)) e.x = nx; else if (!opposed(e, e.x, ny)) e.y = ny;
+}
 function collide(e, nx, ny, st, isPlayer) {
   var hits = gatherHits(e, nx, ny, isPlayer);
   if (!hits.length) return { blocked: false };
@@ -477,14 +507,18 @@ function collide(e, nx, ny, st, isPlayer) {
   }
   if (broke && isPlayer) { hitFx(broke, hardest, ddx, ddy); if (run) ramSkills(broke, ddx, ddy); }
   if (!isPlayer) SRC = 'ram';
-  var blocked = false;
-  for (var j = 0; j < hits.length; j++) if (mat[hits[j]]) { blocked = true; break; }
+  var blocked = false, clear = clearance(e) - 1e-3;
+  for (var j = 0; j < hits.length && !blocked; j++) {
+    var h = hits[j]; if (!mat[h]) continue;
+    if (cellDist(h, nx, ny) < e.R * 0.92) blocked = cellDist(h, nx, ny) < clear;
+    else blocked = cellDist(h, nx, ny) < cellDist(h, e.x, e.y) - 1e-6; // touched by the wide blade only
+  }
   return { blocked: blocked, damaged: damaged, broke: broke, slow: slow };
 }
 
 function hitFx(broke, hardest, ddx, ddy) {
   SFX.crunch(hardest, broke > 3);
-  if (freezeCool <= 0) { freeze = Math.max(freeze, Math.min(0.07, 0.022 + broke * 0.008 + hardest * 0.02)); freezeCool = 0.14; }
+  if (freezeCool <= 0) { freeze = Math.max(freeze, Math.min(0.05, 0.016 + broke * 0.006 + hardest * 0.014)); freezeCool = 0.3; }
   trauma = Math.min(0.75, trauma + 0.06 + broke * 0.025 + hardest * 0.08);
   cam.kx += ddx * (3 + broke); cam.ky += ddy * (3 + broke);
   if (broke >= 2 || hardest > 0.4) vibrate(12);
