@@ -1555,7 +1555,6 @@ function startRun(pre) {
   crews.length = 0; syncCrews();
   cam.x = truck.x; cam.y = truck.y; ball.x = truck.x; ball.y = truck.y;
   stageState = 'play';
-  Platform.gameplayStart();
   banner(t('r_site', { n: run.site }), t('r_goal', { name: t('k_' + landOf(run.site).id) }));
   updateHud(true); save();
 }
@@ -1576,7 +1575,6 @@ function siteStars() { return [run.boss, run.boss && run.bossLeft >= 25, run.cle
 function endRun() {
   if (!run || run.over) return;
   run.over = true; run.overT = 0;
-  Platform.gameplayStop();
   var got = siteStars(), old = S.sites[run.site] || [0, 0, 0], fresh = 0;
   got.forEach(function (g, i) { if (g && !old[i]) { old[i] = 1; fresh++; } });
   S.sites[run.site] = old;
@@ -1727,9 +1725,9 @@ function showResult() {
   var fc = result.querySelector('.ct canvas'); if (fc) Faces.draw(fc.getContext('2d'), 32, 24, 13, 'dead', { t: 0, seed: 0 });
   var r = run;
   result.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg')); }; });
-  $('again').onclick = function () { Platform.ads.showInterstitial('run_end'); leaveRun(); startRun(); };
-  $('toyard').onclick = function () { Platform.ads.showInterstitial('run_end'); toYard(); };
-  if ($('rx2')) $('rx2').onclick = function () { this.disabled = true; Platform.ads.showRewarded('run_x2').then(function (ok) { if (ok) { r.x2 = true; S.coins += r.coins; for (var m in r.mats) S.mats[m] += r.mats[m]; } save(); if (run === r) showResult(); }); };
+  $('again').onclick = function () { withAd(function () { return Platform.ads.showInterstitial('run_end'); }, function () { leaveRun(); startRun(); }); };
+  $('toyard').onclick = function () { withAd(function () { return Platform.ads.showInterstitial('run_end'); }, toYard); };
+  if ($('rx2')) $('rx2').onclick = function () { this.disabled = true; withAd(function () { return Platform.ads.showRewarded('run_x2'); }, function (ok) { if (ok) { r.x2 = true; S.coins += r.coins; for (var m in r.mats) S.mats[m] += r.mats[m]; } save(); if (run === r) showResult(); }); };
 }
 function leaveRun() {
   if (run && run.unlocked) S.stage = S.maxStage;
@@ -1794,7 +1792,23 @@ window.addEventListener('blur', function () { input.keys = {}; pup(); });
 ['mute', 'music'].forEach(function (id) { $(id).addEventListener('pointerdown', function (e) { e.stopPropagation(); }); });
 $('music').addEventListener('click', function () { SFX.init(); SFX.setMusic(!SFX.isMusicOn()); setMuteIcon(); });
 $('mute').addEventListener('click', function () { SFX.init(); SFX.setMuted(!SFX.isMuted()); setMuteIcon(); save(); });
-document.addEventListener('visibilitychange', function () { if (document.hidden) { save(); if (run && !run.over) Platform.gameplayStop(); } else if (run && !run.over) Platform.gameplayStart(); });
+document.addEventListener('visibilitychange', function () { if (document.hidden) save(); syncPlay(); });
+
+// ---------- platform signals: one place decides, so start and stop always come in pairs ----------
+var playing = false, hadInput = false, adBusy = false;
+['pointerdown', 'keydown'].forEach(function (n) { window.addEventListener(n, function () { hadInput = true; }, true); });
+function syncPlay() {
+  // picking an upgrade counts as playing; the pause menu, results, home and a hidden tab do not
+  var on = hadInput && !!run && !run.over && pauseEl.hidden && !document.hidden && !adBusy;
+  if (on === playing) return;
+  playing = on; if (on) Platform.gameplayStart(); else Platform.gameplayStop();
+}
+// silence and wait while an ad may be showing, then carry on whatever the ad did
+function withAd(show, next) {
+  if (adBusy) return; adBusy = true; syncPlay(); SFX.hold(true);
+  var end = function (ok) { if (!adBusy) return; adBusy = false; SFX.hold(false); next(ok === true); };
+  try { Promise.resolve(show()).then(end, function () { end(false); }); } catch (e) { end(false); }
+}
 window.addEventListener('pagehide', save);
 
 // ---------- save ----------
@@ -1818,6 +1832,7 @@ function frame(ts) {
   last = ts;
   if (document.hidden) return;
   if (SIM > 1) { for (var n = 0; n < SIM; n++) step(1 / 60); } else step(rdt);
+  syncPlay();
   if (!run) homeTick(rdt);
   draw(); updateHud();
 }
