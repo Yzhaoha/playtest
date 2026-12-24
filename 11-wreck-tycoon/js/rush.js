@@ -293,6 +293,7 @@ function breakCell(i, dx, dy, force, opts) {
   var b = bid[i];
   var gb = b >= 0 && buildings[b].gold ? 5 : 1;
   if (b >= 0) bump('blocks', 1);
+  if (m === M_GLASS) SFX.fx('glass');
   gain(m, b, opts, clamp(hp[i] / mhp[i], 0, 1));
   var mult = curCfg.valMul * stat().value * (opts.bonus || 1) * gb * (1 + Math.min(combo, 100) * 0.005);
   var total = M.val * mult;
@@ -347,7 +348,7 @@ function collapse(B, hx, hy) {
   trauma = B.boss ? 1 : Math.max(trauma, Math.min(0.62, trauma + 0.25 + B.total / 200));
   if (B.boss) freeze = 0.18; else if (freezeCool <= 0) { freeze = Math.max(freeze, 0.05); freezeCool = 0.5; }
   flash = Math.max(flash, B.boss ? 0.5 : 0.08);
-  SFX.collapse(big);
+  if (B.boss) SFX.fx('boss'); else SFX.collapse(big);
   vibrate(B.boss ? [60, 40, 120] : 35);
   pops.push({ x: cx, y: cy - zh(B.H) - 6, text: '+' + fmt(val), c: '#ffd23f', size: B.boss ? 34 : 18 + Math.min(10, cnt / 6), t: 0, life: 1.3, vy: -26 });
   // shockwave: damage neighbours within 2 cells
@@ -464,7 +465,7 @@ function collide(e, nx, ny, st, isPlayer) {
       breakCell(i, ddx, ddy, 0.7 + spdF * 0.6, isPlayer ? null : { owner: e });
       broke++; slow += 0.02 + M0.hard * 0.06; hardest = Math.max(hardest, M0.hard);
     } else {
-      damaged = true;
+      damaged = true; if (isPlayer && M0.hard >= 1) SFX.fx('steel');
       if (isPlayer) for (var sk = 0; sk < 3; sk++) dusts.push({ x: nx + ddx * e.R + rand(-5, 5), y: ny + ddy * e.R + rand(-5, 5) - 6, r: rand(1.5, 3), vr: 6, life: 0.22, t: 0, c: M0.hard > 0.7 ? 'rgba(255,210,90,' : 'rgba(250,240,220,' });
     }
   }
@@ -1117,7 +1118,7 @@ function blast(x, y, R, dmg, o) {
 }
 function boom(x, y, R, dmg, o) {
   booms.push({ x: x, y: y, r: R, t: 0, big: R > 60 });
-  if (R > 24) SFX.thud();
+  if (!o || !o.quiet) SFX.fx('boom', clamp(R / 45, 0.4, 1.3));
   return blast(x, y, R, dmg, o);
 }
 // a random standing building near the truck (weighted towards close ones)
@@ -1145,17 +1146,17 @@ function ready(id, dt, cd) {
 function updateWeapons(dt) {
   var w = run.w, ev = run.evo, A = warea(), k, n, T;
   if (w.rocket && ready('rocket', dt, ev.rocket ? 0.9 : 1.5)) {
-    n = ev.rocket ? 6 : 1 + Math.floor(w.rocket / 2);
+    n = ev.rocket ? 6 : 1 + Math.floor(w.rocket / 2); SFX.fx('rocket');
     for (k = 0; k < n; k++) { T = pickTarget(210); if (T) missiles.push({ x: truck.x, y: truck.y, sx: truck.x, sy: truck.y, tx: T.x, ty: T.y, t: -k * 0.07, T: 0.5 + Math.random() * 0.15 }); }
   }
   if (w.saw) {
     sawA += dt * (ev.saw ? 5 : 3.8);
     n = ev.saw ? 8 : w.saw + 1;
-    for (k = 0; k < n; k++) { var sp = sawPos(k, n); blast(sp.x, sp.y, sp.r, wdmg('saw', 0.95, 0.24), { gate: 0.13, force: 0.8 }); }
+    for (k = 0; k < n; k++) { var sp = sawPos(k, n); if (blast(sp.x, sp.y, sp.r, wdmg('saw', 0.95, 0.24), { gate: 0.13, force: 0.8 })) SFX.fx('saw'); }
   }
   if (w.quake && ready('quake', dt, ev.quake ? 1.7 : 2.8)) {
     var qr = (48 + 8 * w.quake + truck.R) * A * (ev.quake ? 1.6 : 1);
-    rings.push({ x: truck.x, y: truck.y, r: qr, t: 0 });
+    rings.push({ x: truck.x, y: truck.y, r: qr, t: 0 }); SFX.fx('quake');
     blast(truck.x, truck.y, qr, wdmg('quake', 1.45, 0.32), { force: 1.2 }); trauma = Math.min(0.5, trauma + 0.15);
   }
   if (w.tnt && ready('tnt', dt, ev.tnt ? 2.6 : 2.3)) {
@@ -1164,8 +1165,8 @@ function updateWeapons(dt) {
   }
   if (w.zap && ready('zap', dt, ev.zap ? 0.8 : 1.6)) {
     n = 1 + w.zap + (ev.zap ? 5 : 0); var px = null;
-    for (k = 0; k < n; k++) { T = pickTarget(230); if (!T) break; bolts.push({ x: T.x, y: T.y, fx: px && ev.zap ? px : null, t: 0, s: Math.random() * 99 }); boom(T.x, T.y, 13 * A, wdmg('zap', 4, 0.3)); px = T; }
-    if (n) SFX.pop();
+    for (k = 0; k < n; k++) { T = pickTarget(230); if (!T) break; bolts.push({ x: T.x, y: T.y, fx: px && ev.zap ? px : null, t: 0, s: Math.random() * 99 }); boom(T.x, T.y, 13 * A, wdmg('zap', 4, 0.3), { quiet: true }); px = T; }
+    if (px) SFX.fx('zap');
   }
   if (w.drone) {
     n = ev.drone ? 5 : 1 + Math.floor((w.drone + 1) / 2);
@@ -1183,8 +1184,8 @@ function updateWeapons(dt) {
     });
   }
   if (w.laser) {
-    if (ev.laser) { beamA += dt * 2.4; beam = { a: beamA, two: true, t: 0, T: 1, L: 190 * A }; }
-    else if (!beam && ready('laser', dt, 2)) beam = { t: 0, T: 0.55 + 0.06 * w.laser, L: (130 + 14 * w.laser) * A };
+    if (ev.laser) { if (now > (run.lzT || 0)) { run.lzT = now + 1.6; SFX.fx('laser', 0.7); } beamA += dt * 2.4; beam = { a: beamA, two: true, t: 0, T: 1, L: 190 * A }; }
+    else if (!beam && ready('laser', dt, 2) && (SFX.fx('laser'), 1)) beam = { t: 0, T: 0.55 + 0.06 * w.laser, L: (130 + 14 * w.laser) * A };
     if (beam) {
       if (!beam.two) { beam.a = truck.a; beam.t += dt; }
       for (var side = 0; side < (beam.two ? 2 : 1); side++) {
@@ -1195,8 +1196,8 @@ function updateWeapons(dt) {
     }
   }
   if (w.twister) {
-    if (ev.twister) { while (twisters.length < 3) twisters.push({ x: truck.x, y: truck.y, t: 0, T: 1e9, a: rand(0, 6.28), rt: 0 }); }
-    else if (ready('twister', dt, 5)) twisters.push({ x: truck.x, y: truck.y, t: 0, T: 3 + 0.4 * w.twister, a: truck.a, rt: 0 });
+    if (ev.twister) { while (twisters.length < 3 && (SFX.fx('wind'), 1)) twisters.push({ x: truck.x, y: truck.y, t: 0, T: 1e9, a: rand(0, 6.28), rt: 0 }); }
+    else if (ready('twister', dt, 5) && (SFX.fx('wind'), 1)) twisters.push({ x: truck.x, y: truck.y, t: 0, T: 3 + 0.4 * w.twister, a: truck.a, rt: 0 });
     for (k = twisters.length - 1; k >= 0; k--) {
       var tw = twisters[k]; tw.t += dt; tw.rt -= dt;
       if (Math.hypot(tw.x - truck.x, tw.y - truck.y) > 260) { tw.x = truck.x; tw.y = truck.y; tw.rt = 0; }
@@ -1470,8 +1471,8 @@ var BOOST = [
   { id: 'tnt', cost: { wood: 80, steel: 25 }, ic: ICONS.w_tnt, col: '#e23b3b' }
 ];
 function runTime() { return 75 + 2 * lv('time') + 3 * perk('time'); }
-function startRun() {
-  SFX.init();
+function startRun(pre) {
+  SFX.track('fight'); SFX.init(pre === true);
   hub.hidden = true; result.hidden = true;
   var boost = {};
   BOOST.forEach(function (b) { if ((S.boosts[b.id] || 0) > 0 && !S.boostOff[b.id]) { S.boosts[b.id]--; boost[b.id] = true; } });
@@ -1584,11 +1585,11 @@ function choose(i, force) {
     run.evo[o.id] = true; bump('evos', 1); orderProgress('evos', 1);
     var isNew = !S.codex[o.id]; S.codex[o.id] = (S.codex[o.id] || 0) + 1;
     if (o.id === 'laser') beam = null; if (o.id === 'twister') twisters = [];
-    banner(t('e_' + o.id) + '!', isNew ? t('r_codex') : ''); SFX.fanfare(); flash = 0.4;
+    banner(t('e_' + o.id) + '!', isNew ? t('r_codex') : ''); SFX.fx('evo'); flash = 0.4;
   } else { var c = 60 * curCfg.valMul * stat().value; S.coins += c; run.coins += c; }
   statCache = null;
   run.picks--; pick.hidden = true; run.pickT = 0.25;
-  SFX.upgrade(); updateHud(true);
+  if (o.kind !== 'evo') SFX.fx('card'); updateHud(true);
 }
 
 // ---------- combo meter ----------
@@ -1596,7 +1597,7 @@ var cb = document.createElement('div'); cb.id = 'cb'; cb.className = 'hud'; cb.h
 var co = document.createElement('div'); co.id = 'co'; co.className = 'hud'; document.body.appendChild(co);
 function callout(s, l) {
   co.textContent = s; co.className = 'hud'; void co.offsetWidth; co.className = 'hud go l' + l;
-  trauma = Math.min(0.7, trauma + 0.15); SFX.upgrade();
+  trauma = Math.min(0.7, trauma + 0.15); SFX.fx('evo', 0.8);
 }
 function updateCombo() {
   var on = !!run && !run.over && combo >= 6 && comboT > 0; cb.hidden = !on; if (!on) return;
@@ -1640,13 +1641,14 @@ function updateHud(force) {
     ld.innerHTML = '<div>' + Object.keys(run.w).map(function (id) { return '<span class="lb' + (run.evo[id] ? ' ev' : '') + '" style="background:' + wep(id).col + '">' + ICONS['w_' + id] + '<b>' + (run.evo[id] ? '★' : run.w[id]) + '</b></span>'; }).join('') + '</div><div>' + Object.keys(run.p).map(function (id) { return '<span class="lb sm" style="background:' + pas(id).col + '">' + pas(id).ic + '<b>' + run.p[id] + '</b></span>'; }).join('') + '</div>';
   }
 }
+function unpause() { pauseEl.hidden = true; SFX.hold(false); }
 function openPause() {
   if (!run || run.over || !pick.hidden) return;
   pup();
   pauseEl.innerHTML = '<div class="pk"><h2>' + t('r_paused') + '</h2><button class="big" id="pres">' + t('r_resume') + '</button><button class="big gray" id="pend">' + t('r_endrun') + '</button>' + langPicker() + '</div>';
-  pauseEl.hidden = false; bindLang(pauseEl, function () { openPause(); updateHud(true); });
-  $('pres').onclick = function () { pauseEl.hidden = true; };
-  $('pend').onclick = function () { pauseEl.hidden = true; run.quit = true; endRun(); };
+  pauseEl.hidden = false; SFX.hold(true); bindLang(pauseEl, function () { openPause(); updateHud(true); });
+  $('pres').onclick = unpause;
+  $('pend').onclick = function () { unpause(); run.quit = true; endRun(); };
 }
 function showResult() {
   var st = siteStars(), h = '<div class="gcard res"><h2>' + (run.boss ? t('r_win') : t('r_lose', { name: t('k_' + landOf(run.site).id) })) + '</h2><div class="stz">';
@@ -1713,7 +1715,7 @@ cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pm
 window.addEventListener('keydown', function (e) {
   SFX.init();
   if (!pick.hidden) { var n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n != null) choose(n); }
-  else if (e.code === 'Escape' || e.code === 'KeyP') { if (!pauseEl.hidden) pauseEl.hidden = true; else openPause(); }
+  else if (e.code === 'Escape' || e.code === 'KeyP') { if (!pauseEl.hidden) unpause(); else openPause(); }
   if (Keys.isDrive(e.code) && input.active) pup(); // keyboard wins over a held mouse button
   input.keys[e.code] = true;
   if (e.code.indexOf('Arrow') === 0) e.preventDefault();
@@ -1763,7 +1765,7 @@ function step(dt) {
     comboT -= dt; if (comboT <= 0) { combo = 0; comboLv = 0; }
     while (comboLv < 5 && combo >= [30, 80, 180, 400, 900][comboLv]) { comboLv++; callout(t('c_' + comboLv), comboLv); }
     var sLeft = Math.ceil(run.time);
-    if (sLeft <= 10 && sLeft !== tickS && sLeft > 0) { tickS = sLeft; SFX.pop(); } else if (sLeft > 10) tickS = -1;
+    if (sLeft <= 10 && sLeft !== tickS && sLeft > 0) { tickS = sLeft; SFX.fx('tick'); } else if (sLeft > 10) tickS = -1;
     coinStepT -= dt; popT -= dt;
     if (popAcc > 0 && popT <= 0) { pops.push({ x: truck.x + rand(-6, 6), y: truck.y - truck.R * 1.4, text: '+' + fmt(Math.max(1, popAcc)), c: '#ffe066', size: 11 + Math.min(6, Math.log10(popAcc + 1) * 2), t: 0, life: 0.7, vy: -45 }); popAcc = 0; popT = 0.4; }
     if (!S.tutDrive && driveTime > 1.2) { S.tutDrive = true; save(); }
@@ -1909,7 +1911,7 @@ function craft(set, slot) {
   if (!c || (S.shards[key] || 0) < c.shards || !pay(c.pay)) { SFX.thud(); return; }
   S.shards[key] -= c.shards; S.parts[key] = starOf(set, slot) + 1; bump('crafts', 1);
   if (!S.eq[slot] || !starOf(S.eq[slot], slot)) S.eq[slot] = set;
-  dirty(); SFX.fanfare();
+  dirty(); SFX.fx('craft');
 }
 // --- daily orders + delivery contracts (contracts eat materials)
 function dayKey() { var d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
@@ -2022,7 +2024,7 @@ function pending() {
   n.ach = ACH.filter(function (a) { var c = S.ach[a.id] || 0; return c < a.tiers.length && statVal(a.id) >= a.tiers[c]; }).length;
   return n;
 }
-function openHub() { ensureOrders(); ensureDeals(); if (!S.stock) restock(); hubMsg = ''; hub.hidden = false; $('top').hidden = true; renderHub(); updateHud(true); }
+function openHub() { SFX.track('yard'); ensureOrders(); ensureDeals(); if (!S.stock) restock(); hubMsg = ''; hub.hidden = false; $('top').hidden = true; renderHub(); updateHud(true); }
 function renderHub() {
   var tabs = tabsOpen(), pend = pending(), old = hub.querySelector('.bbody'), sc = old && hub._tab === hubTab ? old.scrollTop : 0;
   if (tabs.indexOf(hubTab) < 0) hubTab = 'truck';
@@ -2050,7 +2052,7 @@ function hubAct(a, arg) {
   else if (a === 'veh') { x = vehDef(arg); if (S.owned.indexOf(arg) >= 0) { S.veh = arg; SFX.upgrade(); } else if (S.maxStage >= x.stage && pay(x.cost)) { S.owned.push(arg); S.veh = arg; SFX.fanfare(); } }
   else if (a === 'crew') { if (S.crew < crewMax() && pay(crewPrice())) { S.crew++; SFX.upgrade(); } }
   else if (a === 'arm') { x = wep(arg); if (!owned(arg)) { if (S.maxStage >= x.stage && pay(x.cost)) { S.arms[arg] = 1; SFX.fanfare(); } } else if (mastery(arg) < MASTER && pay(masterCost(arg))) { S.mast[arg] = mastery(arg) + 1; SFX.upgrade(); } }
-  else if (a === 'fac') { x = find(FAC, arg); if (arg === 'scrap') takeScrap(); if (fac(arg) < x.max && pay(facCost(x))) { S.fac[arg] = fac(arg) + 1; if (arg === 'scrap') S.scrapAt = Date.now(); SFX.fanfare(); } }
+  else if (a === 'fac') { x = find(FAC, arg); if (arg === 'scrap') takeScrap(); if (fac(arg) < x.max && pay(facCost(x))) { S.fac[arg] = fac(arg) + 1; if (arg === 'scrap') S.scrapAt = Date.now(); SFX.fx('craft'); } }
   else if (a === 'scrap') takeScrap();
   else if (a === 'boost') { x = find(BOOST, arg); if ((S.boosts[arg] || 0) < 5 && pay(boostCost(x))) { S.boosts[arg] = (S.boosts[arg] || 0) + 1; delete S.boostOff[arg]; bump('buys', 1); SFX.upgrade(); } }
   else if (a === 'boff') { if (S.boostOff[arg]) delete S.boostOff[arg]; else S.boostOff[arg] = 1; }
@@ -2178,7 +2180,7 @@ function boot() {
   ensureOrders();
   genStage(S.stage, false, 0, 0);
   truck.R = stat().R;
-  if (!S.st.runs) startRun(); else openHub();
+  if (!S.st.runs) startRun(true); else openHub();
   Platform.loadingStop();
   requestAnimationFrame(function (ts) { last = ts; frame(ts); });
 }
