@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>嘲讽小孩 · 挑声音</title>
+<style>
+:root{--ink:#2b2340;--sun:#ffd45a;--deep:#ffb02e;--paper:#fffaf0;--go:#e8553c;--ok:#23845a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--sun);color:var(--ink);font:500 16px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:0 16px 120px}
+header,main{max-width:1080px;margin:0 auto}
+header{padding:28px 0 18px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px;font-weight:900;text-wrap:balance}
+header p{margin:0 0 14px;max-width:38em}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);border-radius:12px;background:var(--paper);min-height:48px;padding:6px 14px;font-weight:800}
+button:focus-visible{outline:4px solid #3d7bff;outline-offset:2px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+section{background:var(--paper);border:3px solid var(--ink);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+video{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);border-bottom:3px solid var(--ink)}
+h2{font-size:19px;margin:12px 14px 6px;font-weight:900;display:flex;justify-content:space-between;gap:8px}
+h2 small{font-size:14px;font-weight:700;color:var(--ok)}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 14px 10px}
+.play{text-align:left;display:flex;align-items:center;gap:10px;line-height:1.3}
+.play b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px}
+.play.on{background:var(--sun)}
+.pick{min-width:76px}
+.pick[aria-pressed=true]{background:var(--ok);color:#fff}
+.none{margin:0 14px 14px;background:none;border-style:dashed;font-weight:700;min-height:44px}
+.none[aria-pressed=true]{background:var(--go);color:#fff;border-style:solid}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:center}
+.bar button{background:var(--sun);color:var(--ink);border-color:var(--sun);flex:0 1 260px}
+.bar button:disabled{opacity:.45;cursor:default}
+textarea{width:100%;height:110px;font:inherit;border:3px solid var(--ink);border-radius:12px;padding:10px;margin-top:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<h1>给嘲讽小孩挑声音</h1>
+<p>点一下就边看动作边听。每个动作挑一个最气人的，挑完点最下面的「复制结果」，粘给 Claude。请先把手机的静音键关掉。</p>
+<button id="allA">懒得挑，都用 A</button>
+<textarea id="out" readonly hidden aria-label="挑选结果"></textarea>
+</header>
+<main id="list"></main>
+<div class="bar"><span id="count" aria-live="polite"></span><button id="copy">复制结果</button></div>
+<script>
+const NAMES={nyah:'吐舌头',akanbe:'拉眼皮',laugh:'大笑指着你',giggle:'捂嘴偷笑',glass:'脸贴玻璃',knock:'敲碎屏幕',mega:'大喇叭',phone:'拍照',tissue:'递纸巾',award:'颁奖',dance:'跳舞',butt:'扭屁股',roll:'笑到翻跟头',mimic:'学你摔倒',stomp:'气得跺脚（穿齐套装才出）',clap:'敷衍鼓掌（穿齐黄金套装才出）'};
+const LABELS={"nyah": {"a": "略略略，再咯咯笑", "b": "吹舌头，再咯咯笑", "c": "略略略到底"}, "akanbe": {"a": "拉眼皮吱一声，略略略", "b": "哼一声，吹舌头", "c": "小孩怪叫，再坏笑"}, "laugh": {"a": "放声大笑", "b": "哈哈哈，越笑越尖", "c": "小怪物式尖笑"}, "giggle": {"a": "捂嘴偷笑，憋不住大笑", "b": "噗嗤一声，咯咯笑", "c": "一群小孩偷笑"}, "glass": {"a": "贴玻璃吱——，弹开吹舌头", "b": "闷着哼哼，弹开大笑", "c": "小孩闷叫，弹开略略略"}, "knock": {"a": "咚咚咚敲碎，坏笑", "b": "敲一下哼一声，大笑", "c": "敲碎后哎呀，偷笑"}, "mega": {"a": "喇叭里哇啦哇啦", "b": "喇叭里大笑", "c": "喇叭起哄：欧——"}, "phone": {"a": "咔嚓，吐舌略略略", "b": "坏笑，咔嚓，大笑", "c": "咔嚓，吹舌头"}, "tissue": {"a": "假装哭，再咯咯笑", "b": "吸鼻子，坏笑", "c": "呜呜呜，略略略"}, "award": {"a": "欢呼 + 鼓掌", "b": "耶——，大笑", "c": "一群小孩起哄"}, "dance": {"a": "跟着拍子蹦：嘿！嘿！", "b": "一拍咯一声，带弹簧声", "c": "边跳边笑"}, "butt": {"a": "放屁声，再咯咯笑", "b": "扭一下吱一声，吹舌头", "c": "哼着小调扭，坏笑"}, "roll": {"a": "笑到翻跟头，音调跟着转", "b": "笑岔气", "c": "弹簧转圈 + 尖笑"}, "mimic": {"a": "倒吸气，咚，再大笑", "b": "哎哟，咚，咯咯笑", "c": "小孩怪叫，咚，略略略"}, "stomp": {"a": "气得哼哼 + 跺脚", "b": "尖叫发脾气 + 跺脚"}, "clap": {"a": "慢吞吞鼓掌，哼", "b": "敷衍鼓掌，坏笑"}};
+const KEY='kidVoicePick1';let pick={};try{pick=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const list=document.getElementById('list'),au=new Audio();let now=null;
+function stop(){au.pause();if(now){now.btn.classList.remove('on');now.btn.firstChild.textContent='▶';now.v.pause();now=null}}
+function play(p,k,btn,v){const same=now&&now.btn===btn;stop();if(same)return;now={btn,v};btn.classList.add('on');btn.firstChild.textContent='■';
+ au.src='audio/'+p+'_'+k+'.mp3?v=1';v.currentTime=0;
+ au.onplaying=()=>{v.currentTime=au.currentTime;v.play().catch(()=>{})};au.onended=stop;au.play().catch(()=>{stop();btn.lastChild.textContent='没播出来，再点一次'})}
+function paint(){let n=0;for(const p in LABELS){const s=document.getElementById(p);if(pick[p])n++;s.querySelector('small').textContent=pick[p]?(pick[p]==='x'?'重找':'选了 '+pick[p].toUpperCase()):'';
+  s.querySelectorAll('[data-k]').forEach(b=>{const on=pick[p]===b.dataset.k;b.setAttribute('aria-pressed',on);if(b.classList.contains('pick'))b.textContent=on?'选好了':'选 '+b.dataset.k.toUpperCase()})}
+ const all=Object.keys(LABELS).length;document.getElementById('count').textContent='已选 '+n+' / '+all;document.getElementById('copy').disabled=!n;
+ try{localStorage.setItem(KEY,JSON.stringify(pick))}catch(e){}}
+for(const p in LABELS){const s=document.createElement('section');s.id=p;
+ const v=document.createElement('video');v.src='video/'+p+'.mp4?v=1';v.poster='video/'+p+'.jpg?v=1';v.muted=true;v.playsInline=true;v.preload='none';v.setAttribute('aria-hidden','true');
+ const h=document.createElement('h2');h.append(NAMES[p],document.createElement('small'));s.append(v,h);
+ for(const k in LABELS[p]){const d=document.createElement('div');d.className='opt';const b=document.createElement('button');b.className='play';const i=document.createElement('b');i.textContent='▶';const t=document.createElement('span');t.textContent=k.toUpperCase()+'　'+LABELS[p][k];b.append(i,t);b.onclick=()=>play(p,k,b,v);
+  const c=document.createElement('button');c.className='pick';c.dataset.k=k;c.onclick=()=>{pick[p]=k;paint()};d.append(b,c);s.append(d)}
+ const x=document.createElement('button');x.className='none';x.dataset.k='x';x.textContent='都不好，重找';x.onclick=()=>{pick[p]='x';paint()};s.append(x);list.append(s)}
+document.getElementById('allA').onclick=()=>{for(const p in LABELS)pick[p]='a';paint()};
+document.getElementById('copy').onclick=async e=>{const t='04 小孩声音：'+Object.keys(LABELS).map(p=>NAMES[p].replace(/（.*/,'')+' '+(pick[p]?pick[p]==='x'?'重找':pick[p].toUpperCase():'没选')).join('，');
+ const o=document.getElementById('out');o.value=t;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(err){o.hidden=false;o.select();try{ok=document.execCommand('copy')}catch(e2){}}
+ if(!ok){o.hidden=false;o.scrollIntoView();o.select()}e.target.textContent=ok?'已复制，去粘给 Claude':'请长按上面的文字复制';setTimeout(()=>e.target.textContent='复制结果',4000)};
+paint();
+</script>
+</body>
+</html>
