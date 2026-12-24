@@ -2316,7 +2316,7 @@ function stepCam(dt) {
   }
 }
 // ───────────────────────── portrait ─────────────────────────
-// Phones held upright get their own layout: the fight fills the top ~60 %, thumb buttons sit below it.
+// Phones held upright get their own layout: the fight fills the top two thirds, thumb buttons sit below it.
 // UI units: the window is VW wide (at least 540) and VH tall. Landscape and desktop never run any of this.
 var PORT_BH = 900, VW = 540, VH = 960, insT = 0, insB = 0, farKey = '', farCv = null;
 function cssInset(side) { // notch / home bar, 0 on most browsers
@@ -2332,7 +2332,7 @@ function layoutPortrait(vw, vh) {
   UI.ptmute = { x: VW - 68, y: insT + 12, w: 56, h: 50 }; UI.ptmusic = { x: VW - 132, y: insT + 12, w: 56, h: 50 };
   UI.pmute = { x: 490, y: 446, w: 70, h: 56 }; UI.pmusic = { x: 400, y: 446, w: 70, h: 56 }; // in overlay coordinates (pause screen)
 }
-function fightH() { return Math.min(Math.round(VH * 0.6), VH - insB - 300); }
+function fightH() { return Math.round(Math.min(VH * 0.68, VH - insB - 330)); } // as tall as the thumb buttons allow
 function viewH() { return inFight() || game.state === 'matchEnd' ? fightH() : VH; }
 // centred overlays (pause, results, …) are drawn with their landscape code, moved to the middle of the tall screen
 function overlay() {
@@ -2382,7 +2382,7 @@ function stepCamPortrait(dt) {
   var MIN = VW / 1080;
   if (cam.t > 0) { cam.t -= dt; tz = 1.5; cx = cam.tx; cy = cam.ty; }
   else if (ppl.length) {
-    var b = box(ppl); tz = clamp(Math.min(VW / (b[1] - b[0] + 190), (F - top - 20) / (b[3] - b[2] + 90)), MIN, inFight() ? 1.42 : 1.1); cx = (b[0] + b[1]) / 2; cy = fitY(b, tz, 425 - (inFight() ? 0.27 : 0.3) * F / tz);
+    var b = box(ppl); tz = clamp(Math.min(VW / (b[1] - b[0] + 190), (F - top - 20) / (b[3] - b[2] + 90)), MIN, inFight() ? 1.52 : 1.1); cx = (b[0] + b[1]) / 2; cy = fitY(b, tz, 425 - (inFight() ? 0.27 : 0.3) * F / tz);
   } else cy = 425 - 0.27 * F;
   cam.z += (tz - cam.z) * k; var hw = VW / 2 / cam.z;
   function cl(x) { return hw > 560 ? 480 : clamp(x, hw - 80, W + 80 - hw); }
@@ -2455,7 +2455,7 @@ function renderPortraitUI(c) {
   var st = game.state, mid = VW / 2 - 480;
   if (inFight() || st === 'matchEnd') drawPortPad(c);
   drawPortHud(c);
-  if (inFight()) { shifted(c, mid, fightH() * 0.45 - 220, drawBannerOnly); shifted(c, mid, fightH() - 440, drawRoundCard); if (st === 'fight') shifted(c, mid, fightH() - 420, drawTutorial); }
+  if (inFight()) { shifted(c, mid, fightH() * 0.45 - 220, drawBannerOnly); shifted(c, mid, fightH() - 440, drawRoundCard); if (st === 'fight') shifted(c, mid, fightH() - 516, drawTutorial); }
   if (st === 'title') drawPortTitle(c); if (st === 'map') drawPortMap(c); if (st === 'gear') drawPortGear(c);
   var o = overlay(); c.save(); c.translate(o.x, o.y); c.scale(o.s, o.s);
   if (st === 'lobby') drawLobby(c); if (st === 'splash') drawSplash(c); if (st === 'matchEnd') drawMatchEnd(c);
@@ -2602,7 +2602,7 @@ function loadingFrame(ts) {
   requestAnimationFrame(loadingFrame);
 }
 var resizedOnce = false; function resize0() { if (!resizedOnce) { resize(); resizedOnce = true; } }
-// "Tap to play" screen (GameDistribution build): the pre-roll ad must come from a user action
+// "Tap to play" screen (platform builds that need it): the pre-roll ad must come from a user action
 function leaveSplash() {
   if (game.state !== 'splash') return;
   ADS.showPreroll && ADS.showPreroll();

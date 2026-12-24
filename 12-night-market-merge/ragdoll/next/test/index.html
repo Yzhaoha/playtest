@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<base href="../"><meta name="robots" content="noindex">
+<script>
+// Test page only: own save slot (nmb_test_save), no platform SDK, Chinese UI, ready-made late-game saves.
+(function () {
+  var P = Storage.prototype, g = P.getItem, s = P.setItem, r = P.removeItem, k = function (x) { return x === 'nmb_save' ? 'nmb_test_save' : x; };
+  P.getItem = function (x) { return g.call(this, k(x)); }; P.setItem = function (x, v) { return s.call(this, k(x), v); }; P.removeItem = function (x) { return r.call(this, k(x)); };
+  window.__errs = []; addEventListener('error', function (e) { __errs.push(e.message || '有文件没加载到'); }, true);
+  var at = new URLSearchParams(location.search).get('at'), full = function (n) { var a = []; while (a.length < n) a.push(3); return a; };
+  var mid = { trophies: 12, street: 14, stars: full(14), wins: 14, matches: 20, tutDone: true, ch: 'hero', tossTips: 9 };
+  var rich = { trophies: 40, street: 30, stars: full(30), wins: 40, matches: 60, tutDone: true, ch: 'hero', tossTips: 9, coins: 9000, frags: { bbq: 120, sweet: 120, sea: 120, lion: 120, porter: 120, king: 120 } };
+  var late = { trophies: 119, street: 30, stars: full(30), wins: 119, matches: 200, tutDone: true, ch: 'hero', tossTips: 9, coins: 9000, frags: { king: 60 }, mastery: { hero: 60 },
+    streets: { snack: { at: 30, stars: full(30) }, sea: { at: 30, stars: full(30) }, fair: { at: 30, stars: full(30) }, dock: { at: 29, stars: full(29) } },
+    parts: { 'king:hat': 5, 'king:apron': 5, 'king:gloves': 5, 'king:shoes': 5 }, equip: { hat: 'king', apron: 'king', gloves: 'king', shoes: 'king' } };
+  var SAVES = { counter: mid, rooftop: mid, kitchen: mid, gear: rich, boss: late, daily: late, duo: mid };
+  if (at === 'new') localStorage.removeItem('nmb_save'); else if (SAVES[at]) localStorage.setItem('nmb_save', JSON.stringify(SAVES[at])); else at = null;
+  window.__at = at; window.__menu = !at && !/[?&]play=/.test(location.search);
+  // a later refresh keeps what was played
+  history.replaceState(null, '', location.pathname + '?play=1&nosdk&lang=zh' + (at === 'new' ? '' : '&notut'));
+})();
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Night Market Brawl</title>
+<link href="assets/fonts/fonts.css" rel="stylesheet">
+<style>
+html, body { margin: 0; height: 100%; background: #120a26; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+canvas { display: block; position: fixed; inset: 0; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<script src="src/strings.js?b=b236afb"></script>
+<script src="src/ads.js?b=b236afb"></script>
+<script src="src/brawl.js?b=b236afb"></script>
+<style>
+#tm{position:fixed;inset:0;z-index:9;margin:auto;width:min(640px,96vw);height:max-content;max-height:96vh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:12px 14px;font:15px/1.5 sans-serif;color:#2c2050;background:#fff7e0;border:3px solid #2c2050;border-radius:14px}
+#tm[hidden]{display:none}#tm h1{font-size:19px;margin:0 0 4px}#tm p{margin:4px 0}
+#tm .it{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border-top:1px solid #d9c7a8;padding:8px 0}
+#tm .it b{font-size:16px}#tm button{font:bold 15px sans-serif;padding:9px 14px;border:2px solid #2c2050;border-radius:10px;background:#fff;color:#2c2050;cursor:pointer}
+#tm button.go{background:#ff7a3a;color:#fff}#tm button.ok.on{background:#2f9a63;color:#fff}#tm button.no.on{background:#c93a35;color:#fff}
+#tm .mk{grid-column:1/3;display:flex;gap:8px}#tm .mk button{padding:6px 12px;font-size:14px}
+#tm input,#tm textarea{width:100%;box-sizing:border-box;font:15px sans-serif;padding:8px;border:2px solid #2c2050;border-radius:8px;background:#fff;color:#2c2050;user-select:text;-webkit-user-select:text}
+#tt{position:fixed;z-index:8;left:0;top:34%;width:34px;height:46px;padding:0;border:2px solid #2c2050;border-left:0;border-radius:0 10px 10px 0;background:#fff7e0;color:#2c2050;font:bold 18px sans-serif;cursor:pointer}
+</style>
+<button id="tt" aria-label="试玩菜单">☰</button>
+<div id="tm" hidden>
+<h1>夜市大乱斗 v13 · 10 分钟试玩单</h1>
+<p><b>手机请竖着拿。</b>点「开始」直接跳到那一段。玩完点左边的 ☰ 回到这里，按「没问题」或「有问题」。这里单独存档，不影响你平时的进度。</p>
+<div id="tl"></div>
+<p style="border-top:1px solid #d9c7a8;padding-top:8px"><b>最后：</b>写上机型和看到的问题，点「复制结果」发给我。</p>
+<p><input id="tdev" placeholder="机型和浏览器，例如 iPhone 14 Safari"></p>
+<p><textarea id="tnote" rows="3" placeholder="哪里不对、看到了什么（没有就不写）"></textarea></p>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><button id="tcopy" class="go">复制结果</button><button id="tclose">关掉菜单，继续玩</button></p>
+<textarea id="tout" rows="6" readonly hidden></textarea>
+</div>
+<script>
+(function () {
+  var LIST = [
+    ['port', '★ 竖屏手感（手机，边玩边留意）', '不另花时间', '左右、跳、攻击、扔，拇指都够得着，不会按错。镜头拉近拉远不晃眼。三个对手时看得清自己。'],
+    ['new', '① 第一次打开', '1 分钟', '跟着大字提示走、打、捡烤串、扔出去。松手人马上停，不会自己走。有音乐和音效。'],
+    ['counter', '② 夜市摊位的机关', '1 分半', '把对手打飞，撞上油锅、灯笼串、蒸笼。撞上会触发；很快连撞两个会出「夜市连环」。'],
+    ['rooftop', '③ 天台的机关', '1 分钟', '晾衣绳、空调、水塔。跳起来、被打飞，自己都不会出画面；对手出了画面，边上有头像指方向。'],
+    ['kitchen', '④ 后厨的机关', '1 分钟', '米袋、锅铲架、冰箱。画面不卡。'],
+    ['gear', '⑤ 行头（给了碎片和金币）', '1 分半', '合成几件、升星、穿上、脱下。点返回，再打一局，看摊主身上穿没穿。'],
+    ['boss', '⑥ 最后一关街霸（夜码头第 30 关）', '2 分钟', '已穿满级传说套装，三个对手。人多时不卡，赢了有宝箱。'],
+    ['daily', '⑦ 每日挑战', '1 分钟', '能打完；赢了结算里有传说碎片。'],
+    ['duo', '⑧ 双人对打（电脑才需要，手机跳过）', '1 分钟', '1P 用 WASD 加 F，2P 用方向键加 L。两人同时按不打架。'],
+    ['bg', '⑨ 切出去再回来', '半分钟', '打到一半切到别的 App 或标签页再回来：游戏是暂停的，声音正常。手机打到一半横过来、再竖回去：画面跟着换，不会断。'],
+  ];
+  var $ = function (i) { return document.getElementById(i); }, m = $('tm'), RK = 'nmb_test_result', R = {};
+  try { R = JSON.parse(localStorage.getItem(RK)) || {}; } catch (e) {}
+  function keep() { try { localStorage.setItem(RK, JSON.stringify(R)); } catch (e) {} }
+  // keep taps and typing in the menu away from the game
+  ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown', 'keyup', 'contextmenu'].forEach(function (k) { [m, $('tt')].forEach(function (el) { el.addEventListener(k, function (e) { e.stopPropagation(); }); }); });
+  LIST.forEach(function (d) {
+    var el = document.createElement('div'); el.className = 'it';
+    el.innerHTML = '<div><b></b> <small></small><div class="w"></div></div>' + (d[0] === 'bg' || d[0] === 'port' ? '<span></span>' : '<button class="go">开始</button>') + '<div class="mk"><button class="ok">没问题</button><button class="no">有问题</button></div>';
+    el.querySelector('b').textContent = d[1]; el.querySelector('small').textContent = (/分/.test(d[2]) ? '约 ' : '') + d[2]; el.querySelector('.w').textContent = d[3];
+    var ok = el.querySelector('.ok'), no = el.querySelector('.no'), go = el.querySelector('.go');
+    function paint() { ok.classList.toggle('on', R[d[0]] === 1); no.classList.toggle('on', R[d[0]] === 2); }
+    if (go) go.onclick = function () { location.href = location.pathname + '?at=' + d[0]; };
+    ok.onclick = function () { R[d[0]] = R[d[0]] === 1 ? 0 : 1; keep(); paint(); }; no.onclick = function () { R[d[0]] = R[d[0]] === 2 ? 0 : 2; keep(); paint(); };
+    paint(); $('tl').appendChild(el);
+  });
+  $('tdev').value = R.dev || ''; $('tnote').value = R.note || '';
+  $('tdev').oninput = function () { R.dev = this.value; keep(); }; $('tnote').oninput = function () { R.note = this.value; keep(); };
+  m.hidden = !window.__menu;
+  $('tt').onclick = function () { m.hidden = !m.hidden; this.blur(); }; $('tclose').onclick = function () { m.hidden = true; this.blur(); };
+  var fps = 0, f = 0; (function tick() { f++; requestAnimationFrame(tick); })(); setInterval(function () { fps = f; f = 0; }, 1000);
+  $('tcopy').onclick = function () {
+    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v13 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
+      ['问题：' + (R.note || '没写'), '画面 ' + innerWidth + '×' + innerHeight + '，每秒 ' + fps + ' 帧，报错：' + (__errs.slice(-3).join(' / ') || '无'), navigator.userAgent]).join('\n');
+    o.hidden = false; o.select(); var done = function () { b.textContent = '已复制，发给我就行'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(o.value).then(done, function () { b.textContent = '请长按下面的文字复制'; }); else { document.execCommand('copy'); done(); }
+  };
+  // jump to the chosen part once the game has booted
+  var at = window.__at, JUMP = { counter: 4, rooftop: 5, kitchen: 13 };
+  if (at && at !== 'new') var iv = setInterval(function () {
+    var D = window.NMB_DEBUG; if (!D || D.game().state !== 'title' || !D.game().f.length) return; // fighters exist only after loading clearInterval(iv);
+    if (at in JUMP) D.level(JUMP[at]); else if (at === 'gear') D.gear(); else if (at === 'boss') { D.game().streetIdx = 3; D.level(29); } else if (at === 'daily') D.daily(); else if (at === 'duo') { D.game().picks = ['hero', 'dad']; D.start('pvp'); }
+  }, 100);
+})();
+</script>
+</body>
+</html>
