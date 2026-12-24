@@ -443,6 +443,7 @@ FF.STRINGS = {
     unlock_shop: 'Shop expansion for sale',
     unlock_luck: 'Lucky Eye for sale',
     // rewarded ads (hidden unless an ad provider is ready)
+    ad_watch: 'Watch an ad:', ad_none: 'No ad right now. Try again later.', next_item: 'Next', play: 'Play',
     ad_double: 'x2 Coins',
     ad_skip: 'Skip step',
     ad_rare: 'Rare delivery',
@@ -1420,54 +1421,63 @@ window.FF = window.FF || {};
     if (!it.art.dirty) it.art.dirty = ART + 'items/' + it.id + '_dirty.webp';
   });
   FF.artVersion = 0; // goes up whenever a picture finishes loading, so cached drawings get redrawn
-  const imgCache = {};
-  let pending = 0, requested = 0;
-  const waiters = [];
+  // Loading. What is on screen (getImg) starts at once; everything else (FF.preload) waits in a line, four at a time,
+  // and only after the opening pictures are in, so a slow phone gets the important ones first.
+  // A picture that fails is asked for again a few times; only then (`dead`) do the plain code drawings stand in for it.
+  const imgCache = {}, line = [];
+  let running = 0, held = true, lastNews = Date.now();
+  const entry = (src) => imgCache[src] || (imgCache[src] = new Image());
+  const settled = (src) => { const im = imgCache[src]; return !!im && (im.ok || im.dead); };
+  function fetchImg(im, src) {
+    if (im.started) return;
+    im.started = true; im.tries = 0; running++;
+    im.onload = () => { if (im.ok) return; im.ok = true; running--; lastNews = Date.now(); FF.artVersion++; pump(); };
+    im.onerror = () => {
+      if (++im.tries > 5) { im.dead = true; running--; FF.artVersion++; pump(); return; }
+      setTimeout(() => { im.src = src; }, 400 * 2 ** (im.tries - 1));
+    };
+    im.src = src;
+  }
+  function pump() { while (!held && running < 4 && line.length) { const src = line.shift(); fetchImg(entry(src), src); } }
   function getImg(src) {
     if (!src) return null;
-    if (!imgCache[src]) {
-      const im = new Image();
-      pending++; requested++;
-      const done = () => { pending--; FF.artVersion++; if (!pending) waiters.splice(0).forEach((f) => f()); };
-      im.onload = done;
-      im.onerror = done;
-      im.src = src;
-      imgCache[src] = im;
-    }
-    const im = imgCache[src];
-    return im.complete && im.naturalWidth ? im : null;
+    const im = entry(src);
+    if (!im.started) fetchImg(im, src);
+    return im.ok ? im : null;
   }
   FF.getImg = getImg;
-  // both pictures of an item are here (or will never come)
-  FF.itemReady = (it) => ['clean', 'dirty'].every((k) => !it.art[k] || (imgCache[it.art[k]] && imgCache[it.art[k]].complete));
-  FF.warmItem = (it) => { ['clean', 'dirty', 'rare', 'legendary'].forEach((k) => it.art[k] && getImg(it.art[k])); };
+  FF.preload = (srcs) => { srcs.forEach((src) => { if (src && !imgCache[src]) { entry(src); line.push(src); } }); pump(); };
+  // still on its way: draw nothing for now, never a stand-in
+  const coming = (src) => !!src && !settled(src);
+  FF.imgComing = coming;
+  const itemPics = (it) => ['clean', 'dirty', 'rare', 'legendary'].map((k) => it.art[k]).filter(Boolean);
+  FF.warmItem = (it) => FF.preload(itemPics(it));
   FF.preloadItemImages = function () {
-    FF.ITEMS.forEach((it) => it.story || it.late || FF.warmItem(it)); // the later ones when they come near: warmArt in game.js
-    Object.values(FF.ICON_FILES).forEach(getImg);
-    Object.values(FF.BG_FILES).forEach(getImg);
-    FF.CUSTOMER_FILES.forEach(getImg);
+    FF.preload(Object.values(FF.ICON_FILES));
+    FF.preload(FF.ITEMS.filter((it) => !it.story && !it.late).flatMap(itemPics)); // the later ones when they come near: warmArt in game.js
+    FF.preload(Object.values(FF.BG_FILES));
   };
-  FF.artProgress = () => (requested ? (requested - pending) / requested : 1);
-  // call cb once the listed pictures have loaded (or failed), or after `ms` at the latest
-  FF.whenLoaded = function (srcs, cb, ms) {
-    const t0 = Date.now();
-    const ims = srcs.filter(Boolean).map(getImg) && srcs.filter(Boolean).map((s0) => imgCache[s0]);
+  FF.allLoaded = (srcs) => srcs.every((src) => !src || settled(src));
+  // call cb once the listed pictures are really here. Gives up only on pictures that keep failing,
+  // or when nothing at all has arrived for 30 s (the connection is gone).
+  FF.whenLoaded = function (srcs, cb, onProgress) {
+    const list = srcs.filter(Boolean);
+    list.forEach(getImg);
+    lastNews = Date.now();
     (function check() {
-      if (ims.every((im) => !im || im.complete) || Date.now() - t0 > (ms || 8000)) cb();
-      else setTimeout(check, 80);
+      const left = list.filter((src) => !settled(src));
+      if (left.length && Date.now() - lastNews > 30000) { left.forEach((src) => { imgCache[src].dead = true; }); left.length = 0; }
+      if (onProgress) onProgress(list.length ? 1 - left.length / list.length : 1);
+      if (left.length) setTimeout(check, 80);
+      else { held = false; pump(); cb(); }
     })();
-  };
-  // call cb once every picture has loaded (or failed), or after `ms` at the latest
-  FF.whenArtReady = function (cb, ms) {
-    let fired = false;
-    const go = () => { if (!fired) { fired = true; cb(); } };
-    if (!pending) return go();
-    waiters.push(go);
-    setTimeout(go, ms || 4000);
   };
   FF.BG_FILES = !ART_ON ? {} : { workbench: ART + 'bg/workbench.webp', shop0: ART + 'bg/shop0.webp', shop1: ART + 'bg/shop1.webp', shop2: ART + 'bg/shop2.webp', shop3: ART + 'bg/shop3.webp' };
   FF.CUSTOMER_FILES = ART_ON ? [0, 1, 2, 3, 4, 5].flatMap((i) => [0, 1, 2].map((j) => ART + 'customers/w' + i + '_' + j + '.webp')) : [];
-  FF.bgImage = (k) => getImg(FF.BG_FILES[k]);
+  FF.bgImage = (k) => {
+    const im = getImg(FF.BG_FILES[k]), n = +k.slice(4);
+    return im || (n > 0 && coming(FF.BG_FILES[k]) ? FF.bgImage('shop' + (n - 1)) : null); // a new shop shows the old walls until its own are here
+  };
   // rare = recoloured, legendary = gold. Done on the pixels (canvas filters are missing in some browsers).
   const tintCache = {};
   function tinted(im, rarity, keyOverride) {
@@ -1540,6 +1550,7 @@ window.FF = window.FF || {};
       }
       return drawImgContain(c, cleanImg);
     }
+    if (coming(art.clean)) return;
     const pal = (PAL[art.draw] || PAL.bike)[rarity] || PAL.bike.common;
     (DRAW[art.draw] || DRAW.bike)(c, pal);
   };
@@ -2028,6 +2039,7 @@ window.FF = window.FF || {};
     c.width = c.height = 128;
     const x = c.getContext('2d');
     if (im) { x.drawImage(im, 0, 0, 128, 128); goldCache[name] = tinted(c, 'legendary', name + ':gold'); return goldCache[name]; }
+    if (coming(FF.ICON_FILES[name])) return c;
     (I[name] || I.coin)(x, 64, 64, 128);
     x.globalCompositeOperation = 'source-atop';
     x.fillStyle = 'rgba(242,182,50,0.55)';
@@ -2062,6 +2074,7 @@ window.FF = window.FF || {};
     if (name.endsWith(':gold')) { c.drawImage(goldIcon(name.slice(0, -5)), x - s / 2, y - s / 2, s, s); return; }
     const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
     if (im) { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
+    if (coming(FF.ICON_FILES[name])) return;
     if (name.startsWith('staff_')) name = 'staff';
     (I[name] || I.coin)(c, x, y, s, extra);
   };
@@ -2069,7 +2082,8 @@ window.FF = window.FF || {};
   FF.drawCustomer = function (c, x, y, look, t, facing) {
     // three pictures each: standing, step, step (facing left). Walking: step 1, stand, step 2, stand
     const who = (look.i || 0) % 6, beat = t ? Math.floor(t * 7.5) % 4 : 1;
-    const im = FF.CUSTOMER_FILES.length && getImg(FF.CUSTOMER_FILES[who * 3 + [1, 0, 2, 0][beat]]);
+    const pose = FF.CUSTOMER_FILES[who * 3 + [1, 0, 2, 0][beat]], stand = FF.CUSTOMER_FILES[who * 3];
+    const im = getImg(pose) || getImg(stand);
     if (im) {
       const h = [114, 108, 94, 108, 104, 110][who], w = (im.naturalWidth / im.naturalHeight) * h;
       const bob = t && beat % 2 ? 2.5 : 0; // a touch higher as the legs pass
@@ -2080,6 +2094,7 @@ window.FF = window.FF || {};
       c.restore();
       return;
     }
+    if (coming(pose) || coming(stand)) return;
     c.save();
     c.translate(x, y);
     const bob = Math.sin(t * 10) * 2;
@@ -2162,10 +2177,14 @@ window.FF = window.FF || {};
   const UI = each('ui/', 'plank card note ribbon pill panel title close token token_on token_done btn_orange btn_pink btn_blue btn_teal btn_red btn_grey btn_purple btn_sand');
   const FXS = each('fx/', 'jet splash foam bubble drop mud clod1 clod2 clod3 spark rays rust1 rust2 rust3 rust4 coin1 coin2 dust1 dust2 chip1 chip2 chip3 chip4 mist');
   const REST = each('shop/', 'shelf0 shelf1 shelf2 shelf3 case tag sign crates').concat(each('grime/', 'web1 web2 crack1 crack2 dent1 dent2 dust1 dust2 label1 label2 label3 label4 label5 tape1 tape2 back'));
+  // everything a first look at the shop can show, for the shop size of this save
+  FF.skinFirst = (tier) => (!ON ? [] : UI.concat(FXS, each('shop/', 'case tag sign crates'), ['shop/shelf' + tier]).map(url));
   // stickers and webs are baked into an item's dirt when it arrives, so they must be there by the second item
-  FF.SKIN_FIRST = !ON ? [] : UI.filter((n) => !/panel|title|close|purple|sand|pink|blue/.test(n)).concat(FXS.slice(0, 10), each('shop/', 'shelf0 sign crates')).map(url);
   FF.GRIME = !ON ? [] : REST.filter((n) => /^grime/.test(n)).map(url);
-  FF.preloadSkin = () => { UI.concat(FXS, REST, ['bg/mall'], each('badges/', 'restore collect business tools people explore secret laurel f1 f2 f3 f4')).forEach(P); };
+  FF.preloadPics = (names) => { if (ON) FF.preload(names.map(url)); };
+  FF.picUrl = (n) => (ON ? url(n) : null);
+  FF.preloadSkin = () => FF.preloadPics(REST);
+  FF.preloadLast = () => FF.preloadPics(['bg/mall'].concat(each('badges/', 'restore collect business tools people explore secret laurel f1 f2 f3 f4')));
 })();
 
 </script>
@@ -2228,7 +2247,7 @@ window.FF = window.FF || {};
   }
   // 'interrupted' is what iOS Safari reports after a call or leaving the app
   function wake() {
-    if (!ac) return;
+    if (!ac || away || suspended) return;
     if (ac.state === 'running') { startMusic(); return; }
     const p = ac.resume();
     if (p && p.then) p.then(startMusic, () => { /* next tap tries again */ });
@@ -2243,7 +2262,7 @@ window.FF = window.FF || {};
     if (master) master.gain.setTargetAtTime(muted || suspended ? 0 : 0.8, ac.currentTime, 0.03);
   }
   function startMusic() {
-    if (!ac || away || music || !buffers.music || ac.state !== 'running') return;
+    if (!ac || away || suspended || music || !buffers.music || ac.state !== 'running') return;
     music = ac.createBufferSource();
     music.buffer = buffers.music;
     music.loop = true;
@@ -2252,7 +2271,7 @@ window.FF = window.FF || {};
   }
   // one-shot: name, volume, playback rate, delay in seconds
   function play(name, vol, rate, when) {
-    if (!ac || away || !buffers[name]) return;
+    if (!ac || away || suspended || !buffers[name]) return;
     const s = ac.createBufferSource();
     s.buffer = buffers[name];
     if (rate) s.playbackRate.value = rate;
@@ -2283,7 +2302,15 @@ window.FF = window.FF || {};
     background,
     get muted() { return muted; },
     setMuted(m) { muted = m; applyVol(); },
-    suspend(v) { suspended = v; applyVol(); },
+    // an ad or the platform wants silence: volume down at once, then stop everything until it is over
+    suspend(v) {
+      if (v === suspended) return;
+      suspended = v;
+      if (!ac) return;
+      master.gain.cancelScheduledValues(ac.currentTime);
+      master.gain.value = muted || v ? 0 : 0.8;
+      if (v) { const p = ac.suspend(); if (p && p.catch) p.catch(() => { /* ignore */ }); } else wake();
+    },
     get music() { return musicOn; },
     // for tests: which files decoded, is music playing
     status() { return { loaded: Object.keys(buffers).filter((k) => buffers[k]), failed: Object.keys(buffers).filter((k) => !buffers[k]), music: !!music, state: ac && ac.state }; },
@@ -2324,56 +2351,74 @@ window.FF = window.FF || {};
 
 </script>
 <script>
-// Platform ad adapter. EMPTY ON PURPOSE: no SDK is loaded.
-// A platform adapter (e.g. for CrazyGames) can later set FF.Ads.provider = {...}
-// with the same method names. Until then every ad button stays hidden.
-//
-// For local testing only: add ?fakeads=1 to the URL to simulate a ready ad.
+// Between the game and the platform it runs on. On our own pages nothing is loaded and every ad button stays hidden.
+// A portal package (tools/build_portals.py) puts one adapter from tools/portal/ in front of the game. It sets
+//   FF_ENV = { every, preroll: 'auto' | 'button', pauseOnBlur, noRotate, store: { get, set } }   (all optional)
+//   FF_PORTAL = {
+//     init(): Promise                           ready to show ads (settles even if the SDK is blocked)
+//     interstitial(started, done)               started() when an ad really appears; done() exactly when it is over or there is none
+//     rewarded(started, done), rewardedAvailable()   done(true) only for an ad watched to the end
+//     progress(0..100), ready(), gameplayStart(), gameplayStop(), happytime()   (optional)
+//   }
 window.FF = window.FF || {};
 (function () {
-  const fake = /[?&]fakeads=1/.test(location.search);
-  const FakeProvider = {
-    rewardedAvailable: () => true,
-    showRewarded(done) {
-      FF.Ads._fakeShowing = 1.2;
-      setTimeout(() => done(true), 1200);
-    },
-    showInterstitial(done) { done && done(); },
+  const P = window.FF_PORTAL || null, env = window.FF_ENV || {};
+  FF.ENV = env;
+  // saves: the browser's own storage, unless the platform wants them in its own
+  const own = env.store;
+  FF.store = {
+    get(k) { return own ? own.get(k) : localStorage.getItem(k); },
+    set(k, v) { if (own) own.set(k, v); else localStorage.setItem(k, v); },
   };
-
+  // why the game stands still / is silent right now: 'ad', 'platform', 'blur'
+  const still = {}, quiet = {};
+  const any = (o) => Object.values(o).some(Boolean);
+  const call = (name, ...a) => { try { if (P && P[name]) P[name](...a); } catch (e) { /* the platform's problem, not the player's */ } };
+  let playing = false;
+  function run(kind, done) { // one ad at a time; the game waits from the request to the end, the sound stops only for a real ad
+    const A = FF.Ads;
+    let over = false, seen = false;
+    A._busy = true;
+    const end = (ok) => {
+      if (over) return;
+      over = true; A._busy = false;
+      A.hold('ad', false);
+      done(ok === true, seen);
+    };
+    try { P[kind](() => { if (!over) { seen = true; A.hold('ad', true); } }, end); } catch (e) { end(false); }
+  }
   FF.Ads = {
-    provider: fake ? FakeProvider : null,
+    provider: P,
     _busy: false,
-    _fakeShowing: 0,
+    init() { return P && P.init ? Promise.resolve().then(() => P.init()).catch(() => {}) : Promise.resolve(); },
+    get frozen() { return this._busy || any(still); },
+    get silent() { return any(quiet); },
+    // stop the game and its sound for a reason, and let go again
+    hold(why, on) { still[why] = !!on; this.mute(why, on); },
+    freeze(why, on) { still[why] = !!on; },
+    mute(why, on) { quiet[why] = !!on; if (FF.Audio) FF.Audio.suspend(any(quiet)); },
     rewardedAvailable() {
-      return !this._busy && !!(this.provider && this.provider.rewardedAvailable && this.provider.rewardedAvailable());
+      try { return !this._busy && !!(P && P.rewarded && P.rewardedAvailable()); } catch (e) { return false; }
     },
-    // onReward is only called if the player watched the whole ad.
-    showRewarded(onReward) {
+    // onReward runs once, and only for an ad watched to the end; onNone when no ad came at all
+    showRewarded(onReward, onNone) {
       if (!this.rewardedAvailable()) return;
-      this._busy = true;
-      FF.Audio && FF.Audio.suspend(true);
-      this.provider.showRewarded((ok) => {
-        this._busy = false;
-        FF.Audio && FF.Audio.suspend(false);
-        if (ok) onReward();
-      });
+      run('rewarded', (ok, seen) => { if (ok) onReward(); else if (!seen && onNone) onNone(); });
     },
     showInterstitial(done) {
-      if (!this.provider || !this.provider.showInterstitial || this._busy) return done && done();
-      this._busy = true;
-      FF.Audio && FF.Audio.suspend(true);
-      this.provider.showInterstitial(() => {
-        this._busy = false;
-        FF.Audio && FF.Audio.suspend(false);
-        done && done();
-      });
+      if (!P || !P.interstitial || this._busy) { if (done) done(); return; }
+      run('interstitial', () => { if (done) done(); });
     },
-    // lifecycle hooks some platforms want
-    gameplayStart() { this.provider && this.provider.gameplayStart && this.provider.gameplayStart(); },
-    gameplayStop() { this.provider && this.provider.gameplayStop && this.provider.gameplayStop(); },
-    happytime() { this.provider && this.provider.happytime && this.provider.happytime(); },
+    // told every frame whether the player is really playing; the platform hears only the changes
+    playing(on) { if (on === playing) return; playing = on; call(on ? 'gameplayStart' : 'gameplayStop'); },
+    progress(p) { call('progress', p); },
+    ready() { call('ready'); },
+    happytime() { call('happytime'); },
   };
+  if (env.pauseOnBlur) {
+    window.addEventListener('blur', () => FF.Ads.hold('blur', true));
+    window.addEventListener('focus', () => FF.Ads.hold('blur', false));
+  }
 })();
 
 </script>
@@ -2525,6 +2570,14 @@ window.FF = window.FF || {};
     return dy;
   }
 
+  // says that an ad comes first, and what for
+  function adButton(x, y, w, h, key, reward) {
+    const dy = button(x, y, w, h, '#2f8fd8', () => FF.Ads.showRewarded(reward, () => toast(t('ad_none'), 'gift')), key);
+    FF.icon('play', ctx, x + 24, y + h / 2 + dy, 26);
+    txt(t('ad_watch'), x + w / 2 + 16, y + h * 0.29 + dy, 13, '#fff', 'center', { maxW: w - 52 });
+    txt(t(key), x + w / 2 + 16, y + h * 0.66 + dy, 18, '#fff', 'center', { maxW: w - 48 });
+  }
+
   // ---------- data ----------
   const ITEMS = FF.ITEMS;
   const itemById = (id) => ITEMS.find((i) => i.id === id) || ITEMS[0];
@@ -2608,8 +2661,8 @@ window.FF = window.FF || {};
   }
   let S = freshState();
   try {
-    let raw = localStorage.getItem(SAVE_KEY);
-    const old3 = !raw && !location.search.includes('reset=1') && localStorage.getItem(OLD_SAVE);
+    let raw = FF.store.get(SAVE_KEY);
+    const old3 = !raw /*TEST*/ && !location.search.includes('reset=1') /*ENDTEST*/ && FF.store.get(OLD_SAVE);
     if (old3) raw = old3; // first visit to v4: carry on from a copy of the v3 save
     if (raw) {
       S = Object.assign(freshState(), JSON.parse(raw));
@@ -2643,14 +2696,14 @@ window.FF = window.FF || {};
   let saveDirty = false;
   function save() {
     S.lastSeen = Date.now();
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
+    try { FF.store.set(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ }
     saveDirty = false;
   }
   function markSave() { saveDirty = true; }
   setInterval(() => saveDirty && save(), 3000);
   window.addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); FF.Audio.tool(null, 0); } FF.Audio.background(document.hidden); });
-  if (location.search.includes('reset=1')) { S = freshState(); save(); }
+  /*TEST*/ if (location.search.includes('reset=1')) { S = freshState(); save(); } /*ENDTEST*/
   FF.Audio.setMuted(S.mute);
   if (S.music === undefined) S.music = true;
   FF.Audio.setMusic(S.music);
@@ -2836,10 +2889,12 @@ window.FF = window.FF || {};
   const hasTal = (k, id) => !!(S.tal[k] && S.tal[k].includes(id));
   const talCount = (id) => Object.values(S.tal).filter((q) => q.includes(id)).length;
   function formOn(tool) { return S.up[tool] >= 5; }
-  const thumbCache = {};
+  const thumbCache = {}, noThumb = mkCanvas(ART);
   function thumb(id, rarity) {
-    const k = id + ':' + rarity + ':' + FF.artVersion;
+    const k = id + ':' + rarity;
     if (!thumbCache[k]) {
+      const a = itemById(id).art, need = [a.clean, a[rarity]];
+      if (!FF.allLoaded(need)) { need.forEach(FF.getImg); return noThumb; } // empty until the picture is here; only the finished one is kept
       const c = mkCanvas(ART);
       FF.drawItem(c.getContext('2d'), itemById(id), rarity);
       thumbCache[k] = c;
@@ -3214,20 +3269,21 @@ window.FF = window.FF || {};
 
   let C = null; // current job
   function newJob(spec, startStep) {
-    const late = itemById(spec.id);
-    if (late && !FF.itemReady(late)) { // its pictures are still on the way: hold the job for a moment, never start on a stand-in drawing
+    // hold the job until its pictures are here: never start on a stand-in drawing (the very first item can do without the stickers)
+    const def = itemById(spec.id), need = def ? [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(jobsSeen ? FF.GRIME : []) : [];
+    if (!FF.allLoaded(need)) {
       C = null;
       S.cur = { id: spec.id, rarity: spec.rarity, daily: spec.daily, steps: spec.steps, step: startStep || 0 };
       const mine = (jobWait = {});
-      FF.warmItem(late);
-      FF.whenLoaded([late.art.clean, late.art.dirty], () => { if (jobWait === mine) { jobWait = null; startJob(spec, startStep); } }, 6000);
+      FF.whenLoaded(need, () => { if (jobWait === mine) { jobWait = null; startJob(spec, startStep); } });
       return;
     }
     jobWait = null;
     startJob(spec, startStep);
   }
-  let jobWait = null;
+  let jobWait = null, jobsSeen = 0;
   function startJob(spec, startStep) {
+    jobsSeen++;
     resetGesture();
     G.grab = null;
     const def = itemById(spec.id);
@@ -3715,7 +3771,7 @@ window.FF = window.FF || {};
     C.quality = wt <= par ? 3 : wt <= par * 1.7 ? 2 : 1;
     C.price = Math.round(priceOf(C.spec) * [0, 0.85, 1, 1.25][C.quality]);
     FF.Audio.shiny();
-    FF.Ads.happytime();
+    if (C.spec.rarity === 'legendary' || C.def.story) FF.Ads.happytime();
     confetti(STAGE.cx, STAGE.cy + 40, 50);
     sparkleBurst(STAGE.cx, STAGE.cy, 40, 380);
     storyCount();
@@ -3751,8 +3807,11 @@ window.FF = window.FF || {};
   const getSlot = (i) => (i === WIN ? S.win : S.shelf[i]);
   function setSlot(i, v) { if (i === WIN) S.win = v; else S.shelf[i] = v; }
   const slotPrice = (i, it) => Math.round(it.price * (i === WIN ? WIN_MULT[S.window] : 1));
+  // every few items the platform may show an ad. The finished piece then waits for a click on Next: ads only ever follow a click
+  const adDue = () => !!FF.Ads.provider && C && !C.adDone && S.itemsDone + 1 >= 4 && (S.itemsDone + 1) % (FF.ENV.every || 6) === 0;
+  function nextItem() { C.adDone = true; const mine = C; FF.Ads.showInterstitial(() => { if (C === mine) startFly(); }); }
   function startFly() {
-    if (C.phase !== 'done') return;
+    if (C.phase !== 'done' || adDue()) return;
     const slot = emptySlot();
     C.phase = 'fly';
     C.t = 0;
@@ -3777,8 +3836,7 @@ window.FF = window.FF || {};
     const wanted = wantedSpec();
     if (!wanted && curSource().auction && S.itemsDone >= FF.SCRIPTED.length) { startAuction(); return; }
     const next = wanted || nextSpec();
-    if (S.itemsDone % 6 === 0) FF.Ads.showInterstitial(() => newJob(next));
-    else newJob(next);
+    newJob(next);
   }
   // ---------- auction: pick one of three dirty lots, sparkles hint at rarity ----------
   let lots = null;
@@ -4179,9 +4237,9 @@ window.FF = window.FF || {};
     if (perfNow - warmT < 2 && perfNow >= warmT) return;
     warmT = perfNow;
     const ch = chapterNow(), n = S.story.done, nx = nextSource();
-    if (ch) { FF.pic('scenes/' + (n + 1)); FF.warmItem(itemById(ch.item)); }
-    FF.PEOPLE.forEach((p) => { FF.pic('people/' + p.id + '_0'); FF.pic('people/' + p.id + '_1'); });
-    if (has('hall')) FF.HALL.items.slice(0, S.hall.length + 1).forEach((id) => FF.pic('hall/' + id));
+    if (ch) { FF.preloadPics(['scenes/' + (n + 1)]); FF.warmItem(itemById(ch.item)); }
+    FF.PEOPLE.forEach((p) => FF.preloadPics(['people/' + p.id + '_0', 'people/' + p.id + '_1']));
+    if (has('hall')) FF.HALL.items.slice(0, S.hall.length + 1).forEach((id) => FF.preloadPics(['hall/' + id]));
     ITEMS.forEach((i) => { if (i.late && (S.markets[i.set] || (nx && nx.sets.includes(i.set)))) FF.warmItem(i); });
   }
   // called every frame; speaks up only between two strokes of work, never over another window
@@ -4610,6 +4668,7 @@ window.FF = window.FF || {};
   let pressedHit = null;
   cv.addEventListener('pointerdown', (e) => {
     FF.Audio.unlock();
+    if (FF.Ads.frozen) return;
     if (!ptr.primaryId || !ptr.down) ptr.primaryId = e.pointerId; else return;
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     const p = toLogical(e);
@@ -4625,6 +4684,7 @@ window.FF = window.FF || {};
     }
   });
   cv.addEventListener('pointermove', (e) => {
+    if (FF.Ads.frozen) return;
     // the button came up somewhere we never heard about: let go, or hovering stays dead
     if (ptr.down && e.pointerType !== 'touch' && e.buttons === 0) { pressedHit = null; pressedKey = null; endPtr({ pointerId: ptr.primaryId, clientX: e.clientX, clientY: e.clientY }); }
     if (ptr.down && e.pointerId !== ptr.primaryId) return;
@@ -4669,7 +4729,7 @@ window.FF = window.FF || {};
     const wb = FF.bgImage('workbench'), sh = FF.bgImage('shop' + S.tier), bar = FF.pic('ui/plank');
     stillOn = !!(wb && sh && bar);
     if (!stillOn) return;
-    const key = cv.width + 'x' + cv.height + ':' + S.tier;
+    const key = cv.width + 'x' + cv.height + ':' + sh.src;
     if (key !== stillKey) {
       still = still || document.createElement('canvas');
       still.width = cv.width; still.height = cv.height;
@@ -4875,11 +4935,14 @@ window.FF = window.FF || {};
       rrect(420, 395, 80, 30, 15, '#e2563f', OL, 3);
       txt(t('new_unlock'), 460, 410, 17, '#fff');
     }
+    if (adDue() && C.t > 0.8) {
+      const dy = button(508, 408, 120, 52, '#36a98f', nextItem, 'ad_next');
+      txt(t('next_item'), 568, 434 + dy, 22, '#fff', 'center', { maxW: 104, stroke: OL, sw: 4 });
+    }
     // rewarded: double this sale (hidden unless an ad is ready)
-    if (!C.doubled && FF.Ads.rewardedAvailable() && C.t > 0.6) {
-      button(470, 455, 150, 48, '#36a98f', () => FF.Ads.showRewarded(() => { C.doubled = true; C.t = 0.7; FF.Audio.gold(); sparkleBurst(320, 434, 20); }), 'ad_double');
-      FF.icon('play', ctx, 494, 479, 26);
-      txt(t('ad_double'), 556, 479, 19, '#fff', 'center', { maxW: 100 });
+    if (!C.doubled && !C.def.story && FF.Ads.rewardedAvailable() && C.t > 0.6) {
+      const mine = C;
+      adButton(454, 466, 174, 52, 'ad_double', () => { if (C !== mine || C.phase !== 'done') return; C.doubled = true; C.t = 0.7; FF.Audio.gold(); sparkleBurst(320, 434, 20); });
     }
     // try it!
     if (C.tryT == null && C.t > 0.7) {
@@ -4932,10 +4995,9 @@ window.FF = window.FF || {};
     }
     if (C.phase === 'clean' || C.phase === 'stepdone') {
       txt(Math.floor(progress() * 100) + '%', px, y, 32, '#fff7e0', 'center', { stroke: OL, sw: 7 });
-      if (FF.Ads.rewardedAvailable() && C.phase === 'clean') {
-        button(496, y - 24, 132, 48, '#2f8fd8', () => FF.Ads.showRewarded(skipStep), 'ad_skip');
-        FF.icon('play', ctx, 518, y, 24);
-        txt(t('ad_skip'), 574, y, 17, '#fff', 'center', { maxW: 84 });
+      if (FF.Ads.rewardedAvailable() && C.phase === 'clean' && S.itemsDone >= 3) { // the first pieces teach the tools
+        const mine = C, at = C.step;
+        adButton(486, y - 26, 146, 52, 'ad_skip', () => { if (C === mine && C.step === at) skipStep(); });
       }
     }
   }
@@ -5379,11 +5441,9 @@ window.FF = window.FF || {};
       ctx.restore();
       txt(avail ? t('daily') : t('daily_tomorrow'), x + 98, 26 + d2, 17, '#fff', 'center', { maxW: 116 });
     }
-    if (FF.Ads.rewardedAvailable() && has('upgrades') && !S.queue.some((q) => q.ad)) {
-      x -= 176;
-      const d3 = button(x, 6, 168, 40, '#2f8fd8', () => FF.Ads.showRewarded(() => { S.queue.unshift({ id: nextSpec().id, rarity: rollRarity(true), ad: true }); toast(t('ad_rare_queued'), 'eye'); markSave(); }), 'btn_adrare');
-      FF.icon('play', ctx, x + 22, 26 + d3, 24);
-      txt(t('ad_rare'), x + 98, 26 + d3, 16, '#fff', 'center', { maxW: 116 });
+    // left edge, under the order: the top bar is full once there are chests
+    if (FF.Ads.rewardedAvailable() && has('shelf') && C && C.phase === 'clean' && !S.queue.some((q) => q.ad)) {
+      adButton(8, 188, 150, 46, 'ad_rare', () => { S.queue.unshift({ id: nextSpec().id, rarity: rollRarity(true), ad: true }); toast(t('ad_rare_queued'), 'eye'); markSave(); });
     }
   }
 
@@ -6478,9 +6538,7 @@ window.FF = window.FF || {};
     const dy = button(bx, f.y + 200, 200, 56, '#36a98f', collect, 'off_collect');
     txt(t('collect'), bx + 100, f.y + 228 + dy, 22, '#fff');
     if (ad) {
-      const d2 = button(W / 2 + 10, f.y + 200, 190, 56, '#2f8fd8', () => FF.Ads.showRewarded(() => { offline.doubled = true; FF.Audio.gold(); }), 'off_double');
-      FF.icon('play', ctx, W / 2 + 36, f.y + 228 + d2, 26);
-      txt(t('ad_double'), W / 2 + 118, f.y + 228 + d2, 20, '#fff', 'center', { maxW: 120 });
+      adButton(W / 2 + 10, f.y + 200, 190, 56, 'ad_double', () => { if (offline) { offline.doubled = true; FF.Audio.gold(); } });
     }
   }
 
@@ -6501,9 +6559,10 @@ window.FF = window.FF || {};
   function drawFrame(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (FF.Ads.frozen) { FF.Ads.playing(false); FF.Audio.tool(null, 0); return; } // an ad, or the platform paused us: the last picture stays
     perfNow = now / 1000;
     const time = perfNow;
-    if (FF.Ads._fakeShowing > 0) FF.Ads._fakeShowing -= dt;
+    FF.Ads.playing(booted && !!C && !modal);
 
     // update
     if (C) {
@@ -6642,14 +6701,8 @@ window.FF = window.FF || {};
     else if (modal === 'daily') drawDaily(time);
     else if (modal === 'offline' && offline) drawOffline();
     if (!booted) drawLoading(time);
-    if (FF.Ads._fakeShowing > 0) {
-      hit(0, 0, W, H, () => {}, 'fakead');
-      ctx.fillStyle = '#000';
-      ctx.fillRect(0, 0, W, H);
-      txt('[ test ad ]', W / 2, H / 2, 30, '#fff');
-    }
     ctx.restore();
-    const portrait = window.innerHeight > window.innerWidth * 1.1 && ('ontouchstart' in window);
+    const portrait = window.innerHeight > window.innerWidth * 1.1 && ('ontouchstart' in window) && !FF.ENV.noRotate;
     if (portrait) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = 'rgba(43,31,25,0.92)';
@@ -6670,35 +6723,54 @@ window.FF = window.FF || {};
   // ---------- boot ----------
   let booted = false;
   let loadShown = 0;
+  let artSeen = 0; // how much of the opening pictures is here, 0..1
+  let atStart = false; // loaded, waiting for the Play button (only where the platform wants its first ad after a click)
   function drawLoading(time) {
     hit(0, 0, W, H, () => {}, 'loading');
-    loadShown += (FF.artProgress() - loadShown) * 0.2;
+    loadShown += ((atStart ? 1 : artSeen) - loadShown) * 0.2;
+    if (!atStart) FF.Ads.progress(Math.min(99, Math.round(loadShown * 100)));
     ctx.fillStyle = '#3a2a22';
     ctx.fillRect(0, 0, W, H);
-    txt('Fix & Flip', W / 2, 200, 64, '#ffd23f', 'center', { stroke: '#1e140f', sw: 10 });
-    FF.icon('hose', ctx, W / 2 + Math.sin(time * 3) * 120, 300, 70);
+    const wb = atStart && FF.bgImage('workbench');
+    if (wb) { ctx.drawImage(wb, 0, -60, W, W * wb.naturalHeight / wb.naturalWidth); ctx.fillStyle = 'rgba(30,20,14,0.45)'; ctx.fillRect(0, 0, W, H); FF.sprite(ctx, 'fx/rays', W / 2, 250, 560, time * 0.15); ctx.drawImage(thumb('bike', 'common'), W / 2 - 110, 160, 220, 220); }
+    txt('Fix & Flip', W / 2, wb ? 108 : 200, 64, '#ffd23f', 'center', { stroke: '#1e140f', sw: 10 });
+    if (!wb) FF.icon('hose', ctx, W / 2 + Math.sin(time * 3) * 120, 300, 70);
+    if (atStart) {
+      const dy = button(W / 2 - 110, 396, 220, 72, '#36a98f', () => { FF.Audio.click(); atStart = false; FF.Ads.showInterstitial(begin); }, 'play');
+      txt(t('play'), W / 2, 432 + dy, 34, '#fff', 'center', { stroke: OL, sw: 5 });
+      return;
+    }
     rrect(W / 2 - 200, 370, 400, 26, 13, '#5a4436', '#1e140f', 3);
     rrect(W / 2 - 200, 370, Math.max(26, 400 * loadShown), 26, 13, '#36a98f', '#1e140f', 3);
     txt(t('loading') + ' ' + Math.round(loadShown * 100) + '%', W / 2, 420, 18, '#f4efe2');
   }
-  FF.preloadItemImages();
-  FF.preloadSkin();
-  // start as soon as what the first minute needs is here (first items, tools, backgrounds); the rest keeps loading
-  const firstArt = ['bike', 'radio', 'teapot'].concat(S.cur && itemById(S.cur.id) ? S.cur.id : []).flatMap((id) => [itemById(id).art.clean, itemById(id).art.dirty])
-    .concat(['hose', 'scraper', 'buffer', 'hand', 'coin', 'star', 'wrench'].map((n) => FF.ICON_FILES[n]))
-    .concat([FF.BG_FILES.workbench, FF.BG_FILES.shop0], FF.SKIN_FIRST, S.cur && S.cur.id ? FF.GRIME : []);
+  const sdkReady = FF.Ads.init();
+  // The shop opens only when everything the first screen shows is really here; the rest follows in the background.
+  const icons = Object.keys(FF.ICON_FILES).filter((n) => !/^(deco_|frag_|part_)/.test(n));
+  const firstArt = ['bike', 'radio', 'teapot'].concat(S.cur && itemById(S.cur.id) ? S.cur.id : [], S.shelf.map((x) => x && x.id)).map(itemById).filter(Boolean).flatMap((it) => [it.art.clean, it.art.dirty])
+    .concat(icons.map((n) => FF.ICON_FILES[n]), [FF.BG_FILES.workbench, FF.BG_FILES['shop' + S.tier]], FF.CUSTOMER_FILES, FF.skinFirst(S.tier))
+    .concat([FF.picUrl('people/alder_0'), FF.picUrl('people/alder_1')], S.cur && S.cur.id ? FF.GRIME : []);
   FF.whenLoaded(firstArt, () => {
+    FF.Ads.ready();
+    if (FF.ENV.preroll === 'button') atStart = true;
+    else if (FF.ENV.preroll) sdkReady.then(() => FF.Ads.showInterstitial(begin));
+    else begin();
+    FF.preloadSkin(); FF.preloadItemImages(); FF.preloadLast();
+  }, (k) => { artSeen = k; });
+  function begin() {
+    if (booted) return;
     booted = true;
     if (C) return;
     if (S.cur && S.cur.id) newJob({ id: S.cur.id, rarity: S.cur.rarity, daily: S.cur.daily, steps: S.cur.steps }, S.cur.step);
     else newJob(nextSpec());
-    FF.Ads.gameplayStart();
-  }, 8000);
+  }
+  /*TEST*/
   // debug helpers for testing in the console
   FF.debug = { gest: () => G, job: () => C && { phase: C.phase, step: C.step, n: C.layers.length, id: C.spec.id, tool: curLayer().st.tool }, state: () => S, addCoins: (n) => { S.coins += n; markSave(); }, skip: skipStep, start: (id, rarity, steps) => { modal = null; newJob({ id, rarity: rarity || 'common', steps }); }, tap: (x, y) => tapAt(x, y), layer: () => curLayer(), stage: () => ({ ox: OX(), oy: OY(), s: STAGE.s }), rub: (a, b, c2, d) => rub(a, b, c2, d), modal: (m) => { modal = m; }, story: () => ({ ch: chaptersDone(), goals: chapterNow() && chapterGoals(), talk: !!talk, modal }), tab: (n) => { upTab = n; upPage = 0; },
     // buys the cheapest thing on offer, opens the next source and chests: for playing through quickly in tests
     pick: () => { if (modal === 'auction' && lots) pickLot(lots.find((l) => l.cost <= S.coins) || null); }, talent: () => { if (talentPick) takeTalent(FF.TOOL2.talents[talentPick.at][0]); }, claim: () => achClaimAll(),
     shop: () => { let n = 0; while (!modal && has('staff') && (S.chests.wood || S.chests.gold)) { openNextChest(); chestView = null; modal = null; } for (;;) { const o = UPG.filter(canBuy).map((u) => [upCost(u), () => buy(u)]); if (has('depts')) FF.MARKETS.forEach((m) => { if (S.markets[m.id] && (S.dept[m.id] || 0) < deptCap()) o.push([deptCost(m.id), () => buyDept(m.id)]); }); if (has('train')) FF.STAFF.forEach((st) => { if ((S.train[st.id] || 0) < crewStar(st.id) * FF.TRAIN.perStar) o.push([trainCost(st), () => trainUp(st)]); }); if (has('decor')) FF.DECOR2.forEach((d) => FF.DECOR_SLOTS.forEach((sl) => { if (!S.ws.deco[d.id + ':' + sl]) o.push([d.cost, () => buyDeco(d, sl)]); })); if (has('hall') && S.hall.length < hallCap()) o.push([hallCost(S.hall.length), () => buyHall(S.hall.length)]); S.hall.forEach((v, i) => { if (v < 3) o.push([shineCost(i), () => shineHall(i)]); }); if (fairOpen() && !waitFor(S.fairAt, FF.FAIR.every)) o.push([fairCost(), holdFair]); if (has('crates') && !waitFor(S.crateAt, FF.CRATE.every)) o.push([worth(FF.CRATE.items), () => { openCrate(); chestView = null; modal = null; }]); if (has('deals')) dealsNow().ids.forEach((id, i) => { if (!i && !S.deals.got[id]) o.push([worth(FF.DEALS.list.find((q) => q.id === id).items), () => buyDeal(id)]); }); o.sort((p, q) => p[0] - q[0]); if (!o.length || o[0][0] > S.coins || n++ > 60) break; o[0][1](); } FF.STAFF.forEach((st) => { if (has('staff') && staffCanUp(st)) staffUp(st); }); if (has('workshop')) FF.PARTS.forEach((p) => { if (canPay(p.cost, S.ws.frags)) craftPart(p); }), FF.MASTER.forEach((m) => { if (!S.ws.master[m.tool] && masterOpen(m) && canPay(m.cost, S.ws.parts) && !UPG.some((u) => isTool(u) && rankNeed(u) && !canPay(rankNeed(u), S.ws.parts) && S.up[u.id] < toolCap())) craftMaster(m); }); const m = nextSource(); if (m && marketReady()) openSource(m); return n; }, reset: () => { S = freshState(); save(); location.reload(); } };
+  /*ENDTEST*/
   requestAnimationFrame(frame);
 })();
 
