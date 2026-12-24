@@ -125,9 +125,10 @@ window.t = function (key, vars) {
 
 // Rush mode (js/rush.js)
 Object.assign(window.STRINGS.en, {
+  r_lang: 'Language', r_start_pick: 'Pick a starting weapon', c_1: 'Crunchy!', c_2: 'Unstoppable!', c_3: 'Mayhem!', c_4: 'Flattened!', c_5: 'City killer!',
   k_or: 'or', k_drive: 'to drive', k_click: 'Click the game to use the keyboard',
   r_free: 'Free', r_site: 'Site {n}', r_goal: 'Wreck the {name} before time runs out!', r_clear: 'District flattened!', r_clear_sub: '+{n} seconds. Tougher blocks ahead!',
-  r_boss_sub: '+15 seconds. Keep wrecking!', r_done: 'Run over', r_timeup: "Time's up!", r_levelup: 'Level {n}! Pick one', r_evolves: 'Evolves {name}', r_needs: 'Evolves with {name}', r_evolution: 'EVOLUTION', r_new: 'NEW',
+  r_boss_sub: '+10 seconds. Keep wrecking!', r_done: 'Run over', r_timeup: "Time's up!", r_levelup: 'Level {n}! Pick one', r_evolves: 'Evolves {name}', r_needs: 'Evolves with {name}', r_evolution: 'EVOLUTION', r_new: 'NEW',
   r_reroll: 'Reroll ({n})', r_codex: 'New evolution: +5% weapon damage forever', r_paused: 'Paused', r_resume: 'Resume', r_endrun: 'End run',
   r_win: 'Site wrecked!', r_lose: 'The {name} still stands', r_s1: 'Landmark down', r_s2: 'With 25s to spare', r_s3: 'District flattened',
   r_stats: '{b} blocks, {n} buildings, level {l}', r_unlocked: 'Site {n} unlocked!', r_toyard: 'To the yard', r_x2: 'Double it', r_start: 'WRECK!',
