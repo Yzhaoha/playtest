@@ -162,3 +162,26 @@ Object.assign(window.STRINGS.en, {
   ad_maxStage: 'Unlock site {n}', ad_stages: 'Flatten {n} districts',
   o_runs: 'Finish {n} runs', o_bosses: 'Wreck {n} landmarks', o_evos: 'Evolve {n} weapons', o_level: 'Reach level {n} in one run'
 });
+
+// Runaway buildings
+Object.assign(window.STRINGS.en, {
+  set_runner: "Sneaker",
+  b4_hunter: "+1 Sneaker part from every runaway",
+  k_runner: "Runaway",
+  a_runner: "Catch Me",
+  ad_runner: "Catch {n} runaway buildings",
+  a_flee: "Behaviorist",
+  ad_flee: "Discover {n} escape styles",
+  o_runner: "Catch {n} runaway buildings",
+  y_got: "Gotcha!",
+  y_new: "New escape: {name}!",
+  y_title: "Runaways",
+  y_note: "Each escape style found: +3% part drops. Now +{n}%",
+  y_sprint: "Sprinter",
+  y_zigzag: "Zigzagger",
+  y_hide: "Hider",
+  y_hop: "Jumper",
+  y_circle: "Circler",
+  y_fake: "Faker",
+  y_uturn: "U-Turner"
+});

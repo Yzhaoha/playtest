@@ -340,6 +340,8 @@ function collapse(B, hx, hy) {
   }
   rings.push({ x: cx, y: cy, r: Math.max(B.w, B.h) * CELL * (B.boss ? 1.8 : 1.1), t: 0, dust: true });
   if (B.boss) slowmo = 0.9;
+  heads.push({ x: cx, y: cy, z: B.H, t: 0, T: B.boss ? 1.8 : 0.9, mood: 'scream', s: B.boss ? 2 : 1, vx: rand(-25, 25), seed: B.seed, lm: B.lm });
+  if (heads.length > 14) heads.shift();
   onCollapse(B, cx, cy);
   var big = B.boss ? 2 : Math.min(1.6, 0.6 + B.total / 40);
   trauma = B.boss ? 1 : Math.max(trauma, Math.min(0.62, trauma + 0.25 + B.total / 200));
@@ -609,7 +611,7 @@ function waveTime(w) { return Math.max(2, 9 - w * 2); }
 function nextStage() {
   run.time += waveTime(run.wave); run.wave++;
   genStage(run.site, true, run.wave, S.st.runs || 0);
-  clearAroundTruck();
+  clearAroundTruck(); markRunners();
   crews.forEach(function (e) { e.x = truck.x + rand(-15, 15); e.y = truck.y + rand(-15, 15); e.tgt = null; });
   stageState = 'play';
 }
@@ -683,15 +685,16 @@ function draw() {
   ctx.fillStyle = 'rgba(20,30,20,0.25)';
   for (var k = 0; k < chunks.length; k++) { var ch = chunks[k]; if (ch.x < x0 || ch.x > x1 || ch.y < y0 || ch.y > y1) continue; ctx.fillRect(ch.x - ch.s / 2 + ch.z * 0.25, ch.y - ch.s / 4, ch.s, ch.s / 2); }
 
-  var ents = [truck].concat(crews).map(function (e) { return { e: e, row: Math.floor((e.y + e.R * 0.3) / CELL) }; }).sort(function (a, b) { return a.row - b.row; });
+  var ents = [truck].concat(crews, runners).map(function (e) { return { e: e, row: Math.floor((e.y + (e.b ? e.z * 4 : e.R * 0.3)) / CELL) }; }).sort(function (a, b) { return a.row - b.row; });
   var ei = 0;
-  function drawE(o) { if (o.e === truck) { drawTruck(); drawBall(); } else drawEnt(o.e, 'loader', 0, true); }
+  function drawE(o) { if (o.e === truck) { drawTruck(); drawBall(); } else if (o.e.b) drawRunner(o.e); else drawEnt(o.e, 'loader', 0, true); }
   for (r = r0; r <= r1; r++) {
     while (ei < ents.length && r > ents[ei].row) drawE(ents[ei++]);
     for (c = c0; c <= c1; c++) {
       i = r * GW + c;
       if (mat[i]) drawCell(i, c, r);
     }
+    if (run) faceRow(r);
   }
   while (ei < ents.length) drawE(ents[ei++]);
 
@@ -732,6 +735,7 @@ function draw() {
   // popups (screen space, so text is not squashed)
   ctx.setTransform(DPR, 0, 0, DPR, shakeX * DPR, shakeY * DPR);
   drawFx();
+  drawHeads();
   drawLoot();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
   var ps0 = Math.max(1.1, cam.scale * 1.15);
@@ -1020,6 +1024,7 @@ function matYield() { return Math.pow(1.1, run.site - 1) * Math.pow(1.05, run.wa
 function hurt(i, dmg) {
   if (run && bid[i] >= 0 && hp[i] > 0) addXp((XPOF[mat[i]] || 0) * 0.5 * Math.min(dmg, hp[i]) / mhp[i]);
   hp[i] -= dmg; hitT[i] = now;
+  if (bid[i] >= 0) buildings[bid[i]].hitAt = now;
 }
 function gain(m, b, opts, left) {
   if (!run) return;
@@ -1085,7 +1090,7 @@ function masterCost(id) {
 function codexBonus() { return 0.05 * Object.keys(S.codex).length; }
 
 var missiles = [], bombs = [], rings = [], bolts = [], booms = [], twisters = [], beam = null, drones = [], wcool = new Float32Array(N), sawA = 0, beamA = 0;
-function clearFx() { slowmo = 0; comboLv = 0; missiles = []; bombs = []; rings = []; bolts = []; booms = []; twisters = []; drones = []; beam = null; wcool.fill(0); }
+function clearFx() { runners = []; heads = []; fleeForced = now; slowmo = 0; comboLv = 0; missiles = []; bombs = []; rings = []; bolts = []; booms = []; twisters = []; drones = []; beam = null; wcool.fill(0); }
 function wdmg(id, base, grow) {
   var L = run.w[id];
   return stat().power * base * 0.62 * (1 + grow * (L - 1)) * (1 + 0.1 * mastery(id)) * (1 + codexBonus()) * (run.evo[id] ? 1.35 : 1);
@@ -1094,6 +1099,7 @@ function warea() { return 1 + 0.12 * P('area'); }
 // damage every block in a circle; gate > 0 limits how often one block can be hit by continuous weapons
 function blast(x, y, R, dmg, o) {
   o = o || {};
+  if (runners.length) hitRunners(x, y, R);
   if (Math.random() < 0.1 * P('crit')) dmg *= 3;
   var broke = 0, hard = 0, crush = gear().crusher;
   forCells(x, y, R, function (i) {
@@ -1280,6 +1286,151 @@ function drawFx() {
     ctx.strokeStyle = 'rgba(255,225,90,' + (0.8 * (1 - bo.t / 0.22)).toFixed(2) + ')'; ctx.lineWidth = 8; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,' + (1 - bo.t / 0.22).toFixed(2) + ')'; ctx.lineWidth = 3; ctx.stroke();
   }
 }
+// ---------- living buildings: faces, and some that run away ----------
+var runners = [], heads = [], fleeForced = 0;
+var STYLES = ['sprint', 'zigzag', 'hide', 'hop', 'circle', 'fake', 'uturn'];
+function markRunners() {
+  // every gold building and a few small ones can grow legs; the nearest small one is always among them
+  var small = buildings.filter(function (b) { return !b.boss && !b.gold && (b.kind === 'shed' || b.kind === 'house'); });
+  small.sort(function (a, b) { return bdist(a) - bdist(b); });
+  small.forEach(function (b, i) { b.flee = i === 1 || Math.random() < 0.1; });
+  buildings.forEach(function (b) { if (b.gold) b.flee = true; b.seed = (b.id * 7 + 3) % 97; });
+}
+function onScreen(x, y, m) { var p = worldToScreen(x, y); return p.x > m && p.x < CW - m && p.y > m + 50 && p.y < CH - 10; }
+function bdist(b) { var x = clamp(truck.x, b.x * CELL, (b.x + b.w) * CELL), y = clamp(truck.y, b.y * CELL, (b.y + b.h) * CELL); return Math.hypot(x - truck.x, y - truck.y); }
+function startRunner(b) {
+  var left = 0;
+  for (var y = b.y; y < b.y + b.h; y++) for (var x = b.x; x < b.x + b.w; x++) { var i = y * GW + x; if (mat[i] && bid[i] === b.id) { mat[i] = 0; left++; } }
+  b.collapsed = true; b.fled = true; b.alive = 0; stageTotal = Math.max(1, stageTotal - left);
+  var st = run.caught + run.lost === 0 && S.st.runs === 1 ? 'sprint' : STYLES[Math.floor(Math.random() * STYLES.length)];
+  runners.push({ b: b, x: (b.x + b.w / 2) * CELL, y: (b.y + b.h) * CELL - 6, z: 0, vz: 0, w: Math.min(b.w, 5) * CELL, d: Math.min(b.h, 4) * CELL * 0.8, H: b.H, R: Math.min(b.w, 5) * CELL * 0.45, a: Math.atan2(b.y * CELL - truck.y, (b.x + b.w / 2) * CELL - truck.x), st: st, ph: 'up', pt: 0, t: 0, step: 0, stam: rand(1.6, 2.6), hp: 4, hit: -9, n: left, life: b.gold ? 17 : 14, zz: 1, zt: 0 });
+  SFX.pop(); dustRing((b.x + b.w / 2) * CELL, (b.y + b.h) * CELL, b.w * CELL * 0.6);
+}
+function dustRing(x, y, r) { for (var k = 0; k < 8; k++) { var a = k / 8 * 6.283; dusts.push({ x: x + Math.cos(a) * r * 0.5, y: y + Math.sin(a) * r * 0.3, r: 5, vr: 34, life: 0.45, t: 0, c: 'rgba(235,228,214,' }); } }
+function updateLife(dt) {
+  run.t = (run.t || 0) + dt;
+  var k, b, active = runners.length, close = null, cd = 1e9;
+  for (k = 0; k < buildings.length; k++) {
+    b = buildings[k]; if (b.collapsed) continue;
+    var d = b.dist = bdist(b);
+    if (d < 48) b.scareT = now;
+    if (b.flee && run.t > 3.5 && d < cd && onScreen((b.x + b.w / 2) * CELL, (b.y + b.h) * CELL, 50)) { cd = d; close = b; }
+    b.mood = now - (b.hitAt || -9) < 0.4 ? (b.boss && b.alive / b.total > 0.75 ? 'angry' : 'hurt') : b.alive / b.total < 0.75 ? 'beg' : d < 48 ? (b.boss ? { townhall: 'angry', bank: 'scared', plant: 'angry', stadium: 'cheer', castle: 'peek' }[b.lm] : 'scared') : now - (b.scareT || -9) < 1.4 ? 'phew' : d < 130 ? 'peek' : 'idle';
+  }
+  // nobody marked is in view for a while: the nearest visible building loses its nerve
+  if (!close && !active && run.t > 6 && now - fleeForced > (run.caught + run.lost ? 13 : 6)) buildings.forEach(function (q) { if (!q.collapsed && !q.boss && q.total <= 45 && q.dist > 45 && q.dist < cd && onScreen((q.x + q.w / 2) * CELL, (q.y + q.h) * CELL, 50)) { cd = q.dist; close = q; } });
+  // someone always runs early in a run, later ones only when the truck comes close
+  if (close && stageState === 'play' && active < 3 && (cd < 85 && now - fleeForced > 2.5 || (active === 0 && cd < 260 && now - fleeForced > (run.caught + run.lost ? 13 : 7)))) { fleeForced = now; startRunner(close); }
+  var top = stat().maxSpd;
+  for (k = runners.length - 1; k >= 0; k--) {
+    var r = runners[k], dx = r.x - truck.x, dy = r.y - truck.y, D = Math.hypot(dx, dy) || 1, away = Math.atan2(dy, dx), sp = 0, want = r.a;
+    r.t += dt; r.pt += dt;
+    if (r.z > 0 || r.vz > 0) { r.vz -= 560 * dt; r.z += r.vz * dt; if (r.z <= 0) { r.z = 0; r.vz = 0; dustRing(r.x, r.y, r.w * 0.5); } }
+    if (r.ph === 'up') { if (r.pt > 0.6) { r.ph = 'run'; r.pt = 0; } }
+    else if (r.ph === 'run') {
+      r.stam -= dt; sp = Math.min(top * 0.8, 175); want = away; r.zt -= dt;
+      if (r.st === 'zigzag') { if (r.zt <= 0) { r.zt = 0.45; r.zz *= -1; } want = away + r.zz * 0.95; }
+      else if (r.st === 'circle') want = away + r.zz * 1.25;
+      else if (r.st === 'hop') { if (r.z <= 0) r.vz = 150; sp *= 0.95; }
+      else if (r.st === 'uturn') { if (r.zt <= 0) { r.zt = r.zz > 0 ? 0.55 : 1.5; r.zz *= -1; if (r.zz > 0 && D < 70) r.zz = -1; } if (r.zz > 0 && D > 60) want = away + Math.PI; }
+      else if (r.st === 'fake' && r.t > 1.6 && D > 60 && D < 210) { r.ph = 'fake'; r.pt = 0; }
+      else if (r.st === 'hide') {
+        if (!r.hb || r.hb.collapsed || D < 60) r.hb = hideSpot(r);
+        if (r.hb) { var hx = (r.hb.x + r.hb.w / 2) * CELL, hy = (r.hb.y + r.hb.h / 2) * CELL, ha = Math.atan2(hy - truck.y, hx - truck.x), hr = Math.max(r.hb.w, r.hb.h) * CELL * 0.5 + r.R + 6; hx += Math.cos(ha) * hr; hy += Math.sin(ha) * hr; if (Math.hypot(hx - r.x, hy - r.y) < 14) { r.ph = 'hide'; r.pt = 0; } want = Math.atan2(hy - r.y, hx - r.x); }
+      }
+      if (r.stam <= 0 && r.z <= 0) { r.ph = 'pant'; r.pt = 0; }
+      if (r.t > r.life) { r.ph = 'taunt'; r.pt = 0; }
+    } else if (r.ph === 'pant') { if (r.pt > (D < 90 ? 0.9 : 1.4)) { r.ph = 'run'; r.pt = 0; r.stam = rand(1.8, 2.8); } }
+    else if (r.ph === 'fake') { if (D < 46 || r.pt > 2.4) { r.ph = 'run'; r.pt = 0; r.t = Math.max(r.t, 0); r.stam = 1.6; r.st = 'sprint'; } }
+    else if (r.ph === 'hide') { if (D < 75 || r.pt > 3 || !r.hb || r.hb.collapsed) { r.ph = 'run'; r.pt = 0; r.hb = null; r.stam = 2; } if (r.t > r.life) { r.ph = 'taunt'; r.pt = 0; } }
+    else if (r.ph === 'taunt') { if (r.pt > 1.5) { r.ph = 'gone'; r.pt = 0; r.vz = 420; SFX.pop(); run.lost++; } }
+    else if (r.ph === 'gone') { r.vz = 420; if (r.pt > 0.7) { runners.splice(k, 1); continue; } }
+    if (sp > 0) {
+      // stay inside the map: near an edge, turn along it
+      var m = 40, cx = area.w / 2 - r.x, cy = area.h / 2 - r.y;
+      if (r.x < m || r.x > area.w - m || r.y < m || r.y > area.h - m) { var ca = Math.atan2(cy, cx); want = ca + clamp(wrapAng(want - ca), -1.3, 1.3); }
+      r.a += clamp(wrapAng(want - r.a), -9 * dt, 9 * dt);
+      var nx = r.x + Math.cos(r.a) * sp * dt, ny = r.y + Math.sin(r.a) * sp * dt;
+      if (r.z <= 0 && blockedAt(r.x + Math.cos(r.a) * (r.R + 8), r.y + Math.sin(r.a) * (r.R + 8))) r.vz = 185; // no way through: jump over
+      r.x = clamp(nx, 14, area.w - 14); r.y = clamp(ny, 14, area.h - 6); r.step += dt * 19;
+      if (r.z <= 0 && Math.random() < dt * 12) dusts.push({ x: r.x, y: r.y, r: 3, vr: 16, life: 0.35, t: 0, c: 'rgba(235,228,214,' });
+    }
+    if (r.ph !== 'gone' && r.t > 0.45 && r.z < 26 && D < truck.R + r.R + 4) { catchRunner(r); runners.splice(k, 1); }
+  }
+  for (k = heads.length - 1; k >= 0; k--) { var h = heads[k]; h.t += dt; if (h.t > h.T) heads.splice(k, 1); }
+}
+function blockedAt(x, y) { var i = Math.floor(y / CELL) * GW + Math.floor(x / CELL); return !!mat[i] && mat[i] !== M_TREE; }
+function hideSpot(r) {
+  var best = null, bs = -1;
+  buildings.forEach(function (b) { if (b.collapsed) return; var d = Math.hypot((b.x + b.w / 2) * CELL - r.x, (b.y + b.h / 2) * CELL - r.y), v = b.total + b.H * 2 - d * 0.25; if (d < 280 && b.dist > 70 && v > bs) { bs = v; best = b; } });
+  return best;
+}
+function hitRunners(x, y, R) {
+  for (var k = runners.length - 1; k >= 0; k--) {
+    var r = runners[k]; if (r.ph === 'gone' || r.ph === 'up' || now - r.hit < 0.35 || Math.hypot(r.x - x, r.y - y) > R + r.R) continue;
+    r.hit = now; if (--r.hp <= 0) { catchRunner(r); runners.splice(k, 1); }
+  }
+}
+function catchRunner(r) {
+  var b = r.b, gold = b.gold, val = Math.max(12, r.n) * MAT[KINDS[b.kind].mat].val * curCfg.valMul * stat().value * (gold ? 8 : 4), n = gold ? 70 : 38, k;
+  run.caught++; run.blds++; bump('runner', 1); bump('collapses', 1); orderProgress('runner', 1);
+  S.coll[b.kind] = (S.coll[b.kind] || 0) + 1; S.coll.runner = (S.coll.runner || 0) + 1; if (gold) { S.coll.gold = (S.coll.gold || 0) + 1; bump('gold', 1); }
+  var isNew = !S.flee[r.st]; S.flee[r.st] = (S.flee[r.st] || 0) + 1; dirty();
+  addXp(Math.max(12, r.n));
+  var id = MATOF[KINDS[b.kind].mat], q = matYield() * Math.max(12, r.n) * MATQ[id] * (gold ? 1.5 : 1); S.mats[id] = (S.mats[id] || 0) + q; run.mats[id] = (run.mats[id] || 0) + q; S.st.mats = (S.st.mats || 0) + q;
+  for (k = 0; k < n; k++) { var a = Math.random() * 6.283, sp = rand(40, 230); chunks.push({ x: r.x, y: r.y, z: r.z + rand(4, 16), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: rand(140, 380), s: rand(4, k % 5 ? 7 : 12), rot: rand(0, 6.28), vr: rand(-10, 10), c: k % 2 ? '#ffd23f' : b.top, c2: k % 2 ? '#c48a00' : b.side, age: 0, delay: rand(0.6, 1.1), mag: false, val: val / n, owner: null }); }
+  var parts = (gold ? 2 : 1) + (gear().hunter ? 1 : 0); for (k = 0; k < parts; k++) dropShard('runner', r.x, r.y, 12, k * 0.08);
+  heads.push({ x: r.x, y: r.y, z: r.z + 14, t: 0, T: 1.3, mood: 'dead', s: 1.5, vx: rand(-30, 30), seed: b.seed });
+  rings.push({ x: r.x, y: r.y, r: gold ? 110 : 75, t: 0 }); pops.push({ x: r.x, y: r.y - 30, text: '+' + fmt(val), c: '#ffd23f', size: gold ? 30 : 24, t: 0, life: 1.4, vy: -26 });
+  combo += 10; comboT = 2; slowmo = Math.max(slowmo, 0.3); flash = Math.max(flash, 0.22); trauma = Math.max(trauma, 0.6); run.time += 1;
+  callout(isNew ? t('y_new', { name: t('y_' + r.st) }) : t('y_got'), gold ? 4 : 2); SFX.collapse(1); SFX.fanfare(); vibrate([30, 30, 60]);
+}
+// face of a standing building, drawn right after its front row so nearer buildings still cover it
+function faceRow(row) {
+  for (var k = 0; k < buildings.length; k++) {
+    var b = buildings[k]; if (b.collapsed || b.boss && 0 || !b.mood) continue;
+    if (b.fa !== b.alive) { b.fa = b.alive; frontOf(b); }
+    if (b.fr !== row || (b.born || 0) > now - 0.25) continue;
+    var H = zh(b.H), p = worldToScreen(b.fx, (row + 1) * CELL - H), s = (b.boss ? 9 : clamp(b.fw * 0.09, 3, 5.4)) * cam.scale;
+    if (p.x < -80 || p.x > CW + 80 || p.y < -80 || p.y > CH + 80) continue;
+    var dx = truck.x - b.fx, dy = truck.y - row * CELL, D = Math.hypot(dx, dy) || 1, shake = b.mood === 'scared' || b.mood === 'beg' ? 1.3 * cam.scale : 0;
+    toScreen(); Faces.draw(ctx, p.x + (Math.random() - 0.5) * shake * 2, p.y + (Math.random() - 0.5) * shake, s, b.mood, { t: now, seed: b.seed, lx: dx / D, ly: dy / D, lm: b.lm, lite: s < 6 }); toWorld();
+  }
+}
+function frontOf(b) {
+  for (var y = b.y + b.h - 1; y >= b.y; y--) {
+    var x0 = -1, x1 = -1; for (var x = b.x; x < b.x + b.w; x++) if (mat[y * GW + x] && bid[y * GW + x] === b.id) { if (x0 < 0) x0 = x; x1 = x; }
+    if (x0 >= 0 && x1 - x0 >= 1 || x0 >= 0 && y === b.y) { b.fr = y; b.born = Math.max(spawnT[y * GW + x0], spawnT[y * GW + x1]); b.fx = (x0 + x1 + 1) / 2 * CELL; b.fw = (x1 - x0 + 1) * CELL; return; }
+  }
+  b.fr = -1;
+}
+function toScreen() { ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, shakeX * DPR, shakeY * DPR); }
+function toWorld() { ctx.restore(); }
+function drawRunner(r) {
+  toScreen();
+  var s = cam.scale, b = r.b, p = worldToScreen(r.x, r.y), z = r.z * ZS * s, up = r.ph === 'up' ? clamp(r.pt / 0.35, 0, 1) : 1, still = r.ph === 'fake', leg = (still ? 0 : 9) * s * up;
+  var moving = r.ph === 'run' || r.ph === 'gone', bob = moving ? Math.abs(Math.sin(r.step)) * 3 * s : r.ph === 'pant' ? Math.sin(now * 12) * 1.2 * s : 0;
+  var w = r.w * s, d = r.d * VK * s, H = r.H * ZS * s * 0.95, sq = r.ph === 'up' ? 1 + Math.sin(up * 3.14) * 0.25 : r.ph === 'pant' ? 0.94 + 0.05 * Math.sin(now * 12) : 1, lean = moving ? Math.cos(r.a) * 0.12 : r.ph === 'taunt' ? Math.sin(now * 16) * 0.12 : 0;
+  ctx.fillStyle = 'rgba(20,30,20,0.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, w * 0.55, d * 0.4, 0, 0, 6.283); ctx.fill();
+  var y = p.y - z - leg - bob;
+  if (leg > 0) Faces.legs(ctx, p.x, y - 1, w, leg + bob, moving ? r.step : 0, b.gold ? '#7b3fe4' : '#e8443a');
+  ctx.translate(p.x, y); ctx.rotate(lean); ctx.scale(2 - sq, sq);
+  ctx.fillStyle = b.side; ctx.strokeStyle = '#1d2333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(-w / 2, -H, w, H); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = b.top; ctx.beginPath(); ctx.rect(-w / 2, -H - d, w, d); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-w / 2 + 2, -H - d + 2, w * 0.4, d * 0.4);
+  if (now - r.hit < 0.15) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(-w / 2, -H - d, w, H + d); }
+  if (b.gold) { var g = (now * 1.5) % 1; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillRect(-w / 2 + g * w, -H - d, w * 0.08, H + d); }
+  var tx = truck.x - r.x, ty = truck.y - r.y, D = Math.hypot(tx, ty) || 1, mood = { up: 'scream', run: 'panic', pant: 'pant', fake: 'whistle', hide: 'peek', taunt: 'taunt', gone: 'cheer' }[r.ph];
+  Faces.draw(ctx, 0, -H - d * 0.05, clamp(r.w * 0.125, 4.6, 7) * s, mood, { t: now, seed: b.seed, lx: tx / D, ly: ty / D });
+  toWorld();
+}
+function drawHeads() {
+  for (var k = 0; k < heads.length; k++) {
+    var h = heads[k], u = h.t / h.T, p = scr(h.x + (h.vx || 0) * h.t, h.y, h.z + 60 * h.t - 34 * h.t * h.t); ctx.save(); ctx.globalAlpha = clamp((1 - u) * 2.4, 0, 1); ctx.translate(p.x, p.y); ctx.rotate((h.vx || 0) * 0.02 * h.t * 3);
+    Faces.draw(ctx, 0, 0, (4.5 + 2.5 * Math.min(1, h.t * 5)) * cam.scale * h.s, h.mood, { t: now, seed: h.seed, lm: h.lm }); ctx.restore();
+  }
+}
+
 // arrow to the landmark when it is off screen, and the thumb stick
 function drawGuide() {
   if (!run || run.over) return;
@@ -1296,6 +1447,14 @@ function drawGuide() {
     vg.addColorStop(0, 'rgba(255,40,30,0)'); vg.addColorStop(1, 'rgba(255,40,30,' + (0.28 + 0.14 * Math.sin(now * 7)).toFixed(3) + ')');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, CW, CH);
   }
+  runners.forEach(function (r) { // small arrow so nobody gets away unseen
+    if (r.ph === 'gone') return;
+    var q = worldToScreen(r.x, r.y - 20); if (q.x > 0 && q.x < CW && q.y > 0 && q.y < CH) return;
+    var an = Math.atan2(q.y - CH / 2, q.x - CW / 2), ax = clamp(q.x, 34, CW - 34), ay = clamp(q.y, 100, CH - 34);
+    ctx.save(); ctx.translate(ax, ay); ctx.fillStyle = r.b.gold ? '#ffd23f' : r.b.top; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, 19, 0, 6.283); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.rotate(an); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(32, 0); ctx.lineTo(21, -8); ctx.lineTo(21, 8); ctx.fill(); ctx.restore();
+    Faces.draw(ctx, 0, -4, 6, 'panic', { t: now, seed: r.b.seed, lx: 0, ly: 0, lite: true }); ctx.restore();
+  });
   if (input.active && !input.mouse) {
     ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(input.ox, input.oy, STICK, 0, 6.283); ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.arc(input.sx, input.sy, 20, 0, 6.283); ctx.fill();
@@ -1317,7 +1476,7 @@ function startRun() {
   var boost = {};
   BOOST.forEach(function (b) { if ((S.boosts[b.id] || 0) > 0 && !S.boostOff[b.id]) { S.boosts[b.id]--; boost[b.id] = true; } });
   bump('runs', 1);
-  run = { site: S.stage, time: runTime() + (boost.fuel ? 15 : 0), xp: 0, lvl: 1, need: S.st.runs === 1 ? 8 : xpNeed(1), picks: (S.st.runs > 1 ? 1 : 0) + perk('start') + (boost.head ? 2 : 0), w: {}, p: {}, evo: {}, cd: {}, mats: {}, coins: 0, blocks: 0, blds: 0, parts: 0, wave: 0, boss: false, bossLeft: 0, cleared: false, rerolls: 1 + Math.floor(fac('radar') / 2), boost: boost, first: S.st.runs === 1, pickT: 0 };
+  run = { site: S.stage, time: runTime() + (boost.fuel ? 15 : 0), xp: 0, lvl: 1, need: S.st.runs === 1 ? 8 : xpNeed(1), picks: (S.st.runs > 1 ? 1 : 0) + perk('start') + (boost.head ? 2 : 0), w: {}, p: {}, evo: {}, cd: {}, mats: {}, coins: 0, blocks: 0, blds: 0, parts: 0, wave: 0, boss: false, bossLeft: 0, cleared: false, caught: 0, lost: 0, rerolls: 1 + Math.floor(fac('radar') / 2), boost: boost, first: S.st.runs === 1, pickT: 0 };
   if (boost.tnt) run.w.tnt = 2;
   statCache = null; clearFx(); chunks.length = 0; pops.length = 0; dusts.length = 0; loot.length = 0; combo = 0; freeze = 0;
   input.thr = 0; input.active = false;
@@ -1325,7 +1484,7 @@ function startRun() {
   truck.x = ((Math.floor(curCfg.nbx / 2) + 0.5) * BW + ROAD / 2) * CELL; // facing buildings, landmark straight ahead
   truck.y = (curCfg.nby * BH + ROAD / 2) * CELL;
   truck.a = -Math.PI / 2; truck.spd = 0; truck.R = stat().R;
-  clearAroundTruck();
+  clearAroundTruck(); markRunners();
   crews.length = 0; syncCrews();
   cam.x = truck.x; cam.y = truck.y; ball.x = truck.x; ball.y = truck.y;
   stageState = 'play';
@@ -1493,10 +1652,11 @@ function showResult() {
   var st = siteStars(), h = '<div class="gcard res"><h2>' + (run.boss ? t('r_win') : t('r_lose', { name: t('k_' + landOf(run.site).id) })) + '</h2><div class="stz">';
   ['r_s1', 'r_s2', 'r_s3'].forEach(function (k, i) { h += '<div class="' + (st[i] ? 'on' : '') + '"><b>' + (st[i] ? '★' : '☆') + '</b><small>' + t(k) + '</small></div>'; });
   h += '</div><div class="rr"><span>' + ICONS.coin + fmt(run.coins) + '</span>' + MATS.filter(function (m) { return run.mats[m] >= 1; }).map(function (m) { return '<span>' + ICONS[m] + fmt(run.mats[m]) + '</span>'; }).join('') +
-    ((run.bp || 0) + run.fresh ? '<span>' + ICONS.bp + ((run.bp || 0) + run.fresh) + '</span>' : '') + (run.parts ? '<span>' + ICONS.wrench + run.parts + '</span>' : '') + '</div>' +
+    ((run.bp || 0) + run.fresh ? '<span>' + ICONS.bp + ((run.bp || 0) + run.fresh) + '</span>' : '') + (run.parts ? '<span>' + ICONS.wrench + run.parts + '</span>' : '') + (run.caught ? '<span class="ct"><canvas width="64" height="64"></canvas>x' + run.caught + '</span>' : '') + '</div>' +
     '<p>' + t('r_stats', { b: fmt(run.blocks), n: run.blds, l: run.lvl }) + '</p>' + (run.unlocked ? '<p class="un">' + t('r_unlocked', { n: run.site + 1 }) + '</p>' : '') +
     '<div class="btns"><button class="big" id="toyard">' + t('r_toyard') + '</button>' + (Platform.ads.rewardedAvailable() ? '<button class="big ad" id="rx2">' + t('r_x2') + '</button>' : '') + '</div></div>';
   result.innerHTML = h; result.hidden = false;
+  var fc = result.querySelector('.ct canvas'); if (fc) Faces.draw(fc.getContext('2d'), 32, 24, 13, 'dead', { t: 0, seed: 0 });
   var r = run;
   $('toyard').onclick = function () { Platform.ads.showInterstitial('run_end'); toYard(); };
   if ($('rx2')) $('rx2').onclick = function () { this.disabled = true; Platform.ads.showRewarded('run_x2').then(function (ok) { if (ok) { S.coins += r.coins; for (var m in r.mats) S.mats[m] += r.mats[m]; } save(); toYard(); }); };
@@ -1569,7 +1729,7 @@ window.addEventListener('pagehide', save);
 // ---------- save ----------
 function defaults() {
   return { v: 1, coins: 0, gems: 0, bp: 0, bpTotal: 0, mats: {}, lv: {}, stage: 1, maxStage: 1, veh: 'loader', owned: ['loader'], crew: 0, muted: false, tutDrive: false, bossBeaten: false,
-    shards: {}, parts: {}, eq: {}, st: {}, ach: {}, coll: {}, lab: {}, arms: {}, mast: {}, fac: {}, codex: {}, sites: {}, boosts: {}, boostOff: {}, orders: null, deals: null, stock: null, shopRuns: 0, rerollN: 0, scrapAt: 0, seen: {} };
+    shards: {}, parts: {}, eq: {}, st: {}, ach: {}, coll: {}, lab: {}, arms: {}, mast: {}, fac: {}, codex: {}, flee: {}, sites: {}, boosts: {}, boostOff: {}, orders: null, deals: null, stock: null, shopRuns: 0, rerollN: 0, scrapAt: 0, seen: {} };
 }
 function load() {
   var raw = Platform.storage.get(SAVE_KEY), d = defaults();
@@ -1599,7 +1759,7 @@ function step(dt) {
   now += dt;
   if (run.over) { run.overT += dt; runQueue(); updateCam(dt); tickFx(dt); if (run.overT > 1.3 && result.hidden) showResult(); }
   else {
-    followMouse(); updateTruck(dt); updateCrews(dt); updateWeapons(dt); runQueue(); updateChunks(dt); updateLoot(dt); tickFx(dt);
+    followMouse(); updateTruck(dt); updateCrews(dt); updateWeapons(dt); updateLife(dt); runQueue(); updateChunks(dt); updateLoot(dt); tickFx(dt);
     comboT -= dt; if (comboT <= 0) { combo = 0; comboLv = 0; }
     while (comboLv < 5 && combo >= [30, 80, 180, 400, 900][comboLv]) { comboLv++; callout(t('c_' + comboLv), comboLv); }
     var sLeft = Math.ceil(run.time);
@@ -1627,7 +1787,8 @@ var SETS = [
   { id: 'titan', col: '#9fb0c8', from: 3, b2: { size: 0.12 }, b4: 'crusher', mat: 'stone' },
   { id: 'turbo', col: '#4fc3f7', from: 3, b2: { speed: 0.15 }, b4: 'nitro', mat: 'glass' },
   { id: 'magnet', col: '#c07bff', from: 5, b2: { shard: 0.5 }, b4: 'magnet', mat: 'glass' },
-  { id: 'legend', col: '#ff4d6d', from: 99, boss: true, b2: { value: 0.3, power: 0.1 }, b4: 'army', mat: 'steel' }
+  { id: 'legend', col: '#ff4d6d', from: 99, boss: true, b2: { value: 0.3, power: 0.1 }, b4: 'army', mat: 'steel' },
+  { id: 'runner', col: '#5ee07a', from: 1, only: true, b2: { speed: 0.1, shard: 0.25 }, b4: 'hunter', mat: 'wood' } // parts only drop from buildings that ran away
 ];
 var NEED = [10, 25, 60, 120, 240], MAXSTAR = 5, GEMS = [5, 10, 20, 40, 80];
 var ACH = [
@@ -1636,11 +1797,11 @@ var ACH = [
   { id: 'runs', tiers: [3, 15, 50, 150, 400] }, { id: 'level', tiers: [8, 14, 20, 26, 32] }, { id: 'evos', tiers: [1, 5, 20, 80, 200] }, { id: 'codex', tiers: [1, 3, 5, 8] },
   { id: 'crafts', tiers: [1, 5, 15, 40, 80] }, { id: 'sets', tiers: [1, 2, 3, 4, 6] }, { id: 'stars', tiers: [4, 12, 30, 60, 120] }, { id: 'mast', tiers: [3, 10, 25, 50, 80] },
   { id: 'facs', tiers: [2, 8, 16, 30, 50] }, { id: 'arms', tiers: [5, 6, 7, 8] }, { id: 'vehicles', tiers: [2, 3, 4] }, { id: 'crewMax', tiers: [1, 3, 5, 8, 11] },
-  { id: 'buys', tiers: [3, 15, 60, 200, 600] }, { id: 'deals', tiers: [1, 10, 40, 120, 300] }, { id: 'orders', tiers: [1, 10, 30, 100, 300] }, { id: 'mats', tiers: [1e3, 1e4, 1e5, 1e6, 1e7] }, { id: 'earned', tiers: [1e4, 1e6, 1e8, 1e10, 1e12] }
+  { id: 'buys', tiers: [3, 15, 60, 200, 600] }, { id: 'deals', tiers: [1, 10, 40, 120, 300] }, { id: 'orders', tiers: [1, 10, 30, 100, 300] }, { id: 'runner', tiers: [1, 15, 75, 300, 1000] }, { id: 'flee', tiers: [1, 3, 5, 7] }, { id: 'mats', tiers: [1e3, 1e4, 1e5, 1e6, 1e7] }, { id: 'earned', tiers: [1e4, 1e6, 1e8, 1e10, 1e12] }
 ];
-var COLL = ['shed', 'house', 'brick', 'shop', 'apt', 'factory', 'tower', 'gold', 'townhall', 'bank', 'plant', 'stadium', 'castle'];
-var COLL_T = [5, 25, 100, 400, 1500], LAND_T = [1, 3, 8, 20, 50];
-function collT(k) { return LANDS.some(function (l) { return l.id === k; }) ? LAND_T : COLL_T; }
+var COLL = ['shed', 'house', 'brick', 'shop', 'apt', 'factory', 'tower', 'gold', 'runner', 'townhall', 'bank', 'plant', 'stadium', 'castle'];
+var COLL_T = [5, 25, 100, 400, 1500], LAND_T = [1, 3, 8, 20, 50], RUN_T = [3, 15, 60, 200, 600];
+function collT(k) { return k === 'runner' ? RUN_T : LANDS.some(function (l) { return l.id === k; }) ? LAND_T : COLL_T; }
 var LAB = [{ id: 'cash', max: 10 }, { id: 'dmg', max: 10 }, { id: 'time', max: 5 }, { id: 'start', max: 3 }, { id: 'shard', max: 5 }, { id: 'crew', max: 5 }, { id: 'gold', max: 5 }];
 var FAC = [
   { id: 'hq', max: 10, cost: { wood: 80, brick: 50 }, c2: 'stone', c3: 'steel', col: '#4a7fd6', ic: ICONS.garage },
@@ -1672,7 +1833,7 @@ function gear() {
   SLOTS.forEach(function (sl) { var set = S.eq[sl.id], st = set ? starOf(set, sl.id) : 0; if (!st) return; g[sl.stat] += sl.per * st; g.cnt[set] = (g.cnt[set] || 0) + 1; });
   SETS.forEach(function (st) { var n = g.cnt[st.id] || 0; if (n >= 2) for (var k in st.b2) g[k] += st.b2[k]; if (n >= 4) g[st.b4] = true; });
   g.value += collBonus() + achClaimed() * 0.01 + 0.1 * perk('cash');
-  g.shard += 0.15 * perk('shard') + 0.05 * fac('radar');
+  g.shard += 0.03 * Object.keys(S.flee).length + 0.15 * perk('shard') + 0.05 * fac('radar');
   g.gold += 0.03 * perk('gold');
   return (gearCache = g);
 }
@@ -1686,6 +1847,7 @@ function statVal(id) {
   if (id === 'mast') return sum(S.mast);
   if (id === 'facs') return sum(S.fac);
   if (id === 'arms') return 4 + sum(S.arms);
+  if (id === 'flee') return Object.keys(S.flee).length;
   if (id === 'codex') return Object.keys(S.codex).length;
   if (id === 'maxStage') return S.maxStage;
   if (id === 'crewMax') return S.crew;
@@ -1693,7 +1855,7 @@ function statVal(id) {
 }
 var loot = [];
 function rollSet() {
-  var pool = SETS.filter(function (st) { return !st.boss && S.maxStage >= st.from; }), w = 0;
+  var pool = SETS.filter(function (st) { return !st.boss && !st.only && S.maxStage >= st.from; }), w = 0;
   pool.forEach(function (st) { w += 6 / st.from; });
   var x = Math.random() * w;
   for (var k = 0; k < pool.length; k++) { x -= 6 / pool[k].from; if (x <= 0) return pool[k].id; }
@@ -1756,7 +1918,7 @@ function ensureOrders() {
   var s = S.maxStage, kinds = ['house', 'brick', 'shop'].concat(s >= 4 ? ['apt'] : [], s >= 6 ? ['factory'] : []);
   var pool = [
     { type: 'kind:' + kinds[Math.floor(Math.random() * kinds.length)], n: 25 + 5 * Math.floor(Math.random() * 6) }, { type: 'blocks', n: 3000 + 500 * Math.floor(Math.random() * 6) },
-    { type: 'gold', n: 5 + Math.floor(Math.random() * 5) }, { type: 'runs', n: 5 }, { type: 'bosses', n: 3 }, { type: 'evos', n: 2 }, { type: 'level', n: 12 + Math.min(8, s) }, { type: 'collapses', n: 150 }
+    { type: 'gold', n: 5 + Math.floor(Math.random() * 5) }, { type: 'runs', n: 5 }, { type: 'bosses', n: 3 }, { type: 'evos', n: 2 }, { type: 'level', n: 12 + Math.min(8, s) }, { type: 'collapses', n: 150 }, { type: 'runner', n: 6 }, { type: 'runner', n: 10 }
   ].sort(function () { return Math.random() - 0.5; });
   S.orders = { day: dayKey(), list: pool.slice(0, 3).map(function (o, i) { o.prog = 0; o.gems = 10 + i * 5; o.shards = 4; return o; }) };
 }
@@ -2000,6 +2162,8 @@ var VIEW = {
   coll: function () {
     var h = '<div class="note">' + t('coll_note', { n: pct(collBonus()) }) + '</div><div class="cgrid">';
     COLL.forEach(function (k) { var c = S.coll[k] || 0, tr = collTier(k), T = collT(k), nx = T[Math.min(tr, 4)]; h += '<div class="cc' + (c ? '' : ' lock') + '"><b>' + (c ? t('k_' + k) : '???') + '</b><span class="st">' + stars(tr) + '</span><small>' + fmt(c) + (tr < 5 ? ' / ' + fmt(nx) : '') + '</small><span class="bar"><i style="width:' + Math.min(100, c / nx * 100).toFixed(0) + '%"></i></span></div>'; });
+    h += '</div><h3>' + t('y_title') + ' <small>' + t('y_note', { n: 3 * Object.keys(S.flee).length }) + '</small></h3><div class="cgrid">';
+    STYLES.forEach(function (y) { var c = S.flee[y]; h += '<div class="cc' + (c ? '' : ' lock') + '"><b>' + (c ? t('y_' + y) : '???') + '</b><small>x' + fmt(c || 0) + '</small></div>'; });
     h += '</div><h3>' + t('r_evos') + ' <small>' + t('r_evosd', { n: pct(codexBonus()) }) + '</small></h3><div class="cgrid">';
     WEP.forEach(function (w) { var c = S.codex[w.id]; h += '<div class="cc' + (c ? '' : ' lock') + '"><b>' + (c ? t('e_' + w.id) : '???') + '</b><small>' + t('w_' + w.id) + ' Lv 5 + ' + t('p_' + w.evo) + '</small></div>'; });
     return h + '</div>';
@@ -2022,6 +2186,7 @@ function boot() {
 window.__WT = {
   get S() { return S; }, get run() { return run; }, truck: truck, get boss() { return boss; }, get now() { return now; }, progress: progress, stat: stat, save: save, step: step, draw: draw,
   start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { choose(i, true); }, tab: function (x) { hubTab = x; renderHub(); }, get picking() { return !pick.hidden; }, get result() { return !result.hidden; }, get hub() { return !hub.hidden; },
+  get runners() { return runners; }, get buildings() { return buildings; }, flee: startRunner, styles: STYLES,
   upg: UPG, wep: WEP, fac: FAC, lab: LAB, sets: SETS, slots: SLOTS, ach: ACH, boost: BOOST, upCost: upCost, upCap: upCap, facCost: facCost, masterCost: masterCost, canCraft: canCraft, wpos: function () { var t0 = nearestCellFrom(truck.x, truck.y, 0); return t0; },
   drive: function (x, y) { var d = Math.hypot(x - truck.x, y - truck.y) || 1; input.dx = (x - truck.x) / d; input.dy = (y - truck.y) / d; input.thr = 1; }, CELL: CELL
 };

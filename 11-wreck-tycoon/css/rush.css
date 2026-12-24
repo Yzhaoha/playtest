@@ -105,3 +105,4 @@
 /* the display font has no Chinese: use a bold system face so text keeps its weight */
 html:is(:lang(zh),:lang(ja),:lang(ko),:lang(ru)) body,html:is(:lang(zh),:lang(ja),:lang(ko),:lang(ru)) .bbody b,html:is(:lang(zh),:lang(ja),:lang(ko),:lang(ru)) .act,html:is(:lang(zh),:lang(ja),:lang(ko),:lang(ru)) .tagon,html:is(:lang(zh),:lang(ja),:lang(ko),:lang(ru)) #hub h3{font-family:'Lilita One','PingFang SC','Microsoft YaHei','Hiragino Sans','Yu Gothic UI','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK SC',system-ui,sans-serif}
 html:is(:lang(zh),:lang(ja),:lang(ko),:lang(ru)) :is(b,h2,h3,button,.tagon,#banner,#co,.site){font-weight:700}
+#hub .bbody .cc b{overflow-wrap:anywhere}.rr .ct canvas{width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);background:#ffd23f;border-radius:5px}
