@@ -349,6 +349,7 @@ function collapse(B, hx, hy) {
   if (B.boss) freeze = 0.18; else if (freezeCool <= 0) { freeze = Math.max(freeze, 0.05); freezeCool = 0.5; }
   flash = Math.max(flash, B.boss ? 0.5 : 0.08);
   if (B.boss) SFX.fx('boss'); else SFX.collapse(big);
+  SFX.fx('scream', B.boss ? 1.3 : near01(bdist(B)), voiceOf(B));
   vibrate(B.boss ? [60, 40, 120] : 35);
   pops.push({ x: cx, y: cy - zh(B.H) - 6, text: '+' + fmt(val), c: '#ffd23f', size: B.boss ? 34 : 18 + Math.min(10, cnt / 6), t: 0, life: 1.3, vy: -26 });
   // shockwave: damage neighbours within 2 cells
@@ -1305,7 +1306,26 @@ function startRunner(b) {
   b.collapsed = true; b.fled = true; b.alive = 0; stageTotal = Math.max(1, stageTotal - left);
   var st = run.caught + run.lost === 0 && S.st.runs === 1 ? 'sprint' : STYLES[Math.floor(Math.random() * STYLES.length)];
   runners.push({ b: b, x: (b.x + b.w / 2) * CELL, y: (b.y + b.h) * CELL - 6, z: 0, vz: 0, w: Math.min(b.w, 5) * CELL, d: Math.min(b.h, 4) * CELL * 0.8, H: b.H, R: Math.min(b.w, 5) * CELL * 0.45, a: Math.atan2(b.y * CELL - truck.y, (b.x + b.w / 2) * CELL - truck.x), st: st, ph: 'up', pt: 0, t: 0, step: 0, stam: rand(1.6, 2.6), hp: 4, hit: -9, n: left, life: b.gold ? 17 : 14, zz: 1, zt: 0 });
-  SFX.pop(); dustRing((b.x + b.w / 2) * CELL, (b.y + b.h) * CELL, b.w * CELL * 0.6);
+  SFX.fx('getup', 1, voiceOf(b)); dustRing((b.x + b.w / 2) * CELL, (b.y + b.h) * CELL, b.w * CELL * 0.6);
+}
+// small houses squeak, big ones rumble
+function voiceOf(b) { return b.boss ? 0.55 : clamp(1.32 - b.total / 75, 0.72, 1.25); }
+function near01(d) { return clamp(1.15 - d / 300, 0, 1); }
+// quiet, repeating noises come only from the one or two closest buildings
+function lifeSounds(dt) {
+  var a = null, b2 = null;
+  buildings.forEach(function (b) {
+    if (b.collapsed) return;
+    if (b.mood === 'hurt' && b.lastMood !== 'hurt' && b.dist < 160) SFX.fx('ouch', near01(b.dist), voiceOf(b));
+    b.lastMood = b.mood;
+    if (b.mood === 'scared' || b.mood === 'beg' && b.dist < 90) { if (!a || b.dist < a.dist) { b2 = a; a = b; } else if (!b2 || b.dist < b2.dist) b2 = b; }
+  });
+  [a, b2].forEach(function (b) { if (b && now > (b.shivT || 0)) { b.shivT = now + rand(0.9, 1.5); SFX.fx('shiver', 1, voiceOf(b)); } });
+  var r = null, rd = 1e9;
+  runners.forEach(function (q) { var d = Math.hypot(q.x - truck.x, q.y - truck.y); if (d < rd) { rd = d; r = q; } });
+  if (!r) return;
+  if (r.ph === 'run' && r.z <= 0) { var n = Math.floor(r.step / Math.PI); if (n !== r.stepN) { r.stepN = n; SFX.fx('steps', near01(rd), voiceOf(r.b)); } }
+  else if (r.ph === 'pant' && now > (r.pantT || 0)) { r.pantT = now + 0.65; SFX.fx('pant', near01(rd), voiceOf(r.b)); }
 }
 function dustRing(x, y, r) { for (var k = 0; k < 8; k++) { var a = k / 8 * 6.283; dusts.push({ x: x + Math.cos(a) * r * 0.5, y: y + Math.sin(a) * r * 0.3, r: 5, vr: 34, life: 0.45, t: 0, c: 'rgba(235,228,214,' }); } }
 function updateLife(dt) {
@@ -1340,11 +1360,11 @@ function updateLife(dt) {
         if (r.hb) { var hx = (r.hb.x + r.hb.w / 2) * CELL, hy = (r.hb.y + r.hb.h / 2) * CELL, ha = Math.atan2(hy - truck.y, hx - truck.x), hr = Math.max(r.hb.w, r.hb.h) * CELL * 0.5 + r.R + 6; hx += Math.cos(ha) * hr; hy += Math.sin(ha) * hr; if (Math.hypot(hx - r.x, hy - r.y) < 14) { r.ph = 'hide'; r.pt = 0; } want = Math.atan2(hy - r.y, hx - r.x); }
       }
       if (r.stam <= 0 && r.z <= 0) { r.ph = 'pant'; r.pt = 0; }
-      if (r.t > r.life) { r.ph = 'taunt'; r.pt = 0; }
+      if (r.t > r.life) tauntNow(r);
     } else if (r.ph === 'pant') { if (r.pt > (D < 90 ? 0.9 : 1.4)) { r.ph = 'run'; r.pt = 0; r.stam = rand(1.8, 2.8); } }
     else if (r.ph === 'fake') { if (D < 46 || r.pt > 2.4) { r.ph = 'run'; r.pt = 0; r.t = Math.max(r.t, 0); r.stam = 1.6; r.st = 'sprint'; } }
-    else if (r.ph === 'hide') { if (D < 75 || r.pt > 3 || !r.hb || r.hb.collapsed) { r.ph = 'run'; r.pt = 0; r.hb = null; r.stam = 2; } if (r.t > r.life) { r.ph = 'taunt'; r.pt = 0; } }
-    else if (r.ph === 'taunt') { if (r.pt > 1.5) { r.ph = 'gone'; r.pt = 0; r.vz = 420; SFX.pop(); run.lost++; } }
+    else if (r.ph === 'hide') { if (D < 75 || r.pt > 3 || !r.hb || r.hb.collapsed) { r.ph = 'run'; r.pt = 0; r.hb = null; r.stam = 2; } if (r.t > r.life) tauntNow(r); }
+    else if (r.ph === 'taunt') { if (r.pt > 1.5) { r.ph = 'gone'; r.pt = 0; r.vz = 420; run.lost++; } }
     else if (r.ph === 'gone') { r.vz = 420; if (r.pt > 0.7) { runners.splice(k, 1); continue; } }
     if (sp > 0) {
       // stay inside the map: near an edge, turn along it
@@ -1358,8 +1378,10 @@ function updateLife(dt) {
     }
     if (r.ph !== 'gone' && r.t > 0.45 && r.z < 26 && D < truck.R + r.R + 4) { catchRunner(r); runners.splice(k, 1); }
   }
+  lifeSounds(dt);
   for (k = heads.length - 1; k >= 0; k--) { var h = heads[k]; h.t += dt; if (h.t > h.T) heads.splice(k, 1); }
 }
+function tauntNow(r) { r.ph = 'taunt'; r.pt = 0; SFX.fx('taunt', 1, voiceOf(r.b)); }
 function blockedAt(x, y) { var i = Math.floor(y / CELL) * GW + Math.floor(x / CELL); return !!mat[i] && mat[i] !== M_TREE; }
 function hideSpot(r) {
   var best = null, bs = -1;
@@ -1384,7 +1406,7 @@ function catchRunner(r) {
   heads.push({ x: r.x, y: r.y, z: r.z + 14, t: 0, T: 1.3, mood: 'dead', s: 1.5, vx: rand(-30, 30), seed: b.seed });
   rings.push({ x: r.x, y: r.y, r: gold ? 110 : 75, t: 0 }); pops.push({ x: r.x, y: r.y - 30, text: '+' + fmt(val), c: '#ffd23f', size: gold ? 30 : 24, t: 0, life: 1.4, vy: -26 });
   combo += 10; comboT = 2; slowmo = Math.max(slowmo, 0.3); flash = Math.max(flash, 0.22); trauma = Math.max(trauma, 0.6); run.time += 1;
-  callout(isNew ? t('y_new', { name: t('y_' + r.st) }) : t('y_got'), gold ? 4 : 2); SFX.collapse(1); SFX.fanfare(); vibrate([30, 30, 60]);
+  callout(isNew ? t('y_new', { name: t('y_' + r.st) }) : t('y_got'), gold ? 4 : 2); SFX.collapse(1); SFX.fx('caught', 1, voiceOf(b)); vibrate([30, 30, 60]);
 }
 // face of a standing building, drawn right after its front row so nearer buildings still cover it
 function faceRow(row) {
