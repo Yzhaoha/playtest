@@ -1,6 +1,6 @@
 // Drawn art (assets/art, cut by tools/slice-art.py). Until everything has loaded, or if it fails, the game keeps its code-drawn look.
 window.Art = (function () {
-  var V = '26', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
+  var V = '27', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
   var INK = '#1d2333';
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   FILES.forEach(function (f) { var i = new Image(); i.onload = function () { im[f] = i; if (!--left) { try { prepare(); A.ready = true; if (A.onready) A.onready(); } catch (e) { A.error = e; } } }; i.src = 'assets/art/' + f + '.webp?v=' + V; });
@@ -48,6 +48,14 @@ window.Art = (function () {
     var w = b.wallTint || (b.wallTint = shade(b.top, -0.14));
     return { top: A.tile(0, b.vars ? b.vars[vari & 3] : b.top), wall: A.tile(4, w), win: A.tile(4, w, true) };
   };
+
+  // icon atlas, same order as tools/slice-art.py writes it
+  var NAMES = ('wood brick glass stone steel coin gem bp gear w_rocket w_saw w_quake w_tnt w_zap w_drone w_laser w_twister e_rocket e_saw e_quake e_tnt e_zap e_drone e_laser e_twister ' +
+    'p_power p_area p_haste p_engine p_size p_greed p_xp p_crit u_power u_size u_speed u_value u_time u_xp g_garage g_arms g_base g_tasks f_hq f_smelter f_scrap f_market f_radar ' +
+    's_wrecker s_gold s_titan s_turbo s_magnet s_legend s_runner b_fuel b_head b_scrap b_gold b_tnt crate crate2').split(' '), IDX = {};
+  NAMES.forEach(function (n, k) { IDX[n] = k; });
+  A.names = NAMES;
+  A.icon = function (c, name, x, y, size, rot, sy) { var k = IDX[name]; c.save(); c.translate(x, y); if (sy) c.scale(1, sy); if (rot) c.rotate(rot); c.drawImage(im.icons, k % 10 * 96, (k / 10 | 0) * 96, 96, 96, -size / 2, -size / 2, size, size); c.restore(); };
 
   // ---- parts bolted on the truck ----
   // outline of the scoop in each of the five truck drawings, so a better blade (or a drill) can take its place
