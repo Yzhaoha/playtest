@@ -12,7 +12,7 @@ body{margin:0;height:100%;background:var(--night);color:var(--ink);font-family:v
 .hud{display:flex;gap:8px;align-items:stretch;min-height:52px}
 .box{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px}
 .box b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
-.coin{width:24px;height:24px;background:url(art/coin.webp) center/contain no-repeat;display:inline-block}
+.coin{width:24px;height:24px;background:url(art/coin-star.webp) center/contain no-repeat;display:inline-block}
 .combo{font-family:var(--f-sign);font-size:26px;color:#fff;background:linear-gradient(135deg,#ff4b3a,#ff8a1f);border-radius:10px;padding:0 14px;display:flex;align-items:center}
 .hands{margin-left:auto;display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 10px}
 .hands small{color:var(--dim);font-size:12px}
@@ -41,6 +41,7 @@ body{margin:0;height:100%;background:var(--night);color:var(--ink);font-family:v
 @media (max-width:480px){ #app{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))} .hud{gap:4px;min-height:44px} .hud>*{flex-shrink:0}
   .hud{gap:3px} .box{padding:0 5px;gap:3px} .box b{font-size:16px} .coin{width:16px;height:16px} .combo{font-size:18px;padding:0 6px} .hands{padding:0 4px;gap:2px} .slot{width:24px;height:24px;font-size:11px} .slot.full{border-width:2px} .ib{min-width:32px;padding:0 2px;font-size:16px} }
 @media (max-width:350px){ .hud{min-height:40px} .box b{font-size:14px} .coin{display:none} .combo{font-size:15px;padding:0 4px} .slot{width:21px;height:21px;font-size:10px} .ib{min-width:28px;font-size:14px} }
+.hud.t1{gap:2px} .hud.t1 .box{padding:0 4px} .hud.t1 .box b{font-size:13px} .hud.t1 .combo{font-size:15px;padding:0 4px} .hud.t1 .slot{width:21px;height:21px} .hud.t1 .hands{padding:0 3px} .hud.t1 .ib{min-width:30px} .hud.t2 .coin{display:none} .hud.t2 .slot{width:18px;height:18px} .hud.t2 .box b{font-size:12px} .hud.t2 .ib{min-width:27px}
 .wallet{display:flex;justify-content:center;gap:8px;align-items:center;font-weight:900;font-size:18px;color:var(--lantern)} .wallet i{width:22px;height:22px}
 .mis{display:flex;flex-direction:column;gap:6px;text-align:left;background:#1c2450;border-radius:10px;padding:10px 12px}
 .mis h4{margin:0;font-size:14px;color:var(--dim);font-weight:400;display:flex;justify-content:space-between}
@@ -255,6 +256,11 @@ const MENU=[
  {sign:'泰式打抛饭',en:L('泰式打抛饭','Thai Basil Rice'),ico:'饭',c1:'#e8461c',c2:'#a6e07f',sub:'香辣下饭 · 泰式风味',price:'¥25',side:'泰式'},
  {sign:'蚵仔煎',en:L('蚵仔煎','Oyster Omelette'),ico:'蚵',c1:'#f06a12',c2:'#fff1b8',sub:'中国台湾小吃 · 鲜蚵满满',price:'¥22',side:'鲜蚵'},
 ];
+// lettering painted onto the street (banners, stall fronts): Chinese for zh, one English set for every other language; same words as the sign art
+const SIGN_EN=[['ROUJIAMO'],['LEMON TEA'],['CHEESE','SAUSAGE'],['GRILLED','SQUID'],['TANGHULU'],['TAKOYAKI'],['THAI BASIL','RICE'],['OYSTER','OMELETTE']];
+const signLines=i=>EN?SIGN_EN[i]:[MENU[i].sign], priceTxt=m=>EN?m.price.slice(1):m.price;
+const SF=n=>EN?BF(n):FONT(n); function signText(g,i,x,y,maxW,maxH,sc,fc,lw){ const T=signLines(i), n=T.length; let fs=Math.round(maxH/(n>1?n*1.02:1)); g.font=SF(fs); while(Math.max(...T.map(t=>g.measureText(t).width))>maxW&&fs>12){ fs-=2; g.font=SF(fs); }
+  g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=fs*lw; T.forEach((t,k)=>{ const ty=y+(k-(n-1)/2)*fs*1.02; g.strokeStyle=sc; g.strokeText(t,x,ty); g.fillStyle=fc; g.fillText(t,x,ty); }); g.textBaseline='alphabetic'; }
 const FOODS=[0,1,2,4,5,3];
 const PW={bag:{n:L('外卖袋 · 自动吸','Delivery Bag · Magnet'),t:10,c:'#ff8a1f',g:'吸'},lantern:{n:L('孔明灯 · 起飞','Sky Lantern · Fly'),t:6,c:'#ffc93c',g:'灯'},scooter:{n:L('平衡车 · 免撞一次','Hoverboard · One Free Hit'),t:25,c:'#7a5cff',g:'车'}};
 const PEOPLE=[ {top:'#3a7bd5',bot:'#2b2f45',hair:'#1b1b24',hs:0,bag:'#ffb703'},{top:'#f4f4f4',bot:'#4a6fa5',hair:'#3a2416',hs:1,shoe:'#ff5fa2'},{top:'#e0527e',bot:'#2b2f45',hair:'#1b1b24',hs:2},
@@ -286,8 +292,10 @@ function icon(c,x,y,r,i,a){ const m=MENU[i]; c.globalAlpha=a??1; c.fillStyle=m.c
 function mk(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return [c,c.getContext('2d')]; }
 // ---- painted art: PNG sprites in ./art (transparent, pre-cropped). Until one has loaded, the canvas drawing is used instead ----
 const ART={}; let reTex=0;
+// signs and the hero's backpack have lettering: Chinese files for zh, the -en files for every other language (only one set is downloaded)
+const artFile=n=>n==='coin'?'coin-star':EN&&/^(sign-|hero-(run|pose))/.test(n)?n+'-en':n;
 function loadArt(names){ if(/noart/.test(location.search)) return; for(const n of names){ if(ART[n]) continue; const img=new Image(), a={img,ok:false}; ART[n]=a;
-  img.onload=()=>{ a.ok=true; if(/^(sign|stall|bld)-/.test(n)){ clearTimeout(reTex); reTex=setTimeout(buildTextures,120); } }; img.src='art/'+n+'.webp'; } }
+  img.onload=()=>{ a.ok=true; if(/^(sign|stall|bld)-/.test(n)){ clearTimeout(reTex); reTex=setTimeout(buildTextures,120); } }; img.src='art/'+artFile(n)+'.webp'; } }
 const art=n=>{ const a=ART[n]; return a&&a.ok?a.img:null; };
 // optional ChatGPT art that has been imported (tools/import_art.py keeps this list up to date; only these are requested, so no 404s)
 const OPT_ART=['bbq-front','bbq-pose0','bbq-pose1','bbq-pose2','bbq-run0','bbq-run1','bbq-run2','bbq-run3','bld-0','bld-1','bld-2','bld-3','cover-wide','haw-front','haw-pose0','haw-pose1','haw-pose2','haw-run0','haw-run1','haw-run2','haw-run3','hint-dodge','hint-jump','hint-slide','icon-ad','icon-badge','icon-check','icon-chest-gold','icon-chest-gold-open','icon-chest-silver','icon-chest-silver-open','icon-chest-starter','icon-chest-starter-open','icon-chest-wood','icon-chest-wood-open','icon-gem','icon-lantern','icon-mission','icon-pause','icon-sound-off','icon-sound-on','milk-front','milk-pose0','milk-pose1','milk-pose2','milk-run0','milk-run1','milk-run2','milk-run3','part-board','part-box4','part-box5','part-flag','part-g1','part-g2','part-g3','part-g4','part-helmet','part-horn','part-lamp','part-ledger','part-pass','part-shoes','part-sling','part-vest','road-tile','stall-0','stall-1','stall-2','stall-3','stall-4','stall-5','stall-6','stall-7','ui-btn-red','ui-btn-yellow','ui-panel-bot','ui-panel-mid','ui-panel-top'];
@@ -305,7 +313,7 @@ function drawFood(c,i,x,y,r){ c.save(); c.translate(x,y);
   c.restore(); }
 const TEX={stall:[],tarp:null,bld:[],truck:[]};
 // blank price tag on each ChatGPT stall facade (1024x512 image px), measured when the sheets were cut
-const STALL_TAG=[[820,406,924,490],[824,406,984,490],[820,418,924,498],[824,418,984,498],[56,438,160,498],[864,438,974,498],[60,448,190,498],[74,448,188,498]];
+const STALL_TAG=[[822,412,980,496],[824,406,984,490],[824,418,980,498],[824,418,984,498],[56,438,160,498],[864,438,974,498],[60,448,190,498],[74,448,188,498]];
 function buildTextures(){
   TEX.stall=MENU.map((m,i)=>{ const [c,g]=mk(640,320);
     g.fillStyle='#d9dde8'; g.fillRect(0,0,640,320);
@@ -313,20 +321,19 @@ function buildTextures(){
     const vx=430; g.fillStyle=m.c1; rr(g,vx-26,170,52,60,12); g.fill(); g.fillStyle='#fff'; g.fillRect(vx-20,182,40,48); g.fillStyle='#f1c9a5'; g.beginPath(); g.arc(vx,150,20,0,7); g.fill(); g.fillStyle='#fff'; g.beginPath(); g.ellipse(vx,128,22,10,0,Math.PI,0); g.fill(); g.fillRect(vx-20,126,40,10); g.fillRect(vx-14,152,28,12);
     g.fillStyle='#3a3a44'; g.fillRect(70,210,230,14); for(let k=0;k<6;k++){ g.fillStyle=k%2?'#c9772e':'#e8a14a'; g.beginPath(); g.ellipse(90+k*36,208,15,7,0,0,7); g.fill(); }
     g.fillStyle=m.c2; g.fillRect(40,230,560,90); g.fillStyle=m.c1; g.fillRect(40,230,560,8);
-    g.fillStyle='#3a1a08'; g.font=BF(30); g.textAlign='left'; g.fillText(m.sub,64,286);
-    g.fillStyle=m.c1; rr(g,474,250,110,50,12); g.fill(); g.fillStyle='#fff'; g.font=BF(32); g.textAlign='center'; g.fillText(m.price,529,287);
+    g.fillStyle='#3a1a08'; g.font=BF(30); g.textAlign='left'; if(!EN) g.fillText(m.sub,64,286);
+    g.fillStyle=m.c1; rr(g,474,250,110,50,12); g.fill(); g.fillStyle='#fff'; g.font=BF(32); g.textAlign='center'; g.fillText(priceTxt(m),529,287);
     g.fillStyle=m.c2; rr(g,8,4,624,114,16); g.fill(); g.fillStyle=m.c1; rr(g,18,12,604,98,12); g.fill();
     g.fillStyle='#fff'; g.beginPath(); g.arc(80,61,40,0,7); g.fill(); g.strokeStyle=m.c2; g.lineWidth=6; g.stroke(); drawFood(g,i,80,63,28);
-    let fs=70; g.font=FONT(fs); while(g.measureText(m.sign).width>440&&fs>36){ fs-=4; g.font=FONT(fs); }
-    g.textAlign='center'; g.lineJoin='round'; g.lineWidth=12; g.strokeStyle='#3a0a04'; g.strokeText(m.sign,370,90); g.fillStyle='#fff'; g.fillText(m.sign,370,90);
-    g.fillStyle='#d42a2a'; g.fillRect(0,118,38,190); g.fillStyle='#ffe9a8'; g.font=BF(26); [...m.side].slice(0,3).forEach((ch,k)=>g.fillText(ch,19,150+k*34));
+    signText(g,i,370,64,440,EN?84:70,'#3a0a04','#fff',.17);
+    g.fillStyle='#d42a2a'; g.fillRect(0,118,38,190); g.fillStyle='#ffe9a8'; g.font=BF(26); if(!EN) [...m.side].slice(0,3).forEach((ch,k)=>g.fillText(ch,19,150+k*34));
     const sf=art('stall-'+i), sg=art('sign-'+i);
     if(sf){ g.drawImage(sf,0,0,640,320); const k=.625, t=STALL_TAG[i]; if(sg){ const h=72, w=Math.min(600,h*sg.width/sg.height); g.drawImage(sg,320-w/2,40-h/2,w,h); }
-      g.fillStyle='#7a2a00'; g.font=BF(30); g.textAlign='center'; g.textBaseline='middle'; g.fillText(m.price,(t[0]+t[2])/2*k,(t[1]+t[3])/2*k+2); g.textBaseline='alphabetic'; }
+      g.fillStyle='#7a2a00'; g.font=BF(30); g.textAlign='center'; g.textBaseline='middle'; g.fillText(priceTxt(m),(t[0]+t[2])/2*k,(t[1]+t[3])/2*k+2); g.textBaseline='alphabetic'; }
     else if(sg){ g.fillStyle='#2a1a3a'; g.fillRect(0,0,640,150); g.drawImage(sg,0,2,640,Math.min(158,640*sg.height/sg.width)); }
     return c; });
   { const [c,g]=mk(640,320); g.fillStyle='#174e52'; g.fillRect(0,0,640,320); g.strokeStyle='rgba(220,255,250,.25)'; g.lineWidth=4; for(let k=-4;k<20;k++){ g.beginPath(); g.moveTo(k*44,0); g.lineTo(k*44+120,320); g.stroke(); }
-    g.fillStyle='rgba(255,255,255,.75)'; g.font=FONT(60); g.textAlign='center'; g.fillText('潮夜市',320,170); TEX.tarp=c; }
+    g.fillStyle='rgba(255,255,255,.75)'; g.font=SF(60); g.textAlign='center'; if(EN){ g.fillText('NIGHT',320,145); g.fillText('MARKET',320,215); } else g.fillText('潮夜市',320,170); TEX.tarp=c; }
   TEX.bld=[0,1,2,3].map(b=>{ const [c,g]=mk(300,450); const bi=art('bld-'+b); if(bi){ g.drawImage(bi,0,0,300,450); return c; } g.fillStyle=['#121a3d','#161c38','#1a1540','#10183a'][b]; g.fillRect(0,0,300,450);
     for(let i=0;i<9;i++) for(let j=0;j<16;j++){ const v=hash(b,i,j); g.fillStyle=v<.3?'#ffd99a':'#1c2650'; g.globalAlpha=v<.3?.7:1; g.fillRect(14+i*31,20+j*26,20,16); } g.globalAlpha=1;
     const nm=['火锅','奶茶','烧烤','夜宵'][b]; g.fillStyle=['#ff3b3b','#ff5fa2','#ffb020','#8b5cff'][b]; g.fillRect(240,120,44,120); g.fillStyle='#fff'; g.font=BF(30); g.textAlign='center'; [...nm].forEach((ch,k)=>g.fillText(ch,262,165+k*42));
@@ -431,18 +438,16 @@ function bannerSpr(i){ const m=MENU[i]; return plain('ban'+i,640,400,(g)=>{
   for(let k=10;k>=0;k--){ const x=40+k*56; g.quadraticCurveTo(x+28,bot+10,x,bot-12); } g.closePath(); g.fill();
   g.strokeStyle=m.c2; g.lineWidth=6; g.strokeRect(54,top+12,532,bot-top-36);
   g.fillStyle='#fff'; g.beginPath(); g.arc(110,top+62,40,0,7); g.fill(); drawFood(g,i,110,top+64,28);
-  let fs=74; g.font=FONT(fs); while(g.measureText(m.sign).width>380&&fs>40){ fs-=4; g.font=FONT(fs); }
-  g.textAlign='center'; g.lineJoin='round'; g.lineWidth=10; g.strokeStyle='#3a0a04'; g.strokeText(m.sign,370,top+90); g.fillStyle='#fff'; g.fillText(m.sign,370,top+90); }); }
+  signText(g,i,370,top+64,400,EN?96:74,'#3a0a04','#fff',.14); }); }
 // painted bamboo banner with this stall's name lettered onto the cloth, baked once per stall
 function paintedBanner(i){ const im=art('obs-banner'); if(!im) return null; const m=MENU[i];
   return plain('pban'+i,im.width*2,im.height*2,(g,W,Hh)=>{ g.drawImage(im,0,0,W,Hh);
-    let fs=Math.round(Hh*.16); g.font=FONT(fs); while(g.measureText(m.sign).width>W*.5&&fs>12){ fs-=2; g.font=FONT(fs); }
-    g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=fs*.2; g.strokeStyle='#5a0a04'; g.strokeText(m.sign,W*.5,Hh*.39); g.fillStyle='#ffe27a'; g.fillText(m.sign,W*.5,Hh*.39); }); }
+    signText(g,i,W*.5,Hh*(EN&&SIGN_EN[i].length>1?.41:.39),W*(EN?.64:.5),Hh*(EN&&SIGN_EN[i].length>1?.215:.16),'#5a0a04','#ffe27a',.2); }); }
 function coinSpr(f){ return plain('coin'+f,72,72,(g)=>{ const w=Math.abs(Math.cos(f/8*Math.PI)); const rx=Math.max(4,30*w); g.translate(36,36);
   g.fillStyle='#a86a00'; g.beginPath(); g.ellipse(2,2,rx,30,0,0,7); g.fill();
   const gr=g.createLinearGradient(-rx,-30,rx,30); gr.addColorStop(0,'#fff3b0'); gr.addColorStop(.45,'#ffd23f'); gr.addColorStop(1,'#d18a00'); g.fillStyle=gr; g.beginPath(); g.ellipse(0,0,rx,30,0,0,7); g.fill();
   g.strokeStyle='#b77600'; g.lineWidth=3; g.beginPath(); g.ellipse(0,0,rx*.72,22,0,0,7); g.stroke();
-  if(w>.4){ g.save(); g.scale(w,1); g.fillStyle='#b77600'; g.font=BF(28); g.textAlign='center'; g.textBaseline='middle'; g.fillText('¥',0,2); g.restore(); }
+  if(w>.4){ g.save(); g.scale(w,1); g.fillStyle='#b77600'; g.font=BF(28); g.textAlign='center'; g.textBaseline='middle'; g.fillText('★',0,2); g.restore(); }
   g.fillStyle='rgba(255,255,255,.7)'; g.beginPath(); g.ellipse(-rx*.35,-14,rx*.18,6,-.4,0,7); g.fill(); }); }
 // painted food pickup: warm glow + the icon, baked once per dish
 function foodPick(i){ const im=art('food-'+i); if(!im) return plateSpr(i); return plain('pfood'+i,300,280,(g)=>{
@@ -662,7 +667,7 @@ const ST=()=>STREETS[Math.min(META.st||0,3)], foods=()=>ST().menu, stOpen=k=>k==
 const starsTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 function starGoals(k){ const g=STREETS[k].g, m=MENU[STREETS[k].sig]; return [L(`一局送 ${g[0]} 单`,`Deliver ${g[0]} in one run`),L(`连送 ${g[1]} 单`,`Streak of ${g[1]}`),L(`送 ${g[2]} 份招牌「${m.sign}」`,`Deliver ${g[2]} signature ${m.en}`)]; }
 function streetHTML(){ const k=Math.min(META.st||0,3), S0=STREETS[k], open=stOpen(k);
-  return `<div class="top"><button class="sarr" data-st="-1" ${k>0?'':'disabled'}>‹</button><span style="flex:1;text-align:center"><b>${S0.n}</b> <span class="stars">${starsTxt(META.stars[k])}</span><small style="display:block">${L('招牌：','Signature: ')}${MENU[S0.sig].sign} · ${L('速度','Pace')} ×${S0.v}</small></span><button class="sarr" data-st="1" ${k<3?'':'disabled'}>›</button></div>`
+  return `<div class="top"><button class="sarr" data-st="-1" ${k>0?'':'disabled'}>‹</button><span style="flex:1;text-align:center"><b>${S0.n}</b> <span class="stars">${starsTxt(META.stars[k])}</span><small style="display:block">${L('招牌：','Signature: ')}${MENU[S0.sig].en} · ${L('速度','Pace')} ×${S0.v}</small></span><button class="sarr" data-st="1" ${k<3?'':'disabled'}>›</button></div>`
     +(open?`<small>${starGoals(k).map((t,i)=>`${i<META.stars[k]?'★':'☆'} ${t}`).join('<br>')}</small>`:`<small style="color:#ff8a7a">${L(`未开启：上一条街拿到 1 颗星，并升到「${RANKS[S0.rk].n}」`,`Locked: 1 star on the previous street and reach ${RANKS[S0.rk].n}`)}</small>`); }
 const SKYY=5.6; const mult=()=>1+Math.min(has('vest')?8:7,Math.floor(S.combo/3));
 
@@ -835,8 +840,10 @@ function update(dt){ if(S.slow&&running) dt*=.3;
   checkMissions(); trailTick(dt); hud();
 }
 let lastH='';
+// big numbers on narrow phones: tighten the top bar step by step so the pause button never leaves the screen (measured only when a length changes)
+let hudLen=''; function fitHud(){ const k=[$('hScore').textContent.length,$('hCoins').textContent.length,$('hCombo').textContent.length,handCap(),innerWidth].join(); if(k===hudLen) return; hudLen=k; const h=document.querySelector('.hud'); h.classList.remove('t1','t2'); if(h.scrollWidth>h.clientWidth) h.classList.add('t1'); if(h.scrollWidth>h.clientWidth) h.classList.add('t2'); }
 function hud(){ const key=[Math.floor(S.score),S.coins,S.combo,S.hands.join()].join('|'); if(key===lastH) return; lastH=key;
-  $('hScore').textContent=Math.floor(S.score); $('hCoins').textContent=S.coins; $('hCombo').textContent='×'+mult();
+  $('hScore').textContent=Math.floor(S.score); $('hCoins').textContent=S.coins; $('hCombo').textContent='×'+mult(); fitHud();
   const cap=handCap(); for(let k=0;k<5;k++){ const el=$('s'+k), i=S.hands[k]; el.hidden=k>=cap; if(i==null){ el.className='slot'; el.textContent=''; el.style.background=''; el.style.borderColor=''; } else { el.className='slot full'; const pic=art('food-'+i); el.textContent=pic?'':MENU[i].ico; el.style.background=pic?`${MENU[i].c1} url(art/food-${i}.webp) center/82% no-repeat`:MENU[i].c1; el.style.borderColor=MENU[i].c2; } } }
 
 /* ---------- render ---------- */
@@ -903,7 +910,7 @@ function render(tm){
   if(S.flash>0){ ctx.fillStyle=`rgba(255,60,40,${S.flash*.6})`; ctx.fillRect(-20,0,VW+40,H); }
   const fy=Math.min(H-34,P(S.px,0,PZ)[1]+26); S.floats.forEach((f,k)=>{ ctx.globalAlpha=clamp(f.t*2,0,1); ctx.font=BF(17); ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.75)'; const y=fy+k*21; ctx.strokeText(f.s,VW/2,y); ctx.fillStyle=f.c; ctx.fillText(f.s,VW/2,y); }); ctx.globalAlpha=1;
   // power-up timers as small bars under the HUD
-  let py=12; for(const k in S.pw) if(S.pw[k]>0){ ctx.fillStyle='rgba(10,15,36,.75)'; rr(ctx,12,py,150,22,11); ctx.fill(); ctx.fillStyle=PW[k].c; rr(ctx,12,py,150*Math.min(1,S.pw[k]/durOf(k)),22,11); ctx.fill(); ctx.font=BF(12); ctx.textAlign='left'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,8,20,.85)'; ctx.strokeText(PW[k].n,20,py+15); ctx.fillStyle='#fff'; ctx.fillText(PW[k].n,20,py+15); py+=28; }
+  let py=VW<620?42:12; for(const k in S.pw) if(S.pw[k]>0){ ctx.fillStyle='rgba(10,15,36,.75)'; rr(ctx,12,py,150,22,11); ctx.fill(); ctx.fillStyle=PW[k].c; rr(ctx,12,py,150*Math.min(1,S.pw[k]/durOf(k)),22,11); ctx.fill(); ctx.font=BF(12); ctx.textAlign='left'; ctx.lineWidth=3; ctx.strokeStyle='rgba(10,8,20,.85)'; ctx.strokeText(PW[k].n,20,py+15); ctx.fillStyle='#fff'; ctx.fillText(PW[k].n,20,py+15); py+=28; }
 }
 function drawStall(sd,z1,z2,i,closed,k,tm){ if(z2<1.5) return; const x=sd*(ROADW+.6);
   texFace(closed?TEX.tarp:TEX.stall[i],x,z1,z2,2.7,sd>0,z1<6?16:z1<14?8:3,.72);
