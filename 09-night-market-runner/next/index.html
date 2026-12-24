@@ -107,7 +107,14 @@ body{margin:0;height:100%;background:var(--night);color:var(--ink);font-family:v
   #over #oTitle{font-size:24px!important} #over .big{font-size:32px;line-height:1} #over #oStats{font-size:12px!important;line-height:1.4}
   #intro .btn,#over .btn{font-size:17px;min-height:42px;padding:6px 12px} #intro #go{font-size:26px;min-height:52px} #over #again{font-size:20px} #intro .row,#over .row{gap:6px}
   html:not([lang^=zh]) #intro .logo{font-size:23px} html:not([lang^=zh]) #over #oTitle{font-size:18px!important} html:not([lang^=zh]) :is(#intro,#over) .row{flex-wrap:nowrap} html:not([lang^=zh]) :is(#intro,#over) .row .btn{flex:1 1 auto;font-size:13px;line-height:1.15;padding:4px 8px}
-  #intro #lang{top:18px;left:12px;right:auto} }
+  #intro #lang{top:18px;left:12px;right:auto}
+  /* shop: title, tabs and Back on the left, the item list scrolls on the right at full height */
+  #shopOv{padding:8px} #shopOv .card.shop{position:relative;max-width:760px;height:100%;max-height:none;justify-content:center;gap:8px;padding:22px 66% 12px 14px;border:3px solid #e3261c;border-radius:16px;background:repeating-linear-gradient(90deg,#e3261c 0 28px,#fff3e0 28px 56px) top/100% 12px no-repeat,rgba(21,28,61,.96);box-shadow:inset 0 0 0 2px var(--lantern)} #shopOv .card.shop::before{content:none}
+  #shopOv .logo{font-size:20px!important} #shopOv .purse{font-size:14px;gap:8px} #shopOv .tabs{gap:5px} #shopOv .tabs button{flex:1 1 44%;min-height:34px;padding:4px;font-size:13px} #shopOv #sMsg{font-size:12px} #shopOv #sClose{font-size:18px;min-height:40px;padding:6px 26px}
+  #shopOv .items{position:absolute;left:36%;right:12px;top:20px;bottom:10px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch} #shopOv .items>*{flex-shrink:0} #shopOv .shoptip{font-size:12px;line-height:1.4} html:not([lang^=zh]) #shopOv .logo{font-size:15px!important}
+  /* opened chest: picture on the left, loot and buttons on the right */
+  #chestOv{padding:8px} #chestOv .card{max-width:560px;display:grid;grid-template-columns:150px 1fr;gap:6px 16px;align-items:center;padding:24px 16px 14px;border:3px solid #e3261c;border-radius:16px;background:repeating-linear-gradient(90deg,#e3261c 0 28px,#fff3e0 28px 56px) top/100% 12px no-repeat,rgba(21,28,61,.98);box-shadow:inset 0 0 0 2px var(--lantern)} #chestOv .card::before{content:none}
+  #chestOv .logo{grid-column:1/3;font-size:24px!important} #chestOv .loot{font-size:15px;gap:4px} #chestOv .row{grid-column:1/3} #chestOv .btn{font-size:16px;min-height:42px;padding:6px 16px} }
 </style>
 <div id="app">
   <div class="hud">
