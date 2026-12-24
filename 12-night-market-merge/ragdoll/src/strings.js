@@ -105,7 +105,6 @@ window.NMB_STRINGS = {
     paused: 'Paused',
     resume: 'Resume',
     clickToPlay: 'Click here to keep playing',
-    rotate: 'Turn your phone sideways',
   },
   zh: {
     title: '夜市大乱斗',
@@ -211,6 +210,5 @@ window.NMB_STRINGS = {
     paused: '暂停',
     resume: '继续',
     clickToPlay: '点这里继续玩',
-    rotate: '请把手机横过来',
   },
 };

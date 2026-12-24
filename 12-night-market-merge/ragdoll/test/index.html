@@ -25,8 +25,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Night Market Brawl</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="assets/fonts/fonts.css" rel="stylesheet">
 <style>
 html, body { margin: 0; height: 100%; background: #120a26; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 canvas { display: block; position: fixed; inset: 0; outline: none; }
@@ -34,9 +33,9 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 </head>
 <body>
 <canvas id="game"></canvas>
-<script src="src/strings.js?b=ab05009"></script>
-<script src="src/ads.js?b=ab05009"></script>
-<script src="src/brawl.js?b=ab05009"></script>
+<script src="src/strings.js?b=b236afbd"></script>
+<script src="src/ads.js?b=b236afbd"></script>
+<script src="src/brawl.js?b=b236afbd"></script>
 <style>
 #tm{position:fixed;inset:0;z-index:9;margin:auto;width:min(640px,96vw);height:max-content;max-height:96vh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:12px 14px;font:15px/1.5 sans-serif;color:#2c2050;background:#fff7e0;border:3px solid #2c2050;border-radius:14px}
 #tm[hidden]{display:none}#tm h1{font-size:19px;margin:0 0 4px}#tm p{margin:4px 0}
@@ -49,8 +48,8 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 </style>
 <button id="tt" aria-label="试玩菜单">☰</button>
 <div id="tm" hidden>
-<h1>夜市大乱斗 v11 · 10 分钟试玩单</h1>
-<p>点「开始」直接跳到那一段。玩完点左边的 ☰ 回到这里，按「没问题」或「有问题」。这里单独存档，不影响你平时的进度。</p>
+<h1>夜市大乱斗 v13 · 10 分钟试玩单</h1>
+<p><b>手机请竖着拿。</b>点「开始」直接跳到那一段。玩完点左边的 ☰ 回到这里，按「没问题」或「有问题」。这里单独存档，不影响你平时的进度。</p>
 <div id="tl"></div>
 <p style="border-top:1px solid #d9c7a8;padding-top:8px"><b>最后：</b>写上机型和看到的问题，点「复制结果」发给我。</p>
 <p><input id="tdev" placeholder="机型和浏览器，例如 iPhone 14 Safari"></p>
@@ -61,15 +60,16 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 <script>
 (function () {
   var LIST = [
+    ['port', '★ 竖屏手感（手机，边玩边留意）', '不另花时间', '左右、跳、攻击、扔，拇指都够得着，不会按错。镜头拉近拉远不晃眼。三个对手时看得清自己。'],
     ['new', '① 第一次打开', '1 分钟', '跟着大字提示走、打、捡烤串、扔出去。松手人马上停，不会自己走。有音乐和音效。'],
     ['counter', '② 夜市摊位的机关', '1 分半', '把对手打飞，撞上油锅、灯笼串、蒸笼。撞上会触发；很快连撞两个会出「夜市连环」。'],
-    ['rooftop', '③ 天台的机关', '1 分钟', '晾衣绳、空调、水塔。跳起来人不会出屏幕。'],
+    ['rooftop', '③ 天台的机关', '1 分钟', '晾衣绳、空调、水塔。跳起来、被打飞，自己都不会出画面；对手出了画面，边上有头像指方向。'],
     ['kitchen', '④ 后厨的机关', '1 分钟', '米袋、锅铲架、冰箱。画面不卡。'],
     ['gear', '⑤ 行头（给了碎片和金币）', '1 分半', '合成几件、升星、穿上、脱下。点返回，再打一局，看摊主身上穿没穿。'],
     ['boss', '⑥ 最后一关街霸（夜码头第 30 关）', '2 分钟', '已穿满级传说套装，三个对手。人多时不卡，赢了有宝箱。'],
     ['daily', '⑦ 每日挑战', '1 分钟', '能打完；赢了结算里有传说碎片。'],
     ['duo', '⑧ 双人对打（电脑才需要，手机跳过）', '1 分钟', '1P 用 WASD 加 F，2P 用方向键加 L。两人同时按不打架。'],
-    ['bg', '⑨ 切出去再回来', '半分钟', '打到一半切到别的 App 或标签页再回来：游戏是暂停的，声音正常。手机再竖着拿一下，会提示「请把手机横过来」。'],
+    ['bg', '⑨ 切出去再回来', '半分钟', '打到一半切到别的 App 或标签页再回来：游戏是暂停的，声音正常。手机打到一半横过来、再竖回去：画面跟着换，不会断。'],
   ];
   var $ = function (i) { return document.getElementById(i); }, m = $('tm'), RK = 'nmb_test_result', R = {};
   try { R = JSON.parse(localStorage.getItem(RK)) || {}; } catch (e) {}
@@ -78,8 +78,8 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'keydown', 'keyup', 'contextmenu'].forEach(function (k) { [m, $('tt')].forEach(function (el) { el.addEventListener(k, function (e) { e.stopPropagation(); }); }); });
   LIST.forEach(function (d) {
     var el = document.createElement('div'); el.className = 'it';
-    el.innerHTML = '<div><b></b> <small></small><div class="w"></div></div>' + (d[0] === 'bg' ? '<span></span>' : '<button class="go">开始</button>') + '<div class="mk"><button class="ok">没问题</button><button class="no">有问题</button></div>';
-    el.querySelector('b').textContent = d[1]; el.querySelector('small').textContent = '约 ' + d[2]; el.querySelector('.w').textContent = d[3];
+    el.innerHTML = '<div><b></b> <small></small><div class="w"></div></div>' + (d[0] === 'bg' || d[0] === 'port' ? '<span></span>' : '<button class="go">开始</button>') + '<div class="mk"><button class="ok">没问题</button><button class="no">有问题</button></div>';
+    el.querySelector('b').textContent = d[1]; el.querySelector('small').textContent = (/分/.test(d[2]) ? '约 ' : '') + d[2]; el.querySelector('.w').textContent = d[3];
     var ok = el.querySelector('.ok'), no = el.querySelector('.no'), go = el.querySelector('.go');
     function paint() { ok.classList.toggle('on', R[d[0]] === 1); no.classList.toggle('on', R[d[0]] === 2); }
     if (go) go.onclick = function () { location.href = location.pathname + '?at=' + d[0]; };
@@ -92,7 +92,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   $('tt').onclick = function () { m.hidden = !m.hidden; this.blur(); }; $('tclose').onclick = function () { m.hidden = true; this.blur(); };
   var fps = 0, f = 0; (function tick() { f++; requestAnimationFrame(tick); })(); setInterval(function () { fps = f; f = 0; }, 1000);
   $('tcopy').onclick = function () {
-    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v11 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
+    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v13 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
       ['问题：' + (R.note || '没写'), '画面 ' + innerWidth + '×' + innerHeight + '，每秒 ' + fps + ' 帧，报错：' + (__errs.slice(-3).join(' / ') || '无'), navigator.userAgent]).join('\n');
     o.hidden = false; o.select(); var done = function () { b.textContent = '已复制，发给我就行'; };
     if (navigator.clipboard) navigator.clipboard.writeText(o.value).then(done, function () { b.textContent = '请长按下面的文字复制'; }); else { document.execCommand('copy'); done(); }
