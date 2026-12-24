@@ -1425,6 +1425,7 @@ window.FF = window.FF || {};
   // and only after the opening pictures are in, so a slow phone gets the important ones first.
   // A picture that fails is asked for again a few times; only then (`dead`) do the plain code drawings stand in for it.
   const imgCache = {}, line = [];
+  const onOpen = [];
   let running = 0, held = true, lastNews = Date.now();
   const entry = (src) => imgCache[src] || (imgCache[src] = new Image());
   const settled = (src) => { const im = imgCache[src]; return !!im && (im.ok || im.dead); };
@@ -1457,6 +1458,7 @@ window.FF = window.FF || {};
     FF.preload(FF.ITEMS.filter((it) => !it.story && !it.late).flatMap(itemPics)); // the later ones when they come near: warmArt in game.js
     FF.preload(Object.values(FF.BG_FILES));
   };
+  FF.whenOpen = (f) => { if (held) onOpen.push(f); else f(); }; // after the opening pictures: the sounds wait for this
   FF.allLoaded = (srcs) => srcs.every((src) => !src || settled(src));
   // call cb once the listed pictures are really here. Gives up only on pictures that keep failing,
   // or when nothing at all has arrived for 30 s (the connection is gone).
@@ -1469,14 +1471,17 @@ window.FF = window.FF || {};
       if (left.length && Date.now() - lastNews > 30000) { left.forEach((src) => { imgCache[src].dead = true; }); left.length = 0; }
       if (onProgress) onProgress(list.length ? 1 - left.length / list.length : 1);
       if (left.length) setTimeout(check, 80);
-      else { held = false; pump(); cb(); }
+      else { held = false; pump(); cb(); onOpen.splice(0).forEach((f) => f()); }
     })();
   };
   FF.BG_FILES = !ART_ON ? {} : { workbench: ART + 'bg/workbench.webp', shop0: ART + 'bg/shop0.webp', shop1: ART + 'bg/shop1.webp', shop2: ART + 'bg/shop2.webp', shop3: ART + 'bg/shop3.webp' };
   FF.CUSTOMER_FILES = ART_ON ? [0, 1, 2, 3, 4, 5].flatMap((i) => [0, 1, 2].map((j) => ART + 'customers/w' + i + '_' + j + '.webp')) : [];
+  FF.lookPics = (i) => FF.CUSTOMER_FILES.slice(i * 3, i * 3 + 3);
   FF.bgImage = (k) => {
     const im = getImg(FF.BG_FILES[k]), n = +k.slice(4);
-    return im || (n > 0 && coming(FF.BG_FILES[k]) ? FF.bgImage('shop' + (n - 1)) : null); // a new shop shows the old walls until its own are here
+    if (im || !coming(FF.BG_FILES[k])) return im;
+    for (let i = n - 1; i >= 0; i--) { const o = imgCache[FF.BG_FILES['shop' + i]]; if (o && o.ok) return o; }
+    return null; // a new shop shows the old walls until its own are here
   };
   // rare = recoloured, legendary = gold. Done on the pixels (canvas filters are missing in some browsers).
   const tintCache = {};
@@ -2167,7 +2172,7 @@ window.FF = window.FF || {};
   // draw picture `name` centred at x,y, `size` = its longer side
   FF.sprite = function (ctx, name, x, y, size, rot) {
     const im = P(name);
-    if (!im) return false;
+    if (!im) return ON && FF.imgComing(url(name)); // on its way: nothing yet, and no stand-in
     const k = size / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
     if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore(); }
     else ctx.drawImage(im, x - w / 2, y - h / 2, w, h);
@@ -2177,13 +2182,15 @@ window.FF = window.FF || {};
   const UI = each('ui/', 'plank card note ribbon pill panel title close token token_on token_done btn_orange btn_pink btn_blue btn_teal btn_red btn_grey btn_purple btn_sand');
   const FXS = each('fx/', 'jet splash foam bubble drop mud clod1 clod2 clod3 spark rays rust1 rust2 rust3 rust4 coin1 coin2 dust1 dust2 chip1 chip2 chip3 chip4 mist');
   const REST = each('shop/', 'shelf0 shelf1 shelf2 shelf3 case tag sign crates').concat(each('grime/', 'web1 web2 crack1 crack2 dent1 dent2 dust1 dust2 label1 label2 label3 label4 label5 tape1 tape2 back'));
-  // everything a first look at the shop can show, for the shop size of this save
-  FF.skinFirst = (tier) => (!ON ? [] : UI.concat(FXS, each('shop/', 'case tag sign crates'), ['shop/shelf' + tier]).map(url));
-  // stickers and webs are baked into an item's dirt when it arrives, so they must be there by the second item
-  FF.GRIME = !ON ? [] : REST.filter((n) => /^grime/.test(n)).map(url);
+  // what the first screen shows. A new player only needs a few pieces; with a save, any panel can be opened at once.
+  const EARLY = each('ui/', 'plank card note ribbon pill token token_on token_done btn_orange btn_grey');
+  FF.skinFirst = (tier, fresh) => (!ON ? [] : (fresh ? EARLY : UI).concat(each('fx/', 'jet splash drop spark'), each('shop/', 'sign'), ['shop/shelf' + tier], fresh ? ['shop/crates'] : ['shop/tag']).map(url));
+  // stickers, webs, cracks and dents are baked into an item's dirt when it arrives: these kinds of work need them
+  const GRIME = { dust: 'web1 web2 dust1 dust2', unstick: 'label1 label2 label3 label4 label5 tape1 tape2 back', fix: 'crack1 crack2', dent: 'dent1 dent2' };
+  FF.grimeFor = (steps) => (ON ? steps.filter((k) => GRIME[k]).flatMap((k) => each('grime/', GRIME[k])).map(url) : []);
   FF.preloadPics = (names) => { if (ON) FF.preload(names.map(url)); };
   FF.picUrl = (n) => (ON ? url(n) : null);
-  FF.preloadSkin = () => FF.preloadPics(REST);
+  FF.preloadSkin = () => FF.preloadPics(FXS.concat(UI, REST));
   FF.preloadLast = () => FF.preloadPics(['bg/mall'].concat(each('badges/', 'restore collect business tools people explore secret laurel f1 f2 f3 f4')));
 })();
 
@@ -2236,6 +2243,9 @@ window.FF = window.FF || {};
     musicBus = ac.createGain();
     musicBus.gain.value = musicOn ? MUSIC_VOL : 0;
     musicBus.connect(master);
+    FF.whenOpen(loadAll);
+  }
+  function loadAll() {
     SFX.forEach((n) => load(n, 'sfx/' + n + '.mp3'));
     new Set(Object.values(LOOP_FILE)).forEach((n) => load(n, 'sfx/' + n + (canOgg ? '.ogg' : '.mp3')));
     load('music', MUSIC + (canOgg ? '.ogg' : '.mp3'));
@@ -3269,8 +3279,8 @@ window.FF = window.FF || {};
 
   let C = null; // current job
   function newJob(spec, startStep) {
-    // hold the job until its pictures are here: never start on a stand-in drawing (the very first item can do without the stickers)
-    const def = itemById(spec.id), need = def ? [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(jobsSeen ? FF.GRIME : []) : [];
+    // hold the job until its pictures are here: never start on a stand-in drawing 
+    const def = itemById(spec.id), need = def ? [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(FF.grimeFor(spec.steps || def.steps)) : [];
     if (!FF.allLoaded(need)) {
       C = null;
       S.cur = { id: spec.id, rarity: spec.rarity, daily: spec.daily, steps: spec.steps, step: startStep || 0 };
@@ -3281,9 +3291,8 @@ window.FF = window.FF || {};
     jobWait = null;
     startJob(spec, startStep);
   }
-  let jobWait = null, jobsSeen = 0;
+  let jobWait = null;
   function startJob(spec, startStep) {
-    jobsSeen++;
     resetGesture();
     G.grab = null;
     const def = itemById(spec.id);
@@ -4519,7 +4528,7 @@ window.FF = window.FF || {};
   ];
   LOOKS.forEach((l, i) => { l.i = i; }); // which customer picture to use
   // never two of the same person in the shop at once
-  function newLook() { const free = LOOKS.filter((l) => !customers.some((cu) => cu.look === l)); return free[Math.floor(Math.random() * free.length)]; }
+  function newLook() { const free = LOOKS.filter((l) => !customers.some((cu) => cu.look === l)); const here = free.filter((l) => FF.allLoaded(FF.lookPics(l.i))), from = here.length ? here : free; return from[Math.floor(Math.random() * from.length)]; } // someone whose pictures are here
   function updateShop(dt) {
     // refill empty shelves from the backroom
     if (S.window && !S.win && S.stock.length && !reserved[WIN]) {
@@ -5862,6 +5871,7 @@ window.FF = window.FF || {};
   function drawDecoIcon(si, slot, x, y, s) {
     const d = DECOS[si], key = 'deco_' + d.id + '_' + slot, im = FF.getImg(FF.ICON_FILES[key] || FF.LATE_FILES[key]);
     if (im) { ctx.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
+    if (FF.imgComing(FF.ICON_FILES[key] || FF.LATE_FILES[key])) return;
     FF.decoArt(ctx, slot, d.color, si === 3 || si === 7, x, y, s);
   }
   // decor shown in the shop: for each slot, the best set you own
@@ -6745,24 +6755,26 @@ window.FF = window.FF || {};
     txt(t('loading') + ' ' + Math.round(loadShown * 100) + '%', W / 2, 420, 18, '#f4efe2');
   }
   const sdkReady = FF.Ads.init();
-  // The shop opens only when everything the first screen shows is really here; the rest follows in the background.
-  const icons = Object.keys(FF.ICON_FILES).filter((n) => !/^(deco_|frag_|part_)/.test(n));
-  const firstArt = ['bike', 'radio', 'teapot'].concat(S.cur && itemById(S.cur.id) ? S.cur.id : [], S.shelf.map((x) => x && x.id)).map(itemById).filter(Boolean).flatMap((it) => [it.art.clean, it.art.dirty])
-    .concat(icons.map((n) => FF.ICON_FILES[n]), [FF.BG_FILES.workbench, FF.BG_FILES['shop' + S.tier]], FF.CUSTOMER_FILES, FF.skinFirst(S.tier))
-    .concat([FF.picUrl('people/alder_0'), FF.picUrl('people/alder_1')], S.cur && S.cur.id ? FF.GRIME : []);
+  // The shop opens only when the first screen is really here, and that list is kept short: it is the player's waiting time.
+  const first = S.cur && S.cur.id ? { id: S.cur.id, rarity: S.cur.rarity, daily: S.cur.daily, steps: S.cur.steps } : nextSpec();
+  const now = itemById(first.id), fresh = !S.itemsDone, nowSteps = first.steps || now.steps;
+  const firstArt = [now.art.clean, now.art.dirty].concat(fresh ? [itemById('radio').art.dirty, itemById('teapot').art.dirty] : [])
+    .concat(['coin', 'star', 'hand'].concat(nowSteps.map((k) => FF.STEPS[k].tool), fresh ? [] : ['gem', 'wrench', 'book', 'chest', 'chest_gold', 'gift', 'm_tools']).map((n) => FF.ICON_FILES[n]))
+    .concat([FF.BG_FILES.workbench, FF.BG_FILES['shop' + S.tier]], FF.lookPics(Math.floor(Math.random() * 6)), FF.skinFirst(S.tier, fresh), FF.grimeFor(nowSteps), [FF.picUrl('people/alder_0')]);
+  const soon = ['radio', 'teapot'].map(itemById);
   FF.whenLoaded(firstArt, () => {
     FF.Ads.ready();
     if (FF.ENV.preroll === 'button') atStart = true;
     else if (FF.ENV.preroll) sdkReady.then(() => FF.Ads.showInterstitial(begin));
     else begin();
-    FF.preloadSkin(); FF.preloadItemImages(); FF.preloadLast();
+    if (fresh) soon.forEach((it) => { FF.warmItem(it); FF.preload(FF.grimeFor(it.steps)); });
+    FF.preload(FF.CUSTOMER_FILES); FF.preloadSkin(); FF.preloadItemImages(); FF.preloadLast();
   }, (k) => { artSeen = k; });
   function begin() {
     if (booted) return;
     booted = true;
     if (C) return;
-    if (S.cur && S.cur.id) newJob({ id: S.cur.id, rarity: S.cur.rarity, daily: S.cur.daily, steps: S.cur.steps }, S.cur.step);
-    else newJob(nextSpec());
+    newJob(first, S.cur && S.cur.id ? S.cur.step : 0);
   }
   /*TEST*/
   // debug helpers for testing in the console
