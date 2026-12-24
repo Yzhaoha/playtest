@@ -995,7 +995,9 @@ function drawCell(i, c, r) {
   }
 }
 
-function tier() { var s = 0; for (var k in S.lv) s += S.lv[k]; return Math.min(3, Math.floor(s / 14)); }
+var TIERS = [8, 25, 50]; // garage levels in total that turn the truck into its next, meaner body
+function tier() { var s = 0; for (var k in S.lv) s += S.lv[k]; return s >= TIERS[2] ? 3 : s >= TIERS[1] ? 2 : s >= TIERS[0] ? 1 : 0; }
+function lvSum() { var s = 0; for (var k in S.lv) s += S.lv[k]; return s; }
 
 function drawTruck() { truckGlow(truck, false); drawEnt(truck, S.veh, tier(), false); truckGlow(truck, true); }
 
@@ -1008,7 +1010,7 @@ function drawEnt(e, type, T, isCrew) {
   if (Art.ready) {
     ctx.restore(); toScreen();
     var ts = worldToScreen(e.x, e.y), sq = isCrew ? 0 : e.squash, gu = isCrew ? 0 : e.gulp;
-    Art.vehicle(ctx, isCrew ? 'crew' : type, T, ts.x, ts.y, R * cam.scale, e.a, now, 1 + sq * 0.08 + gu * 0.05, 1 - sq * 0.12 + gu * 0.05, isCrew ? null : bladeOn());
+    Art.vehicle(ctx, isCrew ? 'crew' : type, T, ts.x, ts.y, R * cam.scale, e.a, now, 1 + sq * 0.08 + gu * 0.05, 1 - sq * 0.12 + gu * 0.05, isCrew ? null : partsOn());
     toWorld(); return;
   }
   var lift = R * 0.55 / VK;
@@ -1093,7 +1095,7 @@ function drawBall() {
   ctx.beginPath(); ctx.ellipse(ball.x + 4, ball.y + 4, rb, rb * 0.7, 0, 0, 6.283); ctx.fill();
   var by = ball.y - truck.R * 1.3 / VK;
   ctx.strokeStyle = '#3a3f4d'; ctx.lineWidth = Math.max(1.5, truck.R * 0.12); ctx.setLineDash([truck.R * 0.25, truck.R * 0.12]);
-  ctx.beginPath(); ctx.moveTo(truck.x + Math.cos(truck.a) * truck.R * 0.25, truck.y - truck.R * 0.85 / VK + Math.sin(truck.a) * truck.R * 0.25); ctx.lineTo(ball.x, by); ctx.stroke(); ctx.setLineDash([]);
+  var bt = Art.ready ? 1.15 : 0.25; ctx.beginPath(); ctx.moveTo(truck.x + Math.cos(truck.a) * truck.R * bt, truck.y - truck.R * (Art.ready ? 1.55 : 0.85) / VK + Math.sin(truck.a) * truck.R * bt); ctx.lineTo(ball.x, by); ctx.stroke(); ctx.setLineDash([]);
   if (Art.ready) { toScreen(); var bp = worldToScreen(ball.x, by); Art.ball(ctx, bp.x, bp.y, rb * cam.scale); toWorld(); return; }
   ctx.fillStyle = '#2f3440'; ctx.beginPath(); ctx.ellipse(ball.x, by, rb, rb / VK, 0, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#5b6273'; ctx.beginPath(); ctx.ellipse(ball.x - rb * 0.3, by - rb * 0.3 / VK, rb * 0.45, rb * 0.45 / VK, 0, 0, 6.283); ctx.fill();
@@ -1103,7 +1105,7 @@ function drawBall() {
 function vehPreview(type) {
   var c = document.createElement('canvas'); c.width = 160; c.height = 120;
   var save = ctx; ctx = c.getContext('2d');
-  if (Art.ready && type === 'loader') { Art.truck(ctx, Art.trucks[0], 80, 62, 118, Math.PI / 4); ctx = save; try { return c.toDataURL(); } catch (e) { return ''; } }
+  if (Art.ready) { Art.vehicle(ctx, type, 0, 76, 70, 34, Math.PI / 4, 0, 1, 1, null); ctx = save; try { return c.toDataURL(); } catch (e) { return ''; } }
   ctx.translate(type === 'drill' ? 70 : 76, 62); ctx.rotate(-0.35);
   drawVeh(type, 26, 0, false);
   if (type === 'crane') { ctx.strokeStyle = '#3a3f4d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(6, 0); ctx.lineTo(56, 18); ctx.stroke(); ctx.fillStyle = '#2f3440'; ctx.beginPath(); ctx.arc(60, 20, 13, 0, 6.283); ctx.fill(); }
@@ -1340,16 +1342,16 @@ function truckGlow(e, over) {
     if (run && ms('size') && !giantOn() && run.gm > 0) { ctx.strokeStyle = 'rgba(255,159,67,0.9)'; ctx.lineWidth = R * 0.14; ctx.beginPath(); ctx.arc(e.x, e.y, R * 1.6, -1.571, -1.571 + 6.283 * Math.min(1, run.gm / 110)); ctx.stroke(); }
     if (giantOn() || rageOn()) { ctx.fillStyle = rageOn() ? 'rgba(255,60,30,0.38)' : 'rgba(255,190,60,0.4)'; ctx.beginPath(); for (k = 0; k < 24; k++) { var a = k / 24 * 6.283 + now * 2, q = R * (k % 2 ? 1.6 : 2.3); ctx.lineTo(e.x + Math.cos(a) * q, e.y + Math.sin(a) * q); } ctx.fill(); }
     var sp = clamp(e.spd / stat().maxSpd, 0, 1), ec = col('engine');
-    if (ec || ms('speed')) {
+    if ((ec || ms('speed')) && !(Art.ready && ec && st('engine') >= 3 && sp < 0.4)) {
       toScreen(); var len = R * (0.35 + sp * (0.7 + 0.16 * st('engine') + 0.25 * ms('speed'))) * s * (0.85 + 0.3 * Math.random());
       for (k = -1; k <= 1; k += 2) { var bx = e.x - Math.cos(e.a) * R * 1.15 - Math.sin(e.a) * k * R * 0.42, by = e.y - Math.sin(e.a) * R * 1.15 + Math.cos(e.a) * k * R * 0.42; p = scr(bx, by, R * 0.3); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(Math.atan2(Math.sin(e.a) * VK, Math.cos(e.a)) - 1.571); tongue({ x: 0, y: 0 }, R * 0.24 * s, len, ec || '#ff8a2e', '#fff3c0'); ctx.restore(); }
       toWorld();
     }
   } else {
     var bc = col('blade'); toScreen(); p = scr(e.x, e.y, R * 0.35);
-    if (!(Art.ready && bc && S.veh !== 'drill') && (bc || ms('power'))) { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, VK); ctx.rotate(e.a); ctx.lineCap = 'round'; ctx.globalAlpha = 0.9; ctx.strokeStyle = bc || '#ffb52e'; ctx.lineWidth = R * (0.13 + 0.035 * st('blade')) * s; ctx.beginPath(); ctx.arc(0, 0, R * 1.42 * s, -0.62, 0.62); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth *= 0.35; ctx.stroke(); ctx.restore(); }
+    if (!Art.ready && (bc || ms('power'))) { ctx.save(); ctx.translate(p.x, p.y); ctx.scale(1, VK); ctx.rotate(e.a); ctx.lineCap = 'round'; ctx.globalAlpha = 0.9; ctx.strokeStyle = bc || '#ffb52e'; ctx.lineWidth = R * (0.13 + 0.035 * st('blade')) * s; ctx.beginPath(); ctx.arc(0, 0, R * 1.42 * s, -0.62, 0.62); ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth *= 0.35; ctx.stroke(); ctx.restore(); }
     var pc = col('plate'), nst = st('plate'); // plate stars circle the truck as little shields
-    if (pc) for (k = 0; k < nst; k++) { var an = now * 1.4 + k / nst * 6.283, qx = p.x + Math.cos(an) * R * 1.5 * s, qy = p.y + Math.sin(an) * R * 1.5 * s * VK, z = R * 0.2 * s; ctx.fillStyle = pc; ctx.strokeStyle = '#1d2333'; ctx.lineWidth = Math.max(1, z * 0.28); ctx.beginPath(); ctx.moveTo(qx - z, qy - z); ctx.lineTo(qx + z, qy - z); ctx.lineTo(qx + z * 0.85, qy + z * 0.3); ctx.lineTo(qx, qy + z * 1.3); ctx.lineTo(qx - z * 0.85, qy + z * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    if (pc && !Art.ready) for (k = 0; k < nst; k++) { var an = now * 1.4 + k / nst * 6.283, qx = p.x + Math.cos(an) * R * 1.5 * s, qy = p.y + Math.sin(an) * R * 1.5 * s * VK, z = R * 0.2 * s; ctx.fillStyle = pc; ctx.strokeStyle = '#1d2333'; ctx.lineWidth = Math.max(1, z * 0.28); ctx.beginPath(); ctx.moveTo(qx - z, qy - z); ctx.lineTo(qx + z, qy - z); ctx.lineTo(qx + z * 0.85, qy + z * 0.3); ctx.lineTo(qx, qy + z * 1.3); ctx.lineTo(qx - z * 0.85, qy + z * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
     ctx.globalAlpha = 1; toWorld();
   }
 }
@@ -2543,7 +2545,7 @@ function renderHub() {
 function find(a, id) { return a.filter(function (x) { return x.id === id; })[0]; }
 var mightUp = 0;
 function hubAct(a, arg, best) {
-  var q, x, m0 = might(), l0 = a === 'up' ? ms(arg) : 0; hubMsg = '';
+  var q, x, m0 = might(), t0 = tier(), l0 = a === 'up' ? ms(arg) : 0; hubMsg = '';
   if (a === 'go') return startRun();
   if (a === 'site') { S.stage = clamp(S.stage + (+arg), 1, S.maxStage); if (!home.hidden) homeScene(); SFX.fx('card', 0.7); }
   else if (a === 'up') { x = find(UPG, arg); if (lv(arg) < upCap(x) && pay(upCost(x))) { S.lv[arg] = lv(arg) + 1; SFX.upgrade(); if (best) cheerTruck(t('u_' + arg) + ' +1', x.color); } }
@@ -2565,6 +2567,7 @@ function hubAct(a, arg, best) {
   else if (a === 'perk') { x = find(LAB, arg); if (perk(arg) < x.max && pay({ bp: perk(arg) + 1 })) { S.lab[arg] = perk(arg) + 1; SFX.upgrade(); } }
   dirty(); mightUp = a === 'sel' ? 0 : might() - m0;
   if (a === 'up' && ms(arg) > l0) { hubMsg = '★ ' + t('sk_new', { name: t('sk_' + arg) }) + ' ' + skillText(arg, ms(arg)); SFX.fx('evo'); }
+  if (tier() > t0 && S.veh === 'loader') { hubMsg = '★ ' + t('body_new'); SFX.fanfare(); }
   refresh(); mightUp = 0; save();
 }
 // the truck on the street reacts to what was just bought
@@ -2622,17 +2625,17 @@ function portrait(key, o) {
   });
 }
 // the blade the player has fitted, as the art module wants it
-function bladeOn() { var q = S.eq.blade, st = q ? starOf(q, 'blade') : 0; return st ? { col: setDef(q).col, star: st } : null; }
+function partsOn() { var o = {}; SLOTS.forEach(function (sl) { var q = S.eq[sl.id], st = q ? starOf(q, sl.id) : 0; if (st) o[sl.id] = { col: setDef(q).col, star: st }; }); return o; }
 function partIcon(set, slot, star, col) {
-  if (slot !== 'blade' || !Art.ready) return SLOT_ICON[slot];
-  var c = star ? setDef(set).col : col || '#8b95ad', u = pic('pi' + c + Art.level(star), 96, 96, function (g) { g.drawImage(Art.bladeIcon(c, star), 0, 0); });
+  if (!Art.ready) return SLOT_ICON[slot];
+  var c = star ? setDef(set).col : col || '#8b95ad', u = pic('pi' + slot + c + Art.level(star), 96, 96, function (g) { g.drawImage(Art.partIcon(slot, c, star), 0, 0); });
   return u ? '<img class="pi" alt="" src="' + u + '">' : SLOT_ICON[slot];
 }
 function garagePic(id) {
-  var bo = bladeOn(); return pic('veh' + id + (bo ? bo.col + Art.level(bo.star) : ''), 320, 240, function (g) {
-    var x = id === 'loader' ? 160 : id === 'crane' ? 128 : 134, r = id === 'loader' ? 77 : id === 'dozer' ? 62 : 60, a = id === 'loader' ? Math.PI / 4 : 0.5;
-    Art.vehicle(g, id, 0, x, id === 'loader' ? 160 : 136, bo && id === 'loader' ? r * 0.84 : r, a, 0, 1, 1, bo);
-    if (id === 'crane') { g.strokeStyle = Art.INK; g.lineWidth = 6; g.beginPath(); g.moveTo(x + 76, 128); g.lineTo(x + 122, 172); g.stroke(); Art.ball(g, x + 130, 182, 36); }
+  var P0 = partsOn(), T = id === 'loader' ? tier() : 0, key = 'veh' + id + T; for (var k in P0) key += k[0] + P0[k].col + Art.level(P0[k].star);
+  return pic(key, 360, 270, function (g) {
+    var x = id === 'crane' ? 148 : id === 'drill' ? 150 : 168; Art.vehicle(g, id, T, x, 168, id === 'loader' && !P0.blade && !T ? 78 : 64, Math.PI / 4, 0, 1, 1, P0);
+    if (id === 'crane') { g.strokeStyle = Art.INK; g.lineWidth = 6; g.beginPath(); g.moveTo(x + 62, 92); g.lineTo(x + 142, 150); g.stroke(); Art.ball(g, x + 150, 182, 38); }
   }) || vehPreview(id);
 }
 function collLook(k, dark) {
@@ -2645,7 +2648,9 @@ var VIEW = {
   truck: function () {
     var h = '<div class="hero"><i class="lane"></i>' + img(garagePic(S.veh), 'me');
     for (var q = 0; q < Math.min(S.crew, 4); q++) h += img(pic('crew', 160, 160, function (g) { Art.truck(g, Art.crew, 80, 80, 150, 0); }), 'cr');
-    h += '</div><div class="g2 ups">';
+    h += '</div>'; var T = tier(), ls = lvSum(), lo = T ? TIERS[T - 1] : 0;
+    if (S.veh === 'loader' && Art.ready && T < 3) h += '<div class="nextb"><b>' + t('body_next') + '</b><span class="bar"><i style="width:' + ((ls - lo) / (TIERS[T] - lo) * 100).toFixed(0) + '%"></i></span><em>' + ls + '/' + TIERS[T] + '</em>' + img(pic('nb' + T, 200, 160, function (g) { Art.vehicle(g, 'loader', T + 1, 92, 100, 40, Math.PI / 4, 0, 1, 1, null); })) + '</div>';
+    h += '<div class="g2 ups">';
     UPG.forEach(function (u) {
       var l = lv(u.id), cap = upCap(u);
       h += card(u.color, ICONS[u.id], t('u_' + u.id) + ' <i>' + t('lv', { n: l }) + '</i>', t('uh_' + u.id, { n: u.per }) + lvBar(l, Math.min(cap, u.max)) + skillRow(u.id), l >= u.max ? tag(t('max')) : l >= cap ? (tabsOpen().indexOf('yard') >= 0 ? btn('fac', 'hq', facCost(FAC[0]), t('r_needhq')) : tag(t('r_needhq'))) : btn('up', u.id, upCost(u)));
@@ -2686,7 +2691,7 @@ var VIEW = {
     h += '</div><h3>' + t('r_stock') + ' <small>' + t('r_restock', { n: 2 - (S.shopRuns || 0) }) + '</small>' + btn('restock', '', { gems: 5 * ((S.rerollN || 0) + 1) }, t('r_refresh')) + '</h3><div class="sgrid">';
     S.stock.forEach(function (it, i) {
       var col, ic, nm, ds;
-      if (it.t === 'shard') { col = setDef(it.set).col; ic = partIcon(it.set, it.slot, 1); if (it.slot === 'blade' && Art.ready) col = '#2b3550'; nm = t('set_' + it.set) + ' ' + t('slot_' + it.slot); var c2 = craftCost(it.set, it.slot); ds = '+' + it.n + ' ' + t('shards') + (c2 ? ' (' + (S.shards[partKey(it.set, it.slot)] || 0) + '/' + c2.shards + ')' : ''); }
+      if (it.t === 'shard') { col = setDef(it.set).col; ic = partIcon(it.set, it.slot, 1); if (Art.ready) col = '#2b3550'; nm = t('set_' + it.set) + ' ' + t('slot_' + it.slot); var c2 = craftCost(it.set, it.slot); ds = '+' + it.n + ' ' + t('shards') + (c2 ? ' (' + (S.shards[partKey(it.set, it.slot)] || 0) + '/' + c2.shards + ')' : ''); }
       else if (it.t === 'mat') { col = '#2b3550'; ic = ICONS[it.mat]; nm = '+' + fmt(it.n) + ' ' + t('m_' + it.mat); ds = t('r_trade'); }
       else if (it.t === 'gems') { col = '#1d6b8a'; ic = ICONS.gem; nm = '+' + it.n + ' ' + t('r_gems'); ds = t('r_gemsd'); }
       else { col = '#7b3fe4'; ic = ICONS.wrench; nm = t('r_crate'); ds = t('r_crated', { n: it.n }); }
@@ -2701,18 +2706,18 @@ var VIEW = {
     if (!selPart) selPart = partKey(S.eq.blade || SETS[0].id, 'blade');
     var cur = selPart.split('.')[0], ix = 0; SETS.forEach(function (st, n) { if (st.id === cur) ix = n; });
     var h = '<div class="rig">' + img(garagePic(S.veh), 'me');
-    SLOTS.forEach(function (sl) { var e = S.eq[sl.id], sv = e ? starOf(e, sl.id) : 0; h += '<button class="slot s-' + sl.id + (sv ? ' full' : '') + (selPart.split('.')[1] === sl.id ? ' sel' : '') + '" data-act="sel" data-arg="' + partKey(sv ? e : cur, sl.id) + '" aria-label="' + t('slot_' + sl.id) + '"><span class="si" style="background:' + (sv && !(sl.id === 'blade' && Art.ready) ? setDef(e).col : '#2b3550') + '">' + partIcon(e, sl.id, sv) + '</span>' + (sv ? '<span class="st">' + '★' + sv + '</span>' : '') + '</button>'; });
+    SLOTS.forEach(function (sl) { var e = S.eq[sl.id], sv = e ? starOf(e, sl.id) : 0; h += '<button class="slot s-' + sl.id + (sv ? ' full' : '') + (selPart.split('.')[1] === sl.id ? ' sel' : '') + '" data-act="sel" data-arg="' + partKey(sv ? e : cur, sl.id) + '" aria-label="' + t('slot_' + sl.id) + '"><span class="si" style="background:' + (sv && !Art.ready ? setDef(e).col : '#2b3550') + '">' + partIcon(e, sl.id, sv) + '</span>' + (sv ? '<span class="st">' + '★' + sv + '</span>' : '') + '</button>'; });
     var st = SETS[ix], open = setOpen(st), n = g.cnt[st.id] || 0, b2 = []; for (var k in st.b2) b2.push('+' + pct(st.b2[k]) + '% ' + t('st_' + k));
     function to(d) { var q = SETS[(ix + d + SETS.length) % SETS.length]; return '<button class="ar" data-act="sel" data-arg="' + partKey(q.id, selPart.split('.')[1]) + '" aria-label="' + t('set_' + q.id) + '">' + (d < 0 ? '‹' : '›') + '</button>'; }
     h += '</div><div class="pager">' + to(-1) + '<div class="sh"><b style="color:' + st.col + '">' + (st.ic ? '<span class="badge">' + st.ic + '</span>' : '') + t('set_' + st.id) + '</b><span class="dots">' + SETS.map(function (q, m) { var up = setOpen(q) && SLOTS.some(function (sl) { return canCraft(q.id, sl.id); }); return '<i class="' + (m === ix ? 'on' : '') + (up ? ' up' : '') + '"></i>'; }).join('') + '</span></div>' + to(1) + '</div><div class="setb"><small class="' + (n >= 2 ? 'act2' : '') + '"><u>2</u>' + b2.join(', ') + '</small><small class="' + (n >= 4 ? 'act2' : '') + '"><u>4</u>' + t('b4_' + st.b4) + '</small>' + (open ? '' : '<small class="lk">' + (st.boss ? t('boss_only') : t('r_site', { n: st.from })) + '</small>') + '</div><div class="four' + (open ? '' : ' lock') + '">';
     SLOTS.forEach(function (sl) {
       var key = partKey(st.id, sl.id), sv = starOf(st.id, sl.id), sh = S.shards[key] || 0, c = craftCost(st.id, sl.id), on = S.eq[sl.id] === st.id && sv > 0;
-      h += '<button class="pc' + (on ? ' on' : '') + (selPart === key ? ' sel' : '') + (open && canCraft(st.id, sl.id) ? ' can' : '') + '" data-act="sel" data-arg="' + key + '"' + (open ? '' : ' disabled') + '><span class="si" style="background:' + (sv && !(sl.id === 'blade' && Art.ready) ? st.col : '#2b3550') + '">' + partIcon(st.id, sl.id, sv) + '</span><span class="st">' + stars(sv) + '</span><span class="bar"><i style="width:' + (c ? Math.min(100, sh / c.shards * 100) : 100).toFixed(0) + '%"></i></span><span class="n">' + (c ? sh + '/' + c.shards : t('max')) + '</span></button>';
+      h += '<button class="pc' + (on ? ' on' : '') + (selPart === key ? ' sel' : '') + (open && canCraft(st.id, sl.id) ? ' can' : '') + '" data-act="sel" data-arg="' + key + '"' + (open ? '' : ' disabled') + '><span class="si" style="background:' + (sv && !Art.ready ? st.col : '#2b3550') + '">' + partIcon(st.id, sl.id, sv) + '</span><span class="st">' + stars(sv) + '</span><span class="bar"><i style="width:' + (c ? Math.min(100, sh / c.shards * 100) : 100).toFixed(0) + '%"></i></span><span class="n">' + (c ? sh + '/' + c.shards : t('max')) + '</span></button>';
     });
     h += '</div><div class="detail">';
     if (selPart && setOpen(setDef(selPart.split('.')[0]))) {
       var q = selPart.split('.'), sd = setDef(q[0]), slot = find(SLOTS, q[1]), sv2 = starOf(q[0], q[1]), cc = craftCost(q[0], q[1]);
-      h += '<span class="si" style="background:' + (q[1] === 'blade' && Art.ready ? '#2b3550' : sd.col) + '">' + partIcon(q[0], q[1], sv2, sd.col) + '</span><div class="dt"><b>' + t('set_' + q[0]) + ' ' + t('slot_' + q[1]) + '</b><small>+' + pct(slot.per * Math.max(1, sv2 + (cc ? 1 : 0))) + '% ' + t('st_' + slot.stat) + (cc && sv2 ? ' (' + t('next') + ')' : '') + '</small></div>';
+      h += '<span class="si" style="background:' + (Art.ready ? '#2b3550' : sd.col) + '">' + partIcon(q[0], q[1], sv2, sd.col) + '</span><div class="dt"><b>' + t('set_' + q[0]) + ' ' + t('slot_' + q[1]) + '</b><small>+' + pct(slot.per * Math.max(1, sv2 + (cc ? 1 : 0))) + '% ' + t('st_' + slot.stat) + (cc && sv2 ? ' (' + t('next') + ')' : '') + '</small></div>';
       if (cc) h += '<button class="act' + (canCraft(q[0], q[1]) ? ' can' : '') + '" data-act="craft" data-arg="' + selPart + '"><em>' + (sv2 ? t('upgrade') : t('craft')) + '</em><span class="pr' + ((S.shards[selPart] || 0) >= cc.shards ? '' : ' no') + '">' + ICONS.wrench + cc.shards + '</span>' + price(cc.pay) + '</button>';
       if (sv2) h += S.eq[q[1]] !== q[0] ? '<button class="act can" data-act="equip" data-arg="' + selPart + '">' + t('equip') + '</button>' : tag(t('r_on'));
     } else h += '<div class="dt"><small>' + t('parts_hint') + '</small></div>';

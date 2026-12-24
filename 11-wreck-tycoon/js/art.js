@@ -1,6 +1,6 @@
 // Drawn art (assets/art, cut by tools/slice-art.py). Until everything has loaded, or if it fails, the game keeps its code-drawn look.
 window.Art = (function () {
-  var V = '28', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base', 'land', 'cracks'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
+  var V = '29', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base', 'land', 'cracks', 'body', 'engine', 'wheels', 'armor', 'ball'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
   var INK = '#1d2333';
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   FILES.forEach(function (f) { var i = new Image(); i.onload = function () { im[f] = i; if (!--left) { try { prepare(); A.ready = true; if (A.onready) A.onready(); } catch (e) { A.error = e; } } }; i.src = 'assets/art/' + f + '.webp?v=' + V; });
@@ -13,9 +13,6 @@ window.Art = (function () {
     x.putImageData(d, 0, 0); return c;
   }
   function prepare() {
-    A.trucks = [im.truck, repaint(im.truck, function (r, g, b) { return [r, g * 0.78, b]; }), repaint(im.truck, function (r, g, b) { return [r, g * 0.5, b + 20]; }), repaint(im.truck, function (r, g, b) { return [r * 0.93, g * 0.3, g * 0.5]; })];
-    function tint(R, G, B) { return function (r, g) { var k = Math.max(0, g / 190), w = Math.max(0, g - 205) * 1.6; return [Math.min(255, R * k + w), Math.min(255, G * k + w), Math.min(255, B * k + w)]; }; }
-    A.alt = { dozer: repaint(im.truck, tint(255, 128, 20)), crane: repaint(im.truck, tint(150, 82, 214)), drill: repaint(im.truck, tint(24, 186, 190)) }; // stand-ins until these three get their own drawings
     A.crew = repaint(im.truck, function (r, g, b) { return [r * 0.28, g * 0.72, r]; });
     A.pat = [0, 1, 2, 3].map(function (k) { var c = canvas(256, 256); c.getContext('2d').drawImage(im.ground, k * 256, 0, 256, 256, 0, 0, 256, 256); return c; });
   }
@@ -67,22 +64,35 @@ window.Art = (function () {
   }
   function rgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
   // grey steel -> set colour; outline and dark inside stay, highlights stay white
-  function steel(c, col) {
-    var x = c.getContext('2d'), d, q = rgb(col); try { d = x.getImageData(0, 0, c.width, c.height); } catch (e) { return c; }
-    for (var p = d.data, i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; var l = (p[i] + p[i + 1] + p[i + 2]) / 765, f = Math.max(0, Math.min(1, (l - 0.2) / 0.5)), w = Math.max(0, l - 0.8) * 561; for (var k = 0; k < 3; k++) p[i + k] = p[i + k] * (1 - f) + Math.min(255, q[k] * Math.min(1, l * 1.32) + w) * f; }
+  function steel(c, col, amt) {
+    var x = c.getContext('2d'), d, q = rgb(col); if (amt) q = q.map(function (n, k) { return [203, 210, 222][k] * (1 - amt) + n * amt; }); try { d = x.getImageData(0, 0, c.width, c.height); } catch (e) { return c; }
+    for (var p = d.data, i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; if (Math.max(p[i], p[i + 1], p[i + 2]) - Math.min(p[i], p[i + 1], p[i + 2]) > 70) continue; var l = (p[i] + p[i + 1] + p[i + 2]) / 765, f = Math.max(0, Math.min(1, (l - 0.2) / 0.5)), w = Math.max(0, l - 0.8) * 561; for (var k = 0; k < 3; k++) p[i + k] = p[i + k] * (1 - f) + Math.min(255, q[k] * Math.min(1, l * 1.32) + w) * f; }
     x.putImageData(d, 0, 0); return c;
   }
   A.level = function (star) { return star >= 5 ? 2 : star >= 3 ? 1 : 0; };
-  // one row of five blades in a set's colour
-  function blades(col, lv) { var key = 'bl' + col + lv, c = cache[key]; if (c) return c; c = canvas(1920, 384); c.getContext('2d').drawImage(im.blade, 0, lv * 384, 1920, 384, 0, 0, 1920, 384); return cache[key] = steel(c, col); }
-  // whole truck sheet (cells of 384) with the blade on: behind the cab when driving away, in front otherwise
-  A.dress = function (img, name, blade) {
-    var key = 'dr' + name + (blade ? blade.col + A.level(blade.star) : ''), c = cache[key]; if (c) return c;
-    c = canvas(1920, 384); var x = c.getContext('2d'), b = bare(img), bl = blade && blades(blade.col, A.level(blade.star));
-    for (var v = 0; v < 5; v++) { if (bl && v < 2) x.drawImage(bl, v * 384, 0, 384, 384, v * 384, 0, 384, 384); x.drawImage(b, v * 224, 0, 224, 224, v * 384 + 80, 80, 224, 224); if (bl && v > 1) x.drawImage(bl, v * 384, 0, 384, 384, v * 384, 0, 384, 384); }
+  var CS = 384, SHEET = { blade: 'blade', engine: 'engine', tracks: 'wheels', plate: 'armor' }, BODY = { l1: 0, l2: 1, l3: 2, dozer: 3, crane: 4, drill: 5 };
+  // one level of a part (five views) in its set's colour; row 3-5 of the wheels are the far side
+  function strip(slot, part, far) { var c = canvas(CS * 5, CS); c.getContext('2d').drawImage(im[SHEET[slot]], 0, (A.level(part.star) + (far ? 3 : 0)) * CS, CS * 5, CS, 0, 0, CS * 5, CS); return steel(c, part.col, slot === 'engine' || slot === 'tracks' ? 0.4 : 0); } // engine and wheels stay mostly metal
+  // The whole truck as one sheet of five views: body for its tier plus every fitted part, each in the right order front to back.
+  var dressed = [];
+  A.dress = function (type, T, parts) {
+    parts = parts || {}; var name = type === 'loader' ? 'l' + (T || 0) : type, key = 'dr' + name, k; for (k in SHEET) if (parts[k]) key += k + parts[k].col + A.level(parts[k].star);
+    if (cache[key]) return cache[key];
+    var c = canvas(CS * 5, CS), x = c.getContext('2d'), bl = parts.blade, b, cone = type === 'drill' && bl;
+    if (!bl) bl = type === 'dozer' ? { col: '#c3ccd9', star: 3 } : name !== 'l0' && type === 'loader' ? { col: '#ffc21a', star: 1 } : null;
+    if (type === 'drill') bl = null;
+    if (name === 'l0') { b = canvas(CS * 5, CS); var bx = b.getContext('2d'), src = bl ? bare(im.truck) : im.truck; for (k = 0; k < 5; k++) bx.drawImage(src, k * 224, 0, 224, 224, k * CS + 80, 80, 224, 224); }
+    else { b = canvas(CS * 5, CS); b.getContext('2d').drawImage(im.body, 0, BODY[name] * CS, CS * 5, CS, 0, 0, CS * 5, CS); if (cone) steel(b, cone.col); }
+    var B = bl && strip('blade', bl), E = parts.engine && strip('engine', parts.engine), W = parts.tracks && strip('tracks', parts.tracks), F = parts.tracks && strip('tracks', parts.tracks, true), P = parts.plate && strip('plate', parts.plate);
+    for (var v = 0; v < 5; v++) (v < 2 ? [B, F, b, W, P, E] : v === 2 ? [F, b, W, P, E, B] : [F, E, b, W, P, B]).forEach(function (l) { if (l) x.drawImage(l, v * CS, 0, CS, CS, v * CS, 0, CS, CS); });
+    dressed.push(key); if (dressed.length > 8) delete cache[dressed.shift()];
     return cache[key] = c;
   };
-  A.bladeIcon = function (col, star) { var c = canvas(96, 96); c.getContext('2d').drawImage(blades(col, A.level(star)), 3 * 384 + 154, 164, 172, 172, 0, 0, 96, 96); return c; };
+  var CROP = { blade: [3, 154, 164, 172], engine: [1, 52, 158, 176], tracks: [3, 72, 118, 210], plate: [3, 82, 84, 196] };
+  A.partIcon = function (slot, col, star) {
+    var c = canvas(96, 96), x = c.getContext('2d'), q = CROP[slot], p = { col: col, star: star };
+    [slot === 'tracks' && strip(slot, p, true), strip(slot, p)].forEach(function (l) { if (l) x.drawImage(l, q[0] * CS + q[1], q[2], q[3], q[3], 0, 0, 96, 96); }); return c;
+  };
 
   // truck seen from 8 sides: 5 drawings, 3 mirrored, small tilts in between
   A.truck = function (ctx, img, x, y, size, ang, sx, sy) {
@@ -92,30 +102,10 @@ window.Art = (function () {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rest * 0.8); ctx.scale((flip ? -1 : 1) * (sx || 1), sy || 1); ctx.drawImage(img, v * cw, 0, cw, cw, -size / 2, -size / 2, size, size); ctx.restore();
   };
 
-  // what the other three vehicles carry; a = heading on the ground, r = truck radius in pixels
-  A.gadget = function (c, type, x, y, r, a, t, part) {
-    if (type === 'drill' && part) r *= 1 + 0.12 * A.level(part.star);
-    c.save(); c.translate(x, y); c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = Math.max(1.5, r * 0.11);
-    function flat(dy, f) { c.save(); c.translate(0, dy); c.scale(1, 0.72); c.rotate(a); f(); c.restore(); }
-    if (type === 'drill') flat(r * 0.18, function () {
-      function cone() { c.beginPath(); c.moveTo(r * 0.85, -r * 0.7); c.quadraticCurveTo(r * 1.7, -r * 0.42, r * 2.25, 0); c.quadraticCurveTo(r * 1.7, r * 0.42, r * 0.85, r * 0.7); c.closePath(); }
-      c.fillStyle = part ? part.col : '#c3ccd9'; cone(); c.fill(); c.save(); c.clip();
-      c.strokeStyle = '#6d778b'; c.lineWidth = r * 0.17; c.beginPath(); for (var k = -1; k < 5; k++) { var u = r * (0.7 + (k + (t * 5) % 1) * 0.36); c.moveTo(u, -r); c.lineTo(u + r * 0.4, r); } c.stroke(); c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillRect(r * 0.8, -r * 0.5, r * 1.6, r * 0.2); c.restore(); cone(); c.stroke();
-      c.fillStyle = '#ffc91f'; c.beginPath(); c.rect(r * 0.68, -r * 0.8, r * 0.24, r * 1.6); c.fill(); c.stroke();
-    });
-    else if (type === 'dozer') [0.42, 0.02].forEach(function (d, k) { flat(r * d, function () { c.fillStyle = k ? '#dfe5ee' : '#7b8598'; c.beginPath(); c.moveTo(r * 0.95, -r * 1.5); c.quadraticCurveTo(r * 1.42, 0, r * 0.95, r * 1.5); c.lineTo(r * 1.24, r * 1.5); c.quadraticCurveTo(r * 1.72, 0, r * 1.24, -r * 1.5); c.closePath(); c.fill(); c.stroke(); if (k) { c.strokeStyle = '#ffb21f'; c.lineWidth = r * 0.1; c.beginPath(); c.moveTo(r * 1.13, -r * 1.36); c.quadraticCurveTo(r * 1.58, 0, r * 1.13, r * 1.36); c.stroke(); c.strokeStyle = INK; } }); });
-    else if (type === 'crane') flat(-r * 0.62, function () { c.fillStyle = '#ffc91f'; c.beginPath(); c.rect(-r * 0.3, -r * 0.17, r * 1.75, r * 0.34); c.fill(); c.stroke(); c.fillStyle = INK; for (var k = 0; k < 4; k++) c.fillRect(r * (0.1 + k * 0.32), -r * 0.17, r * 0.13, r * 0.34); c.fillStyle = '#e8443a'; c.beginPath(); c.arc(-r * 0.2, 0, r * 0.4, 0, 6.283); c.fill(); c.stroke(); });
-    c.restore();
+  A.vehicle = function (c, type, T, x, y, r, a, t, sx, sy, parts) {
+    A.truck(c, type === 'crew' ? A.crew : A.dress(type, T, parts), x, y - r * 0.5, r * 3.05, Math.atan2(Math.sin(a) * 0.72, Math.cos(a)), sx, sy);
   };
-  // any vehicle, whole: the thing it carries goes behind when it drives away from us
-  A.vehicle = function (c, type, T, x, y, r, a, t, sx, sy, part) {
-    var img = type === 'crew' ? A.crew : A.alt[type] || A.trucks[T || 0], nm = A.alt[type] ? type : 'l' + (T || 0), up = Math.sin(a) < -0.35, sa = Math.atan2(Math.sin(a) * 0.72, Math.cos(a)), has = !!A.alt[type] && !(type === 'dozer' && part);
-    if (type === 'drill' || type === 'dozer' && !part) img = A.dress(img, nm, null); else if (part && type !== 'crew') img = A.dress(img, nm, part);
-    if (has && up && type !== 'crane') A.gadget(c, type, x, y, r, a, t, part);
-    A.truck(c, img, x, y - r * 0.5, r * 3.05, sa, sx, sy);
-    if (has && (!up || type === 'crane')) A.gadget(c, type, x, y, r, a, t, part);
-  };
-  A.ball = function (c, x, y, r) { c.fillStyle = '#4a5266'; c.strokeStyle = INK; c.lineWidth = Math.max(1.5, r * 0.16); c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.stroke(); c.fillStyle = '#8f9bb5'; c.beginPath(); c.arc(x - r * 0.32, y - r * 0.34, r * 0.34, 0, 6.283); c.fill(); c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.arc(x - r * 0.4, y - r * 0.44, r * 0.13, 0, 6.283); c.fill(); };
+  A.ball = function (c, x, y, r) { c.drawImage(im.ball, x - r * 1.12, y - r * 1.34, r * 2.36, r * 2.36); };
 
   // ---- faces ----
   var E = { white: 0, pupil: 1, shut: 8, x: 9, spiral: 10, beg: 11, worry: 16, angry: 17, up: 18 }, M = { smile: 4, wavy: 5, scream: 6, sad: 7, teeth: 12, pant: 13, dot: 14, taunt: 15, sweat: 20, tear: 21, puff: 22, note: 23 };
