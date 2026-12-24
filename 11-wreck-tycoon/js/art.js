@@ -1,6 +1,6 @@
 // Drawn art (assets/art, cut by tools/slice-art.py). Until everything has loaded, or if it fails, the game keeps its code-drawn look.
 window.Art = (function () {
-  var V = '27', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
+  var V = '28', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base', 'land', 'cracks'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
   var INK = '#1d2333';
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   FILES.forEach(function (f) { var i = new Image(); i.onload = function () { im[f] = i; if (!--left) { try { prepare(); A.ready = true; if (A.onready) A.onready(); } catch (e) { A.error = e; } } }; i.src = 'assets/art/' + f + '.webp?v=' + V; });
@@ -150,7 +150,13 @@ window.Art = (function () {
     else if (mood === 'angry') { eyes(1, 1, 0, lx, ly); part(c, E.angry, x - gap, y - s * 1.0, u * 1.05); part(c, E.angry, x + gap, y - s * 1.0, u * 1.05, true); part(c, M.teeth, x, my + s * 0.1, u); }
     else if (mood === 'cheer') { pair(E.up, s * 0.1, 1.05); part(c, M.pant, x, my + s * 0.2, u * 1.05); }
     if (o.lm === 'townhall') { var tw = s * 5.4, ts = s * 3.7; c.drawImage(im.townhall, 512, 0, 256, 256, x - tw / 2, y + s * 1.45 - tw / 2 + Math.sin(t * 8) * s * 0.08, tw, tw); c.drawImage(im.townhall, 256, 0, 256, 256, x + gap - ts * 0.41, y - ts * 0.4, ts, ts); }
-    else if (o.lm && extra) extra();
+    else if (o.lm) {
+      var w = function (k, wx, wy, size, rot, a, px, py) { c.save(); c.translate(wx, wy); if (rot) c.rotate(rot); if (a != null) c.globalAlpha *= a; c.drawImage(im.land, k * 128, 256, 128, 128, -size * (px == null ? 0.5 : px), -size * (py == null ? 0.5 : py), size, size); c.restore(); };
+      if (o.lm === 'bank') { w(0, x, y - s * 2.75, s * 5.6, Math.sin(t * 3) * 0.04); c.save(); c.beginPath(); c.rect(x, my - s * 0.15, s * 1.2, s * 0.85); c.clip(); w(1, x + s * 0.5, my + s * 0.4, s * 1.15); c.restore(); }
+      else if (o.lm === 'plant') { w(3, x - gap - s * 1.4, y + s * 1.5, s * 1.35, 0, 0.75); w(3, x + gap + s * 1.4, y + s * 1.5, s * 1.35, 0, 0.75); for (k = 0; k < 4; k++) { p = (t * (mood === 'idle' ? 0.6 : 1.8) + k * 0.25) % 1; w(2, x + (k % 2 ? 1 : -1) * s * (3.1 + p * 2.2), y - s * p * 2.8, s * (1 + p * 1.7), 0, 1 - p * p); } }
+      else if (o.lm === 'stadium') { w(4, x + s * 0.45, y - s * 1.75, s * 6.2); for (k = -1; k <= 1; k += 2) w(k < 0 ? 5 : 6, x + k * s * 3.6, y + s * 1.9, s * 3.6, Math.sin(t * (mood === 'idle' ? 3 : 11) + k) * 0.45, 1, 0.24, 0.95); }
+      else if (o.lm === 'castle') w(7, x, y - s * 2.9, s * 4.6, Math.sin(t * 2.4) * 0.05);
+    }
   };
   A.legs = function (c, x, y, w, len, ph, purple) {
     var L = len * 1.75;

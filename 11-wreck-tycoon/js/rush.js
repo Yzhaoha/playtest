@@ -904,6 +904,7 @@ function artGround(x0, y0, x1, y1) {
     var b = buildings[k]; if (!b.collapsed || gnd.done[k]) continue;
     gnd.done[k] = 1; var g = gnd.c.getContext('2d'), keep = ctx; ctx = g;
     rr(b.x * CELL + 2, b.y * CELL + 2, b.w * CELL - 4, b.h * CELL - 4, 6); Art.fill(g, 3, 96); g.fill(); g.strokeStyle = 'rgba(70,35,15,0.5)'; g.lineWidth = 1.2; g.stroke(); ctx = keep;
+    var rs = Math.min(b.w, b.h * 1.4) * CELL * (b.boss ? 0.5 : 0.62), rx = (b.x + b.w * (0.35 + (k * 7 % 4) * 0.1)) * CELL, ry = (b.y + b.h * 0.5) * CELL; g.drawImage(Art.im.cracks, 480, 0, 160, 160, rx - rs / 2, ry - rs / 2 / VK, rs, rs / VK);
   }
   if (x0 < -P || y0 < -P || x1 > area.w + P || y1 > area.h + P) { // open grass beyond the district, only the strips in view
     Art.fill(ctx, 0, 96); var X0 = x0 - 40, X1 = x1 + 40, Y0 = y0 - 40, Y1 = y1 + 40, L = -P + 1, T = -P + 1, R = area.w + P - 1, B = area.h + P - 1;
@@ -1306,6 +1307,7 @@ function drawDecals() {
   for (var k = 0; k < decals.length; k++) {
     var d = decals[k], a = Math.min(1, (4 - d.t) / 2);
     if (d.k === 'scorch') { ctx.fillStyle = 'rgba(28,20,24,' + (0.24 * a).toFixed(2) + ')'; ctx.beginPath(); for (var i = 0; i < 14; i++) { var q = d.a + i / 14 * 6.283, rr2 = d.r * (i % 2 ? 0.68 : 1); ctx.lineTo(d.x + Math.cos(q) * rr2, d.y + Math.sin(q) * rr2); } ctx.fill(); }
+    else if (Art.ready) { ctx.save(); ctx.globalAlpha = 0.8 * a; ctx.translate(d.x, d.y); ctx.rotate(d.a); var cq = d.r * 2.3; ctx.drawImage(Art.im.cracks, (d.r > 45 ? 2 : d.r > 26 ? 1 : 0) * 160, 0, 160, 160, -cq / 2, -cq / 2, cq, cq); ctx.restore(); }
     else { ctx.strokeStyle = 'rgba(26,20,30,' + (0.45 * a).toFixed(2) + ')'; ctx.lineWidth = 2; ctx.beginPath(); for (i = 0; i < 7; i++) { q = d.a + i / 7 * 6.283; ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + Math.cos(q + 0.25) * d.r * 0.5, d.y + Math.sin(q + 0.25) * d.r * 0.5); ctx.lineTo(d.x + Math.cos(q) * d.r * (0.8 + (i % 3) * 0.15), d.y + Math.sin(q) * d.r * (0.8 + (i % 3) * 0.15)); } ctx.stroke(); }
   }
   for (k = 0; k < flames.length; k++) { var f = flames[k]; ctx.fillStyle = 'rgba(255,96,24,' + (0.4 * (1 - f.t / f.T)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * 1.2, 0, 6.283); ctx.fill(); }
@@ -1733,13 +1735,16 @@ function catchRunner(r) {
   callout(isNew ? t('y_new', { name: t('y_' + r.st) }) : t('y_got'), gold ? 4 : 2); SFX.collapse(1); SFX.fx('caught', 1, voiceOf(b)); vibrate([30, 30, 60]);
 }
 // face of a standing building, drawn right after its front row so nearer buildings still cover it
+// x = middle, y = bottom
+var ROOF = ['bank', 'plant', 'stadium', 'castle'];
+function roofPiece(g, lm, x, y, z) { var k = ROOF.indexOf(lm); if (k < 0) g.drawImage(Art.im.townhall, 0, 0, 256, 256, x - z / 2, y - z, z, z); else g.drawImage(Art.im.land, k * 256, 0, 256, 256, x - z / 2, y - z * 0.97, z, z); }
 function faceRow(row) {
   for (var k = 0; k < buildings.length; k++) {
     var b = buildings[k]; if (b.collapsed || b.boss && 0 || !b.mood) continue;
     if (b.fa !== b.alive) { b.fa = b.alive; frontOf(b); }
-    if (Art.ready && b.lm === 'townhall' && row === b.y + (b.h >> 1) && b.alive / b.total > 0.7 && (b.born || 0) < now - 0.25) {
-      var tq = worldToScreen((b.x + b.w / 2) * CELL, (row + 1) * CELL - zh(b.H)), tz = 74 * cam.scale, tj = now - (b.hitAt || -9) < 0.15 ? 2 : 0;
-      toScreen(); ctx.drawImage(Art.im.townhall, 0, 0, 256, 256, tq.x - tz / 2 + (Math.random() - 0.5) * tj, tq.y - tz * 0.97, tz, tz); toWorld();
+    if (Art.ready && b.boss && row === b.y + (b.h >> 1) && b.alive / b.total > 0.7 && (b.born || 0) < now - 0.25) {
+      var tq = worldToScreen((b.x + b.w / 2) * CELL, (row + 1) * CELL - zh(b.H)), tz = (b.lm === 'townhall' ? 74 : b.lm === 'stadium' ? 104 : 88) * cam.scale, tj = now - (b.hitAt || -9) < 0.15 ? 2 : 0;
+      toScreen(); roofPiece(ctx, b.lm, tq.x + (Math.random() - 0.5) * tj, tq.y + tz * 0.03, tz); toWorld();
     }
     if (b.fr !== row || (b.born || 0) > now - 0.25) continue;
     var H = zh(b.H), p = worldToScreen(b.fx, (row + 1) * CELL - H * 0.8), s = (b.boss ? 9 : clamp(b.fw * 0.09, 3, 5.4)) * cam.scale;
@@ -2599,7 +2604,7 @@ Art.onready = function () {
 var LOOK = { shed: [3, 2, 2, '#c99560'], house: [4, 2, 2, '#4fc3f7'], brick: [5, 2, 2, '#c65a3e'], shop: [6, 2, 2, '#b8c4d2'], apt: [4, 2, 4, '#b3a3c4'], factory: [6, 2, 3, '#9db0a4'], tower: [3, 2, 5, '#8ea0b8'] };
 function portrait(key, o) {
   return pic('p' + key + (o.dark ? 'd' : ''), 260, 220, function (g) {
-    var L = o.size || LOOK[o.kind] || [6, 2, 3, o.top], cols = L[0], rows = L[1], fl = L[2], legs = o.legs ? 34 : 0, u = Math.min(212 / cols, (o.lm === 'townhall' ? 128 : (o.flag ? 160 : 186) - legs) / (rows * VK + fl)), w = cols * u, x0 = 130 - w / 2, y1 = 208 - legs, H = fl * u, y0 = y1 - H - rows * u * VK;
+    var L = o.size || LOOK[o.kind] || [6, 2, 3, o.top], cols = L[0], rows = L[1], fl = L[2], legs = o.legs ? 34 : 0, u = Math.min(212 / cols, (o.lm ? 128 : (o.flag ? 160 : 186) - legs) / (rows * VK + fl)), w = cols * u, x0 = 130 - w / 2, y1 = 208 - legs, H = fl * u, y0 = y1 - H - rows * u * VK;
     var b = { kind: o.kind, gold: o.gold, boss: !!o.lm, lm: o.lm, top: o.top || L[3] }, k = Art.skin(b, '', 0, shade), gl = o.kind === 'shop' || o.kind === 'tower' ? Art.skin(b, 'glass', 0, shade) : null;
     if (!o.dark) { g.fillStyle = 'rgba(10,14,30,0.35)'; g.beginPath(); g.ellipse(134, y1 + legs, w * 0.54, 10, 0, 0, 6.283); g.fill(); }
     if (legs) Art.legs(g, 130, y1 - 3, w, legs, 1, o.gold);
@@ -2610,7 +2615,7 @@ function portrait(key, o) {
     }
     g.fillStyle = 'rgba(20,24,50,0.22)'; g.fillRect(x0, y1 - H, w, 6);
     g.strokeStyle = Art.INK; g.lineWidth = 5; g.strokeRect(x0, y0, w, y1 - y0); g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y1 - H); g.lineTo(x0 + w, y1 - H); g.stroke();
-    if (o.lm === 'townhall') g.drawImage(Art.im.townhall, 0, 0, 256, 256, 84, y0 - 66, 92, 92);
+    if (o.lm) roofPiece(g, o.lm, o.lm === 'bank' ? 192 : 130, y0 + rows * u * VK * 0.75, 104);
     if (o.flag) { g.fillStyle = Art.INK; g.fillRect(x0 + w - 20, y0 - 34, 5, 40); g.fillStyle = '#ff5e57'; g.beginPath(); g.moveTo(x0 + w - 15, y0 - 34); g.lineTo(x0 + w + 16, y0 - 24); g.lineTo(x0 + w - 15, y0 - 13); g.fill(); g.stroke(); }
     if (!o.dark) Faces.draw(g, 130, y1 - H * 0.72, Math.min(o.lm ? 19 : 23, w * 0.12, H * 0.27), o.mood || 'idle', { lx: o.lx || 0, ly: 0, seed: o.seed || 1, t: 1.3, lm: o.lm, lite: true });
     else { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#10162a'; g.fillRect(0, 0, 260, 220); }
@@ -2677,7 +2682,7 @@ var VIEW = {
   },
   shop: function () {
     var h = '<h3>' + t('r_boosts') + '</h3><div class="sgrid">';
-    BOOST.forEach(function (b) { var n = S.boosts[b.id] || 0; h += '<div class="sc"><span class="shelf"><span class="si" style="background:' + b.col + '">' + b.ic + '</span></span><b>' + t('b_' + b.id) + (n ? ' <i>x' + n + '</i>' : '') + '</b><small>' + t('bd_' + b.id) + '</small>' + (n ? '<button class="act tgb' + (S.boostOff[b.id] ? '' : ' can') + '" data-act="boff" data-arg="' + b.id + '" aria-pressed="' + !S.boostOff[b.id] + '"><em>' + t('h_use') + '</em><i class="tg' + (S.boostOff[b.id] ? '' : ' on') + '"></i></button>' : '') + (n >= 5 ? tag(t('max')) : btn('boost', b.id, boostCost(b))) + '</div>'; });
+    BOOST.forEach(function (b) { var n = S.boosts[b.id] || 0; h += '<div class="sc' + (n ? S.boostOff[b.id] ? ' off' : ' use' : '') + '"><span class="shelf"><span class="si" style="background:' + b.col + '">' + b.ic + '</span></span><b>' + t('b_' + b.id) + (n ? ' <i>x' + n + '</i>' : '') + '</b><small>' + t('bd_' + b.id) + '</small>' + (n ? '<button class="act tgb' + (S.boostOff[b.id] ? '' : ' can') + '" data-act="boff" data-arg="' + b.id + '" aria-pressed="' + !S.boostOff[b.id] + '"><em>' + t(S.boostOff[b.id] ? 'b_off' : 'b_on') + '</em><i class="tg' + (S.boostOff[b.id] ? '' : ' on') + '"></i></button>' : '') + (n >= 5 ? tag(t('max')) : btn('boost', b.id, boostCost(b))) + '</div>'; });
     h += '</div><h3>' + t('r_stock') + ' <small>' + t('r_restock', { n: 2 - (S.shopRuns || 0) }) + '</small>' + btn('restock', '', { gems: 5 * ((S.rerollN || 0) + 1) }, t('r_refresh')) + '</h3><div class="sgrid">';
     S.stock.forEach(function (it, i) {
       var col, ic, nm, ds;
