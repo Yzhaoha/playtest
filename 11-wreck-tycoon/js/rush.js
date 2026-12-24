@@ -343,6 +343,7 @@ function collapse(B, hx, hy) {
   if (B.boss) slowmo = 0.9;
   heads.push({ x: cx, y: cy, z: B.H, t: 0, T: B.boss ? 1.8 : 0.9, mood: 'scream', s: B.boss ? 2 : 1, vx: rand(-25, 25), seed: B.seed, lm: B.lm });
   if (heads.length > 14) heads.shift();
+  if (run) buildings.forEach(function (q) { if (!q.collapsed && !q.boss && Math.hypot(q.x + q.w / 2 - B.x - B.w / 2, q.y + q.h / 2 - B.y - B.h / 2) < 15) { q.panic = now + rand(0.9, 1.6); q.scareT = now + 1; } });
   onCollapse(B, cx, cy);
   var big = B.boss ? 2 : Math.min(1.6, 0.6 + B.total / 40);
   trauma = B.boss ? 1 : Math.max(trauma, Math.min(0.62, trauma + 0.25 + B.total / 200));
@@ -1291,21 +1292,53 @@ function drawFx() {
 // ---------- living buildings: faces, and some that run away ----------
 var runners = [], heads = [], fleeForced = 0;
 var STYLES = ['sprint', 'zigzag', 'hide', 'hop', 'circle', 'fake', 'uturn'];
+var BIGRUN = { brick: [2, 2], shop: [3, 2], apt: [4, 2], factory: [6, 3], tower: [7, 3] }; // kind: [first site, bumps to catch]
 function markRunners() {
   // every gold building and a few small ones can grow legs; the nearest small one is always among them
   var small = buildings.filter(function (b) { return !b.boss && !b.gold && (b.kind === 'shed' || b.kind === 'house'); });
   small.sort(function (a, b) { return bdist(a) - bdist(b); });
   small.forEach(function (b, i) { b.flee = i === 1 || Math.random() < 0.1; });
+  // later sites: bigger ones lose their nerve too, and take more than one bump
+  buildings.forEach(function (b) { var from = BIGRUN[b.kind]; if (from && !b.boss && run.site >= from[0] && Math.random() < 0.05) b.flee = true; });
+  run.herd = run.site >= 2; run.tantrum = false;
   buildings.forEach(function (b) { if (b.gold) b.flee = true; b.seed = (b.id * 7 + 3) % 97; });
 }
 function onScreen(x, y, m) { var p = worldToScreen(x, y); return p.x > m && p.x < CW - m && p.y > m + 50 && p.y < CH - 10; }
 function bdist(b) { var x = clamp(truck.x, b.x * CELL, (b.x + b.w) * CELL), y = clamp(truck.y, b.y * CELL, (b.y + b.h) * CELL); return Math.hypot(x - truck.x, y - truck.y); }
+// one goes, its neighbours follow
+function herd(b) {
+  if (!run.herd || run.t < 15 || Math.random() > 0.3) return;
+  run.herd = false;
+  buildings.filter(function (q) { return !q.collapsed && !q.boss && q !== b && (q.kind === 'shed' || q.kind === 'house' || q.kind === 'brick') && onScreen((q.x + q.w / 2) * CELL, (q.y + q.h) * CELL, 20); })
+    .sort(function (x, y) { return Math.hypot(x.x - b.x, x.y - b.y) - Math.hypot(y.x - b.x, y.y - b.y); }).slice(0, 3).forEach(function (q) { startRunner(q); });
+}
+// halfway down, a landmark loses its temper; each one in its own way, and it always pays off for the player
+function tantrum(B) {
+  run.tantrum = true; B.rage = now + 1.6;
+  var cx = (B.x + B.w / 2) * CELL, cy = (B.y + B.h) * CELL, k, a;
+  trauma = Math.max(trauma, 0.7); rings.push({ x: cx, y: cy, r: 150, t: 0 }); SFX.fx('scream', 1.4, 0.5);
+  heads.push({ x: cx, y: cy, z: B.H + 6, t: 0, T: 1.2, mood: 'angry', s: 2.4, vx: 0, seed: B.seed, lm: B.lm });
+  var near = buildings.filter(function (q) { return !q.collapsed && !q.boss && q.total <= 45; }).sort(function (x, y) { return bdist(x) - bdist(y); });
+  if (B.lm === 'townhall') near.slice(0, 2).forEach(startRunner);                                   // calls for help, the helpers flee
+  else if (B.lm === 'castle') { if (near[0]) { var g = near[0]; g.gold = true; g.top = '#ffd23f'; g.side = '#b38f1e'; startRunner(g); } } // sends a golden guard, who runs off
+  else if (B.lm === 'bank') {                                                                        // bursts a vault
+    var v = B.total * 3 * curCfg.valMul * stat().value;
+    for (k = 0; k < 60; k++) { a = Math.random() * 6.283; chunks.push({ x: cx, y: cy, z: 20, vx: Math.cos(a) * rand(60, 220), vy: Math.abs(Math.sin(a)) * rand(40, 180), vz: rand(180, 380), s: rand(4, 7), rot: 0, vr: rand(-9, 9), c: '#ffd23f', c2: '#c48a00', age: 0, delay: rand(0.7, 1.2), mag: false, val: v / 60, owner: null }); }
+  } else if (B.lm === 'plant') {                                                                     // blows its top: steam shoves the truck and cracks the neighbours
+    truck.spd = -190; for (k = 0; k < 26; k++) { a = k / 26 * 6.283; dusts.push({ x: cx + Math.cos(a) * 60, y: cy + Math.sin(a) * 34, r: 12, vr: 60, life: 0.9, t: -Math.random() * 0.2, c: 'rgba(255,255,255,' }); }
+    near.slice(0, 5).forEach(function (q) { blast((q.x + q.w / 2) * CELL, (q.y + q.h / 2) * CELL, 30, stat().power * 1.5); });
+  } else {                                                                                           // stadium: the whole street cheers it on
+    run.cheer = now + 2.6; var C = ['#ff5e57', '#ffd23f', '#4fc3f7', '#5ee07a', '#c07bff'];
+    for (k = 0; k < 70; k++) chunks.push({ x: cx + rand(-120, 120), y: cy + rand(-40, 60), z: rand(20, 90), vx: rand(-60, 60), vy: rand(-40, 40), vz: rand(120, 320), s: rand(3, 6), rot: 0, vr: rand(-14, 14), c: C[k % 5], c2: C[(k + 2) % 5], age: 0, delay: rand(1, 1.8), mag: false, val: 0, owner: null });
+    run.time += 5; pops.push({ x: truck.x, y: truck.y - truck.R * 2.5, text: '+5s', c: '#5ee07a', size: 22, t: 0, life: 1.3, vy: -24 });
+  }
+}
 function startRunner(b) {
   var left = 0;
   for (var y = b.y; y < b.y + b.h; y++) for (var x = b.x; x < b.x + b.w; x++) { var i = y * GW + x; if (mat[i] && bid[i] === b.id) { mat[i] = 0; left++; } }
   b.collapsed = true; b.fled = true; b.alive = 0; stageTotal = Math.max(1, stageTotal - left);
   var st = run.caught + run.lost === 0 && S.st.runs === 1 ? 'sprint' : STYLES[Math.floor(Math.random() * STYLES.length)];
-  runners.push({ b: b, x: (b.x + b.w / 2) * CELL, y: (b.y + b.h) * CELL - 6, z: 0, vz: 0, w: Math.min(b.w, 5) * CELL, d: Math.min(b.h, 4) * CELL * 0.8, H: b.H, R: Math.min(b.w, 5) * CELL * 0.45, a: Math.atan2(b.y * CELL - truck.y, (b.x + b.w / 2) * CELL - truck.x), st: st, ph: 'up', pt: 0, t: 0, step: 0, stam: rand(1.6, 2.6), hp: 4, hit: -9, n: left, life: b.gold ? 17 : 14, zz: 1, zt: 0 });
+  runners.push({ b: b, x: (b.x + b.w / 2) * CELL, y: (b.y + b.h) * CELL - 6, z: 0, vz: 0, w: Math.min(b.w, 5) * CELL, d: Math.min(b.h, 4) * CELL * 0.8, H: b.H, R: Math.min(b.w, 5) * CELL * 0.45, a: Math.atan2(b.y * CELL - truck.y, (b.x + b.w / 2) * CELL - truck.x), st: st, ph: 'up', pt: 0, t: 0, step: 0, stam: rand(1.6, 2.6), hp: 4 + (BIGRUN[b.kind] ? 3 : 0), tough: BIGRUN[b.kind] ? BIGRUN[b.kind][1] : 1, bumpT: -9, kx: 0, ky: 0, hit: -9, n: left, life: b.gold ? 17 : 14, zz: 1, zt: 0 });
   SFX.fx('getup', 1, voiceOf(b)); dustRing((b.x + b.w / 2) * CELL, (b.y + b.h) * CELL, b.w * CELL * 0.6);
 }
 // small houses squeak, big ones rumble
@@ -1335,13 +1368,14 @@ function updateLife(dt) {
     b = buildings[k]; if (b.collapsed) continue;
     var d = b.dist = bdist(b);
     if (d < 48) b.scareT = now;
+    if (b.boss && !run.tantrum && b.alive / b.total < 0.72) tantrum(b);
     if (b.flee && run.t > 3.5 && d < cd && onScreen((b.x + b.w / 2) * CELL, (b.y + b.h) * CELL, 50)) { cd = d; close = b; }
-    b.mood = now - (b.hitAt || -9) < 0.4 ? (b.boss && b.alive / b.total > 0.75 ? 'angry' : 'hurt') : b.alive / b.total < 0.75 ? 'beg' : d < 48 ? (b.boss ? { townhall: 'angry', bank: 'scared', plant: 'angry', stadium: 'cheer', castle: 'peek' }[b.lm] : 'scared') : now - (b.scareT || -9) < 1.4 ? 'phew' : d < 130 ? 'peek' : 'idle';
+    b.mood = run.cheer > now && !b.boss ? 'cheer' : b.panic > now ? 'scared' : b.rage > now ? 'scream' : now - (b.hitAt || -9) < 0.4 ? (b.boss && b.alive / b.total > 0.75 ? 'angry' : 'hurt') : b.alive / b.total < 0.75 ? 'beg' : d < 48 ? (b.boss ? { townhall: 'angry', bank: 'scared', plant: 'angry', stadium: 'cheer', castle: 'peek' }[b.lm] : 'scared') : now - (b.scareT || -9) < 1.4 ? 'phew' : d < 130 ? 'peek' : 'idle';
   }
   // nobody marked is in view for a while: the nearest visible building loses its nerve
   if (!close && !active && run.t > 6 && now - fleeForced > (run.caught + run.lost ? 13 : 6)) buildings.forEach(function (q) { if (!q.collapsed && !q.boss && q.total <= 45 && q.dist > 45 && q.dist < cd && onScreen((q.x + q.w / 2) * CELL, (q.y + q.h) * CELL, 50)) { cd = q.dist; close = q; } });
   // someone always runs early in a run, later ones only when the truck comes close
-  if (close && stageState === 'play' && active < 3 && (cd < 85 && now - fleeForced > 2.5 || (active === 0 && cd < 260 && now - fleeForced > (run.caught + run.lost ? 13 : 7)))) { fleeForced = now; startRunner(close); }
+  if (close && stageState === 'play' && active < 3 && (cd < 85 && now - fleeForced > 6 || (active === 0 && cd < 260 && now - fleeForced > (run.caught + run.lost ? 13 : 7)))) { fleeForced = now; startRunner(close); herd(close); }
   var top = stat().maxSpd;
   for (k = runners.length - 1; k >= 0; k--) {
     var r = runners[k], dx = r.x - truck.x, dy = r.y - truck.y, D = Math.hypot(dx, dy) || 1, away = Math.atan2(dy, dx), sp = 0, want = r.a;
@@ -1349,7 +1383,7 @@ function updateLife(dt) {
     if (r.z > 0 || r.vz > 0) { r.vz -= 560 * dt; r.z += r.vz * dt; if (r.z <= 0) { r.z = 0; r.vz = 0; dustRing(r.x, r.y, r.w * 0.5); } }
     if (r.ph === 'up') { if (r.pt > 0.6) { r.ph = 'run'; r.pt = 0; } }
     else if (r.ph === 'run') {
-      r.stam -= dt; sp = Math.min(top * 0.8, 175); want = away; r.zt -= dt;
+      r.stam -= dt; sp = Math.min(top * 0.8, 175) * (r.b.kind === 'tower' || r.b.kind === 'factory' ? 0.72 : BIGRUN[r.b.kind] ? 0.86 : 1); want = away; r.zt -= dt;
       if (r.st === 'zigzag') { if (r.zt <= 0) { r.zt = 0.45; r.zz *= -1; } want = away + r.zz * 0.95; }
       else if (r.st === 'circle') want = away + r.zz * 1.25;
       else if (r.st === 'hop') { if (r.z <= 0) r.vz = 150; sp *= 0.95; }
@@ -1376,12 +1410,22 @@ function updateLife(dt) {
       r.x = clamp(nx, 14, area.w - 14); r.y = clamp(ny, 14, area.h - 6); r.step += dt * 19;
       if (r.z <= 0 && Math.random() < dt * 12) dusts.push({ x: r.x, y: r.y, r: 3, vr: 16, life: 0.35, t: 0, c: 'rgba(235,228,214,' });
     }
-    if (r.ph !== 'gone' && r.t > 0.45 && r.z < 26 && D < truck.R + r.R + 4) { catchRunner(r); runners.splice(k, 1); }
+    if (r.kx || r.ky) { r.x = clamp(r.x + r.kx * dt, 14, area.w - 14); r.y = clamp(r.y + r.ky * dt, 14, area.h - 6); r.kx *= Math.exp(-4 * dt); r.ky *= Math.exp(-4 * dt); }
+    if (r.ph !== 'gone' && r.t > 0.45 && r.z < 26 && D < truck.R + r.R + 4 && now - r.bumpT > 0.5) {
+      if (--r.tough > 0) bumpRunner(r, dx / D, dy / D); else { catchRunner(r); runners.splice(k, 1); }
+    }
   }
   lifeSounds(dt);
   for (k = heads.length - 1; k >= 0; k--) { var h = heads[k]; h.t += dt; if (h.t > h.T) heads.splice(k, 1); }
 }
 function tauntNow(r) { r.ph = 'taunt'; r.pt = 0; SFX.fx('taunt', 1, voiceOf(r.b)); }
+// a big one gets knocked flying first, coughing up a few coins
+function bumpRunner(r, nx, ny) {
+  r.bumpT = r.hit = now; r.kx = nx * 260; r.ky = ny * 260; r.vz = 130; r.ph = 'run'; r.pt = 0; r.stam = 1.4; r.t = Math.min(r.t, r.life - 3);
+  truck.squash = 1; trauma = Math.max(trauma, 0.4); SFX.thud(); SFX.fx('ouch', 1, voiceOf(r.b)); vibrate(25);
+  var v = r.n * curCfg.valMul * stat().value * 0.6;
+  for (var k = 0; k < 14; k++) { var a = Math.random() * 6.283; chunks.push({ x: r.x, y: r.y, z: 14, vx: Math.cos(a) * rand(40, 140), vy: Math.sin(a) * rand(40, 140), vz: rand(120, 260), s: rand(4, 8), rot: 0, vr: rand(-9, 9), c: k % 2 ? '#ffd23f' : r.b.top, c2: k % 2 ? '#c48a00' : r.b.side, age: 0, delay: rand(0.6, 1), mag: false, val: v / 14, owner: null }); }
+}
 function blockedAt(x, y) { var i = Math.floor(y / CELL) * GW + Math.floor(x / CELL); return !!mat[i] && mat[i] !== M_TREE; }
 function hideSpot(r) {
   var best = null, bs = -1;
@@ -1433,7 +1477,7 @@ function drawRunner(r) {
   toScreen();
   var s = cam.scale, b = r.b, p = worldToScreen(r.x, r.y), z = r.z * ZS * s, up = r.ph === 'up' ? clamp(r.pt / 0.35, 0, 1) : 1, still = r.ph === 'fake', leg = (still ? 0 : 9) * s * up;
   var moving = r.ph === 'run' || r.ph === 'gone', bob = moving ? Math.abs(Math.sin(r.step)) * 3 * s : r.ph === 'pant' ? Math.sin(now * 12) * 1.2 * s : 0;
-  var w = r.w * s, d = r.d * VK * s, H = r.H * ZS * s * 0.95, sq = r.ph === 'up' ? 1 + Math.sin(up * 3.14) * 0.25 : r.ph === 'pant' ? 0.94 + 0.05 * Math.sin(now * 12) : 1, lean = moving ? Math.cos(r.a) * 0.12 : r.ph === 'taunt' ? Math.sin(now * 16) * 0.12 : 0;
+  var w = r.w * s, d = r.d * VK * s, H = r.H * ZS * s * 0.95, sq = r.ph === 'up' ? 1 + Math.sin(up * 3.14) * 0.25 : r.ph === 'pant' ? 0.94 + 0.05 * Math.sin(now * 12) : 1, lean = moving ? Math.cos(r.a) * 0.12 + (r.b.H > 16 ? Math.sin(r.step * 0.5) * 0.13 : 0) : r.ph === 'taunt' ? Math.sin(now * 16) * 0.12 : 0;
   ctx.fillStyle = 'rgba(20,30,20,0.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, w * 0.55, d * 0.4, 0, 0, 6.283); ctx.fill();
   var y = p.y - z - leg - bob;
   if (leg > 0) Faces.legs(ctx, p.x, y - 1, w, leg + bob, moving ? r.step : 0, b.gold ? '#7b3fe4' : '#e8443a');
@@ -2331,7 +2375,7 @@ function boot() {
 window.__WT = {
   get S() { return S; }, get run() { return run; }, truck: truck, get boss() { return boss; }, get now() { return now; }, progress: progress, stat: stat, save: save, step: step, draw: draw,
   start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { choose(i, true); }, tab: function (x) { openHub(x); }, get picking() { return !pick.hidden; }, get result() { return !result.hidden; }, get hub() { return !home.hidden; }, get panel() { return !hub.hidden; }, home: goHome, homeTick: homeTick, tabs: tabsOpen, best: bestBuy,
-  get runners() { return runners; }, get buildings() { return buildings; }, flee: startRunner, styles: STYLES,
+  get runners() { return runners; }, get buildings() { return buildings; }, flee: startRunner, tantrum: tantrum, styles: STYLES,
   upg: UPG, wep: WEP, fac: FAC, lab: LAB, sets: SETS, slots: SLOTS, ach: ACH, boost: BOOST, upCost: upCost, upCap: upCap, facCost: facCost, masterCost: masterCost, canCraft: canCraft, wpos: function () { var t0 = nearestCellFrom(truck.x, truck.y, 0); return t0; },
   drive: function (x, y) { var d = Math.hypot(x - truck.x, y - truck.y) || 1; input.dx = (x - truck.x) / d; input.dy = (y - truck.y) / d; input.thr = 1; }, CELL: CELL
 };
