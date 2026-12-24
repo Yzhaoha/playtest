@@ -619,7 +619,7 @@ function rollChest(t){ if(t==='newbie'){ META.coins+=100; META.shards.milk+=20; 
   for(const c of pool){ x-=wt(c); if(x<=0){ pick=c; break; } } META.coins+=coins; META.gems+=gems; META.shards[pick.id]=(META.shards[pick.id]||0)+sh; const k=curSet(), gs=k<SETS.length?ri({wood:[2,4],silver:[5,8],gold:[10,15]}[t]||[2,4]):0; if(gs) META.sh[k]+=gs; return {coins,sh,id:pick.id,gems,bd:0,gs,gk:k}; }
 const MS=[1000,2000,3000,5000,8000];
 let best=META.best;
-function newRun(){ S={dist:0,v:15,t:0,lane:0,px:0,py:0,vy:0,air:false,roll:0,ph:0,score:0,coins:0,combo:0,best:0,served:0,hands:[],ents:[],nextZ:32,pw:{bag:0,lantern:0,scooter:0},inv:0,revived:false,floats:[],throws:[],flash:0,shake:0,over:false,stumble:0,tutor:0,jbuf:0,coy:0,land:0,cchain:0,ct:0,jumps:0,pows:0,misDone:[],shield:0,doubled:false,trail:[],dash:0,magR:0,guard:0,aim:1,setRew:null,newMs:[],unlock:null,tut:null,tutSet:0,tutC:null,tutZ:0,slow:false}; }
+function newRun(){ S={dist:0,v:15,t:0,lane:0,px:0,py:0,vy:0,air:false,roll:0,ph:0,score:0,coins:0,combo:0,best:0,served:0,hands:[],ents:[],nextZ:32,pw:{bag:0,lantern:0,scooter:0},inv:0,revived:false,floats:[],throws:[],flash:0,shake:0,over:false,stumble:0,tutor:0,jbuf:0,coy:0,land:0,cchain:0,ct:0,jumps:0,pows:0,misDone:[],shield:0,doubled:false,trail:[],dash:0,recent:[],safe:null,magR:0,guard:0,aim:1,setRew:null,newMs:[],unlock:null,tut:null,tutSet:0,tutC:null,tutZ:0,slow:false}; }
 newRun();
 const laneX=l=>l*LANE, live=()=>running&&!paused;
 // runner rank: lifetime deliveries. Deliberately slow (user: players like a challenge): a new player delivers ~3-6 per run,
@@ -679,24 +679,44 @@ function streetHTML(){ const k=Math.min(META.st||0,3), S0=STREETS[k], open=stOpe
 const SKYY=5.6; const mult=()=>1+Math.min(has('vest')?8:7,Math.floor(S.combo/3));
 
 /* ---------- spawning ---------- */
-function add(e){ S.ents.push(e); }
+function add(e){ if(S.safe&&inSafe(e)) return; S.ents.push(e); }
 function coinLine(lane,z,n,y,gap){ for(let k=0;k<n;k++) add({k:'coin',lane,z:z+k*(gap||1.6),y:y??0.6}); }
 function coinArc(lane,z){ for(let k=0;k<7;k++){ const u=k/6; add({k:'coin',lane,z:z-4.5+k*1.5,y:.6+Math.sin(u*Math.PI)*1.6}); } }
 function addCustomer(z){ const want=S.hands.length&&Math.random()<.4?rnd(S.hands):Math.random()<.35?ST().sig:rnd(foods()); const side=Math.random()<.5?-1:1, rk=rankOf(META.dl), q=Math.random();
   add({k:'cust',side,z,want,o:rnd(PEOPLE),state:'wait',vip:rk>=2&&q<(has('flag')?.25:.15),rush:rk>=3&&q>=(has('flag')?.25:.15)&&q<(has('flag')?.4:.3)}); add({k:'food',lane:rnd([-1,0,1]),z:z-12-Math.random()*6,i:want,y:.95}); }
-function spawnPattern(){ const z=S.nextZ, diff=clamp(S.t/150,0,1), L=[-1,0,1]; let len=15; const r=Math.random();
-  if(r<.2){ // row of outdoor folding tables: jump on and run across, or go round
-    const free=rnd(L), busy=L.filter(l=>l!==free), tl=7+Math.random()*4;
-    busy.forEach((l,j)=>{ if(j===0||Math.random()<.5){ add({k:'tables',lane:l,z,len:tl,seed:(Math.random()*999)|0}); coinLine(l,z+.8,Math.floor(tl/1.6),ROOF+.65); } else add({k:'queue',lane:l,z:z+2,len:4,o:[rnd(PEOPLE),rnd(PEOPLE),rnd(PEOPLE),rnd(PEOPLE)]}); });
-    coinLine(free,z,7); len=tl+6; }
-  else if(r<.36){ const kinds=L.map(()=>rnd(['stool','banner'])); if(kinds.every(k=>k==='banner')) kinds[1]='stool'; L.forEach((l,j)=>{ add({k:kinds[j],lane:l,z,i:(Math.random()*MENU.length)|0}); if(kinds[j]==='stool') coinArc(l,z); }); len=3; }
-  else if(r<.5){ const l=rnd(L); add({k:'group',lane:l,z:z+24,len:1.2,o:[rnd(PEOPLE),rnd(PEOPLE),rnd(PEOPLE)],ph:Math.random()*6,vz:-(2.5+diff*2.5)}); coinLine(rnd(L.filter(x=>x!==l)),z,9); len=4; }
-  else if(r<.66){ const a=rnd(L); add({k:rnd(['pole','ped']),lane:a,z,o:rnd(PEOPLE),ph:Math.random()*6}); const b=rnd(L.filter(x=>x!==a)); if(Math.random()<.5) add({k:'stool',lane:b,z}); coinLine(L.find(x=>x!==a&&x!==b),z-4,6); len=4; }
-  else if(r<.9){ const l=rnd(L); add({k:'food',lane:l,z,i:rnd(foods()),y:.95}); coinLine(l,z+3,6); len=10; }
-  else { const l=rnd(L), t=rnd(['bag','lantern','scooter','bag']); add({k:'power',lane:l,z,t,y:.95}); coinLine(l,z+3,5); len=9; }
+// obstacle patterns: [name, metres into the run before it can appear, weight, builder(z) -> length]. g(k) = k seconds of running, so gaps stay fair at every speed.
+// Every row leaves a free lane or something to jump / slide / run on (tools/qa/run_patterns.js checks this).
+const OBST=new Set(['stool','banner','pole','ped','tables','queue','group']);
+const LN=[-1,0,1], shuf=()=>LN.map(l=>[Math.random(),l]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const put=(k,lane,z,o)=>add(Object.assign({k,lane,z,o:rnd(PEOPLE),ph:Math.random()*6,i:(Math.random()*MENU.length)|0},o)), dodge=(l,z)=>put(rnd(['pole','ped']),l,z);
+const crowd=n=>Array.from({length:n},()=>rnd(PEOPLE)), g=k=>Math.max(15,S.v)*k;
+const row=(z,kinds)=>LN.forEach((l,j)=>{ put(kinds[j],l,z); if(kinds[j]==='stool') coinArc(l,z); });
+const walk=(l,z,diff)=>put('group',l,z,{len:1.2,o:crowd(3),vz:-(2.5+diff*2.5)});
+const PATS=[
+  ['tables',0,3,z=>{ const free=rnd(LN), busy=LN.filter(l=>l!==free), tl=7+Math.random()*4; // outdoor tables: jump on and run across, or go round
+    busy.forEach((l,j)=>{ if(j===0||Math.random()<.5){ add({k:'tables',lane:l,z,len:tl,seed:(Math.random()*999)|0}); coinLine(l,z+.8,Math.floor(tl/1.6),ROOF+.65); } else put('queue',l,z+2,{len:4,o:crowd(4)}); }); coinLine(free,z,7); return tl+6; }],
+  ['wall',0,3,z=>{ const k=LN.map(()=>rnd(['stool','banner'])); if(k.every(x=>x==='banner')) k[1]='stool'; row(z,k); return 3; }],
+  ['group',0,2.5,(z,diff)=>{ const [l,b]=shuf(); walk(l,z+24,diff); coinLine(b,z,9); return 4; }],
+  ['mix',0,3,z=>{ const [a,b,c]=shuf(); dodge(a,z); if(Math.random()<.6) put('stool',b,z); coinLine(c,z-4,6); return 4; }],
+  ['gate',120,2.5,z=>{ const mid=rnd(['stool','banner']); dodge(-1,z); dodge(1,z); put(mid,0,z); if(mid==='stool') coinArc(0,z); else coinLine(0,z-3,5); return 4; }],
+  ['pair',200,2.5,z=>{ const [a,b,c]=shuf(), k=rnd(['banner','stool']); put(k,a,z); put(k,b,z); dodge(c,z); if(k==='stool') coinArc(a,z); return 4; }],
+  ['stairs',300,2.5,z=>{ const o=Math.random()<.5?[-1,0,1]:[1,0,-1], d=g(.42); o.forEach((l,j)=>{ put('stool',l,z+j*d); if(j<2) coinArc(l,z+j*d); }); return d*2+3; }],
+  ['double',350,3,z=>{ const first=rnd(['stool','banner']), d=g(.95); row(z,LN.map(()=>first)); row(z+d,LN.map(()=>first==='stool'?'banner':'stool')); return d+3; }],
+  ['squeeze',450,2,z=>{ const len=g(.55); for(const l of [-1,1]) put('queue',l,z,{len,o:crowd(Math.round(len))}); coinLine(0,z,Math.floor(len/1.6)); if(Math.random()<.6) put(rnd(['stool','banner']),0,z+len+g(.35)); return len+g(.35)+3; }],
+  ['zigzag',550,3,z=>{ const d=g(.8); let f=rnd(LN); for(let j=0;j<3;j++){ LN.filter(l=>l!==f).forEach(l=>dodge(l,z+j*d)); coinLine(f,z+j*d-2,3); f=f===0?rnd([-1,1]):0; } return d*2+3; }],
+  ['twogroups',700,2,(z,diff)=>{ const [a,b,c]=shuf(); walk(a,z+20,diff); walk(b,z+20+g(.7),diff); coinLine(c,z,9); return g(.7)+4; }],
+  ['deck',800,2,z=>{ const [l,b]=shuf(), tl=9, e=z+tl+g(.75); add({k:'tables',lane:l,z,len:tl,seed:(Math.random()*999)|0}); coinLine(l,z+.8,5,ROOF+.65); dodge(b,z+2); row(e,LN.map(()=>'banner')); return tl+g(.75)+3; }]];
+function pickPat(){ const d=Math.max(0,S.dist), c=PATS.filter(p=>d>=p[1]&&!S.recent.includes(p[0])); let t=c.reduce((a,p)=>a+p[2],0)*Math.random(); for(const p of c){ t-=p[2]; if(t<=0) return p; } return c[0]; }
+function spawnPattern(){ const z=S.nextZ, diff=clamp(S.t/150,0,1); let len=15; const r=Math.random();
+  if(r<.8){ const p=pickPat(); S.recent=[p[0],...S.recent].slice(0,2); len=p[3](z,diff); if(Math.random()<.4) add({k:'food',lane:rnd(LN),z:z+len+5,i:rnd(foods()),y:.95}); }
+  else if(r<.91){ const l=rnd(LN); add({k:'food',lane:l,z,i:rnd(foods()),y:.95}); coinLine(l,z+3,6); len=10; }
+  else { const l=rnd(LN), t=rnd(['bag','lantern','scooter','bag']); add({k:'power',lane:l,z,t,y:.95}); coinLine(l,z+3,5); len=9; }
   // a roadside customer roughly every other pattern
-  if(Math.random()<.45) addCustomer(z+len+10);
+  if(Math.random()<.5) addCustomer(z+len+10);
   S.nextZ+=len+Math.max(22,34-diff*10)+Math.random()*6; }
+// flying ends: keep the landing strip free of obstacles (they are taken away while still far off) and protect the first moments on the ground
+function landing(){ const T=S.pw.lantern; if(T>2.2) S.safe=null; else if(T>0&&!S.safe){ const at=S.dist+PZ+S.v*(T+.46); S.safe=[at-4,at+S.v*1.1]; S.ents=S.ents.filter(e=>!inSafe(e)); } }
+const inSafe=e=>S.safe&&OBST.has(e.k)&&e.z+(e.len||0)>S.safe[0]&&e.z<S.safe[1]+(e.vz?S.v*.6:0);
 
 /* ---------- rules ---------- */
 const GRAV=36, JUMP=10.5;
@@ -706,8 +726,8 @@ function side(d){ if(!live()) return; const nl=clamp(S.lane+d,-1,1); if(nl===S.l
   const blk=S.ents.find(e=>{ if(!(e.k==='tables'||e.k==='queue'||e.k==='group'||e.k==='pole'||e.k==='ped')||e.lane!==nl) return false; const a=e.z-S.dist, b=a+(e.len||.3); return a<PZ+.25&&b>PZ-.25&&!(e.k==='tables'&&S.py>=ROOF-.15); });
   if(blk){ bump(); return; } S.lane=nl; sfx('lane'); }
 function bump(){ if(S.inv>0) return; buzz(30); S.shake=.3; S.stumble=.5; sfx('bump'); if(S.helmet>0&&S.hands.length){ S.helmet--; addFloat(L('头盔护住了，小吃没掉！','Helmet saved your snack!'),'#ffc93c'); } else if(S.hands.length){ const i=S.hands.pop(); addFloat(L(`蹭了一下，掉了${MENU[i].sign}`,`Bump! Dropped the ${MENU[i].en}`),'#ff8a7a'); } else addFloat(L('蹭了一下！','Bump!'),'#ff8a7a'); S.combo=0; }
-// a customer can be served from REACH units ahead until just after passing (×S.aim): ~1 s at start speed, ~0.6 s at top speed, so a phone tap has time
-const REACH=15; let RUSHZ=7; function reach(e,d){ const rz=e.z-d; return e.k==='cust'&&e.state==='wait'&&rz>(e.rush?PZ+RUSHZ:PZ-1.2*S.aim)&&rz<PZ+(REACH+(has('horn')?3:0))*S.aim; }
+// a customer can be served from REACH units ahead until just after passing (×S.aim): ~1 s at start speed (the window grows with speed up to 19 m), ~0.7 s at top speed, so a phone tap has time
+const REACH=15; let RUSHZ=7; function reach(e,d){ const rz=e.z-d; return e.k==='cust'&&e.state==='wait'&&rz>(e.rush?PZ+RUSHZ:PZ-1.2*S.aim)&&rz<PZ+(Math.max(REACH,Math.min(19,S.v))+(has('horn')?3:0))*S.aim; }
 function target(sd){ return S.ents.filter(e=>e.side===sd&&reach(e,S.dist)).sort((a,b)=>a.z-b.z)[0]; }
 function throwTo(sd){ if(!live()) return; let c=target(sd);
   // phone: tapping the wrong half still serves the customer on the other side who wants something in hand
@@ -806,9 +826,10 @@ function tutTick(){ const d=S.dist; let c=S.tutC;
 function update(dt){ if(S.slow&&running) dt*=.3;
   S.floats.forEach(f=>f.t-=dt); S.floats=S.floats.filter(f=>f.t>0); if(S.flash>0) S.flash-=dt; if(S.shake>0) S.shake-=dt;
   if(!running) return;
-  S.t+=dt; S.v=(15+11*(1-Math.exp(-S.t/120)))*(S.tut!=null&&S.tut<6?1:ST().v); if(S.stumble>0){ S.stumble-=dt; S.v*=.8; } if(S.dash>0){ S.dash-=dt; S.v*=1.45; }
+  S.t+=dt; { const tut=S.tut!=null&&S.tut<6, goal=tut?15:(19+7*(1-Math.exp(-S.t/110)))*ST().v; S.sp=S.sp==null?goal:S.sp+(goal-S.sp)*Math.min(1,dt*1.5); S.v=S.sp; } // start 19 m/s (12/24, was 15), top speed unchanged at 26; the tutorial stays at 15 and eases up afterwards
+  if(S.stumble>0){ S.stumble-=dt; S.v*=.8; } if(S.dash>0){ S.dash-=dt; S.v*=1.45; }
   S.dist+=S.v*dt; S.ph+=dt*S.v*.95; S.score+=S.v*dt*.4*mult()*META.lvl;
-  for(const k in S.pw) if(S.pw[k]>0) S.pw[k]=Math.max(0,S.pw[k]-dt); if(S.inv>0) S.inv-=dt; if(S.roll>0) S.roll-=dt;
+  const fly=S.pw.lantern>0; for(const k in S.pw) if(S.pw[k]>0) S.pw[k]=Math.max(0,S.pw[k]-dt); if(fly){ landing(); if(S.pw.lantern<=0) S.inv=Math.max(S.inv,1.3); } if(S.inv>0) S.inv-=dt; if(S.roll>0) S.roll-=dt;
   S.px+=(laneX(S.lane)-S.px)*Math.min(1,dt*(has('shoes')?28:20));
   let gnd=0; for(const e of S.ents){ if(e.lane!==S.lane) continue; const a=e.z-S.dist, b=a+(e.len||0);
     if(e.k==='tables'&&PZ>=a-.1&&PZ<=b&&S.py>=ROOF-.2) gnd=Math.max(gnd,ROOF); }
