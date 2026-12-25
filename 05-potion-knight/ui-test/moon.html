@@ -1377,6 +1377,16 @@ function doMonsterTurn(delay){
 // ----- characters: drawn at 1 unit = 1px around their feet, facing each other -----
 // The hero: a dark knight on an armoured war horse, drawn lean and tall rather than cute. Nothing of him shows but two red
 // lights in the black T-shaped opening of his helm. Helmet, armour, gauntlets, greaves and boots follow the equipped gear.
+// Set glow: four parts of one set light the knight up in that set's colour, all seven far more; better parts glow brighter.
+function setGlow(){ var b=null; for (var q=0;q<4;q++){ var l=setLv(q); if (l<2) continue; var n=0, sum=0; SLOTS.forEach(function(sl){ if (SAVE.gear[sl]>=0 && SAVE.wear[sl]===q){ n++; sum+=SAVE.gear[sl]; } });
+  b={q:q, full:l>=3, a:(l>=3? 1 : 0.75)*(0.6+0.4*sum/n/3), col:SETC[q]}; } return b; }
+// the picture's outline as a soft light (shadow only, drawn once per picture, colour and width)
+var GLOWC={}, GLP=48, GLS=256;
+function glowPic(n,col,blur){ var k=n+col+blur; if (GLOWC[k]) return GLOWC[k]; var cv=document.createElement('canvas'); cv.width=cv.height=GLS+GLP*2; var g=cv.getContext('2d'); g.shadowColor=col; g.shadowBlur=blur; g.shadowOffsetX=2000;
+  for (var i=0;i<2;i++) g.drawImage(ART[n], GLP-2000, GLP, GLS, GLS); return GLOWC[k]=cv; }
+function drawGlow(c,n,base,hgt,G,t){ var im=ART[n], m=ART_META[base]||ART_META[n], bb=m.bb, s=hgt/(bb[3]-bb[1]), cxm=(bb[0]+bb[2])/2, w=m.w*s, e=GLP/GLS*w, pu=0.8+Math.sin(t*(G.full? 3.4 : 2.2))*0.2, al=c.globalAlpha;
+  c.globalAlpha=al*Math.min(1,G.a*pu); c.drawImage(glowPic(n,G.col,G.full? 34 : 22), -cxm*s-e, -bb[3]*s-e, w+2*e, w+2*e);
+  if (G.full){ c.globalAlpha=al*Math.min(1,G.a*(0.75+pu*0.25)); c.drawImage(glowPic(n,shade(G.col,0.45),9), -cxm*s-e, -bb[3]*s-e, w+2*e, w+2*e); } c.globalAlpha=al; }
 function heroArt(c, t){
   var tier=Math.max(0, SAVE.gear.top|0), n='knight-'+tier; if (!artOk(n)) return heroArtCode(c,t);
   var a=VS&&VS.hAtk>0? 1-VS.hAtk/HA : -1, atk=a>=0.12 && a<0.85 && artOk(n+'-attack'), br=Math.sin(t*3.2), run=heroRun, down=VS&&VS.hDead>0;
@@ -1385,6 +1395,7 @@ function heroArt(c, t){
   if (run){ c.translate(0, -Math.abs(Math.sin(gph/2+0.4))*4*amp); c.translate(0,-30); c.rotate((0.05+Math.sin(gph)*0.02)*amp); c.translate(0,30); }
   else c.rotate(atk? -0.04 : (VS&&VS.hDrink>0? -0.06 : 0));
   if (!run && !atk) c.scale(1+br*0.006, 1-br*0.012);
+  var SG=!down && setGlow(); if (SG) drawGlow(c, atk? n+'-attack' : n, n, 130, SG, t);
   if (!(run && !atk && drawRider(c, n, n, 130, gph, amp))) drawChar(c, atk? n+'-attack' : n, n, 130);
   if (!down && !atk){ var gl=0.6+Math.sin(t*3.1)*0.25; c.globalCompositeOperation='lighter'; var rg=c.createRadialGradient(15,-102,0,15,-102,8); rg.addColorStop(0,'rgba(255,60,40,'+gl*0.35+')'); rg.addColorStop(1,'rgba(255,40,40,0)'); c.fillStyle=rg; c.fillRect(5,-112,20,20); c.globalCompositeOperation='source-over'; }
   c.restore();
@@ -1869,7 +1880,7 @@ function drawStage(dt, t){
   // ----- hero -----
   var hdp=Math.min(1,VS.hDead/0.55), hfall= hdp<0.7? Math.pow(hdp/0.7,2) : 1-Math.sin((hdp-0.7)/0.3*Math.PI)*0.09, hh=VS.hHurt>0&&!(VS.hDead>0)? Math.sin(Math.min(1,VS.hHurt/0.4)*Math.PI) : 0, wk=walk>0? Math.min(1,walk/0.9) : 0, cheer=won && VS.mDead>0.3 && !wk && !choosing && !VS.empty, hxx=g.hx+(wk&&walkGate? (gatePos(g,walkGate.dx,walkGate.dy).x-g.hx)*ease(wk) : 0)+(VS.fadeIn>0? -VS.fadeIn/0.45*60*k : 0)+dashP(ha)*D-(VS.hHurt>0? Math.sin(Math.min(1,VS.hHurt/0.4)*Math.PI)*14*k : 0), hyy=g.gy+(wk&&walkGate? (gatePos(g,walkGate.dx,walkGate.dy).y-g.gy)*ease(wk) : 0)-(cheer? Math.abs(Math.sin(t*6.5))*16*k : 0)-(wk||VS.fadeIn>0? Math.abs(Math.sin(t*16))*7*k : 0);
   if (wk && Math.random()<dt*30) parts.push({x:hxx,y:hyy,vx:-40-Math.random()*40,vy:-20-Math.random()*30,t:0.4,c:'rgba(230,220,240,0.6)',r:2+Math.random()*3,g:60});
-  c.fillStyle='rgba(0,0,0,0.34)'; el(c,hxx+2*k,g.gy+3*k,44*k,7*k); c.fill(); if (!(VS.hDead>0)){ gearAura(c,hxx+2*k,g.gy+3*k,95*k,t); var gb=gearBest(); if (gb>=2 && Math.random()<dt*6) parts.push({x:hxx+(Math.random()-0.5)*90*k, y:g.gy, vx:0, vy:-30-Math.random()*40, t:0.8, c:hexA(RAR[gb],0.9), r:1.5+Math.random()*2, g:-20}); }
+  c.fillStyle='rgba(0,0,0,0.34)'; el(c,hxx+2*k,g.gy+3*k,44*k,7*k); c.fill(); if (!(VS.hDead>0)){ gearAura(c,hxx+2*k,g.gy+3*k,95*k,t); var gb=gearBest(), sg=setGlow(); if (sg && Math.random()<dt*(sg.full? 22 : 7)*sg.a) parts.push({x:hxx+(Math.random()-0.5)*100*k, y:g.gy-Math.random()*70*k, vx:(Math.random()-0.5)*14, vy:-35-Math.random()*55, t:0.9, c:hexA(sg.col,0.95), r:1.5+Math.random()*(sg.full? 3 : 2), g:-20}); else if (!sg && gb>=2 && Math.random()<dt*6) parts.push({x:hxx+(Math.random()-0.5)*90*k, y:g.gy, vx:0, vy:-30-Math.random()*40, t:0.8, c:hexA(RAR[gb],0.9), r:1.5+Math.random()*2, g:-20}); }
   if (VS.hGlow>0){ c.fillStyle='rgba(140,240,120,'+(VS.hGlow*0.7)+')'; el(c,hxx,g.gy-58*k,58*k,70*k); c.fill(); }
   heroRun=(ha>=0.18 && ha<0.96) || wk>0 || VS.fadeIn>0;
   if (hdp>=0.7 && !VS.hThud){ VS.hThud=1; shk=Math.max(shk,0.8); Snd.thud(); for (i=0;i<16;i++) parts.push({x:hxx-50*k+Math.random()*70*k, y:g.gy, vx:(Math.random()-0.5)*220, vy:-30-Math.random()*90, t:0.6+Math.random()*0.3, c:'rgba(210,200,220,0.7)', r:3+Math.random()*5, g:120}); }
@@ -2807,7 +2818,7 @@ function gearTile0(cvs, sl, r, st){ var c2=cvs.getContext('2d'), w=cvs.width, m=
     c2.globalAlpha=0.28; if (UI2['gr0-'+GEARF[sl]]){ c2.filter='grayscale(1)'; c2.globalAlpha=0.22; ui2(c2,'gr0-'+GEARF[sl],w/2,w/2,w*0.56); c2.filter='none'; } else gearIcon(c2, sl, w/2, w/2, w*0.24, '#8a7a96'); c2.globalAlpha=1; } }
 function gearBest(){ var b=-1; SLOTS.forEach(function(k){ if (SAVE.gear[k]>b) b=SAVE.gear[k]; }); return b; }
 // a soft glow at the knight's feet in the colour of his best gear (green, blue or purple)
-function gearAura(c,x,y,rx,t){ var b=gearBest(); if (b<1) return; var col=RAR[b], pu=0.75+Math.sin(t*2.4)*0.25, g=c.createRadialGradient(x,y,1,x,y,rx);
+function gearAura(c,x,y,rx,t){ var b=gearBest(), sg=setGlow(); if (b<1 && !sg) return; var col=sg? sg.col : RAR[b], pu=0.75+Math.sin(t*2.4)*0.25, g=c.createRadialGradient(x,y,1,x,y,rx);
   g.addColorStop(0,hexA(col,0.7*pu)); g.addColorStop(0.6,hexA(col,0.3*pu)); g.addColorStop(1,hexA(col,0)); c.save(); c.globalCompositeOperation='lighter'; c.translate(x,y); c.scale(1,0.28); c.translate(-x,-y); c.fillStyle=g; c.beginPath(); c.arc(x,y,rx,0,6.3); c.fill(); c.restore();
   c.save(); c.globalCompositeOperation='lighter'; c.lineWidth=Math.max(2,rx*0.05); c.strokeStyle=hexA(col,0.9*pu); c.beginPath(); c.ellipse(x,y,rx*0.8,rx*0.8*0.26,0,0,6.3); c.stroke(); c.lineWidth*=0.4; c.strokeStyle='rgba(255,255,255,'+(0.55*pu)+')'; c.stroke(); c.restore(); }
 function hexA(h,a){ var n=parseInt(h.slice(1),16); return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'; }
