@@ -133,6 +133,7 @@ function stat() {
   };
   return statCache;
 }
+var HARD = 1.27, HARD2 = 1.05, LATE = 1.43, MATG = 1.165, ENDLESS = 1.24; // makes up for everything the garage now does; tuned with the bot runs
 function stageCfg(s, wave) {
   var sizes = [[3, 2], [3, 3], [3, 3], [4, 3], [4, 3], [5, 3]];
   var sz = sizes[Math.min(s, 6) - 1];
@@ -145,7 +146,7 @@ function stageCfg(s, wave) {
     { house: 0.12, brick: 0.2, shop: 0.2, apt: 0.23, factory: 0.25, dens: 0.88, trees: 0.2 },
     { house: 0.1, brick: 0.15, shop: 0.2, apt: 0.2, factory: 0.2, tower: 0.15, dens: 0.9, trees: 0.15 }
   ];
-  return { nbx: sz[0], nby: sz[1], mix: mixes[Math.min(s, 7) - 1], boss: true, hpMul: 1.2 * Math.pow(1.72, Math.min(s - 1, 7)) * Math.pow(1.5, Math.max(0, s - 8)) * Math.pow(1.36, clamp(s - 2, 0, 4)) * Math.pow(1.14, clamp(s - 6, 0, 2)) * Math.pow(2.2, wave), valMul: Math.pow(1.48, s - 1) * Math.pow(1.1, wave) };
+  return { nbx: sz[0], nby: sz[1], mix: mixes[Math.min(s, 7) - 1], boss: true, hpMul: 1.2 * Math.pow(1.72, Math.min(s - 1, 7)) * Math.pow(1.45, clamp(s - 8, 0, 4)) * Math.pow(LATE, clamp(s - 12, 0, 13)) * Math.pow(ENDLESS, Math.max(0, s - 25)) * Math.pow(1.36, clamp(s - 2, 0, 4)) * Math.pow(1.14, clamp(s - 6, 0, 2)) * Math.pow(HARD, clamp(s - 2, 0, 6)) * Math.pow(HARD2, clamp(s - 8, 0, 4)) * Math.pow(2.2, wave), valMul: Math.pow(1.48, s - 1) * Math.pow(1.1, wave) };
 }
 var LANDS = [{ id: 'townhall', top: '#e8d8b0' }, { id: 'bank', top: '#bfe3c0' }, { id: 'plant', top: '#d9b3a0' }, { id: 'stadium', top: '#b7c7ee' }, { id: 'castle', top: '#c9b8d8' }];
 function landOf(s) { return LANDS[(s - 1) % LANDS.length]; }
@@ -483,13 +484,15 @@ function pushOut(e, dt) {
   var m = Math.min(110 * dt, l), nx = clamp(e.x + px / l * m, e.R, area.w - e.R), ny = clamp(e.y + py / l * m, e.R, area.h - e.R);
   if (!opposed(e, nx, ny)) { e.x = nx; e.y = ny; } else if (!opposed(e, nx, e.y)) e.x = nx; else if (!opposed(e, e.x, ny)) e.y = ny;
 }
+// ramming and the crew keep up with the weapons as the run goes on
+function grown(k) { return run ? 1 + k * (run.lvl - 1) : 1; }
 function collide(e, nx, ny, st, isPlayer) {
   var hits = gatherHits(e, nx, ny, isPlayer);
   if (!hits.length) return { blocked: false };
   SRC = isPlayer ? 'ram' : 'crew';
   var V = vehDef(isPlayer ? S.veh : 'loader');
   var spdF = clamp(Math.abs(e.spd) / st.maxSpd, 0, 1);
-  var dmg = st.power * (0.35 + 0.65 * spdF);
+  var dmg = st.power * (0.35 + 0.65 * spdF) * (isPlayer ? 1 + 0.06 * lv('size') + 2 * gear().size : 1) * grown(isPlayer ? 0.45 : 0.3);
   var broke = 0, slow = 0, damaged = false, hardest = 0;
   var ddx = Math.cos(e.a), ddy = Math.sin(e.a);
   for (var k = 0; k < hits.length; k++) {
@@ -501,7 +504,7 @@ function collide(e, nx, ny, st, isPlayer) {
       if (gear().goldrush && !hb.gold && !hb.touched) { hb.touched = true; if (Math.random() < 0.09) turnGold(hb); }
       if (nitroOn() && (hb.kind === 'shed' || hb.kind === 'house')) hurt(i, hp[i] + 1); // on fire: straight through the small ones
     }
-    if (hp[i] > 0) hurt(i, dmg * (V.drill ? 1 + 2.5 * M0.hard : 1) * (gear().crusher && M0.hard >= 0.7 ? 2 : 1));
+    if (hp[i] > 0) hurt(i, dmg * (V.drill ? 1 + 2.5 * M0.hard : 1) * (gear().crusher && M0.hard >= 0.7 ? 1.5 : 1));
     if (hp[i] <= 0) {
       breakCell(i, ddx, ddy, 0.7 + spdF * 0.6, isPlayer ? null : { owner: e });
       broke++; slow += 0.02 + M0.hard * 0.06; hardest = Math.max(hardest, M0.hard);
@@ -545,14 +548,14 @@ function updateBall(dt, st) {
     if (!mat[i] || spawnT[i] > now || cool[i] > now) return;
     cool[i] = now + 0.18;
     var M0 = MAT[mat[i]];
-    hurt(i, st.power * 1.25);
+    hurt(i, st.power * 1.25 * grown(0.45));
     if (hp[i] <= 0) { breakCell(i, vx / vl, vy / vl, 1.2); broke++; hardest = Math.max(hardest, M0.hard); }
   });
   if (broke) { hitFx(broke, hardest, vx / vl * 0.5, vy / vl * 0.5); if (run) ramSkills(broke, vx / vl, vy / vl, ball); }
 }
 
 // auto wrecking crew: small trucks that find the nearest block and ram it
-function crewStat(st) { var g = gear(); return { R: 7 + Math.min(5, lv('size') * 0.25), power: st.power * 0.45 * (g.army ? 3 : 1) * (1 + 0.2 * perk('crew')), maxSpd: st.maxSpd * 0.55 }; }
+function crewStat(st) { var g = gear(); return { R: 7 + Math.min(5, lv('size') * 0.25), power: st.power * 4 * (g.army ? 3 : 1) * (1 + 0.2 * perk('crew')), maxSpd: st.maxSpd * 0.75 }; }
 function syncCrews() {
   while (crews.length < S.crew) crews.push({ x: truck.x + rand(-20, 20), y: truck.y + rand(-20, 20), a: rand(0, 6.28), spd: 0, R: 7, tgt: null, rt: Math.random(), wig: 0 });
   if (crews.length > S.crew) crews.length = S.crew;
@@ -1000,7 +1003,7 @@ function drawCell(i, c, r) {
   }
 }
 
-var TIERS = [8, 25, 50]; // garage levels in total that turn the truck into its next, meaner body
+var TIERS = [8, 40, 100]; // garage levels in total that turn the truck into its next, meaner body
 function tier() { var s = 0; for (var k in S.lv) s += S.lv[k]; return s >= TIERS[2] ? 3 : s >= TIERS[1] ? 2 : s >= TIERS[0] ? 1 : 0; }
 function lvSum() { var s = 0; for (var k in S.lv) s += S.lv[k]; return s; }
 
@@ -1199,7 +1202,7 @@ function gain(m, b, opts, left) {
   addXp((XPOF[m] || 0) * (0.5 + 0.5 * left));
 }
 function addXp(x) {
-  run.xp += x * Math.pow(1.22, run.site - 1) * (1 + 0.12 * P('xp')) * (1 + 0.05 * lv('xp'));
+  run.xp += x * Math.pow(1.22, Math.min(run.site - 1, 24)) * (1 + 0.12 * P('xp')) * (1 + 0.05 * lv('xp'));
   while (run.xp >= run.need) { run.xp -= run.need; run.lvl++; run.need = xpNeed(run.lvl); run.picks++; }
 }
 function xpNeed(l) { return 20 + 10 * Math.pow(l - 1, 1.5) + 0.35 * Math.pow(l - 1, 2.7); }
@@ -1294,12 +1297,12 @@ function setPowers(dt, st) {
   var g = gear(), k, T, a; stride += Math.abs(truck.spd) * dt;
   if (g.crusher && stride > 62 && truck.spd > st.maxSpd * 0.4) { // titan: every heavy step shakes the street
     stride = 0; var R = truck.R * 2.2 + 20; decal(truck.x, truck.y, R * 0.62, 'crack'); rings.push({ x: truck.x, y: truck.y, r: R, t: 0, c: '190,205,230' }); SFX.fx('stomp'); trauma = Math.max(trauma, 0.22);
-    SRC = 'skill'; blast(truck.x, truck.y, R, st.power * 0.35, { force: 0.8 }); SRC = 'ram';
+    SRC = 'skill'; blast(truck.x, truck.y, R, st.power * 0.25, { force: 0.8 }); SRC = 'ram';
   }
   if (g.magnet) { // magnet: pull loose rubble in, then fling it at the nearest buildings
     setT += dt;
-    if (setT > 4.2 && setT < 4.9 && Math.random() < dt * 45) { a = Math.random() * 6.283; var q = rand(70, 130); room(1); sparks.push({ k: 'cube', x: truck.x + Math.cos(a) * q, y: truck.y + Math.sin(a) * q, z: rand(4, 30), vx: -Math.cos(a) * q / 0.42, vy: -Math.sin(a) * q / 0.42, vz: 0, t: 0, T: 0.4, s: rand(4, 7), c: ['#c98b4e', '#d8543a', '#b8c4d2'][Math.floor(Math.random() * 3)] }); }
-    if (setT > 5) { setT = 0; SFX.fx('fling'); rings.push({ x: truck.x, y: truck.y, r: truck.R * 3.4, t: 0, c: '192,123,255' }); for (k = 0; k < 8; k++) { T = pickTarget(200); if (T) bombs.push({ src: 'skill', junk: k % 3, x: truck.x, y: truck.y, sx: truck.x, sy: truck.y, tx: T.x, ty: T.y, t: -k * 0.05, T: 0.42, r: 17, d: st.power * 1.1 }); } }
+    if (setT > 3.2 && setT < 3.9 && Math.random() < dt * 45) { a = Math.random() * 6.283; var q = rand(70, 130); room(1); sparks.push({ k: 'cube', x: truck.x + Math.cos(a) * q, y: truck.y + Math.sin(a) * q, z: rand(4, 30), vx: -Math.cos(a) * q / 0.42, vy: -Math.sin(a) * q / 0.42, vz: 0, t: 0, T: 0.4, s: rand(4, 7), c: ['#c98b4e', '#d8543a', '#b8c4d2'][Math.floor(Math.random() * 3)] }); }
+    if (setT > 4) { setT = 0; SFX.fx('fling'); rings.push({ x: truck.x, y: truck.y, r: truck.R * 3.4, t: 0, c: '192,123,255' }); for (k = 0; k < 12; k++) { T = pickTarget(200); if (T) bombs.push({ src: 'skill', junk: k % 3, x: truck.x, y: truck.y, sx: truck.x, sy: truck.y, tx: T.x, ty: T.y, t: -k * 0.05, T: 0.42, r: 20 * warea(), d: st.power * 2.4 }); } }
   }
   if (nitroOn() !== !!run.nit) { run.nit = nitroOn(); if (run.nit) { SFX.fx('ignite'); flash = Math.max(flash, 0.15); rings.push({ x: truck.x, y: truck.y, r: truck.R * 4, t: 0, c: '80,190,255' }); spray(truck.x, truck.y, 14, 220, '#ff9a2e'); } }
   if (nitroOn() && Math.random() < dt * 50) { room(1); sparks.push({ k: 'fire', x: truck.x + rand(-1, 1) * truck.R, y: truck.y + rand(-1, 1) * truck.R, z: rand(2, 14), vx: -Math.cos(truck.a) * 60, vy: -Math.sin(truck.a) * 60, vz: rand(20, 60), t: 0, T: 0.45, s: rand(3, 6), c: '' }); }
@@ -1410,11 +1413,13 @@ function truckGlow(e, over) {
     ctx.globalAlpha = 1; toWorld();
   }
 }
+var EVOP = { saw: 1.9, tnt: 1.8, quake: 1.7, drone: 1.6 };
 function wdmg(id, base, grow) {
   var L = run.w[id] || 1;
-  return stat().power * base * 0.62 * (1 + grow * (L - 1)) * (1 + 0.1 * mastery(id)) * (1 + codexBonus()) * (run.evo[id] ? 1.35 : 1);
+  return stat().power * base * 0.62 * (1 + grow * (L - 1)) * (1 + 0.1 * mastery(id)) * (1 + codexBonus()) * (run.evo[id] ? EVOP[id] || 1.35 : 1);
 }
-function warea() { return 1 + 0.12 * P('area'); }
+function warea() { return (1 + 0.12 * P('area')) * (1 + 0.02 * lv('size') + 0.6 * gear().size); }
+function tempo() { return 1 + 0.015 * lv('speed') + 0.6 * gear().speed; }
 // damage every block in a circle; gate > 0 limits how often one block can be hit by continuous weapons
 function blast(x, y, R, dmg, o) {
   o = o || {};
@@ -1425,7 +1430,7 @@ function blast(x, y, R, dmg, o) {
     if (!mat[i] || spawnT[i] > now) return;
     if (o.gate) { if (wcool[i] > now) return; wcool[i] = now + o.gate; }
     var M0 = MAT[mat[i]];
-    hurt(i, dmg * (crush && M0.hard >= 0.7 ? 2 : 1));
+    hurt(i, dmg * (crush && M0.hard >= 0.7 ? 1.25 : 1));
     if (hp[i] <= 0) {
       var cx = (i % GW) * CELL + 6, cy = ((i / GW) | 0) * CELL + 6;
       breakCell(i, cx - x, cy - y, o.force || 1, { rich: o.rich, bonus: o.rich ? 3 : 1 }); broke++; hard = Math.max(hard, M0.hard);
@@ -1460,7 +1465,7 @@ function pickTarget(range, ox, oy) {
   return { x: (B.x + B.w / 2) * CELL, y: (B.y + B.h / 2) * CELL };
 }
 function ready(id, dt, cd) {
-  cd *= Math.pow(0.92, P('haste')) * (mastery(id) >= 5 ? 0.9 : 1);
+  cd *= Math.pow(0.92, P('haste')) * (mastery(id) >= 5 ? 0.9 : 1) / tempo();
   run.cd[id] = (run.cd[id] == null ? 0.4 : run.cd[id]) - dt;
   if (run.cd[id] > 0) return false;
   run.cd[id] = cd; return true;
@@ -1507,8 +1512,8 @@ function updateWeapons(dt) {
       d.cd -= dt;
       if (d.cd <= 0) {
         var t2 = pickTarget(50, d.x, d.y);
-        d.cd = t2 ? (ev.drone ? 0.5 : 0.95) * Math.pow(0.92, P('haste')) * (mastery('drone') >= 5 ? 0.9 : 1) : 0.15;
-        if (t2) bombs.push({ src: 'drone', x: d.x, y: d.y, sx: d.x, sy: d.y, tx: t2.x, ty: t2.y, t: 0, T: 0.35, mini: true, rich: ev.drone, r: (15 + w.drone) * A, d: wdmg('drone', 1.5, 0.28) });
+        d.cd = t2 ? (ev.drone ? 0.5 : 0.95) * Math.pow(0.92, P('haste')) * (mastery('drone') >= 5 ? 0.9 : 1) / tempo() : 0.15;
+        if (t2) bombs.push({ src: 'drone', x: d.x, y: d.y, sx: d.x, sy: d.y, tx: t2.x, ty: t2.y, t: 0, T: 0.35, mini: true, rich: ev.drone, r: (15 + w.drone) * A, d: wdmg('drone', 1.9, 0.28) });
       }
     });
   }
@@ -2245,7 +2250,7 @@ function step(dt) {
 }
 
 // ---------- permanent growth ----------
-var SLOTS = [{ id: 'blade', stat: 'power', per: 0.06 }, { id: 'engine', stat: 'speed', per: 0.03 }, { id: 'tracks', stat: 'size', per: 0.025 }, { id: 'plate', stat: 'value', per: 0.06 }];
+var SLOTS = [{ id: 'blade', stat: 'power', per: 0.06 }, { id: 'engine', stat: 'speed', per: 0.05 }, { id: 'tracks', stat: 'size', per: 0.035 }, { id: 'plate', stat: 'value', per: 0.06 }];
 var SETS = [
   { id: 'wrecker', col: '#ff8a3d', from: 1, b2: { power: 0.2 }, b4: 'shock', mat: 'wood' },
   { id: 'gold', col: '#ffd23f', from: 1, b2: { value: 0.2 }, b4: 'goldrush', mat: 'brick' },
@@ -2256,7 +2261,7 @@ var SETS = [
   { id: 'runner', col: '#5ee07a', from: 1, only: true, b2: { speed: 0.1, shard: 0.25 }, b4: 'hunter', mat: 'wood' } // parts only drop from buildings that ran away
 ];
 var PAINT = { wrecker: '#4a5168', gold: '#3b3346', titan: '#46608f', turbo: '#eef6ff', magnet: '#f0453c', legend: '#ffc628', runner: '#f6f7ee' }; // bodywork once all four parts of a set are on
-var NEED = [10, 25, 60, 120, 240], MAXSTAR = 5, GEMS = [5, 10, 20, 40, 80];
+var NEED = [10, 25, 60, 110, 180], MAXSTAR = 5, GEMS = [5, 10, 20, 40, 80];
 var ACH = [
   { id: 'blocks', tiers: [500, 5000, 50000, 250000, 1000000] }, { id: 'collapses', tiers: [20, 200, 1000, 5000, 20000] }, { id: 'gold', tiers: [1, 15, 80, 300, 1000] },
   { id: 'combo', tiers: [50, 150, 400, 800, 1500] }, { id: 'maxStage', tiers: [2, 4, 7, 12, 20] }, { id: 'stages', tiers: [1, 5, 20, 60, 150] }, { id: 'bosses', tiers: [1, 5, 20, 60, 150] },
@@ -2280,8 +2285,10 @@ function fac(id) { return (S && S.fac[id]) || 0; }
 // HQ gates every truck upgrade, so it mostly costs cash: a lack of materials must never lock a player in
 function facCost(F) { var l = fac(F.id), c = scaleCost(F.cost, 1.9 * Math.pow(1.75, l)); if (l >= 2) c[F.c2] = Math.round(90 * Math.pow(1.7, l)); if (l >= 5) c[F.c3] = Math.round(25 * Math.pow(1.7, l)); c.coins = Math.round(900 * Math.pow(2.3, l)); if (F.id === 'hq') { var o = {}; for (var k in c) o[k] = k === 'coins' ? c[k] * 3 : Math.round(c[k] * 0.3); return o; } return c; }
 function perk(id) { return (S && S.lab[id]) || 0; }
-function upCap(u) { return Math.min(u.max, 5 + 5 * fac('hq')); }
-function upCost(u) { var l = lv(u.id), c = { coins: Math.ceil(u.base * Math.pow(u.mul, l)) }; if (l >= 3) c[u.mat] = Math.round((u.mat === 'steel' ? 9 : 30) * Math.pow(1.21, l)); return c; }
+// with the headquarters finished, power and income never stop growing
+function upMax(u) { return fac('hq') >= 10 && (u.id === 'power' || u.id === 'value') ? 999 : u.max; }
+function upCap(u) { return upMax(u) === 999 ? 999 : Math.min(u.max, 5 + 5 * fac('hq')); }
+function upCost(u) { var l = lv(u.id), c = { coins: Math.ceil(u.base * Math.pow(u.mul, l)) }; if (l >= 3) c[u.mat] = Math.round((u.mat === 'steel' ? 9 : 30) * Math.pow(1.21, Math.min(l, 12)) * Math.pow(MATG, clamp(l - 12, 0, 33)) * Math.pow(1.07, Math.max(0, l - 45))); return c; }
 function crewPrice() { return { coins: Math.round(2500 * Math.pow(3, S.crew)), brick: Math.round(200 * Math.pow(2, S.crew)), steel: Math.round(20 * Math.pow(2, S.crew)) }; }
 function bump(k, n) { S.st[k] = (S.st[k] || 0) + n; if (k === 'blocks' || k === 'collapses' || k === 'gold' || k === 'bosses') orderProgress(k, n); }
 function partKey(set, slot) { return set + '.' + slot; }
@@ -2342,7 +2349,7 @@ function onCollapse(B, cx, cy) {
   if (B.boss) {
     bump('bosses', 1);
     for (k = 0; k < 3; k++) dropShard('legend', cx, cy, z, k * 0.08);
-    for (k = 0; k < 4; k++) dropShard(rollSet(), cx, cy, z, 0.3 + k * 0.08);
+    for (k = 0; k < 4 + Math.min(6, Math.floor(run.site / 4)); k++) dropShard(rollSet(), cx, cy, z, 0.3 + k * 0.08);
     bossDown(B); return;
   }
   if (!S.firstDrop) { S.firstDrop = true; for (k = 0; k < NEED[0]; k++) dropShard('wrecker', cx, cy, z, k * 0.06, 'blade'); return; }
@@ -2734,7 +2741,7 @@ var VIEW = {
     h += '<div class="g2 ups">';
     UPG.forEach(function (u) {
       var l = lv(u.id), cap = upCap(u);
-      h += card(u.color, ICONS[u.id], t('u_' + u.id) + ' <i>' + t('lv', { n: l }) + '</i>', t('uh_' + u.id, { n: u.per }) + lvBar(l, Math.min(cap, u.max)) + skillRow(u.id), l >= u.max ? tag(t('max')) : l >= cap ? (tabsOpen().indexOf('yard') >= 0 ? btn('fac', 'hq', facCost(FAC[0]), t('r_needhq')) : tag(t('r_needhq'))) : btn('up', u.id, upCost(u)));
+      h += card(u.color, ICONS[u.id], t('u_' + u.id) + ' <i>' + t('lv', { n: l }) + '</i>', t('uh_' + u.id, { n: u.per }) + lvBar(l, (upMax(u) === 999 ? Math.ceil((l + 1) / 25) * 25 : Math.min(cap, u.max))) + skillRow(u.id), l >= upMax(u) ? tag(t('max')) : l >= cap ? (tabsOpen().indexOf('yard') >= 0 ? btn('fac', 'hq', facCost(FAC[0]), t('r_needhq')) : tag(t('r_needhq'))) : btn('up', u.id, upCost(u)));
     });
     h += card('#3d8bd0', ICONS.crew, t('crew') + ' <i>x' + S.crew + '</i>', t('r_crew'), S.crew >= crewMax() ? tag(t('max')) : btn('crew', '', crewPrice()));
     return h + '</div>';
@@ -2853,7 +2860,7 @@ function boot() {
 window.__WT = {
   get S() { return S; }, get run() { return run; }, truck: truck, get boss() { return boss; }, get now() { return now; }, progress: progress, stat: stat, save: save, step: step, draw: draw,
   start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { if (!clearEl.hidden) leaveClear(true, true); else choose(i, true); }, tab: function (x) { openHub(x); }, get picking() { return !pick.hidden || !clearEl.hidden; }, get clear() { return !clearEl.hidden; }, get result() { return !result.hidden; }, get hub() { return !home.hidden; }, get panel() { return !hub.hidden; }, home: goHome, homeTick: homeTick, tabs: tabsOpen, best: bestBuy, might: might, ms: ms,
-  get runners() { return runners; }, get buildings() { return buildings; }, flee: startRunner, tantrum: tantrum, styles: STYLES,
+  get runners() { return runners; }, get crews() { return crews; }, get buildings() { return buildings; }, flee: startRunner, tantrum: tantrum, styles: STYLES,
   upg: UPG, wep: WEP, fac: FAC, lab: LAB, sets: SETS, slots: SLOTS, ach: ACH, boost: BOOST, upCost: upCost, upCap: upCap, facCost: facCost, masterCost: masterCost, canCraft: canCraft, wpos: function () { var t0 = nearestCellFrom(truck.x, truck.y, 0); return t0; },
   drive: function (x, y) { var d = Math.hypot(x - truck.x, y - truck.y) || 1; input.dx = (x - truck.x) / d; input.dy = (y - truck.y) / d; input.thr = 1; }, CELL: CELL
 };
