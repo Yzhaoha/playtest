@@ -1393,11 +1393,14 @@ function setGlow(){ var b=null; for (var q=0;q<4;q++){ if (setLv(q)<3) continue;
   b={q:q, full:true, a:0.6+0.4*sum/n/3, col:SETC[q]}; } return b; }
 // the picture's outline as a soft light (shadow only, drawn once per picture, colour and width)
 var GLOWC={}, GLP=48, GLS=256;
-function glowPic(n,col,blur){ var k=n+col+blur; if (GLOWC[k]) return GLOWC[k]; var cv=document.createElement('canvas'); cv.width=cv.height=GLS+GLP*2; var g=cv.getContext('2d'); g.shadowColor=col; g.shadowBlur=blur; g.shadowOffsetX=2000;
-  for (var i=0;i<2;i++) g.drawImage(ART[n], GLP-2000, GLP, GLS, GLS); return GLOWC[k]=cv; }
-function drawGlow(c,n,base,hgt,G,t){ var im=ART[n], m=ART_META[base]||ART_META[n], bb=m.bb, s=hgt/(bb[3]-bb[1]), cxm=(bb[0]+bb[2])/2, w=m.w*s, e=GLP/GLS*w, pu=0.8+Math.sin(t*(G.full? 3.4 : 2.2))*0.2, al=c.globalAlpha;
-  c.globalAlpha=al*Math.min(1,G.a*pu); c.drawImage(glowPic(n,G.col,G.full? 34 : 22), -cxm*s-e, -bb[3]*s-e, w+2*e, w+2*e);
-  if (G.full){ c.globalAlpha=al*Math.min(1,G.a*(0.75+pu*0.25)); c.drawImage(glowPic(n,shade(G.col,0.45),9), -cxm*s-e, -bb[3]*s-e, w+2*e, w+2*e); } c.globalAlpha=al; }
+function glowPic(n,col,blur,run){ var k=n+col+blur+(run? 'r' : ''); if (GLOWC[k]) return GLOWC[k]; var cv=document.createElement('canvas'); cv.width=cv.height=GLS+GLP*2; var g=cv.getContext('2d'); g.shadowColor=col; g.shadowBlur=blur; g.shadowOffsetX=2000;
+  for (var i=0;i<2;i++) g.drawImage(ART[n], GLP-2000, GLP, GLS, GLS);
+  if (run){ // galloping: the legs move, so no light where the standing hooves would be
+    g.shadowColor='transparent'; g.globalCompositeOperation='destination-out'; var y0=GLP+GLS*0.8, y1=GLP+GLS*0.9, gr=g.createLinearGradient(0,y0,0,y1); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'#000'); g.fillStyle=gr; g.fillRect(0,y0,cv.width,cv.height-y0); }
+  return GLOWC[k]=cv; }
+function drawGlow(c,n,base,hgt,G,t,run){ var im=ART[n], m=ART_META[base]||ART_META[n], bb=m.bb, s=hgt/(bb[3]-bb[1]), cxm=(bb[0]+bb[2])/2, w=m.w*s, e=GLP/GLS*w, pu=0.8+Math.sin(t*(G.full? 3.4 : 2.2))*0.2, al=c.globalAlpha;
+  c.globalAlpha=al*Math.min(1,G.a*pu); c.drawImage(glowPic(n,G.col,G.full? 34 : 22, run), -cxm*s-e, -bb[3]*s-e, w+2*e, w+2*e);
+  if (G.full){ c.globalAlpha=al*Math.min(1,G.a*(0.75+pu*0.25)); c.drawImage(glowPic(n,shade(G.col,0.45),9, run), -cxm*s-e, -bb[3]*s-e, w+2*e, w+2*e); } c.globalAlpha=al; }
 function heroArt(c, t){
   var n=heroPic(); if (!artOk(n)) return heroArtCode(c,t);
   var a=VS&&VS.hAtk>0? 1-VS.hAtk/HA : -1, atk=a>=0.12 && a<0.85 && artOk(n+'-attack'), br=Math.sin(t*3.2), run=heroRun, down=VS&&VS.hDead>0;
@@ -1406,7 +1409,7 @@ function heroArt(c, t){
   if (run){ c.translate(0, -Math.abs(Math.sin(gph/2+0.4))*4*amp); c.translate(0,-30); c.rotate((0.05+Math.sin(gph)*0.02)*amp); c.translate(0,30); }
   else c.rotate(atk? -0.04 : (VS&&VS.hDrink>0? -0.06 : 0));
   if (!run && !atk) c.scale(1+br*0.006, 1-br*0.012);
-  var SG=!down && setGlow(); if (SG) drawGlow(c, atk? n+'-attack' : n, n, 130, SG, t);
+  var SG=!down && setGlow(); if (SG) drawGlow(c, atk? n+'-attack' : n, n, 130, SG, t, !!run && !atk);
   if (!(run && !atk && drawRider(c, n, n, 130, gph, amp))) drawChar(c, atk? n+'-attack' : n, n, 130);
   if (!down && !atk){ var gl=0.6+Math.sin(t*3.1)*0.25; c.globalCompositeOperation='lighter'; var rg=c.createRadialGradient(15,-102,0,15,-102,8); rg.addColorStop(0,'rgba(255,60,40,'+gl*0.35+')'); rg.addColorStop(1,'rgba(255,40,40,0)'); c.fillStyle=rg; c.fillRect(5,-112,20,20); c.globalCompositeOperation='source-over'; }
   c.restore();
