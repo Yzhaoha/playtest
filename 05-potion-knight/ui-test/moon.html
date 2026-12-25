@@ -626,8 +626,8 @@ var TL={
 "sb3_2":["Survive one deadly hit per floor", "Survis à un coup mortel par étage", "Sopravvivi a un colpo letale per piano", "Überlebe einen tödlichen Treffer pro Etage", "Sobrevive a un golpe mortal por piso", "Kat başına bir ölümcül darbeden kurtul", "每层一次免死（留 1 血）", "各階で一度だけ致命傷に耐える", "층마다 치명타 1번 버팀", "Sobreviva a um golpe fatal por andar", "Раз за этаж переживи смертельный удар"],
 "tabGear":["Worn", "Équipé", "Indossato", "Getragen", "Equipado", "Kuşanılan", "穿着", "装備中", "착용", "Equipado", "Надето"],
 "tabSets":["Sets", "Sets", "Set", "Sets", "Sets", "Setler", "套装", "セット", "세트", "Conjuntos", "Комплекты"],
-"bossDrop":["Drops: {s}", "Butin : {s}", "Bottino: {s}", "Beute: {s}", "Botín: {s}", "Ganimet: {s}", "必掉：{s}", "必ず落とす：{s}", "확정 드롭: {s}", "Saque: {s}", "Добыча: {s}"],
-"setFrom":["Bosses on floors {a}–{b} always drop a part", "Les boss des étages {a}–{b} donnent toujours une pièce", "I boss dei piani {a}–{b} danno sempre un pezzo", "Bosse auf Ebene {a}–{b} geben immer ein Teil", "Los jefes de los pisos {a}–{b} siempre dan una pieza", "{a}–{b}. kat bossları her zaman parça verir", "第 {a}–{b} 层的 Boss 必掉一件", "{a}～{b}階のボスが必ず1つ落とす", "{a}–{b}층 보스가 반드시 1개 드롭", "Chefes dos andares {a}–{b} sempre dão uma peça", "Боссы этажей {a}–{b} всегда дают часть"],
+"bossDrop":["Drops: {s}", "Butin : {s}", "Bottino: {s}", "Beute: {s}", "Botín: {s}", "Ganimet: {s}", "掉落：{s}", "ドロップ：{s}", "드롭: {s}", "Saque: {s}", "Добыча: {s}"],
+"setFrom":["Parts can drop from bosses on floors {a}–{b}", "Pièces possibles sur les boss des étages {a}–{b}", "I boss dei piani {a}–{b} possono dare pezzi", "Bosse auf Ebene {a}–{b} können Teile geben", "Los jefes de los pisos {a}–{b} pueden dar piezas", "{a}–{b}. kat bossları parça düşürebilir", "第 {a}–{b} 层的 Boss 有机率掉部件", "{a}～{b}階のボスが部品を落とすことがある", "{a}–{b}층 보스가 부위를 떨어뜨릴 수 있음", "Chefes dos andares {a}–{b} podem dar peças", "Боссы этажей {a}–{b} могут дать часть"],
 "setAll":["all part stats +20%", "stats des pièces +20 %", "statistiche dei pezzi +20%", "alle Teilewerte +20 %", "atributos de las piezas +20 %", "tüm parça değerleri +%20", "全部部件属性 +20%", "全部位の性能 +20%", "모든 부위 능력치 +20%", "atributos das peças +20%", "все параметры частей +20%"],
 "setPick":["Tap a part to make, upgrade or wear it. Shards ◆ drop from every room.", "Touche une pièce pour la créer, l'améliorer ou la porter. Les éclats ◆ tombent dans chaque salle.", "Tocca un pezzo per crearlo, migliorarlo o indossarlo. I frammenti ◆ cadono in ogni stanza.", "Tippe ein Teil an, um es zu bauen, zu verbessern oder anzulegen. Splitter ◆ gibt es in jedem Raum.", "Toca una pieza para crearla, mejorarla o equiparla. Los fragmentos ◆ caen en cada sala.", "Bir parçaya dokun: yap, geliştir ya da kuşan. Parçacıklar ◆ her odada düşer.", "点一个部件来合成、升级或穿上。每个房间都会掉碎片 ◆", "部品をタップして作成・強化・装備。かけら◆は毎部屋で手に入る", "부품을 눌러 제작·강화·착용. 조각 ◆은 방마다 떨어져요", "Toque numa peça para criar, melhorar ou equipar. Fragmentos ◆ caem em cada sala.", "Нажми на часть, чтобы создать, улучшить или надеть. Осколки ◆ выпадают в каждой комнате."],
 "craft":["Make", "Créer", "Crea", "Bauen", "Crear", "Yap", "合成", "作成", "제작", "Criar", "Создать"],
@@ -1123,7 +1123,7 @@ var SETC=['#7ee07a','#8fd2ff','#ff9a4a','#c98aff'], SCOST=[20,40,90,200], SHBACK
 function shardify(el,q){ if (!el || !UI2['shard-'+q]) return; var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), ns=[], t; while ((t=w.nextNode())) if (t.nodeValue.indexOf('◆')>=0) ns.push(t);
   ns.forEach(function(t){ var f=document.createDocumentFragment(); t.nodeValue.split('◆').forEach(function(part,i){ if (i){ var im=document.createElement('img'); im.className='shd2'; im.alt=''; im.src=UI2P+'shard-'+q+'.webp'; f.appendChild(im); } if (part) f.appendChild(document.createTextNode(part)); }); t.parentNode.replaceChild(f,t); }); }
 function setOf(lv){ return (lv>96 || Math.random()>=0.8)? Math.floor(Math.random()*4) : chOf(lv); }
-// bosses always give their own chapter's set (founder, 12-25), in endless mode too; other monsters keep the 80% rule
+// what a boss gives is always of its own chapter's set (founder, 12-25), in endless mode too; a part drops by chance; other monsters keep the 80% rule
 function dropSet(){ return L.king? chOf(L.level) : setOf(L.level); }
 function setCount(q){ var n=0; SLOTS.forEach(function(sl){ if (SAVE.gear[sl]>=0 && SAVE.wear[sl]===q) n++; }); return n; }
 function setLv(q){ var n=setCount(q); return n>=7? 3 : (n>=4? 2 : (n>=2? 1 : 0)); }
@@ -2796,17 +2796,15 @@ $('cardOk').onclick=function(){ var b3=this; if (b3.dataset.busy) return; b3.dat
 // blue needs a great boss, purple needs the last great bosses (floor 72 and up).
 function rollDrop(){
   if (L.kind==='n') return null;
-  var l=L.level, pr=Math.min(1,l/96), fin=L.king, big=L.kind==='big', el=L.elite?2.5:1, q=dropSet(), p, r=0, x=Math.random();
-  if (fin) p=1; else p= big? (0.12+0.2*pr)*el : (0.05+0.15*pr)*el;
+  var l=L.level, pr=Math.min(1,l/96), fin=L.king, big=L.kind==='big', el=L.elite?2.5:1, first=fin && !SLOTS.some(function(k){ return SAVE.gear[k]>=0; }), q=dropSet(), p, r=0, x=Math.random();
+  if (fin) p= first? 1 : (big? 0.7+0.2*pr : 0.4+0.45*pr); else p= big? (0.12+0.2*pr)*el : (0.05+0.15*pr)*el;
   if (QS.has('loot')) p=1;
   if (Math.random()>=p) return null;
   if (big && fin) r= (l>=72 && x<(l>=96? 0.6 : 0.3)) ? 3 : (x<0.8? 2 : 1);
   else if (big) r= x<0.12? 2 : (x<0.6? 1 : 0);
   else if (fin) r= x<0.15+0.5*pr ? 1 : 0;
   else r= x<0.2*pr ? 1 : 0;
-  // a boss gives a part this set still lacks (or has worse) while there is one
-  var better=SLOTS.filter(function(k){ return (fin? SAVE.parts[q][k] : SAVE.gear[k])<r; }), pool= better.length && (fin || Math.random()<0.75) ? better : SLOTS;
-  return {slot:pool[Math.floor(Math.random()*pool.length)], r:r, set:q};
+  return {slot:SLOTS[Math.floor(Math.random()*SLOTS.length)], r:r, set:q};   // any slot, wanted or not (founder, 12-25)
 }
 var RARBG=['#4a4458','#1f5a2c','#1d3c78','#4a2378'];
 function gearTile(cvs, sl, r, q){ gearTile0(cvs, sl, r, q); if (r>=0 && q>=0) setBadge(cvs.getContext('2d'), cvs.width*0.8, cvs.width*0.2, cvs.width*0.13, q); }
