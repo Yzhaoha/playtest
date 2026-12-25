@@ -364,6 +364,7 @@ function collapse(B, hx, hy) {
 
 function shock(B) {
   var rr2 = gear().shock ? 4 : 2;
+  if (gear().shock) { var sx0 = (B.x + B.w / 2) * CELL, sy0 = (B.y + B.h / 2) * CELL; rings.push({ x: sx0, y: sy0, r: Math.max(B.w, B.h) * CELL * 0.5 + 58, t: 0, c: '255,138,61' }, { x: sx0, y: sy0, r: Math.max(B.w, B.h) * CELL * 0.5 + 36, t: -0.07, c: '255,226,150' }); decal(sx0, sy0, 50, 'crack'); SFX.fx('stomp', 1.3, 0.8); }
   var x0 = Math.max(0, B.x - rr2), x1 = Math.min(area.cols - 1, B.x + B.w + rr2 - 1);
   var y0 = Math.max(0, B.y - rr2), y1 = Math.min(area.rows - 1, B.y + B.h + rr2 - 1);
   var p = stat().power * (gear().shock ? 2.5 : 1);
@@ -495,8 +496,12 @@ function collide(e, nx, ny, st, isPlayer) {
     var i = hits[k];
     if (cool[i] > now) continue;
     cool[i] = now + (V.drill ? 0.1 : 0.16);
-    var M0 = MAT[mat[i]];
-    hurt(i, dmg * (V.drill ? 1 + 2.5 * M0.hard : 1) * (gear().crusher && M0.hard >= 0.7 ? 2 : 1));
+    var M0 = MAT[mat[i]], hb = isPlayer && run && bid[i] >= 0 ? buildings[bid[i]] : null;
+    if (hb && !hb.boss) {
+      if (gear().goldrush && !hb.gold && !hb.touched) { hb.touched = true; if (Math.random() < 0.09) turnGold(hb); }
+      if (nitroOn() && (hb.kind === 'shed' || hb.kind === 'house')) hurt(i, hp[i] + 1); // on fire: straight through the small ones
+    }
+    if (hp[i] > 0) hurt(i, dmg * (V.drill ? 1 + 2.5 * M0.hard : 1) * (gear().crusher && M0.hard >= 0.7 ? 2 : 1));
     if (hp[i] <= 0) {
       breakCell(i, ddx, ddy, 0.7 + spdF * 0.6, isPlayer ? null : { owner: e });
       broke++; slow += 0.02 + M0.hard * 0.06; hardest = Math.max(hardest, M0.hard);
@@ -1271,11 +1276,33 @@ function ramSkills(broke, dx, dy, from) {
 function updateSkills(dt) {
   var st = stat(), m = ms('speed'), k;
   if (m && truck.spd > st.maxSpd * 0.72 && now > (run.flAt || 0)) { run.flAt = now + 0.1; flames.push({ x: truck.x - Math.cos(truck.a) * truck.R, y: truck.y - Math.sin(truck.a) * truck.R, t: 0, T: 0.9 + 0.4 * m, r: 7 + 2.5 * m, s: Math.random() * 9 }); if (flames.length > 24) flames.shift(); }
+  setPowers(dt, st);
   SRC = 'skill';
   for (k = flames.length - 1; k >= 0; k--) { var f = flames[k]; f.t += dt; if (f.t > f.T) { flames.splice(k, 1); continue; } blast(f.x, f.y, f.r, st.power * (0.18 + 0.07 * m), { gate: 0.25, force: 0.6 }); }
   SRC = 'ram';
   if (rageOn() && !run.raged) { run.raged = true; callout(t('sk_time') + '!', 4); SFX.fx('rage'); flash = Math.max(flash, 0.25); }
   if (rageOn() && Math.random() < dt * 40) sparks.push({ k: 'fire', x: truck.x + rand(-1, 1) * truck.R, y: truck.y + rand(-1, 1) * truck.R, z: 4, vx: 0, vy: 0, vz: rand(30, 70), t: 0, T: 0.5, s: rand(3, 6), c: '#ff5a2e' });
+}
+// ---------- what a complete set does ----------
+var setT = 0, stride = 0;
+function turnGold(b) {
+  b.gold = true; b.top = '#ffd23f'; b.side = '#b38f1e'; b.strips = null; b.vars = null; b.wallTint = null; b.panic = now + 1;
+  var x = (b.x + b.w / 2) * CELL, y = (b.y + b.h / 2) * CELL; rings.push({ x: x, y: y, r: Math.max(b.w, b.h) * CELL, t: 0, c: '255,210,63' }); spray(x, y, 16, 170, '#ffe27a', b.H);
+  pops.push({ x: x, y: y - zh(b.H) - 8, text: t('k_gold') + '!', c: '#ffd23f', size: 17, t: 0, life: 1.1, vy: -22 }); SFX.fx('turngold');
+}
+function setPowers(dt, st) {
+  var g = gear(), k, T, a; stride += Math.abs(truck.spd) * dt;
+  if (g.crusher && stride > 62 && truck.spd > st.maxSpd * 0.4) { // titan: every heavy step shakes the street
+    stride = 0; var R = truck.R * 2.2 + 20; decal(truck.x, truck.y, R * 0.62, 'crack'); rings.push({ x: truck.x, y: truck.y, r: R, t: 0, c: '190,205,230' }); SFX.fx('stomp'); trauma = Math.max(trauma, 0.22);
+    SRC = 'skill'; blast(truck.x, truck.y, R, st.power * 0.35, { force: 0.8 }); SRC = 'ram';
+  }
+  if (g.magnet) { // magnet: pull loose rubble in, then fling it at the nearest buildings
+    setT += dt;
+    if (setT > 4.2 && setT < 4.9 && Math.random() < dt * 45) { a = Math.random() * 6.283; var q = rand(70, 130); room(1); sparks.push({ k: 'cube', x: truck.x + Math.cos(a) * q, y: truck.y + Math.sin(a) * q, z: rand(4, 30), vx: -Math.cos(a) * q / 0.42, vy: -Math.sin(a) * q / 0.42, vz: 0, t: 0, T: 0.4, s: rand(4, 7), c: ['#c98b4e', '#d8543a', '#b8c4d2'][Math.floor(Math.random() * 3)] }); }
+    if (setT > 5) { setT = 0; SFX.fx('fling'); rings.push({ x: truck.x, y: truck.y, r: truck.R * 3.4, t: 0, c: '192,123,255' }); for (k = 0; k < 8; k++) { T = pickTarget(200); if (T) bombs.push({ src: 'skill', junk: k % 3, x: truck.x, y: truck.y, sx: truck.x, sy: truck.y, tx: T.x, ty: T.y, t: -k * 0.05, T: 0.42, r: 17, d: st.power * 1.1 }); } }
+  }
+  if (nitroOn() !== !!run.nit) { run.nit = nitroOn(); if (run.nit) { SFX.fx('ignite'); flash = Math.max(flash, 0.15); rings.push({ x: truck.x, y: truck.y, r: truck.R * 4, t: 0, c: '80,190,255' }); spray(truck.x, truck.y, 14, 220, '#ff9a2e'); } }
+  if (nitroOn() && Math.random() < dt * 50) { room(1); sparks.push({ k: 'fire', x: truck.x + rand(-1, 1) * truck.R, y: truck.y + rand(-1, 1) * truck.R, z: rand(2, 14), vx: -Math.cos(truck.a) * 60, vy: -Math.sin(truck.a) * 60, vz: rand(20, 60), t: 0, T: 0.45, s: rand(3, 6), c: '' }); }
 }
 function levelBlast() {
   var m = ms('xp'); if (!m) return; var R = 45 + 25 * m;
@@ -1324,12 +1351,40 @@ function drawSparks() {
     if (a.k === 'spark') { q = scr(a.x - a.vx * 0.035, a.y - a.vy * 0.035, a.z - a.vz * 0.035); ctx.strokeStyle = a.c; ctx.globalAlpha = 1 - u * u; ctx.lineWidth = a.s * s * (1 - u * 0.5); ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
     else if (a.k === 'smoke') { ctx.globalAlpha = 0.34 * (1 - u); ctx.fillStyle = 'rgb(' + a.c + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, a.s * s * (0.6 + u), 0, 6.283); ctx.fill(); }
     else if (a.k === 'fire') { ctx.globalAlpha = 1 - u; ctx.fillStyle = u < 0.3 ? '#ffe27a' : u < 0.6 ? '#ff9a2e' : '#d8402a'; ctx.beginPath(); ctx.arc(p.x, p.y, a.s * s * (1.1 - u * 0.7), 0, 6.283); ctx.fill(); }
+    else if (a.k === 'cube') { var cz = a.s * s * 1.5; if (Art.ready) ctx.drawImage(Art.cube(a.c), p.x - cz / 2, p.y - cz / 2, cz, cz); }
     else if (a.k === 'coin') { ctx.globalAlpha = Math.min(1, (1 - u) * 3); var cw = a.s * s * 2; if (Art.ready) Art.prop(ctx, 2, p.x - cw / 2, p.y - cw / 2, cw, cw); else { ctx.fillStyle = a.c; ctx.beginPath(); ctx.arc(p.x, p.y, cw / 2, 0, 6.283); ctx.fill(); } }
   }
   ctx.globalAlpha = 1;
 }
 // what the garage bolted on shows on the truck: set-coloured glow, exhaust and blade; skills light it up
+// a complete set is recognisable without reading anything; n grows with the stars (1-5)
+function star4(x, y, q) { ctx.beginPath(); for (var k = 0; k < 8; k++) { var a = k * 0.785, z = k % 2 ? q * 0.3 : q; ctx.lineTo(x + Math.cos(a) * z, y + Math.sin(a) * z); } ctx.closePath(); ctx.fill(); }
+function setAura(e, over, F) {
+  var R = e.R * cam.scale, n = F.star, id = F.id, p = scr(e.x, e.y), k, a, u, x, y, mv = clamp(Math.abs(e.spd) / 120, 0, 1), face = Math.atan2(Math.sin(e.a) * VK, Math.cos(e.a)), bx = p.x - Math.cos(face) * R * 1.5, by = p.y - Math.sin(face) * R * 1.5;
+  toScreen(); ctx.lineCap = 'round';
+  if (!over) {
+    if (id === 'gold' || id === 'legend') for (k = 0; k < 7 + n; k++) { a = now * 0.7 + k * 6.283 / (7 + n); ctx.fillStyle = id === 'gold' ? 'rgba(255,214,70,0.34)' : 'rgba(255,77,109,0.32)'; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + Math.cos(a) * R * (2.3 + n * 0.12), p.y + Math.sin(a) * R * (2.3 + n * 0.12) * VK); ctx.lineTo(p.x + Math.cos(a + 0.2) * R * (2.3 + n * 0.12), p.y + Math.sin(a + 0.2) * R * (2.3 + n * 0.12) * VK); ctx.fill(); }
+    else if (id === 'wrecker' || id === 'titan') for (k = 0; k < 2; k++) { u = (now * 1.1 + k * 0.5) % 1; ctx.strokeStyle = id === 'titan' ? 'rgba(200,215,240,' + (0.75 * (1 - u)) + ')' : 'rgba(255,138,61,' + (0.85 * (1 - u)) + ')'; ctx.lineWidth = R * 0.2 * (1 - u * 0.5); ctx.beginPath(); ctx.ellipse(p.x, p.y, R * (1.2 + u * (1 + n * 0.12)), R * (1.2 + u * (1 + n * 0.12)) * VK, 0, 0, 6.283); ctx.stroke(); }
+    else if (id === 'turbo' || id === 'runner') { // streaks behind, longer with speed and stars
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(face + Math.PI);
+      for (k = -2; k <= 2; k++) { var len = R * (0.5 + n * 0.22 + mv * 1.6) * (0.7 + 0.3 * Math.sin(now * 21 + k * 2)); ctx.strokeStyle = id === 'turbo' ? k % 2 ? '#bff0ff' : '#35b9ff' : k % 2 ? '#ffffff' : '#5ee07a'; ctx.globalAlpha = 0.75; ctx.lineWidth = R * (k ? 0.12 : 0.2); ctx.beginPath(); ctx.moveTo(0, k * R * 0.36); ctx.lineTo(len, k * R * 0.36); ctx.stroke(); }
+      ctx.restore(); ctx.globalAlpha = 1;
+    }
+  } else {
+    var cy = p.y - R * 0.55;
+    if (id === 'gold') { ctx.fillStyle = '#fff6c4'; for (k = 0; k < 3 + n; k++) { u = (now * 0.9 + k * 0.37) % 1; a = k * 2.4 + Math.floor(now * 0.9 + k * 0.37) * 1.7; star4(p.x + Math.cos(a) * R * 1.25, cy + Math.sin(a) * R * 0.85, R * 0.34 * Math.sin(u * 3.14)); } if (mv > 0.3 && run && Math.random() < 0.05 * n) { room(1); sparks.push({ k: 'coin', x: e.x, y: e.y, z: 14, vx: rand(-40, 40), vy: rand(-40, 40), vz: 130, t: 0, T: 0.8, s: 4.5, c: '#ffd23f' }); } }
+    else if (id === 'wrecker' || id === 'titan') { // debris circling the truck
+      for (k = 0; k < 2 + n; k++) { a = now * (id === 'titan' ? 1.1 : 2.3) + k * 6.283 / (2 + n); x = p.x + Math.cos(a) * R * 1.85; y = cy + Math.sin(a) * R * 1.15 - Math.abs(Math.sin(now * 3 + k)) * R * 0.25; var z = R * (id === 'titan' ? 0.52 : 0.4); if (Art.ready) ctx.drawImage(Art.cube(id === 'titan' ? '#9fb0c8' : k % 2 ? '#d8543a' : '#ff8a3d'), x - z / 2, y - z / 2, z, z); }
+    } else if (id === 'turbo') { for (k = -1; k <= 1; k += 2) { ctx.save(); ctx.translate(bx - Math.sin(face) * k * R * 0.5, by - R * 0.4 + Math.cos(face) * k * R * 0.5); ctx.rotate(face - 1.571); tongue({ x: 0, y: 0 }, R * 0.3, R * (0.7 + n * 0.16 + mv * 0.9) * (0.8 + 0.35 * Math.random()), nitroOn() ? '#ff6a1f' : '#2aa8ff', '#e8fbff'); ctx.restore(); } }
+    else if (id === 'magnet') { // arcs jumping around the hull
+      for (k = 0; k < 2 + n; k++) { var sd = Math.floor(now * 11) + k * 17; a = sd * 2.399; ctx.beginPath(); for (var j = 0; j <= 5; j++) { var an = a + j * 0.24, rr3 = R * (1.45 + 0.28 * Math.sin(sd * 3.1 + j * 5.3)); ctx.lineTo(p.x + Math.cos(an) * rr3, cy + Math.sin(an) * rr3 * 0.72); } ctx.strokeStyle = 'rgba(178,92,255,0.8)'; ctx.lineWidth = R * 0.17; ctx.stroke(); ctx.strokeStyle = '#fff'; ctx.lineWidth = R * 0.06; ctx.stroke(); }
+    } else if (id === 'legend') { var cr = R * (1.15 + n * 0.08); if (Art.ready) ctx.drawImage(Art.im.land, 7 * 128, 256, 128, 128, p.x - cr / 2, p.y - R * 2.5 - cr / 2 + Math.sin(now * 3) * R * 0.08, cr, cr); ctx.fillStyle = '#ffe27a'; for (k = 0; k < n; k++) { a = now * 1.6 + k * 6.283 / n; star4(p.x + Math.cos(a) * R * 1.8, cy + Math.sin(a) * R * 1.1, R * 0.26); } }
+    else if (id === 'runner') { ctx.fillStyle = '#eafff0'; ctx.strokeStyle = '#1d2333'; ctx.lineWidth = Math.max(1, R * 0.07); for (k = -1; k <= 1; k += 2) { ctx.save(); ctx.translate(p.x + k * R * 0.95, cy - R * 0.35); ctx.scale(k, 1); ctx.rotate(-0.35 + Math.sin(now * (7 + mv * 9)) * 0.35); for (j = 0; j < 3; j++) { ctx.beginPath(); ctx.ellipse(R * (0.5 - j * 0.1), -R * (0.3 - j * 0.22), R * (0.62 + n * 0.05 - j * 0.12), R * 0.17, -0.45 + j * 0.28, 0, 6.283); ctx.fill(); ctx.stroke(); } ctx.restore(); } }
+  }
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt'; toWorld();
+}
 function truckGlow(e, over) {
+  var FS = fullSet(); if (FS) setAura(e, over, FS);
   var g = gear(), R = e.R, s = cam.scale, p, best = null, n = 0, k;
   for (k in g.cnt) if (g.cnt[k] > n) { n = g.cnt[k]; best = setDef(k); }
   function col(slot) { var q = S.eq[slot]; return q && starOf(q, slot) ? setDef(q).col : null; }
@@ -1356,7 +1411,7 @@ function truckGlow(e, over) {
   }
 }
 function wdmg(id, base, grow) {
-  var L = run.w[id];
+  var L = run.w[id] || 1;
   return stat().power * base * 0.62 * (1 + grow * (L - 1)) * (1 + 0.1 * mastery(id)) * (1 + codexBonus()) * (run.evo[id] ? 1.35 : 1);
 }
 function warea() { return 1 + 0.12 * P('area'); }
@@ -1488,7 +1543,7 @@ function updateWeapons(dt) {
   for (k = missiles.length - 1; k >= 0; k--) {
     var m = missiles[k]; m.t += dt; if (m.t < 0) { m.sx = m.x = truck.x; m.sy = m.y = truck.y; continue; }
     var u = m.t / m.T; if (Math.random() < 0.6) { if (ev.rocket) { room(1); sparks.push({ k: 'fire', x: m.x, y: m.y, z: Math.sin(u * Math.PI) * 26 + 8, vx: 0, vy: 0, vz: 0, t: 0, T: 0.3, s: 3.6, c: '' }); } else puff(m.x, m.y, Math.sin(u * Math.PI) * 26 + 8, 2.6, '235,235,240', 0.35); } m.x = m.sx + (m.tx - m.sx) * u; m.y = m.sy + (m.ty - m.sy) * u;
-    if (u >= 1) { missiles.splice(k, 1); SRC = 'rocket'; boom(m.tx, m.ty, (17 + 2 * w.rocket) * wa('rocket') * (ev.rocket ? 1.2 : 1), wdmg('rocket', 2.5, 0.3)); }
+    if (u >= 1) { missiles.splice(k, 1); SRC = 'rocket'; boom(m.tx, m.ty, (17 + 2 * (w.rocket || 1)) * wa('rocket') * (ev.rocket ? 1.2 : 1), wdmg('rocket', 2.5, 0.3)); }
   }
   for (k = bombs.length - 1; k >= 0; k--) {
     var b = bombs[k]; b.t += dt; if (b.t < 0) continue;
@@ -1545,6 +1600,7 @@ function drawFx() {
   for (k = 0; k < bombs.length; k++) {
     var bm = bombs[k]; if (bm.t < 0) continue; var hu = Math.min(1, bm.t / bm.T), z = bm.mini ? 34 * (1 - hu) : Math.sin(hu * Math.PI) * 40 + 4, br = (bm.nuke ? 9 : bm.mini ? 3.5 : 5) * s; p = scr(bm.x, bm.y, z);
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(bm.mini ? 0 : bm.t * 9);
+    if (bm.junk != null) { var jc = ['#c98b4e', '#d8543a', '#b8c4d2'][bm.junk], jz = 9 * s; if (Art.ready) ctx.drawImage(Art.cube(jc), -jz / 2, -jz / 2, jz, jz); else { ctx.fillStyle = jc; ctx.fillRect(-jz / 2, -jz / 2, jz, jz); } ctx.restore(); continue; }
     if (Art.ready && !bm.mini) { Art.icon(ctx, run.evo.tnt ? 'e_tnt' : 'w_tnt', 0, 0, (bm.nuke ? 34 : 13 + 1.2 * (run.w.tnt || 0) + 1.5 * rank('tnt')) * s); ctx.restore(); continue; }
     ctx.fillStyle = bm.rich ? '#ffd23f' : bm.mini ? '#2f3440' : '#e23b3b'; ctx.strokeStyle = '#1d2333'; ctx.lineWidth = 2;
     if (bm.mini) { ctx.beginPath(); ctx.arc(0, 0, br, 0, 6.283); } else { ctx.beginPath(); ctx.rect(-br * 0.6, -br, br * 1.2, br * 2); }
@@ -1677,7 +1733,8 @@ function updateLife(dt) {
         if (!r.hb || r.hb.collapsed || D < 60) r.hb = hideSpot(r);
         if (r.hb) { var hx = (r.hb.x + r.hb.w / 2) * CELL, hy = (r.hb.y + r.hb.h / 2) * CELL, ha = Math.atan2(hy - truck.y, hx - truck.x), hr = Math.max(r.hb.w, r.hb.h) * CELL * 0.5 + r.R + 6; hx += Math.cos(ha) * hr; hy += Math.sin(ha) * hr; if (Math.hypot(hx - r.x, hy - r.y) < 14) { r.ph = 'hide'; r.pt = 0; } want = Math.atan2(hy - r.y, hx - r.x); }
       }
-      if (r.stam <= 0 && r.z <= 0) { r.ph = 'pant'; r.pt = 0; }
+      if (gear().hunter && !r.awed && r.t > 0.5 && r.z <= 0 && D < 125) { r.awed = true; r.ph = 'pant'; r.pt = -1.3; spray(r.x, r.y, 8, 90, '#8ef0a4', 20); pops.push({ x: r.x, y: r.y - 60, text: '!!', c: '#5ee07a', size: 24, t: 0, life: 0.9, vy: -14 }); SFX.fx('fear', 1, voiceOf(r.b)); }
+      if (r.stam <= 0 && r.z <= 0 && r.ph === 'run') { r.ph = 'pant'; r.pt = 0; }
       if (r.t > r.life) tauntNow(r);
     } else if (r.ph === 'pant') { if (r.pt > (D < 90 ? 0.9 : 1.4)) { r.ph = 'run'; r.pt = 0; r.stam = rand(1.8, 2.8); } }
     else if (r.ph === 'fake') { if (D < 46 || r.pt > 2.4) { r.ph = 'run'; r.pt = 0; r.t = Math.max(r.t, 0); r.stam = 1.6; r.st = 'sprint'; } }
@@ -1769,6 +1826,7 @@ function drawRunner(r) {
   toScreen();
   var s = cam.scale, b = r.b, p = worldToScreen(r.x, r.y), z = r.z * ZS * s, up = r.ph === 'up' ? clamp(r.pt / 0.35, 0, 1) : 1, still = r.ph === 'fake', leg = (still ? 0 : 9) * s * up;
   var moving = r.ph === 'run' || r.ph === 'gone', bob = moving ? Math.abs(Math.sin(r.step)) * 3 * s : r.ph === 'pant' ? Math.sin(now * 12) * 1.2 * s : 0;
+  if (r.ph === 'pant' && r.pt < 0) p.x += Math.sin(now * 55) * 1.6 * s;
   var w = r.w * s, d = r.d * VK * s, H = r.H * ZB * s * 0.95, sq = r.ph === 'up' ? 1 + Math.sin(up * 3.14) * 0.25 : r.ph === 'pant' ? 0.94 + 0.05 * Math.sin(now * 12) : 1, lean = moving ? Math.cos(r.a) * 0.12 + (r.b.H > 16 ? Math.sin(r.step * 0.5) * 0.13 : 0) : r.ph === 'taunt' ? Math.sin(now * 16) * 0.12 : 0;
   ctx.fillStyle = 'rgba(20,30,20,0.3)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, w * 0.55, d * 0.4, 0, 0, 6.283); ctx.fill();
   var y = p.y - z - leg - bob;
@@ -1780,7 +1838,7 @@ function drawRunner(r) {
   ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(-w / 2 + 2, -H - d + 2, w * 0.4, d * 0.4); }
   if (now - r.hit < 0.15) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(-w / 2, -H - d, w, H + d); }
   if (b.gold) { var g = (now * 1.5) % 1; ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fillRect(-w / 2 + g * w, -H - d, w * 0.08, H + d); }
-  var tx = truck.x - r.x, ty = truck.y - r.y, D = Math.hypot(tx, ty) || 1, mood = { up: 'scream', run: 'panic', pant: 'pant', fake: 'whistle', hide: 'peek', taunt: 'taunt', gone: 'cheer' }[r.ph];
+  var tx = truck.x - r.x, ty = truck.y - r.y, D = Math.hypot(tx, ty) || 1, mood = { up: 'scream', run: 'panic', pant: 'pant', fake: 'whistle', hide: 'peek', taunt: 'taunt', gone: 'cheer' }[r.ph]; if (r.ph === 'pant' && r.pt < 0) mood = 'beg';
   Faces.draw(ctx, 0, -H * 0.86, clamp(r.w * 0.125, 4.6, 7) * s, mood, { t: now, seed: b.seed, lx: tx / D, ly: ty / D });
   toWorld();
 }
@@ -2197,6 +2255,7 @@ var SETS = [
   { id: 'legend', col: '#ff4d6d', from: 99, boss: true, b2: { value: 0.3, power: 0.1 }, b4: 'army', mat: 'steel' },
   { id: 'runner', col: '#5ee07a', from: 1, only: true, b2: { speed: 0.1, shard: 0.25 }, b4: 'hunter', mat: 'wood' } // parts only drop from buildings that ran away
 ];
+var PAINT = { wrecker: '#4a5168', gold: '#3b3346', titan: '#46608f', turbo: '#eef6ff', magnet: '#f0453c', legend: '#ffc628', runner: '#f6f7ee' }; // bodywork once all four parts of a set are on
 var NEED = [10, 25, 60, 120, 240], MAXSTAR = 5, GEMS = [5, 10, 20, 40, 80];
 var ACH = [
   { id: 'blocks', tiers: [500, 5000, 50000, 250000, 1000000] }, { id: 'collapses', tiers: [20, 200, 1000, 5000, 20000] }, { id: 'gold', tiers: [1, 15, 80, 300, 1000] },
@@ -2564,7 +2623,7 @@ function renderHub() {
 function find(a, id) { return a.filter(function (x) { return x.id === id; })[0]; }
 var mightUp = 0;
 function hubAct(a, arg, best) {
-  var q, x, m0 = might(), t0 = tier(), l0 = a === 'up' ? ms(arg) : 0; hubMsg = '';
+  var q, x, m0 = might(), t0 = tier(), f0 = fullSet(), l0 = a === 'up' ? ms(arg) : 0; hubMsg = '';
   if (a === 'go') return startRun();
   if (a === 'site') { S.stage = clamp(S.stage + (+arg), 1, S.maxStage); if (!home.hidden) homeScene(); SFX.fx('card', 0.7); }
   else if (a === 'up') { x = find(UPG, arg); if (lv(arg) < upCap(x) && pay(upCost(x))) { S.lv[arg] = lv(arg) + 1; SFX.upgrade(); if (best) cheerTruck(t('u_' + arg) + ' +1', x.color); } }
@@ -2587,6 +2646,7 @@ function hubAct(a, arg, best) {
   dirty(); mightUp = a === 'sel' ? 0 : might() - m0;
   if (a === 'up' && ms(arg) > l0) { hubMsg = '★ ' + t('sk_new', { name: t('sk_' + arg) }) + ' ' + skillText(arg, ms(arg)); SFX.fx('evo'); }
   if (tier() > t0 && S.veh === 'loader') { hubMsg = '★ ' + t('body_new'); SFX.fanfare(); }
+  var f1 = fullSet(); if (f1 && (!f0 || f0.id !== f1.id)) { hubMsg = '★ ' + t('set_' + f1.id) + ' 4/4 · ' + t('b4_' + setDef(f1.id).b4); SFX.fx('setdone'); }
   refresh(); mightUp = 0; save();
 }
 // the truck on the street reacts to what was just bought
@@ -2644,14 +2704,16 @@ function portrait(key, o) {
   });
 }
 // the blade the player has fitted, as the art module wants it
-function partsOn() { var o = {}; SLOTS.forEach(function (sl) { var q = S.eq[sl.id], st = q ? starOf(q, sl.id) : 0; if (st) o[sl.id] = { col: setDef(q).col, star: st }; }); return o; }
+// the set that is complete, with its average star level (1-5), or null
+function fullSet() { var g = gear(); for (var k in g.cnt) if (g.cnt[k] >= 4) { var n = 0; SLOTS.forEach(function (sl) { n += starOf(k, sl.id); }); return { id: k, star: n / 4, col: setDef(k).col }; } return null; }
+function partsOn() { var o = {}, fs = fullSet(); if (fs) o.paint = PAINT[fs.id]; SLOTS.forEach(function (sl) { var q = S.eq[sl.id], st = q ? starOf(q, sl.id) : 0; if (st) o[sl.id] = { col: setDef(q).col, star: st }; }); return o; }
 function partIcon(set, slot, star, col) {
   if (!Art.ready) return SLOT_ICON[slot];
   var c = star ? setDef(set).col : col || '#8b95ad', u = pic('pi' + slot + c + Art.level(star), 96, 96, function (g) { g.drawImage(Art.partIcon(slot, c, star), 0, 0); });
   return u ? '<img class="pi" alt="" src="' + u + '">' : SLOT_ICON[slot];
 }
 function garagePic(id) {
-  var P0 = partsOn(), T = id === 'loader' ? tier() : 0, key = 'veh' + id + T; for (var k in P0) key += k[0] + P0[k].col + Art.level(P0[k].star);
+  var P0 = partsOn(), T = id === 'loader' ? tier() : 0, key = 'veh' + id + T; for (var k in P0) key += k === 'paint' ? P0.paint : k[0] + P0[k].col + Art.level(P0[k].star);
   return pic(key, 360, 270, function (g) {
     var x = id === 'crane' ? 148 : id === 'drill' ? 150 : 168; Art.vehicle(g, id, T, x, 168, id === 'loader' && !P0.blade && !T ? 78 : 64, Math.PI / 4, 0, 1, 1, P0);
     if (id === 'crane') { g.strokeStyle = Art.INK; g.lineWidth = 6; g.beginPath(); g.moveTo(x + 62, 92); g.lineTo(x + 142, 150); g.stroke(); Art.ball(g, x + 150, 182, 38); }

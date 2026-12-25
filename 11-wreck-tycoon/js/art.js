@@ -1,6 +1,6 @@
 // Drawn art (assets/art, cut by tools/slice-art.py). Until everything has loaded, or if it fails, the game keeps its code-drawn look.
 window.Art = (function () {
-  var V = '30', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base', 'land', 'cracks', 'body', 'engine', 'wheels', 'armor', 'ball'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
+  var V = '31', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base', 'land', 'cracks', 'body', 'engine', 'wheels', 'armor', 'ball'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
   var INK = '#1d2333';
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   FILES.forEach(function (f) { var i = new Image(); i.onload = function () { im[f] = i; if (!--left) { try { prepare(); A.ready = true; if (A.onready) A.onready(); } catch (e) { A.error = e; } } }; i.src = 'assets/art/' + f + '.webp?v=' + V; });
@@ -69,6 +69,16 @@ window.Art = (function () {
     for (var p = d.data, i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; if (Math.max(p[i], p[i + 1], p[i + 2]) - Math.min(p[i], p[i + 1], p[i + 2]) > 70) continue; var l = (p[i] + p[i + 1] + p[i + 2]) / 765, f = Math.max(0, Math.min(1, (l - 0.2) / 0.5)), w = Math.max(0, l - 0.8) * 561; for (var k = 0; k < 3; k++) p[i + k] = p[i + k] * (1 - f) + Math.min(255, q[k] * Math.min(1, l * 1.32) + w) * f; }
     x.putImageData(d, 0, 0); return c;
   }
+  // full set: respray the bodywork (any bright paint except windows and lamps)
+  function respray(c, hex) {
+    var x = c.getContext('2d'), d, q = rgb(hex); try { d = x.getImageData(0, 0, c.width, c.height); } catch (e) { return c; }
+    for (var p = d.data, i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue; var r = p[i], g = p[i + 1], b = p[i + 2], m = Math.max(r, g, b), n = Math.min(r, g, b);
+      if (m - n < 60 || m < 70 || b > 170 && g > 110 && b > r + 30 && b >= g || r > 150 && g < 75 && b < 75) continue;
+      var v = m / 255, w = Math.max(0, (r + g + b) / 765 - 0.68) * 330; p[i] = Math.min(255, q[0] * v + w); p[i + 1] = Math.min(255, q[1] * v + w); p[i + 2] = Math.min(255, q[2] * v + w);
+    }
+    x.putImageData(d, 0, 0); return c;
+  }
   A.level = function (star) { return star >= 5 ? 2 : star >= 3 ? 1 : 0; };
   var CS = 384, SHEET = { blade: 'blade', engine: 'engine', tracks: 'wheels', plate: 'armor' }, BODY = { l1: 0, l2: 1, l3: 2, dozer: 3, crane: 4, drill: 5 };
   // one level of a part (five views) in its set's colour; row 3-5 of the wheels are the far side
@@ -76,13 +86,14 @@ window.Art = (function () {
   // The whole truck as one sheet of five views: body for its tier plus every fitted part, each in the right order front to back.
   var dressed = [];
   A.dress = function (type, T, parts) {
-    parts = parts || {}; var name = type === 'loader' ? 'l' + (T || 0) : type, key = 'dr' + name, k; for (k in SHEET) if (parts[k]) key += k + parts[k].col + A.level(parts[k].star);
+    parts = parts || {}; var name = type === 'loader' ? 'l' + (T || 0) : type, key = 'dr' + name, k; for (k in SHEET) if (parts[k]) key += k + parts[k].col + A.level(parts[k].star); if (parts.paint) key += parts.paint;
     if (cache[key]) return cache[key];
     var c = canvas(CS * 5, CS), x = c.getContext('2d'), bl = parts.blade, b, cone = type === 'drill' && bl;
     if (!bl) bl = type === 'dozer' ? { col: '#c3ccd9', star: 3 } : name !== 'l0' && type === 'loader' ? { col: '#ffc21a', star: 1 } : null;
     if (type === 'drill') bl = null;
     if (name === 'l0') { b = canvas(CS * 5, CS); var bx = b.getContext('2d'), src = bl ? bare(im.truck) : im.truck; for (k = 0; k < 5; k++) bx.drawImage(src, k * 224, 0, 224, 224, k * CS + 80, 80, 224, 224); }
     else { b = canvas(CS * 5, CS); b.getContext('2d').drawImage(im.body, 0, BODY[name] * CS, CS * 5, CS, 0, 0, CS * 5, CS); if (cone) steel(b, cone.col); }
+    if (parts.paint) respray(b, parts.paint);
     var B = bl && strip('blade', bl), E = parts.engine && strip('engine', parts.engine), W = parts.tracks && strip('tracks', parts.tracks), F = parts.tracks && strip('tracks', parts.tracks, true), P = parts.plate && strip('plate', parts.plate);
     for (var v = 0; v < 5; v++) (v < 2 ? [B, F, b, W, P, E] : v === 2 ? [F, b, W, P, E, B] : [F, E, b, W, P, B]).forEach(function (l) { if (l) x.drawImage(l, v * CS, 0, CS, CS, v * CS, 0, CS, CS); });
     dressed.push(key); if (dressed.length > 8) delete cache[dressed.shift()];

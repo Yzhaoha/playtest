@@ -85,6 +85,8 @@ window.SFX = (function () {
     evo: [0.55, 0.3, 1, 0, 0.6], card: [0.5, 0.05, 1, 0], craft: [0.6, 0.1, 1, 0.04], tick: [0.5, 0.5, 1, 0],
     // truck skills, stars on the result card, buttons
     ram: [0.42, 0.5, 1, 0.08], giant: [0.55, 1, 1, 0, 0.6], jackpot: [0.6, 0.6, 1, 0.04, 0.7], rage: [0.6, 2, 1, 0, 0.5], burst: [0.4, 0.5, 1, 0.06], star: [0.45, 0.1, 3, 0], click: [0.35, 0.05, 1, 0.04],
+    // complete sets
+    turngold: [0.85, 0.3, 1, 0.05], stomp: [0.34, 0.35, 1, 0.1], ignite: [0.5, 1, 1, 0.04], fling: [0.45, 1, 1, 0.05], fear: [0.7, 0.4, 1, 0.08], setdone: [0.65, 0.5, 1, 0, 0.5],
     // living buildings: the constant ones stay quiet, screams never pile up
     scream: [0.42, 0.16, 2, 0.1], ouch: [0.3, 0.32, 1, 0.1], shiver: [0.28, 0.55, 2, 0.12], getup: [0.45, 0.2, 2, 0.08], steps: [0.16, 0.09, 2, 0.1], pant: [0.18, 0.6, 1, 0.08], taunt: [0.45, 0.4, 1, 0.06], caught: [0.6, 0.15, 1, 0.05]
   };
@@ -93,7 +95,7 @@ window.SFX = (function () {
     var f = FX[name]; if (!f || !ok() || !buf[name]) return;
     var n = ctx.currentTime;
     if (n - (lastAt[name] || -9) < f[1] || (count[name] || 0) >= f[2]) return;
-    if (!play(name, f[0] * (vol == null ? 1 : vol), (rate || 1) * (f[3] ? jitter(f[3]) : 1), 0, function () { count[name]--; }, !!f[4] || name === 'card' || name === 'tick')) return;
+    if (!play(name, f[0] * (vol == null ? 1 : vol), (rate || 1) * (f[3] ? jitter(f[3]) : 1), 0, function () { count[name]--; }, !!f[4] || /^(card|tick|turngold|ignite|fling|fear|star|ram)$/.test(name))) return;
     lastAt[name] = n; count[name] = (count[name] || 0) + 1; stats[name] = (stats[name] || 0) + 1;
     if (f[4]) duck(f[4], name === 'boss' ? 1.4 : 0.5);
   }
@@ -102,6 +104,7 @@ window.SFX = (function () {
 
   // at most MAXV sounds at once, two slots kept free for the rare big ones
   function play(name, gain, rate, when, end, big) {
+    if (!isFinite(gain) || !isFinite(rate || 1)) return false;
     var b = buf[name]; if (!b || voices >= (big ? MAXV + 2 : MAXV)) return false;
     voices++;
     var s = ctx.createBufferSource(); s.buffer = b;
