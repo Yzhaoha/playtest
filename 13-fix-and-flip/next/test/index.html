@@ -1449,12 +1449,20 @@ window.FF = window.FF || {};
   function fetchImg(im, src) {
     if (im.started) return;
     im.started = true; im.tries = 0; running++;
-    im.onload = () => { if (im.ok) return; im.ok = true; running--; lastNews = Date.now(); FF.artVersion++; pump(); };
-    im.onerror = () => {
-      if (++im.tries > 5) { im.dead = true; running--; FF.artVersion++; pump(); return; }
-      setTimeout(() => { im.src = src; }, 400 * 2 ** (im.tries - 1));
+    // no answer at all: ask again on a fresh request instead of waiting for ever
+    const ask = () => {
+      clearTimeout(im.timer);
+      im.timer = setTimeout(() => { if (!im.ok && !im.dead) im.onerror(); }, 10000 * (im.tries + 1));
+      im.src = im.tries ? src + '?r=' + im.tries : src;
     };
-    im.src = src;
+    im.onload = () => { clearTimeout(im.timer); if (im.ok || im.dead) return; im.ok = true; running--; lastNews = Date.now(); FF.artVersion++; pump(); };
+    im.onerror = () => {
+      clearTimeout(im.timer);
+      if (im.ok || im.dead) return;
+      if (++im.tries > 5) { im.dead = true; running--; FF.artVersion++; pump(); return; }
+      im.timer = setTimeout(ask, 400 * 2 ** (im.tries - 1));
+    };
+    ask();
   }
   function pump() { while (!held && running < 4 && line.length) { const src = line.shift(); fetchImg(entry(src), src); } }
   function getImg(src) {
@@ -1482,6 +1490,7 @@ window.FF = window.FF || {};
   FF.whenLoaded = function (srcs, cb, onProgress) {
     const list = srcs.filter(Boolean);
     list.forEach(getImg);
+    if (!FF.allLoaded(list)) held = true; // the background line stands still while the player is waiting for these
     lastNews = Date.now();
     (function check() {
       const left = list.filter((src) => !settled(src));
@@ -2241,7 +2250,7 @@ window.FF = window.FF || {};
   function load(name, path) {
     if (buffers[name] !== undefined) return;
     buffers[name] = null;
-    fetch(BASE + path)
+    return fetch(BASE + path)
       .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
       .then((b) => new Promise((res, rej) => ac.decodeAudioData(b, res, rej)))
       .then((buf) => { buffers[name] = buf; if (name === 'music') startMusic(); })
@@ -2262,10 +2271,14 @@ window.FF = window.FF || {};
     musicBus.connect(master);
     FF.whenOpen(loadAll);
   }
+  // three at a time and the music last, so the sounds never crowd out the pictures
   function loadAll() {
-    SFX.forEach((n) => load(n, 'sfx/' + n + '.mp3'));
-    new Set(Object.values(LOOP_FILE)).forEach((n) => load(n, 'sfx/' + n + (canOgg ? '.ogg' : '.mp3')));
-    load('music', MUSIC + (canOgg ? '.ogg' : '.mp3'));
+    const line = [];
+    const next = () => { const a = line.shift(); if (a) Promise.resolve(load(a[0], a[1])).then(next, next); };
+    SFX.forEach((n) => line.push([n, 'sfx/' + n + '.mp3']));
+    new Set(Object.values(LOOP_FILE)).forEach((n) => line.push([n, 'sfx/' + n + (canOgg ? '.ogg' : '.mp3')]));
+    line.push(['music', MUSIC + (canOgg ? '.ogg' : '.mp3')]);
+    next(); next(); next();
   }
   function unlock() {
     init();
@@ -3297,7 +3310,8 @@ window.FF = window.FF || {};
   let C = null; // current job
   function newJob(spec, startStep) {
     // hold the job until its pictures are here: never start on a stand-in drawing 
-    const def = itemById(spec.id), need = def ? [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(FF.grimeFor(spec.steps || def.steps)) : [];
+    const def = itemById(spec.id), steps = spec.steps || def.steps;
+    const need = [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(FF.grimeFor(steps), steps.map((k) => FF.ICON_FILES[FF.STEPS[k].tool]));
     if (!FF.allLoaded(need)) {
       C = null;
       S.cur = { id: spec.id, rarity: spec.rarity, daily: spec.daily, steps: spec.steps, step: startStep || 0 };
@@ -4693,8 +4707,9 @@ window.FF = window.FF || {};
   const working = () => ptr.drag || hovering();
   let pressedHit = null;
   cv.addEventListener('pointerdown', (e) => {
-    FF.Audio.unlock();
+    try { FF.Audio.unlock(); } catch (err) { /* no sound must never mean no mouse */ }
     if (FF.Ads.frozen) return;
+    if (ptr.down && e.isPrimary && e.pointerId !== ptr.primaryId) { pressedHit = null; pressedKey = null; endPtr({ pointerId: ptr.primaryId, clientX: e.clientX, clientY: e.clientY }); } // the old finger left without a word
     if (!ptr.primaryId || !ptr.down) ptr.primaryId = e.pointerId; else return;
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
     const p = toLogical(e);
@@ -5102,9 +5117,11 @@ window.FF = window.FF || {};
   function drawToolCursor() {
     if (!C || C.phase !== 'clean' || modal) { cv.style.cursor = 'default'; return; }
     const show = ptr.touch ? ptr.drag : inWork(ptr);
-    cv.style.cursor = !ptr.touch && inWork(ptr) ? 'none' : 'default';
-    if (!show) return;
     const L = curLayer();
+    // the arrow only goes away when the tool that replaces it can really be drawn
+    const inHand = G.grab || (L.part && !L.part.placed) ? 'hand' : L.part ? 'screwdriver' : L.st.tool;
+    cv.style.cursor = !ptr.touch && inWork(ptr) && !FF.imgComing(FF.ICON_FILES[inHand]) ? 'none' : 'default';
+    if (!show) return;
     const r = TOOLS[L.st.tool].r() * STAGE.s;
     const sp = TOOLS[L.st.tool].spread ? TOOLS[L.st.tool].spread() : [0];
     if (formOn(L.st.tool)) {
@@ -5387,7 +5404,8 @@ window.FF = window.FF || {};
   // draw a shop item so that its lowest painted pixel rests exactly on `y`
   const footCache = {};
   function standOn(it, x, y, size) {
-    const th = thumb(it.id, it.rarity), key = it.id + FF.artVersion;
+    const th = thumb(it.id, it.rarity), key = it.id + ':' + it.rarity;
+    if (th === noThumb) return;
     if (footCache[key] === undefined) {
       const d = th.getContext('2d').getImageData(0, 0, ART, ART).data;
       let row = ART - 1;
