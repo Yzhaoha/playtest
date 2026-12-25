@@ -201,7 +201,7 @@ img.shd2{height:1.15em;width:auto;vertical-align:-0.22em;margin:0 1px}
 #gearM .gslot{width:54px}
 #gearM h2{margin-bottom:4px}
 body:has(#gearM.show) #coinBox{opacity:0}
-@media(min-aspect-ratio:1.45) and (min-width:700px){ #gearM:not(.g1):not(.g2) #gp0{display:grid;grid-template-columns:auto 290px;grid-template-rows:1fr auto auto auto 1fr;column-gap:10px} #gp0 #gearBody{grid-row:1/6} #gp0 #gearInfo2{grid-area:2/2} #gp0 #gearSum{grid-area:3/2} #gp0 #setLine{grid-area:4/2} }
+@media(min-aspect-ratio:1.45) and (min-width:700px){ #gearM.g1 .srow{padding-top:1px;padding-bottom:1px;margin-top:2px;margin-bottom:2px} #gearM.g1 #setInfo{line-height:1.25} #gearM.g1 #gearX{margin-top:4px}  #gearM:not(.g1):not(.g2) #gp0{display:grid;grid-template-columns:auto 290px;grid-template-rows:1fr auto auto auto 1fr;column-gap:10px} #gp0 #gearBody{grid-row:1/6} #gp0 #gearInfo2{grid-area:2/2} #gp0 #gearSum{grid-area:3/2} #gp0 #setLine{grid-area:4/2} }
 #setInfo .ic,#setLine .ic,#gp2 .ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.2em}
 #setInfo .ic img,#setLine .ic img,#gp2 .ic img{width:100%;height:100%}
 #gtabs button{font-size:13px;font-weight:900;padding:4px 12px;min-width:0}
@@ -626,6 +626,7 @@ var TL={
 "sb3_2":["Survive one deadly hit per floor", "Survis à un coup mortel par étage", "Sopravvivi a un colpo letale per piano", "Überlebe einen tödlichen Treffer pro Etage", "Sobrevive a un golpe mortal por piso", "Kat başına bir ölümcül darbeden kurtul", "每层一次免死（留 1 血）", "各階で一度だけ致命傷に耐える", "층마다 치명타 1번 버팀", "Sobreviva a um golpe fatal por andar", "Раз за этаж переживи смертельный удар"],
 "tabGear":["Worn", "Équipé", "Indossato", "Getragen", "Equipado", "Kuşanılan", "穿着", "装備中", "착용", "Equipado", "Надето"],
 "tabSets":["Sets", "Sets", "Set", "Sets", "Sets", "Setler", "套装", "セット", "세트", "Conjuntos", "Комплекты"],
+"setAll":["all part stats +20%", "stats des pièces +20 %", "statistiche dei pezzi +20%", "alle Teilewerte +20 %", "atributos de las piezas +20 %", "tüm parça değerleri +%20", "全部部件属性 +20%", "全部位の性能 +20%", "모든 부위 능력치 +20%", "atributos das peças +20%", "все параметры частей +20%"],
 "setPick":["Tap a part to make, upgrade or wear it. Shards ◆ drop from every room.", "Touche une pièce pour la créer, l'améliorer ou la porter. Les éclats ◆ tombent dans chaque salle.", "Tocca un pezzo per crearlo, migliorarlo o indossarlo. I frammenti ◆ cadono in ogni stanza.", "Tippe ein Teil an, um es zu bauen, zu verbessern oder anzulegen. Splitter ◆ gibt es in jedem Raum.", "Toca una pieza para crearla, mejorarla o equiparla. Los fragmentos ◆ caen en cada sala.", "Bir parçaya dokun: yap, geliştir ya da kuşan. Parçacıklar ◆ her odada düşer.", "点一个部件来合成、升级或穿上。每个房间都会掉碎片 ◆", "部品をタップして作成・強化・装備。かけら◆は毎部屋で手に入る", "부품을 눌러 제작·강화·착용. 조각 ◆은 방마다 떨어져요", "Toque numa peça para criar, melhorar ou equipar. Fragmentos ◆ caem em cada sala.", "Нажми на часть, чтобы создать, улучшить или надеть. Осколки ◆ выпадают в каждой комнате."],
 "craft":["Make", "Créer", "Crea", "Bauen", "Crear", "Yap", "合成", "作成", "제작", "Criar", "Создать"],
 "upgrade":["Upgrade", "Améliorer", "Migliora", "Verbessern", "Mejorar", "Geliştir", "升级", "強化", "강화", "Melhorar", "Улучшить"],
@@ -1122,6 +1123,7 @@ function shardify(el,q){ if (!el || !UI2['shard-'+q]) return; var w=document.cre
 function setOf(lv){ return (lv>96 || Math.random()>=0.8)? Math.floor(Math.random()*4) : chOf(lv); }
 function setCount(q){ var n=0; SLOTS.forEach(function(sl){ if (SAVE.gear[sl]>=0 && SAVE.wear[sl]===q) n++; }); return n; }
 function setLv(q){ var n=setCount(q); return n>=7? 3 : (n>=4? 2 : (n>=2? 1 : 0)); }
+function fullSet(){ for (var q=0;q<4;q++) if (setLv(q)===3) return true; return false; }   // a complete set: its 7-part bonus, all part stats +20%, and the glow (founder, 12-25)
 function wearPart(q,sl){ SAVE.wear[sl]=q; SAVE.gear[sl]=SAVE.parts[q][sl]; }
 // a new part goes into the collection; one no better than the part already owned turns into shards instead
 function gainPart(q,sl,r){ if (r>SAVE.parts[q][sl]){ SAVE.parts[q][sl]=r; if (SAVE.wear[sl]===q && SAVE.gear[sl]>=0) SAVE.gear[sl]=r; return 0; } SAVE.shards[q]+=SHBACK[r]; return SHBACK[r]; }
@@ -1133,7 +1135,7 @@ function applySets(F){ var a=setLv(0), b=setLv(1), c=setLv(2), d=setLv(3);
   if (d>=1) F.heroMax=Math.round(F.heroMax*1.15); if (d>=2) F.heavyMul=0.7; if (d>=3){ if (guardLv!==L.level){ guardLv=L.level; guardLeft=1; } F.guard=guardLeft; }
   freeUndo= a>=2; }
 var GSTAT={hat:{k:'hp',v:[8,16,26,40]}, top:{k:'hp',v:[12,24,40,60]}, glv:{k:'atk',v:[2,4,7,12]}, pnt:{k:'def',v:[1,2,3,5]}, sho:{k:'spd',v:[1,2,3,4]}, rng:{k:'crit',v:[8,14,22,35]}, amu:{k:'heal',v:[4,8,14,22]}};
-function gearSum(k){ var t=0; SLOTS.forEach(function(sl){ var r=SAVE.gear[sl]; if (r>=0 && GSTAT[sl].k===k) t+=GSTAT[sl].v[r]; }); return t; }
+function gearSum(k){ var t=0; SLOTS.forEach(function(sl){ var r=SAVE.gear[sl]; if (r>=0 && GSTAT[sl].k===k) t+=GSTAT[sl].v[r]; }); return fullSet()? Math.round(t*1.2) : t; }
 function gearVal(sl,r){ var g=GSTAT[sl], v=g.v[r]; return g.k==='crit'? v+'%' : (g.k==='def'? '-'+v : '+'+v); }
 function loadLevel(n, keepExtra, st, hp, lane, type){
   curStage=st||0; curLane=lane||0; curType=type||'f'; walk=0; magic=false; L=DJ.gen(n,curStage,curLane,curType); L.lane=curLane; L.tut=n===1; L.coach=n<=3; B=L.bottles.map(function(b){ return b.slice(); });
@@ -1377,9 +1379,9 @@ function doMonsterTurn(delay){
 // ----- characters: drawn at 1 unit = 1px around their feet, facing each other -----
 // The hero: a dark knight on an armoured war horse, drawn lean and tall rather than cute. Nothing of him shows but two red
 // lights in the black T-shaped opening of his helm. Helmet, armour, gauntlets, greaves and boots follow the equipped gear.
-// Set glow: four parts of one set light the knight up in that set's colour, all seven far more; better parts glow brighter.
-function setGlow(){ var b=null; for (var q=0;q<4;q++){ var l=setLv(q); if (l<2) continue; var n=0, sum=0; SLOTS.forEach(function(sl){ if (SAVE.gear[sl]>=0 && SAVE.wear[sl]===q){ n++; sum+=SAVE.gear[sl]; } });
-  b={q:q, full:l>=3, a:(l>=3? 1 : 0.75)*(0.6+0.4*sum/n/3), col:SETC[q]}; } return b; }
+// Set glow: a complete set lights the knight up in that set's colour; better parts glow brighter.
+function setGlow(){ var b=null; for (var q=0;q<4;q++){ if (setLv(q)<3) continue; var n=0, sum=0; SLOTS.forEach(function(sl){ if (SAVE.gear[sl]>=0 && SAVE.wear[sl]===q){ n++; sum+=SAVE.gear[sl]; } });
+  b={q:q, full:true, a:0.6+0.4*sum/n/3, col:SETC[q]}; } return b; }
 // the picture's outline as a soft light (shadow only, drawn once per picture, colour and width)
 var GLOWC={}, GLP=48, GLS=256;
 function glowPic(n,col,blur){ var k=n+col+blur; if (GLOWC[k]) return GLOWC[k]; var cv=document.createElement('canvas'); cv.width=cv.height=GLS+GLP*2; var g=cv.getContext('2d'); g.shadowColor=col; g.shadowBlur=blur; g.shadowOffsetX=2000;
@@ -1880,7 +1882,7 @@ function drawStage(dt, t){
   // ----- hero -----
   var hdp=Math.min(1,VS.hDead/0.55), hfall= hdp<0.7? Math.pow(hdp/0.7,2) : 1-Math.sin((hdp-0.7)/0.3*Math.PI)*0.09, hh=VS.hHurt>0&&!(VS.hDead>0)? Math.sin(Math.min(1,VS.hHurt/0.4)*Math.PI) : 0, wk=walk>0? Math.min(1,walk/0.9) : 0, cheer=won && VS.mDead>0.3 && !wk && !choosing && !VS.empty, hxx=g.hx+(wk&&walkGate? (gatePos(g,walkGate.dx,walkGate.dy).x-g.hx)*ease(wk) : 0)+(VS.fadeIn>0? -VS.fadeIn/0.45*60*k : 0)+dashP(ha)*D-(VS.hHurt>0? Math.sin(Math.min(1,VS.hHurt/0.4)*Math.PI)*14*k : 0), hyy=g.gy+(wk&&walkGate? (gatePos(g,walkGate.dx,walkGate.dy).y-g.gy)*ease(wk) : 0)-(cheer? Math.abs(Math.sin(t*6.5))*16*k : 0)-(wk||VS.fadeIn>0? Math.abs(Math.sin(t*16))*7*k : 0);
   if (wk && Math.random()<dt*30) parts.push({x:hxx,y:hyy,vx:-40-Math.random()*40,vy:-20-Math.random()*30,t:0.4,c:'rgba(230,220,240,0.6)',r:2+Math.random()*3,g:60});
-  c.fillStyle='rgba(0,0,0,0.34)'; el(c,hxx+2*k,g.gy+3*k,44*k,7*k); c.fill(); if (!(VS.hDead>0)){ gearAura(c,hxx+2*k,g.gy+3*k,95*k,t); var gb=gearBest(), sg=setGlow(); if (sg && Math.random()<dt*(sg.full? 22 : 7)*sg.a) parts.push({x:hxx+(Math.random()-0.5)*100*k, y:g.gy-Math.random()*70*k, vx:(Math.random()-0.5)*14, vy:-35-Math.random()*55, t:0.9, c:hexA(sg.col,0.95), r:1.5+Math.random()*(sg.full? 3 : 2), g:-20}); else if (!sg && gb>=2 && Math.random()<dt*6) parts.push({x:hxx+(Math.random()-0.5)*90*k, y:g.gy, vx:0, vy:-30-Math.random()*40, t:0.8, c:hexA(RAR[gb],0.9), r:1.5+Math.random()*2, g:-20}); }
+  c.fillStyle='rgba(0,0,0,0.34)'; el(c,hxx+2*k,g.gy+3*k,44*k,7*k); c.fill(); if (!(VS.hDead>0)){ gearAura(c,hxx+2*k,g.gy+3*k,95*k,t); var sg=setGlow(); if (sg && Math.random()<dt*(sg.full? 22 : 7)*sg.a) parts.push({x:hxx+(Math.random()-0.5)*100*k, y:g.gy-Math.random()*70*k, vx:(Math.random()-0.5)*14, vy:-35-Math.random()*55, t:0.9, c:hexA(sg.col,0.95), r:1.5+Math.random()*(sg.full? 3 : 2), g:-20}); }
   if (VS.hGlow>0){ c.fillStyle='rgba(140,240,120,'+(VS.hGlow*0.7)+')'; el(c,hxx,g.gy-58*k,58*k,70*k); c.fill(); }
   heroRun=(ha>=0.18 && ha<0.96) || wk>0 || VS.fadeIn>0;
   if (hdp>=0.7 && !VS.hThud){ VS.hThud=1; shk=Math.max(shk,0.8); Snd.thud(); for (i=0;i<16;i++) parts.push({x:hxx-50*k+Math.random()*70*k, y:g.gy, vx:(Math.random()-0.5)*220, vy:-30-Math.random()*90, t:0.6+Math.random()*0.3, c:'rgba(210,200,220,0.7)', r:3+Math.random()*5, g:120}); }
@@ -2817,8 +2819,8 @@ function gearTile0(cvs, sl, r, st){ var c2=cvs.getContext('2d'), w=cvs.width, m=
   else { c2.fillStyle='#1d1424'; c2.fill(); c2.save(); c2.setLineDash([w*0.06,w*0.05]); c2.lineWidth=w*0.02; c2.strokeStyle='#5a4a68'; c2.beginPath(); c2.roundRect(i0+w*0.06,i0+w*0.06,iw-w*0.12,iw-w*0.12,R*0.5); c2.stroke(); c2.restore();
     c2.globalAlpha=0.28; if (UI2['gr0-'+GEARF[sl]]){ c2.filter='grayscale(1)'; c2.globalAlpha=0.22; ui2(c2,'gr0-'+GEARF[sl],w/2,w/2,w*0.56); c2.filter='none'; } else gearIcon(c2, sl, w/2, w/2, w*0.24, '#8a7a96'); c2.globalAlpha=1; } }
 function gearBest(){ var b=-1; SLOTS.forEach(function(k){ if (SAVE.gear[k]>b) b=SAVE.gear[k]; }); return b; }
-// a soft glow at the knight's feet in the colour of his best gear (green, blue or purple)
-function gearAura(c,x,y,rx,t){ var b=gearBest(), sg=setGlow(); if (b<1 && !sg) return; var col=sg? sg.col : RAR[b], pu=0.75+Math.sin(t*2.4)*0.25, g=c.createRadialGradient(x,y,1,x,y,rx);
+// a soft glow at the knight's feet in the colour of his complete set
+function gearAura(c,x,y,rx,t){ var sg=setGlow(); if (!sg) return; var col=sg.col, pu=0.75+Math.sin(t*2.4)*0.25, g=c.createRadialGradient(x,y,1,x,y,rx);
   g.addColorStop(0,hexA(col,0.7*pu)); g.addColorStop(0.6,hexA(col,0.3*pu)); g.addColorStop(1,hexA(col,0)); c.save(); c.globalCompositeOperation='lighter'; c.translate(x,y); c.scale(1,0.28); c.translate(-x,-y); c.fillStyle=g; c.beginPath(); c.arc(x,y,rx,0,6.3); c.fill(); c.restore();
   c.save(); c.globalCompositeOperation='lighter'; c.lineWidth=Math.max(2,rx*0.05); c.strokeStyle=hexA(col,0.9*pu); c.beginPath(); c.ellipse(x,y,rx*0.8,rx*0.8*0.26,0,0,6.3); c.stroke(); c.lineWidth*=0.4; c.strokeStyle='rgba(255,255,255,'+(0.55*pu)+')'; c.stroke(); c.restore(); }
 function hexA(h,a){ var n=parseInt(h.slice(1),16); return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'; }
@@ -2868,7 +2870,7 @@ function buildGear(){
   [['hp','+'],['atk','+'],['def','-'],['crit',''],['heal','+'],['spd','+']].forEach(function(q){ var v=gearSum(q[0]); if (!v) return; any=true; var row=document.createElement('div'); row.className='gsr';
     row.innerHTML='<span class="ic">'+ICO.svg(SIC[q[0]])+'</span><span class="gsn"></span><b></b>'; row.children[1].textContent=tl('st_'+q[0]); row.children[2].textContent=(q[0]==='crit'? v+'%' : q[1]+v); gs.appendChild(row); });
   if (!any) gs.textContent=tl('bag');
-  var sl2=[]; for (var q=0;q<4;q++){ var lv=setLv(q); if (lv) sl2.push(tl('set'+q)+' '+setCount(q)+'/7'); } $('setLine').textContent=sl2.join('  ·  ');
+  var sl2=[]; for (var q=0;q<4;q++){ var sn=setCount(q); if (sn) sl2.push(tl('set'+q)+' '+sn+'/7'+(sn>=7? ' ✓' : '')); } $('setLine').textContent=sl2.join('  ·  ');
 }
 var gTab=0, setSel=null;
 [].forEach.call($('gtabs').children, function(b){ b.onclick=function(){ gTab=+b.dataset.g; Snd.pop(); showGTab(); }; });
@@ -2883,7 +2885,7 @@ function buildSets(){ var box=$('gp1'); box.innerHTML='';
   if (!setSel){ inf.textContent=tl('setPick'); return; }
   var q=setSel.q, sl=setSel.sl, r=SAVE.parts[q][sl], cost= r<3? SCOST[r+1] : 0, worn= r>=0 && SAVE.wear[sl]===q && SAVE.gear[sl]>=0, lv=setLv(q);
   var t=document.createElement('div'); t.style.color=SETC[q]; t.textContent=tl('set'+q)+' · '+slotLine(sl,r)+(r>=0? '  ·  '+tl('st_'+GSTAT[sl].k)+' '+gearVal(sl,r) : ''); inf.appendChild(t);
-  [2,4,7].forEach(function(n,i){ var d=document.createElement('div'); d.className='bl'+(lv>i? ' on' : ''); d.textContent=n+': '+tl('sb'+q+'_'+i); inf.appendChild(d); });
+  [2,4,7].forEach(function(n,i){ var d=document.createElement('div'); d.className='bl'+(lv>i? ' on' : ''); d.textContent=n+': '+tl('sb'+q+'_'+i)+(n===7? ' · '+tl('setAll') : ''); inf.appendChild(d); });
   var bt=document.createElement('button'); bt.className='btn'; bt.id='setAct'; inf.appendChild(bt);
   if (r<3){ bt.textContent=(r<0? tl('craft') : tl('upgrade'))+'  '+cost+' ◆'; shardify(bt,q); bt.disabled=SAVE.shards[q]<cost;
     bt.onclick=function(){ if (SAVE.shards[q]<cost) return; SAVE.shards[q]-=cost; SAVE.parts[q][sl]=r+1; if (r<0 && SAVE.gear[sl]<0) wearPart(q,sl); else if (SAVE.wear[sl]===q && SAVE.gear[sl]>=0) SAVE.gear[sl]=r+1; saveNow(); updHud(); Snd.win(); lootFlash=1; buildSets(); }; }
