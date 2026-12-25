@@ -2794,6 +2794,7 @@ $('cardOk').onclick=function(){ var b3=this; if (b3.dataset.busy) return; b3.dat
   setTimeout(function(){ delete b3.dataset.busy; $('cardM').classList.remove('show'); var f=cardCont; cardCont=null; if (f) f(); }, any? 1300 : 0); };
 // gear only drops on boss floors, never every time; the odds and the quality rise with the floor.
 // blue needs a great boss, purple needs the last great bosses (floor 72 and up).
+var LASTW=0.7;   // weight of a set's last missing part against 1 for the others: 10.4% of drops instead of 14.3%
 function rollDrop(){
   if (L.kind==='n') return null;
   var l=L.level, pr=Math.min(1,l/96), fin=L.king, big=L.kind==='big', el=L.elite?2.5:1, first=fin && !SLOTS.some(function(k){ return SAVE.gear[k]>=0; }), q=dropSet(), p, r=0, x=Math.random();
@@ -2804,7 +2805,10 @@ function rollDrop(){
   else if (big) r= x<0.12? 2 : (x<0.6? 1 : 0);
   else if (fin) r= x<0.15+0.5*pr ? 1 : 0;
   else r= x<0.2*pr ? 1 : 0;
-  return {slot:SLOTS[Math.floor(Math.random()*SLOTS.length)], r:r, set:q};   // any slot, wanted or not (founder, 12-25)
+  // any slot, wanted or not; when one part is all a set still lacks, that part comes a little less often (founder, 12-25)
+  var lack=SLOTS.filter(function(k){ return !(SAVE.parts[q][k]>=0); }), last= lack.length===1? lack[0] : null, roll=Math.random()*(SLOTS.length-(last? 1-LASTW : 0)), sl=SLOTS[SLOTS.length-1];
+  for (var i=0;i<SLOTS.length;i++){ roll-= SLOTS[i]===last? LASTW : 1; if (roll<0){ sl=SLOTS[i]; break; } }
+  return {slot:sl, r:r, set:q};
 }
 var RARBG=['#4a4458','#1f5a2c','#1d3c78','#4a2378'];
 function gearTile(cvs, sl, r, q){ gearTile0(cvs, sl, r, q); if (r>=0 && q>=0) setBadge(cvs.getContext('2d'), cvs.width*0.8, cvs.width*0.2, cvs.width*0.13, q); }
