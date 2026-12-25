@@ -626,6 +626,8 @@ var TL={
 "sb3_2":["Survive one deadly hit per floor", "Survis à un coup mortel par étage", "Sopravvivi a un colpo letale per piano", "Überlebe einen tödlichen Treffer pro Etage", "Sobrevive a un golpe mortal por piso", "Kat başına bir ölümcül darbeden kurtul", "每层一次免死（留 1 血）", "各階で一度だけ致命傷に耐える", "층마다 치명타 1번 버팀", "Sobreviva a um golpe fatal por andar", "Раз за этаж переживи смертельный удар"],
 "tabGear":["Worn", "Équipé", "Indossato", "Getragen", "Equipado", "Kuşanılan", "穿着", "装備中", "착용", "Equipado", "Надето"],
 "tabSets":["Sets", "Sets", "Set", "Sets", "Sets", "Setler", "套装", "セット", "세트", "Conjuntos", "Комплекты"],
+"bossDrop":["Drops: {s}", "Butin : {s}", "Bottino: {s}", "Beute: {s}", "Botín: {s}", "Ganimet: {s}", "必掉：{s}", "必ず落とす：{s}", "확정 드롭: {s}", "Saque: {s}", "Добыча: {s}"],
+"setFrom":["Bosses on floors {a}–{b} always drop a part", "Les boss des étages {a}–{b} donnent toujours une pièce", "I boss dei piani {a}–{b} danno sempre un pezzo", "Bosse auf Ebene {a}–{b} geben immer ein Teil", "Los jefes de los pisos {a}–{b} siempre dan una pieza", "{a}–{b}. kat bossları her zaman parça verir", "第 {a}–{b} 层的 Boss 必掉一件", "{a}～{b}階のボスが必ず1つ落とす", "{a}–{b}층 보스가 반드시 1개 드롭", "Chefes dos andares {a}–{b} sempre dão uma peça", "Боссы этажей {a}–{b} всегда дают часть"],
 "setAll":["all part stats +20%", "stats des pièces +20 %", "statistiche dei pezzi +20%", "alle Teilewerte +20 %", "atributos de las piezas +20 %", "tüm parça değerleri +%20", "全部部件属性 +20%", "全部位の性能 +20%", "모든 부위 능력치 +20%", "atributos das peças +20%", "все параметры частей +20%"],
 "setPick":["Tap a part to make, upgrade or wear it. Shards ◆ drop from every room.", "Touche une pièce pour la créer, l'améliorer ou la porter. Les éclats ◆ tombent dans chaque salle.", "Tocca un pezzo per crearlo, migliorarlo o indossarlo. I frammenti ◆ cadono in ogni stanza.", "Tippe ein Teil an, um es zu bauen, zu verbessern oder anzulegen. Splitter ◆ gibt es in jedem Raum.", "Toca una pieza para crearla, mejorarla o equiparla. Los fragmentos ◆ caen en cada sala.", "Bir parçaya dokun: yap, geliştir ya da kuşan. Parçacıklar ◆ her odada düşer.", "点一个部件来合成、升级或穿上。每个房间都会掉碎片 ◆", "部品をタップして作成・強化・装備。かけら◆は毎部屋で手に入る", "부품을 눌러 제작·강화·착용. 조각 ◆은 방마다 떨어져요", "Toque numa peça para criar, melhorar ou equipar. Fragmentos ◆ caem em cada sala.", "Нажми на часть, чтобы создать, улучшить или надеть. Осколки ◆ выпадают в каждой комнате."],
 "craft":["Make", "Créer", "Crea", "Bauen", "Crear", "Yap", "合成", "作成", "제작", "Criar", "Создать"],
@@ -1121,6 +1123,8 @@ var SETC=['#7ee07a','#8fd2ff','#ff9a4a','#c98aff'], SCOST=[20,40,90,200], SHBACK
 function shardify(el,q){ if (!el || !UI2['shard-'+q]) return; var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT), ns=[], t; while ((t=w.nextNode())) if (t.nodeValue.indexOf('◆')>=0) ns.push(t);
   ns.forEach(function(t){ var f=document.createDocumentFragment(); t.nodeValue.split('◆').forEach(function(part,i){ if (i){ var im=document.createElement('img'); im.className='shd2'; im.alt=''; im.src=UI2P+'shard-'+q+'.webp'; f.appendChild(im); } if (part) f.appendChild(document.createTextNode(part)); }); t.parentNode.replaceChild(f,t); }); }
 function setOf(lv){ return (lv>96 || Math.random()>=0.8)? Math.floor(Math.random()*4) : chOf(lv); }
+// bosses always give their own chapter's set (founder, 12-25), in endless mode too; other monsters keep the 80% rule
+function dropSet(){ return L.king? chOf(L.level) : setOf(L.level); }
 function setCount(q){ var n=0; SLOTS.forEach(function(sl){ if (SAVE.gear[sl]>=0 && SAVE.wear[sl]===q) n++; }); return n; }
 function setLv(q){ var n=setCount(q); return n>=7? 3 : (n>=4? 2 : (n>=2? 1 : 0)); }
 function fullSet(){ for (var q=0;q<4;q++) if (setLv(q)===3) return true; return false; }   // a complete set: its 7-part bonus, all part stats +20%, and the glow (founder, 12-25)
@@ -2737,7 +2741,7 @@ $('mini').addEventListener('pointerdown', function(){ Snd.unlock(); if (!$('mapM
 
 // ---------------- rooms, loot, skills ----------------
 function afterKill(){
-  var shS=setOf(L.level), shN=Math.max(1,(L.king? (L.kind==='big'? 22 : 12) : (L.final? 6 : (L.elite? 5 : 2)))+Math.floor(Math.random()*3)-1); SAVE.shards[shS]+=shN;
+  var shS=dropSet(), shN=Math.max(1,(L.king? (L.kind==='big'? 22 : 12) : (L.final? 6 : (L.elite? 5 : 2)))+Math.floor(Math.random()*3)-1); SAVE.shards[shS]+=shN;
   later(0.45, function(){ var g0=stg(), pic=UI2['shard-'+shS]; floatTx(g0.mx-(pic? 12*g0.k : 0), g0.gy-96*g0.k, '+'+shN+(pic? '' : ' ◆'), SETC[shS], true); if (pic) fx.push({ty:'spr', nm:'shard-'+shS, x:g0.mx+26*g0.k, y:g0.gy-98*g0.k, t:0, d:1.2, s:46*g0.k, up:26*g0.k}); Snd.coin(); });
   var fin=L.final, it= L.king ? null : rollDrop(), bonus= L.elite? (fin? 10 : 12) : 0;
   if (fin){ SAVE.level=L.level+1; var hr=F.hHp/F.heroMax; winStars=revived?1:(hr>=0.7?3:(hr>=0.4?2:1)); lastReward=10+winStars*5+(L.kind==='big'?80:(L.kind==='boss'?25:bonus)); SAVE.coins+=lastReward; Snd.win(); confetti(); PF.happy(); }
@@ -2760,7 +2764,7 @@ function cardBackImg(){ if (UI2['card-back']) return 'url('+UI2P+'card-back.webp
   bossMark(c,W/2,H/2+4,24,'n'); cardBack='url('+cv.toDataURL()+')'; return cardBack; }
 function showCards(cont){
   cardCont=cont; cardLeft=1; cardDeck=[]; var box=$('cards'); box.innerHTML=''; $('cardRs').textContent=''; $('cardBtns').className=''; $('cardAgain').style.display=''; $('cardAgain').disabled=false;
-  for (var i=0;i<4;i++){ var it=rollDrop(), gold=(L.kind==='big'? 40 : 15)+5*Math.floor(Math.random()*4); cardDeck.push({it:it, gold:gold, sh:(L.kind==='big'? 24 : 10)+2*Math.floor(Math.random()*4), q:setOf(L.level), open:false});
+  for (var i=0;i<4;i++){ var it=rollDrop(), gold=(L.kind==='big'? 40 : 15)+5*Math.floor(Math.random()*4); cardDeck.push({it:it, gold:gold, sh:(L.kind==='big'? 24 : 10)+2*Math.floor(Math.random()*4), q:dropSet(), open:false});
     var fc=document.createElement('div'); fc.className='fc'; fc.dataset.i=i; fc.innerHTML='<div class="fci"><div class="fcb bk"></div><div class="fcb fr"></div></div>'; fc.firstChild.firstChild.style.backgroundImage=cardBackImg();
     if (UI2['card-back']){ fc.firstChild.firstChild.classList.add('ui2'); var bk2=fc.firstChild.firstChild.style; bk2.border='none'; bk2.backgroundColor='transparent'; bk2.backgroundSize='100% 100%'; bk2.boxShadow='0 6px 10px #0009'; }
     if (UI2['card-front']){ fc.firstChild.lastChild.classList.add('ui2'); var fr2=fc.firstChild.lastChild.style; fr2.background='url('+UI2P+'card-front.webp) center/100% 100% no-repeat'; fr2.border='none'; fr2.textShadow='0 0 3px #000,0 0 2px #000,0 1px 1px #000'; } fc.onclick=pickCard; box.appendChild(fc); }
@@ -2792,16 +2796,17 @@ $('cardOk').onclick=function(){ var b3=this; if (b3.dataset.busy) return; b3.dat
 // blue needs a great boss, purple needs the last great bosses (floor 72 and up).
 function rollDrop(){
   if (L.kind==='n') return null;
-  var l=L.level, pr=Math.min(1,l/96), fin=L.king, big=L.kind==='big', el=L.elite?2.5:1, first=fin && !SLOTS.some(function(k){ return SAVE.gear[k]>=0; }), p, r=0, x=Math.random();
-  if (big) p= fin? 1 : (0.12+0.2*pr)*el; else p= fin? (first? 1 : 0.4+0.45*pr) : (0.05+0.15*pr)*el;
+  var l=L.level, pr=Math.min(1,l/96), fin=L.king, big=L.kind==='big', el=L.elite?2.5:1, q=dropSet(), p, r=0, x=Math.random();
+  if (fin) p=1; else p= big? (0.12+0.2*pr)*el : (0.05+0.15*pr)*el;
   if (QS.has('loot')) p=1;
   if (Math.random()>=p) return null;
   if (big && fin) r= (l>=72 && x<(l>=96? 0.6 : 0.3)) ? 3 : (x<0.8? 2 : 1);
   else if (big) r= x<0.12? 2 : (x<0.6? 1 : 0);
   else if (fin) r= x<0.15+0.5*pr ? 1 : 0;
   else r= x<0.2*pr ? 1 : 0;
-  var better=SLOTS.filter(function(k){ return SAVE.gear[k]<r; }), pool= better.length && Math.random()<0.75 ? better : SLOTS;
-  return {slot:pool[Math.floor(Math.random()*pool.length)], r:r, set:setOf(l)};
+  // a boss gives a part this set still lacks (or has worse) while there is one
+  var better=SLOTS.filter(function(k){ return (fin? SAVE.parts[q][k] : SAVE.gear[k])<r; }), pool= better.length && (fin || Math.random()<0.75) ? better : SLOTS;
+  return {slot:pool[Math.floor(Math.random()*pool.length)], r:r, set:q};
 }
 var RARBG=['#4a4458','#1f5a2c','#1d3c78','#4a2378'];
 function gearTile(cvs, sl, r, q){ gearTile0(cvs, sl, r, q); if (r>=0 && q>=0) setBadge(cvs.getContext('2d'), cvs.width*0.8, cvs.width*0.2, cvs.width*0.13, q); }
@@ -2886,6 +2891,7 @@ function buildSets(){ var box=$('gp1'); box.innerHTML='';
   var q=setSel.q, sl=setSel.sl, r=SAVE.parts[q][sl], cost= r<3? SCOST[r+1] : 0, worn= r>=0 && SAVE.wear[sl]===q && SAVE.gear[sl]>=0, lv=setLv(q);
   var t=document.createElement('div'); t.style.color=SETC[q]; t.textContent=tl('set'+q)+' · '+slotLine(sl,r)+(r>=0? '  ·  '+tl('st_'+GSTAT[sl].k)+' '+gearVal(sl,r) : ''); inf.appendChild(t);
   [2,4,7].forEach(function(n,i){ var d=document.createElement('div'); d.className='bl'+(lv>i? ' on' : ''); d.textContent=n+': '+tl('sb'+q+'_'+i)+(n===7? ' · '+tl('setAll') : ''); inf.appendChild(d); });
+  var fd=document.createElement('div'); fd.className='bl'; fd.textContent=tl('setFrom',{a:q*24+1,b:q*24+24}); inf.appendChild(fd);
   var bt=document.createElement('button'); bt.className='btn'; bt.id='setAct'; inf.appendChild(bt);
   if (r<3){ bt.textContent=(r<0? tl('craft') : tl('upgrade'))+'  '+cost+' ◆'; shardify(bt,q); bt.disabled=SAVE.shards[q]<cost;
     bt.onclick=function(){ if (SAVE.shards[q]<cost) return; SAVE.shards[q]-=cost; SAVE.parts[q][sl]=r+1; if (r<0 && SAVE.gear[sl]<0) wearPart(q,sl); else if (SAVE.wear[sl]===q && SAVE.gear[sl]>=0) SAVE.gear[sl]=r+1; saveNow(); updHud(); Snd.win(); lootFlash=1; buildSets(); }; }
@@ -2904,7 +2910,7 @@ $('gearBtn').innerHTML='<span class="ic">'+ICO.svg('helm')+'</span>';
 function floorTransition(n, load){
   var ft=$('floorT'), cvT=$('ftC'), kind=DJ.kindOf(n), t0=performance.now(), loaded=false, stone='#647d91', W=360, H=230, d=2;
   $('ftFrom').textContent=tl('floor',{n:n-1})+' ✓'; var to=$('ftTo'); to.textContent=(kind==='big'? '🐉 ' : (kind==='boss'? '👹 ' : '⚔️ '))+tl('floor',{n:n}); to.className='out';
-  $('ftSub').textContent=(kind==='big'? tl('bigF') : (kind==='boss'? tl('bossF') : tl('ftMini')))+'   ·   '+(n<=FINAL? tl('ftLeft',{n:FINAL-n+1}) : tl('endless')); $('ftSub').className='out';
+  $('ftSub').textContent=(kind==='big'? tl('bigF') : (kind==='boss'? tl('bossF') : tl('ftMini')))+(kind==='n'? '' : ' '+tl('bossDrop',{s:tl('set'+chOf(n))}))+'   ·   '+(n<=FINAL? tl('ftLeft',{n:FINAL-n+1}) : tl('endless')); $('ftSub').className='out';
   cvT.width=W*d; cvT.height=H*d; ft.classList.add('show'); Snd.door();
   var NS=10, SX=6, SY=70, SW=32, SR=14, DP=10;   // stairs: NS steps from (SX,SY) down to the right, each SW wide and SR tall
   var step=function(){ var e=(performance.now()-t0)/1000, c=cvT.getContext('2d'); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,W,H); c.lineJoin='round';
