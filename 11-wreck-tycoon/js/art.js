@@ -1,6 +1,6 @@
 // Drawn art (assets/art, cut by tools/slice-art.py). Until everything has loaded, or if it fails, the game keeps its code-drawn look.
 window.Art = (function () {
-  var V = '29', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base', 'land', 'cracks', 'body', 'engine', 'wheels', 'armor', 'ball'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
+  var V = '30', FILES = ['truck', 'blocks', 'faces', 'ground', 'props', 'townhall', 'blade', 'icons', 'base', 'land', 'cracks', 'body', 'engine', 'wheels', 'armor', 'ball'], im = {}, left = FILES.length, A = { ready: false, im: im }, cache = {};
   var INK = '#1d2333';
   function canvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   FILES.forEach(function (f) { var i = new Image(); i.onload = function () { im[f] = i; if (!--left) { try { prepare(); A.ready = true; if (A.onready) A.onready(); } catch (e) { A.error = e; } } }; i.src = 'assets/art/' + f + '.webp?v=' + V; });
