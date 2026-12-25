@@ -1414,7 +1414,7 @@ function charBox(i) { return { x: 300 + i * 74, y: 222, w: 64, h: 76 }; }
 function inside(b, p) { return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
 var cv = document.getElementById('game'), ctx = cv.getContext('2d');
 var port = false; // portrait layout on (see src section "portrait")
-var scale = 1, offX = 0, offY = 0, dpr = 1, bg = null, bgStage = null, bgArt = false;
+var scale = 1, offX = 0, offY = 0, dpr = 1, bg = null, bgStage = null, bgArt = false, bgPaint = null;
 cv.tabIndex = 0;
 function grabFocus() { try { cv.focus({ preventScroll: true }); window.focus(); } catch (er) {} }
 function hasFocus() { try { return document.hasFocus(); } catch (er) { return true; } }
@@ -1532,12 +1532,12 @@ function drawTrophy(c, x, y, s) {
   c.fillStyle = '#c98a12'; c.fillRect(-2, 5, 4, 6); c.fillRect(-7, 10, 14, 4);
   c.restore();
 }
-// Each later street has its own evening light, and its own painting once it is in art/ (listed in STREET_ART).
-var STREET_ART = [], STREET_TINT = { sea: 'rgba(0,120,150,.24)', fair: 'rgba(190,40,20,.22)', dock: 'rgba(20,45,120,.34)' };
-STREET_ART.forEach(function (id) { img('bg-' + id); });
+// Each later street has its own painting (fetched in the background after the first screen); until it is here the usual one is tinted.
+var STREET_TINT = { sea: 'rgba(0,120,150,.24)', fair: 'rgba(190,40,20,.22)', dock: 'rgba(20,45,120,.34)' };
+function loadStreetArt() { for (var id in STREET_TINT) img('bg-' + id); }
 function streetNow() { return game.mode === 'street' && !game.daily && game.streetIdx ? STREETS[game.streetIdx].id : null; }
-function sceneImg() { var s = streetNow(); return (s && STREET_ART.indexOf(s) >= 0 && img('bg-' + s)) || img('bg-' + game.stage); }
-function tintScene(c, w, h) { var s = streetNow(); if (s && STREET_ART.indexOf(s) < 0) { c.fillStyle = STREET_TINT[s]; c.fillRect(0, 0, w, h); } }
+function sceneImg() { var s = streetNow(); return (s && img('bg-' + s)) || img('bg-' + game.stage); }
+function tintScene(c, w, h) { var s = streetNow(); if (s && !img('bg-' + s)) { c.fillStyle = STREET_TINT[s]; c.fillRect(0, 0, w, h); } }
 function buildBg() {
   var BR = scale * dpr * 1.4, BH = port ? PORT_BH : H, b = document.createElement('canvas'); b.width = W * BR; b.height = BH * BR;
   var c = b.getContext('2d'); c.scale(BR, BR);
@@ -1546,8 +1546,8 @@ function buildBg() {
   bgArt = !!paint;
   if (paint && !port) {
     // painted scenery fills the space down to just below the stage floor; the game draws its own platforms and edges on top
-    var floorY = (st === 'rooftop' ? 430 : 420) + 14, sc0 = floorY / paint.height, pw = paint.width * sc0;
-    c.drawImage(paint, (W - pw) / 2, 0, pw, floorY);
+    var floorY = (st === 'rooftop' ? 430 : 420) + 14, sc0 = Math.max(floorY / paint.height, W / paint.width), pw = paint.width * sc0, ph = paint.height * sc0;
+    c.save(); c.beginPath(); c.rect(0, 0, W, floorY); c.clip(); c.drawImage(paint, (W - pw) / 2, floorY - ph, pw, ph); c.restore();
     c.fillStyle = 'rgba(14,8,34,.28)'; c.fillRect(0, 0, W, floorY); tintScene(c, W, floorY); // dim the busy scenery a little so fighters pop
     c.fillStyle = grad(c, 0, floorY - 30, 0, floorY, 'rgba(10,6,25,0)', 'rgba(10,6,25,.55)'); c.fillRect(0, floorY - 30, W, 30);
   }
@@ -1617,7 +1617,7 @@ function buildBg() {
       }
     }
   });
-  bgStage = st;
+  bgStage = st; bgPaint = paint;
   return b;
 }
 function drawDynamicStage(c) {
@@ -2261,7 +2261,7 @@ function drawPause(c) {
 function render() {
   var c = ctx;
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#120a26'; c.fillRect(0, 0, cv.width, cv.height);
-  if (!bg || bgStage !== game.stage || (!bgArt && img('bg-' + game.stage))) bg = buildBg();
+  if (!bg || bgStage !== game.stage || bgPaint !== sceneImg()) bg = buildBg();
   var sx = 0, sy = 0; if (game.shake > 0) { sx = rnd(-10, 10) * game.shake; sy = rnd(-8, 8) * game.shake; }
   var cam = game.cam;
   c.setTransform(scale * dpr, 0, 0, scale * dpr, (offX + sx * scale) * dpr, (offY + sy * scale) * dpr);
@@ -2791,6 +2791,7 @@ function drawSplash(c) {
   drawButton(c, { x: -150, y: -38, w: 300, h: 76 }, '#ff7a3a', '#a8401a', T('tapToPlay'), 30); c.restore();
 }
 function finishBoot() {
+  loadStreetArt();
   mergeCloudSave();
   if (!game.f.length) { // (tests may already have started something)
     startMatch('demo'); game.state = 'title';

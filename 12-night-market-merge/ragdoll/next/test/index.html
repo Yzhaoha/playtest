@@ -35,9 +35,9 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 </head>
 <body>
 <canvas id="game"></canvas>
-<script src="src/strings.js?b=448b943"></script>
-<script src="src/ads.js?b=448b943"></script>
-<script src="src/brawl.js?b=448b943"></script>
+<script src="src/strings.js?b=33781fb"></script>
+<script src="src/ads.js?b=33781fb"></script>
+<script src="src/brawl.js?b=33781fb"></script>
 <style>
 #tm{position:fixed;inset:0;z-index:9;margin:auto;width:min(640px,96vw);height:max-content;max-height:96vh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:12px 14px;font:15px/1.5 sans-serif;color:#2c2050;background:#fff7e0;border:3px solid #2c2050;border-radius:14px}
 #tm[hidden]{display:none}#tm h1{font-size:19px;margin:0 0 4px}#tm p{margin:4px 0}
@@ -50,7 +50,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 </style>
 <button id="tt" aria-label="试玩菜单">☰</button>
 <div id="tm" hidden>
-<h1>夜市大乱斗 v14 · 试玩单</h1>
+<h1>夜市大乱斗 v15 · 试玩单</h1>
 <p><b>时间不多就只试带「新」的，约 5 分钟。</b></p>
 <p><b>手机请竖着拿。</b>点「开始」直接跳到那一段。玩完点左边的 ☰ 回到这里，按「没问题」或「有问题」。这里单独存档，不影响你平时的进度。</p>
 <div id="tl"></div>
@@ -65,9 +65,9 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   var LIST = [
     ['port', '★ 竖屏手感（手机，边玩边留意）', '不另花时间', '左右、跳、攻击、扔，拇指都够得着，不会按错。镜头拉近拉远不晃眼。三个对手时看得清自己。'],
     ['perks', '★ 新：徽章和第二种大招', '3 分钟', '点中间的摊主头像换人，看两种大招换来换去。点返回，选摊主，点「快速对战」，按大招试一试；赢了看摊主自己的庆祝动作。结算时会弹出新徽章。'],
-    ['sea', '★ 新：海鲜街', '半分钟', '画面偏青色，和小吃街不一样。（专属背景图出好后会换掉）'],
-    ['fair', '★ 新：庙会', '半分钟', '画面偏红。'],
-    ['dock', '★ 新：夜码头', '半分钟', '画面偏深蓝。'],
+    ['sea', '★ 新：海鲜街背景', '半分钟', '新背景：海边、鱼摊、渔船。和小吃街一眼就能分开，人物看得清。'],
+    ['fair', '★ 新：庙会背景', '半分钟', '新背景：红柱金瓦、舞狮头、烟花。红衣服的摊主也看得清。'],
+    ['dock', '★ 新：夜码头背景', '半分钟', '新背景：集装箱、吊车、货船、月亮。'],
     ['music', '★ 新：菜单音乐', '不另花时间', '标题和菜单放一首慢的，开打换成打斗那首。切换顺不顺、好不好听。'],
     ['new', '① 第一次打开', '1 分钟', '跟着大字提示走、打、捡烤串、扔出去。松手人马上停，不会自己走。有音乐和音效。'],
     ['counter', '② 夜市摊位的机关', '1 分半', '把对手打飞，撞上油锅、灯笼串、蒸笼。撞上会触发；很快连撞两个会出「夜市连环」。'],
@@ -100,7 +100,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   $('tt').onclick = function () { m.hidden = !m.hidden; this.blur(); }; $('tclose').onclick = function () { m.hidden = true; this.blur(); };
   var fps = 0, f = 0; (function tick() { f++; requestAnimationFrame(tick); })(); setInterval(function () { fps = f; f = 0; }, 1000);
   $('tcopy').onclick = function () {
-    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v14 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
+    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v15 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
       ['问题：' + (R.note || '没写'), '画面 ' + innerWidth + '×' + innerHeight + '，每秒 ' + fps + ' 帧，报错：' + (__errs.slice(-3).join(' / ') || '无'), navigator.userAgent]).join('\n');
     o.hidden = false; o.select(); var done = function () { b.textContent = '已复制，发给我就行'; };
     if (navigator.clipboard) navigator.clipboard.writeText(o.value).then(done, function () { b.textContent = '请长按下面的文字复制'; }); else { document.execCommand('copy'); done(); }
