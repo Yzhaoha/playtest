@@ -732,19 +732,19 @@ FF.STORY_ITEMS = [
 ].map((i) => ({ id: i.id, name: 'item_' + i.id, set: 'story', story: true, price: 0, unlockAt: 0, art: { draw: i.like }, steps: i.steps }));
 FF.ITEMS.push(...FF.STORY_ITEMS);
 // goals: [counter, target]; special: something to do in a different way, counted from the start of the chapter
-FF.STORY = [
+FF.STORY = [ // counts lowered in v4.11, when cleaning a later piece became slower
   { who: 'alder', item: 'handbell', goals: [['clean', 4], ['upg', 2], ['sold', 3]] },
   { who: 'sunny', item: 'tricycle', goals: [['clean', 11], ['orders', 1], ['found', 9]], special: { k: 'streak3', n: 2 } },
   { who: 'alder', item: 'register', goals: [['clean', 34], ['tier', 1], ['found', 22]], special: { k: 'theme', set: 'street', n: 4 } },
-  { who: 'milo', item: 'guitar', goals: [['clean', 72], ['crafted', 3], ['sources', 3], ['set', 4]], special: { k: 'rare', n: 4 } },
-  { who: 'clara', item: 'typewriter', goals: [['clean', 130], ['sources', 4], ['dept', 40]], special: { k: 'streak3', n: 5 } },
-  { who: 'hugo', item: 'modelship', goals: [['orders', 40], ['tier', 3], ['stars', 9], ['dept', 72]], special: { k: 'theme', set: 'travel', n: 8 } },
-  { who: 'milo', item: 'popcorn', goals: [['orders', 100], ['train', 45], ['rank2', 4], ['dept', 100]], special: { k: 'order3', n: 8 } },
-  { who: 'clara', item: 'musicbox', goals: [['orders', 170], ['sources', 5], ['dept', 150], ['hall', 5]], special: { k: 'theme', set: 'royal', n: 15 } },
-  { who: 'june', item: 'glasslamp', goals: [['mastered', 5], ['master', 6], ['hall', 8]], special: { k: 'gold', n: 25 } },
-  { who: 'clara', item: 'songbird', goals: [['sources', 6], ['found', 119], ['dept', 285]], special: { k: 'theme', set: 'sea', n: 40 } },
-  { who: 'sunny', item: 'carousel', goals: [['hall', 13], ['rank3', 6], ['mastered', 11]], special: { k: 'decorset', n: 3 } },
-  { who: 'alder', item: 'cart', goals: [['hall', 16], ['dept', 360], ['mastered', 14]], special: { k: 'goldset', set: 'science', n: 3 } },
+  { who: 'milo', item: 'guitar', goals: [['clean', 66], ['crafted', 3], ['sources', 3], ['set', 4]], special: { k: 'rare', n: 4 } },
+  { who: 'clara', item: 'typewriter', goals: [['clean', 110], ['sources', 4], ['dept', 40]], special: { k: 'streak3', n: 5 } },
+  { who: 'hugo', item: 'modelship', goals: [['orders', 30], ['tier', 3], ['stars', 9], ['dept', 72]], special: { k: 'theme', set: 'travel', n: 6 } },
+  { who: 'milo', item: 'popcorn', goals: [['orders', 65], ['train', 45], ['rank2', 4], ['dept', 100]], special: { k: 'order3', n: 6 } },
+  { who: 'clara', item: 'musicbox', goals: [['orders', 105], ['sources', 5], ['dept', 150], ['hall', 5]], special: { k: 'theme', set: 'royal', n: 10 } },
+  { who: 'june', item: 'glasslamp', goals: [['mastered', 3], ['master', 6], ['hall', 8]], special: { k: 'gold', n: 16 } },
+  { who: 'clara', item: 'songbird', goals: [['sources', 6], ['found', 112], ['dept', 270]], special: { k: 'theme', set: 'sea', n: 25 } },
+  { who: 'sunny', item: 'carousel', goals: [['hall', 12], ['rank3', 6], ['mastered', 7]], special: { k: 'decorset', n: 3 } },
+  { who: 'alder', item: 'cart', goals: [['hall', 14], ['dept', 330], ['mastered', 9]], special: { k: 'goldset', set: 'science', n: 3 } },
 ];
 FF.STORY_REWARD = { items: [8, 20, 16, 22, 25, 25, 25, 25, 25, 25, 25, 25], stars: 3, gems: 10 }; // coins = what that many items earn right now; plus a gold chest
 FF.SOURCE_CHAPTER = { auction: 2, overseas: 4, estate: 7, museum: 9 };      // chapters to finish before a source can open
@@ -794,7 +794,7 @@ FF.ACH_HIDDEN = ['streak10', 'rip5', 'dents', 'theme6', 'crowd', 'aldergold', 'q
 // what a level gives: 1 fragments (coins before the workshop), 2 prices +0.5%, 3 gold chest, 4 prices +1%, 5 gems and a jewelled badge
 FF.ACH_TITLES = [0, 10, 25, 45, 70, 100, 130, 160]; // levels claimed for title_0 .. title_7
 
-FF.MASTERY = { need: [3, 8, 18, 35, 60], price: 0.03 };
+FF.MASTERY = { need: [3, 7, 14, 25, 40], price: 0.03 };
 // tools past level 10: slower growth, a limit set by the story, parts at each rank, one of two talents
 FF.TOOL2 = { max: 30, k: 1.25, cap: [10, 10, 10, 10, 10, 13, 16, 20, 22, 24, 26, 28, 30], parts: { 10: { handle: 1, head: 1 }, 20: { handle: 2, head: 2, lacquer: 1 } }, talents: { 10: ['wide', 'strong'], 20: ['bright', 'thrifty'] } };
 FF.TRAIN = { k: 1.29, perStar: 6, price: 0.004, role: 0.1, base: { common: 2500, rare: 6000, epic: 15000 } };
@@ -2844,7 +2844,8 @@ window.FF = window.FF || {};
 
   function priceOf(spec) {
     const def = itemById(spec.id);
-    let p = def.price * FF.RARITY[spec.rarity].mult * tier().mult * (1 + setBonus() / 100) * (1 + 0.1 * milestones()) * (1 + 0.05 * decorCount());
+    // later pieces take about 1.6 times as long to clean as they once did, and pay for it
+    let p = def.price * (1 + 0.6 * clamp((S.itemsDone - 40) / 260, 0, 1)) * FF.RARITY[spec.rarity].mult * tier().mult * (1 + setBonus() / 100) * (1 + 0.1 * milestones()) * (1 + 0.05 * decorCount());
     p *= (1 + 0.05 * S.up.tags) * (1 + skillPriceBonus()) * (1 + 0.05 * roleStar('sales')) * (1 + 0.04 * roleStar('tips'));
     if (has('theme') && def.set === themeSet()) p *= 1.5;
     if (spec.daily) p *= 2;
@@ -2936,6 +2937,19 @@ window.FF = window.FF || {};
     glue: { r: () => 20 + 1.5 * lvOf('glue'), power: () => 0.5 * (1 + 0.2 * lvOf('glue')) },
     mallet: { r: () => 44 + 2 * lvOf('mallet'), power: () => 0.05 * (1 + 0.2 * lvOf('mallet')), tap: () => 1.5 * (1 + 0.18 * lvOf('mallet')) },
   };
+  // Pace. Better tools get tougher dirt: without this a full tool cleans a whole step in 3-4 seconds. The toughness is fixed
+  // when a piece arrives, so a new upgrade is always felt.
+  const TOOL0 = {}; // reach and power of each tool at level 0
+  [['hose', 30, 0.3], ['scraper', 24, 0.28], ['buffer', 36, 0.2], ['sander', 32, 0.24], ['spray', 36, 0.3], ['duster', 48, 0.2], ['heatgun', 30, 0.2], ['glue', 20, 0.5]].forEach((a) => { TOOL0[a[0]] = a; });
+  // how much of the tool's growth the dirt takes back, tuned with a mouse at a steady hand's speed to 7-10 s a step
+  const PACE = { hose: 1.2, glue: 1, scraper: 0.55, buffer: 0.72, duster: 0.75, sander: 0.4, spray: 0.6, heatgun: 0.8, max: 30 };
+  function toughness(tool, stepKey) {
+    const b = TOOL0[tool], T = TOOLS[tool];
+    if (!b) return 1;
+    const wide = T.spread ? 1 + Math.max(...T.spread()) : 1;
+    const v = (T.r() / b[1]) * wide * (T.power() / b[2]) * (has('skills') ? 1 + 0.05 * skillLv(stepKey) : 1);
+    return clamp(Math.pow(v, PACE[tool]), 1, PACE.max);
+  }
   // master tools (workshop) make their tool stronger
   Object.keys(TOOLS).forEach((k) => {
     const T0 = TOOLS[k], p0 = T0.power, tp0 = T0.tap;
@@ -3351,7 +3365,7 @@ window.FF = window.FF || {};
     FF.drawItem(base.getContext('2d'), def, spec.rarity);
     const seed = (Math.random() * 1e9) | 0;
     const stepList = spec.steps || def.steps, dStep = dirtyStepOf(stepList);
-    const layers = stepList.map((sk, i) => makeLayer(sk, def, base, seed + i * 17, sk === dStep));
+    const layers = stepList.map((sk, i) => { const L = makeLayer(sk, def, base, seed + i * 17, sk === dStep); L.tough = toughness(FF.STEPS[sk].tool, sk); return L; });
     const baseData = base.getContext('2d').getImageData(0, 0, ART, ART).data;
     const before = mkCanvas(ART), bc = before.getContext('2d');
     bc.drawImage(base, 0, 0);
@@ -3368,6 +3382,7 @@ window.FF = window.FF || {};
   function progress() { const L = curLayer(); return L ? (L.total ? L.cleared / L.total : 1) : 1; }
 
   function dab(L, lx, ly, r, power) {
+    power /= L.tough || 1;
     const c = L.c;
     const a = clamp((power / L.st.hp) * 1.5, 0.05, 1) * (L.pieces ? 0.12 : 1);
     c.globalCompositeOperation = 'destination-out';
@@ -3859,10 +3874,11 @@ window.FF = window.FF || {};
     C.drops = has('workshop') ? rollDrops(C.def, C.spec.rarity) : null;
     markSave();
   }
-  // a shop with bare shelves looks closed: this many pieces always stay out, customers only buy what comes on top
-  const keepOut = () => (S.shelves < 2 ? 0 : Math.min(S.shelves - 1, Math.round(S.shelves * 0.65)));
+  // a shop with bare shelves looks closed: this many pieces are meant to be out
+  const keepOut = () => (S.shelves < 2 ? 0 : Math.min(S.shelves - 1, Math.round(S.shelves * 0.75)));
   const onShelf = () => { let n = 0; for (let i = 0; i < S.shelves; i++) if (S.shelf[i] && !reserved[i]) n++; return n; };
-  let newest = -1, rotate = false; // the piece just put out; and now and then one of the older ones may go as well
+  // customers buy what is on show, down to this many; then they stay away until something new is put out
+  const lowest = () => (keepOut() ? Math.max(1, keepOut() - 1) : 0);
   function emptySlot() {
     if (S.window && !S.win && !reserved[WIN] && onShelf() >= keepOut()) return WIN; // the shelves are dressed first
     for (let i = 0; i < S.shelves; i++) if (!S.shelf[i]) return i;
@@ -3889,7 +3905,7 @@ window.FF = window.FF || {};
     const item = { id: C.spec.id, rarity: C.spec.rarity, price: C.price * (C.doubled ? 2 : 1), at: C.flyAt };
     Object.keys(S.sup).forEach((k) => { if (S.sup[k] > 0 && k !== 'flyer') S.sup[k]--; });
     if (C.def.story) FF.Audio.pop(); // a keepsake, not for sale
-    else if (C.flySlot >= 0 && !getSlot(C.flySlot)) { rotate = onShelf() >= keepOut() && keepOut() > 1 && Math.random() < 0.25; setSlot(C.flySlot, item); newest = C.flySlot; FF.Audio.pop(); }
+    else if (C.flySlot >= 0 && !getSlot(C.flySlot)) { setSlot(C.flySlot, item); FF.Audio.pop(); }
     else S.stock.push(item);
     S.itemsDone++;
     S.cur = null;
@@ -4626,21 +4642,21 @@ window.FF = window.FF || {};
       markSave();
     }
     for (let i = 0; i < S.shelves; i++) if (!S.shelf[i] && S.stock.length && !reserved[i]) { S.shelf[i] = S.stock.shift(); FF.Audio.pop(); markSave(); }
-    const free = [];
-    if (S.win && !reserved[WIN]) free.push(WIN);
     settle();
-    const out = onShelf(), spare = out > keepOut();
-    if (spare) for (let i = 0; i < S.shelves; i++) if (S.shelf[i] && !reserved[i]) { if (i === newest) free.unshift(i); else free.push(i); } // whoever waited for it gets the newest
-    if (rotate && !spare && !free.length && !customers.length) { rotate = false; for (let i = 0; i < S.shelves; i++) if (S.shelf[i]) free.push(i); }
+    const free = [], out = onShelf(), shown = out + (S.win && !reserved[WIN] ? 1 : 0);
+    if (shown > lowest()) {
+      if (S.win && !reserved[WIN]) free.push(WIN);
+      for (let i = 0; i < S.shelves; i++) if (S.shelf[i] && !reserved[i]) free.push(i);
+    }
     spawnT -= dt; fairT -= dt;
     if (free.length && spawnT <= 0 && customers.length < 4 && !customers.some((cu) => cu.slot === null)) { // whoever is already waiting goes first
-      const slot = free[Math.floor(Math.random() * free.length)];
+      const slot = free[0] === WIN && Math.random() < 0.5 ? WIN : free[Math.floor(Math.random() * free.length)]; // the window catches the eye
       reserved[slot] = true;
       customers.push({ x: 990, slot, tx: standBy(slot), state: 'in', t: 0, look: newLook(), face: -1 });
-      spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (fairT > 0 ? 3 : 1) / (1 + 0.25 * S.tier) / (1 + 0.15 * S.up.sign) / (decoSetDone('rustic') ? 1.3 : 1);
+      spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (fairT > 0 ? 3 : 1) / (1 + 0.25 * S.tier) / (1 + 0.15 * S.up.sign) / (decoSetDone('rustic') ? 1.3 : 1) * (!keepOut() || shown > keepOut() ? 1 : shown === keepOut() ? 2 : 3.5); // fewer people when there is less to see
     }
     // nothing for sale yet: someone still drops by and waits for the piece you are working on
-    if (!free.length && !customers.length && spawnT <= 0 && out >= keepOut()) { // while the shelves are being dressed nobody waits in vain
+    if (!free.length && !customers.length && spawnT <= 0 && !keepOut()) { // only the very first stall, with nothing on show
       customers.push({ x: 990, slot: null, tx: 890, state: 'in', t: 0, look: newLook(), face: -1 });
     }
     customers.forEach((cu) => {
