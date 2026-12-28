@@ -3181,3 +3181,13 @@ Object.assign(STRINGS.pt, {"next_site": "Ir para a área {n}", "need_boss": "Der
 Object.assign(STRINGS.it, {"next_site": "Vai alla zona {n}", "need_boss": "Abbatti per aprire la zona {n}: {name}"});
 Object.assign(STRINGS.tr, {"next_site": "{n}. bölgeye git", "need_boss": "{n}. bölge için yık: {name}"});
 Object.assign(STRINGS.ru, {"next_site": "В район {n}", "need_boss": "Снеси, чтобы открыть район {n}: {name}"});
+Object.assign(STRINGS.zh, {"claim_next": "领奖，去第 {n} 区", "keep_on": "接着拆（还剩 {n} 秒）", "keep_sub": "多拆一点，多拿奖励"});
+Object.assign(STRINGS.ja, {"claim_next": "報酬をもらってエリア{n}へ", "keep_on": "もっと壊す（残り{n}秒）", "keep_sub": "壊すほど報酬アップ"});
+Object.assign(STRINGS.ko, {"claim_next": "보상 받고 {n}구역으로", "keep_on": "계속 부수기 ({n}초 남음)", "keep_sub": "더 부술수록 보상도 커져요"});
+Object.assign(STRINGS.fr, {"claim_next": "Butin, puis zone {n}", "keep_on": "Continuer ({n} s)", "keep_sub": "Plus tu casses, plus tu gagnes"});
+Object.assign(STRINGS.de, {"claim_next": "Beute, dann Gebiet {n}", "keep_on": "Weiter abreißen ({n} s)", "keep_sub": "Mehr Abriss, mehr Beute"});
+Object.assign(STRINGS.es, {"claim_next": "Botín y a la zona {n}", "keep_on": "Seguir ({n} s)", "keep_sub": "Cuanto más rompas, más ganas"});
+Object.assign(STRINGS.pt, {"claim_next": "Prêmio e área {n}", "keep_on": "Continuar ({n}s)", "keep_sub": "Quanto mais quebrar, mais ganha"});
+Object.assign(STRINGS.it, {"claim_next": "Bottino e zona {n}", "keep_on": "Continua ({n} s)", "keep_sub": "Più distruggi, più guadagni"});
+Object.assign(STRINGS.tr, {"claim_next": "Ganimeti al, {n}. bölge", "keep_on": "Devam et ({n} sn)", "keep_sub": "Ne kadar yıkarsan o kadar kazan"});
+Object.assign(STRINGS.ru, {"claim_next": "Награда и в район {n}", "keep_on": "Ещё крушить ({n} с)", "keep_sub": "Больше сноса — больше награда"});

@@ -1932,7 +1932,8 @@ function bossDown(B) {
   if (s >= S.maxStage) { S.maxStage = s + 1; run.unlocked = true; }
   S.st.maxStage = Math.max(S.st.maxStage || 1, S.maxStage);
   dirty();
-  setTimeout(function () { banner(t('landmark', { name: t('k_' + landOf(s).id) }), t('r_boss_sub')); }, 300);
+  run.wonT = 1.5; // let the fall be seen, then offer the next site
+  setTimeout(function () { banner(t('landmark', { name: t('k_' + landOf(s).id) }), t('r_unlocked', { n: s + 1 })); }, 300);
 }
 // three stars per site: landmark down, with time to spare, whole district flattened
 function siteStars() { return [run.boss, run.boss && run.bossLeft >= 25, run.cleared]; }
@@ -2064,6 +2065,8 @@ function updateHud(force) {
   tm.textContent = Math.floor(tl / 60) + ':' + ('0' + tl % 60).slice(-2); tm.classList.toggle('low', tl <= 10);
   var bb = $('bb'), won = run.boss, up = boss && !boss.collapsed, left = won ? Math.min(100, Math.floor(progress() / 0.85 * 100)) : 0;
   bb.hidden = !up && !won; bb.classList.toggle('won', won);
+  var gn = $('gonext'); if (!gn) { gn = document.createElement('button'); gn.id = 'gonext'; gn.addEventListener('pointerdown', function (e) { e.stopPropagation(); }); gn.onclick = function () { if (run && run.boss && !run.over && !paused()) { SFX.init(); SFX.fx('click'); run.quit = true; endRun(); } }; bb.appendChild(gn); }
+  gn.hidden = !won || run.over || run.wonT > 0; if (won) gn.textContent = t('next_site', { n: run.site + 1 }) + ' ▶';
   bb.querySelector('small').textContent = won ? run.wave ? t('ot', { n: run.wave + 1 }) + ' · ' + left + '%' : t('won_pct', { n: left }) : t('goal_hint');
   if (won) { bb.querySelector('span').textContent = '✓ ' + t('won'); bb.querySelector('.bar i').style.width = left + '%'; }
   if (up && !won) { bb.querySelector('span').innerHTML = TARGET + t('k_' + boss.lm); bb.querySelector('.bar i').style.width = (Math.max(0, (boss.alive / boss.total - 0.4) / 0.6) * 100).toFixed(1) + '%'; }
@@ -2074,23 +2077,24 @@ function updateHud(force) {
   }
 }
 // The district is flat: say clearly that the site is won, then let the player choose between leaving and overtime.
-function openClear() {
-  pup(); input.keys = {}; run.clearAt = performance.now();
+// opens twice at most: when the landmark falls (boss) and when the whole district is flat
+function openClear(boss) {
+  pup(); input.keys = {}; run.clearAt = performance.now(); run.clearBoss = !!boss;
   var st = siteStars();
   clearEl.innerHTML = '<div class="pk panel res new"><h2>' + t('clr_title') + '</h2><div class="stz">' + ['r_s1', 'r_s2', 'r_s3'].map(function (k, i) { return '<div class="' + (st[i] ? 'on' : '') + '"><b>★</b><small>' + t(k) + '</small></div>'; }).join('') + '</div>' +
-    '<div class="rr"><span>' + ICONS.coin + fmt(run.coins) + '</span></div><button class="big go" id="cmore">' + t('clr_more', { n: waveTime(run.wave) }) + '</button><p class="un">' + t('clr_sub') + '</p><button class="big gray" id="chome">' + t('clr_home') + '</button></div>';
+    '<div class="rr"><span>' + ICONS.coin + fmt(run.coins) + '</span></div><button class="big go" id="chome">' + t('claim_next', { n: run.site + 1 }) + '</button><button class="big gray" id="cmore">' + (boss ? t('keep_on', { n: Math.ceil(run.time) }) : t('clr_more', { n: waveTime(run.wave) })) + '</button><p class="un">' + t(boss ? 'keep_sub' : 'clr_sub') + '</p></div>';
   clearEl.hidden = false; $('cmore').onclick = function () { leaveClear(true); }; $('chome').onclick = function () { leaveClear(false); };
   var n = 0; st.forEach(function (g, i) { if (g) { var k = n++; setTimeout(function () { if (!clearEl.hidden) SFX.fx('star', 1, 1 + k * 0.12); }, 260 + i * 260); } });
 }
 function leaveClear(more, force) {
   if (clearEl.hidden || !force && performance.now() - run.clearAt < 350) return;
-  clearEl.hidden = true; if (more) { nextStage(); banner(t('ot', { n: run.wave + 1 }), t('clr_sub')); } else { run.quit = true; endRun(); }
+  clearEl.hidden = true; if (more && run.clearBoss) updateHud(true); else if (more) { nextStage(); banner(t('ot', { n: run.wave + 1 }), t('clr_sub')); } else { run.quit = true; endRun(); }
 }
 function unpause() { pauseEl.hidden = true; SFX.hold(false); }
 function openPause() {
   if (!run || run.over || !pick.hidden || !clearEl.hidden) return;
   pup();
-  pauseEl.innerHTML = '<div class="pk panel"><h2>' + t('r_paused') + '</h2><button class="big go" id="pres">' + t('r_resume') + '</button>' + optsHtml() + '<button class="big gray" id="pend">' + t(run.boss ? 'clr_home' : 'r_endrun') + '</button></div>';
+  pauseEl.innerHTML = '<div class="pk panel"><h2>' + t('r_paused') + '</h2><button class="big go" id="pres">' + t('r_resume') + '</button>' + optsHtml() + '<button class="big gray" id="pend">' + (run.boss ? t('claim_next', { n: run.site + 1 }) : t('r_endrun')) + '</button></div>';
   pauseEl.hidden = false; SFX.hold(true); bindOpts(pauseEl, function () { openPause(); updateHud(true); });
   $('pres').onclick = unpause;
   $('pend').onclick = function () { unpause(); run.quit = true; endRun(); };
@@ -2173,7 +2177,7 @@ cv.addEventListener('pointerdown', pdown); cv.addEventListener('pointermove', pm
 window.addEventListener('keydown', function (e) {
   SFX.init();
   if (!run) { if (e.code === 'Escape') { if (!setEl.hidden) setEl.hidden = true; else if (!hub.hidden) closeHub(); } else if (e.code === 'Enter' && hub.hidden && setEl.hidden && !home.hidden && !e.repeat) { e.preventDefault(); startRun(); } return; }
-  if (!clearEl.hidden) { if (e.code === 'Enter' && !e.repeat) { e.preventDefault(); leaveClear(true); } }
+  if (!clearEl.hidden) { if (e.code === 'Enter' && !e.repeat) { e.preventDefault(); leaveClear(false); } }
   else if (!pick.hidden) { var n = { Digit1: 0, Digit2: 1, Digit3: 2, Numpad1: 0, Numpad2: 1, Numpad3: 2 }[e.code]; if (n != null) choose(n); }
   else if (e.code === 'Escape' || e.code === 'KeyP') { if (!pauseEl.hidden) unpause(); else openPause(); }
   if (Keys.isDrive(e.code) && input.active) pup(); // keyboard wins over a held mouse button
@@ -2250,9 +2254,10 @@ function step(dt) {
     if (stageState === 'play') { run.time -= S.tutDrive ? dt : 0; checkStage(); }
     else if (now >= stageTimer) { if (run.wave === 0) openClear(); else nextStage(); }
     tryLevel();
+    if (run.wonT > 0 && clearEl.hidden && (run.wonT -= dt) <= 0 && run.wave === 0 && !run.cleared) openClear(true);
     if (run.pickT > 0) run.pickT -= dt;
-    else if (run.picks > 0) openPick();
-    if (run.time <= 0 && stageState === 'play') endRun();
+    else if (run.picks > 0 && clearEl.hidden) openPick();
+    if (run.time <= 0 && stageState === 'play' && clearEl.hidden) endRun();
     updateCam(dt);
   }
   for (var k = dusts.length - 1; k >= 0; k--) { var d = dusts[k]; d.t += dt; d.r += d.vr * dt; d.vr *= Math.exp(-3 * dt); if (d.t >= d.life) { dusts[k] = dusts[dusts.length - 1]; dusts.pop(); } }
