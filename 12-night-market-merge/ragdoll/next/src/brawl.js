@@ -1373,7 +1373,8 @@ function tap() { var r = 0; for (var i = 0; i < arguments.length; i++) if (tappe
 function readInput(f) {
   var i = f.inp;
   if (game.mode === 'pvp' || game.mode === 'coop') {
-    if (f.ctrl === 'p1') { i.l = k('KeyA'); i.r = k('KeyD'); i.jump = k('KeyW'); i.down = k('KeyS'); i.atk = k('KeyF'); i.sup = k('KeyG'); i.toss = k('KeyE') || tap('KeyE'); }
+    // player 1 keeps the solo attack controls (J, mouse, on-screen buttons) next to F, so nothing you learned alone stops working
+    if (f.ctrl === 'p1') { i.l = k('KeyA') || touch.l; i.r = k('KeyD') || touch.r; i.jump = k('KeyW', 'Space') || touch.jump; i.down = k('KeyS'); i.atk = k('KeyF', 'KeyJ') || (mouseAtk ? 1 : 0) || touch.atk; i.sup = k('KeyG') || (mouseSup ? 1 : 0) || touch.sup; i.toss = k('KeyE') || tap('KeyE', 'TouchToss') || touch.toss; }
     else { i.l = k('ArrowLeft'); i.r = k('ArrowRight'); i.jump = k('ArrowUp'); i.down = k('ArrowDown'); i.atk = k('KeyL', 'Numpad1'); i.sup = k('KeyK', 'Numpad2'); i.toss = k('KeyO', 'Numpad3') || tap('KeyO', 'Numpad3'); }
   } else {
     i.l = k('KeyA', 'ArrowLeft') || touch.l; i.r = k('KeyD', 'ArrowRight') || touch.r;
@@ -1439,7 +1440,7 @@ cv.addEventListener('pointerdown', function (e) {
       else if (inside(UI.tj, p)) zone = 'jump';
       else if (p.x > 480) zone = 'atk';
       else if (p.x > 240) zone = 'jump';
-    } else if (game.mode !== 'pvp') { if (e.button === 2) mouseSup = true; else if (e.button === 0) mouseAtk = true; }
+    } else { if (e.button === 2) mouseSup = true; else if (e.button === 0) mouseAtk = true; }
   }
   pointers[e.pointerId] = { zone: zone };
   touchZones();
@@ -2297,6 +2298,8 @@ function render() {
   if (paused) drawPause(c);
   else if (!isTouch && !hasFocus() && inFight()) { dim(c, 'rgba(10,5,25,.6)'); drawButton(c, { x: 300, y: 220, w: 360, h: 80 }, '#ff7a3a', '#a8401a', T('clickToPlay'), 28); }
   drawToasts(c);
+  if ((game.mode === 'pvp' || game.mode === 'coop') && game.state === 'fight' && !paused && isTouch && game.mode === 'coop') fitText(c, T('keys2f2'), 470, 526, 14, 460, '#b8ffc8', 'center'); // the on-screen buttons are player 1's
+  else if ((game.mode === 'pvp' || game.mode === 'coop') && game.state === 'fight' && !paused) { fitText(c, T('keys2f1'), 16, 526, 14, 470, '#ffc4ba', 'left'); fitText(c, T('keys2f2'), W - 16, 526, 14, 440, game.mode === 'coop' ? '#b8ffc8' : '#b8d2ff', 'right'); }
   if (!isTouch && game.mode !== 'pvp' && game.mode !== 'demo' && game.round === 1 && SAVE.matches < 2 && inFight()) text(c, T('keys1'), 480, 526, 14, 'rgba(255,255,255,.9)', 'center');
 }
 

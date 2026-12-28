@@ -16,7 +16,7 @@
     parts: { 'king:hat': 5, 'king:apron': 5, 'king:gloves': 5, 'king:shoes': 5 }, equip: { hat: 'king', apron: 'king', gloves: 'king', shoes: 'king' } };
   var perks = JSON.parse(JSON.stringify(rich)); perks.mastery = { hero: 60, dad: 60, mei: 60, ace: 60, kiddo: 60 }; perks.sup2 = { hero: 1, dad: 1, mei: 1, ace: 1, kiddo: 1 }; perks.stat = { combo: 48, machine: 28, toss: 19, super: 9, ringout: 9, daily: 2, clean: 9 };
   var streets = JSON.parse(JSON.stringify(late)); streets.streets.dock = { at: 5, stars: full(5) };
-  var SAVES = { perks: perks, sea: streets, fair: streets, dock: streets, counter: mid, rooftop: mid, kitchen: mid, gear: rich, boss: late, daily: late, duo: mid };
+  var SAVES = { perks: perks, sea: streets, fair: streets, dock: streets, counter: mid, rooftop: mid, kitchen: mid, gear: rich, boss: late, daily: late, duo: mid, coop: mid };
   if (at === 'new') localStorage.removeItem('nmb_save'); else if (SAVES[at]) localStorage.setItem('nmb_save', JSON.stringify(SAVES[at])); else at = null;
   window.__at = at; window.__menu = !at && !/[?&]play=/.test(location.search);
   // a later refresh keeps what was played
@@ -35,9 +35,9 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 </head>
 <body>
 <canvas id="game"></canvas>
-<script src="src/strings.js?b=33781fb"></script>
-<script src="src/ads.js?b=33781fb"></script>
-<script src="src/brawl.js?b=33781fb"></script>
+<script src="src/strings.js?b=5d66cfe"></script>
+<script src="src/ads.js?b=5d66cfe"></script>
+<script src="src/brawl.js?b=5d66cfe"></script>
 <style>
 #tm{position:fixed;inset:0;z-index:9;margin:auto;width:min(640px,96vw);height:max-content;max-height:96vh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:12px 14px;font:15px/1.5 sans-serif;color:#2c2050;background:#fff7e0;border:3px solid #2c2050;border-radius:14px}
 #tm[hidden]{display:none}#tm h1{font-size:19px;margin:0 0 4px}#tm p{margin:4px 0}
@@ -50,7 +50,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 </style>
 <button id="tt" aria-label="试玩菜单">☰</button>
 <div id="tm" hidden>
-<h1>夜市大乱斗 v15 · 试玩单</h1>
+<h1>夜市大乱斗 v16 · 试玩单</h1>
 <p><b>时间不多就只试带「新」的，约 5 分钟。</b></p>
 <p><b>手机请竖着拿。</b>点「开始」直接跳到那一段。玩完点左边的 ☰ 回到这里，按「没问题」或「有问题」。这里单独存档，不影响你平时的进度。</p>
 <div id="tl"></div>
@@ -76,6 +76,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
     ['gear', '⑤ 行头（给了碎片和金币）', '1 分半', '合成几件、升星、穿上、脱下。点返回，再打一局，看摊主身上穿没穿。'],
     ['boss', '⑥ 最后一关街霸（夜码头第 30 关）', '2 分钟', '已穿满级传说套装，三个对手。人多时不卡，赢了有宝箱。'],
     ['daily', '⑦ 每日挑战', '1 分钟', '能打完；赢了结算里有传说碎片。'],
+    ['coop', '★ 修好：双人合作（电脑）', '1 分钟', '1P 攻击用 F、J 或鼠标左键都行，2P 攻击用 L。按键写在画面最下面。按住蓄力，松手打出去。'],
     ['duo', '⑧ 双人对打（电脑才需要，手机跳过）', '1 分钟', '1P 用 WASD 加 F，2P 用方向键加 L。两人同时按不打架。'],
     ['bg', '⑨ 切出去再回来', '半分钟', '打到一半切到别的 App 或标签页再回来：游戏是暂停的，声音正常。手机打到一半横过来、再竖回去：画面跟着换，不会断。'],
   ];
@@ -100,7 +101,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   $('tt').onclick = function () { m.hidden = !m.hidden; this.blur(); }; $('tclose').onclick = function () { m.hidden = true; this.blur(); };
   var fps = 0, f = 0; (function tick() { f++; requestAnimationFrame(tick); })(); setInterval(function () { fps = f; f = 0; }, 1000);
   $('tcopy').onclick = function () {
-    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v15 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
+    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v16 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
       ['问题：' + (R.note || '没写'), '画面 ' + innerWidth + '×' + innerHeight + '，每秒 ' + fps + ' 帧，报错：' + (__errs.slice(-3).join(' / ') || '无'), navigator.userAgent]).join('\n');
     o.hidden = false; o.select(); var done = function () { b.textContent = '已复制，发给我就行'; };
     if (navigator.clipboard) navigator.clipboard.writeText(o.value).then(done, function () { b.textContent = '请长按下面的文字复制'; }); else { document.execCommand('copy'); done(); }
@@ -109,7 +110,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   var at = window.__at, JUMP = { counter: 4, rooftop: 5, kitchen: 13 };
   if (at && at !== 'new') var iv = setInterval(function () {
     var D = window.NMB_DEBUG; if (!D || D.game().state !== 'title' || !D.game().f.length) return; // fighters exist only after loading clearInterval(iv);
-    if (at in JUMP) D.level(JUMP[at]); else if (at === 'gear') D.gear(); else if (at === 'perks') D.feats(); else if (['sea', 'fair', 'dock'].indexOf(at) >= 0) { D.game().streetIdx = ['', 'sea', 'fair', 'dock'].indexOf(at); D.level(1); } else if (at === 'boss') { D.game().streetIdx = 3; D.level(29); } else if (at === 'daily') D.daily(); else if (at === 'duo') { D.game().picks = ['hero', 'dad']; D.start('pvp'); }
+    if (at in JUMP) D.level(JUMP[at]); else if (at === 'gear') D.gear(); else if (at === 'perks') D.feats(); else if (['sea', 'fair', 'dock'].indexOf(at) >= 0) { D.game().streetIdx = ['', 'sea', 'fair', 'dock'].indexOf(at); D.level(1); } else if (at === 'boss') { D.game().streetIdx = 3; D.level(29); } else if (at === 'daily') D.daily(); else if (at === 'coop') { D.game().picks = ['hero', 'mei']; D.start('coop'); } else if (at === 'duo') { D.game().picks = ['hero', 'dad']; D.start('pvp'); }
   }, 100);
 })();
 </script>
