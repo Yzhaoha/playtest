@@ -3171,3 +3171,13 @@ Object.assign(STRINGS.pt, {"uh_size": "Você bate mais forte e largo, as armas a
 Object.assign(STRINGS.it, {"uh_size": "Colpisci più forte e largo, le armi arrivano più lontano: {n}", "uh_speed": "Corri di più e le armi sparano più in fretta: {n}", "b4_crusher": "ogni passo scuote la strada; pietra e acciaio più fragili", "r_crew": "Camioncini che demoliscono con te e migliorano a ogni livello"});
 Object.assign(STRINGS.tr, {"uh_size": "Daha sert ve geniş vurursun, silah menzili artar: {n}", "uh_speed": "Daha hızlı gidersin, silahlar da hızlı ateşler: {n}", "b4_crusher": "her adım sokağı sallar; taş ve çelik daha kolay kırılır", "r_crew": "Seninle yıkan küçük araçlar; seviye atladıkça güçlenirler"});
 Object.assign(STRINGS.ru, {"uh_size": "Таран сильнее и шире, оружие бьёт дальше: {n}", "uh_speed": "Едешь быстрее, и оружие стреляет чаще: {n}", "b4_crusher": "каждый шаг трясёт улицу; камень и сталь ломаются легче", "r_crew": "Машинки ломают вместе с тобой и крепнут с уровнем"});
+Object.assign(STRINGS.zh, {"next_site": "去第 {n} 区", "need_boss": "拆掉{name}，就能去第 {n} 区"});
+Object.assign(STRINGS.ja, {"next_site": "エリア{n}へ", "need_boss": "{name}を壊すとエリア{n}に進める"});
+Object.assign(STRINGS.ko, {"next_site": "{n}구역으로", "need_boss": "{name} 부수면 {n}구역이 열려요"});
+Object.assign(STRINGS.fr, {"next_site": "Vers la zone {n}", "need_boss": "À démolir pour ouvrir la zone {n} : {name}"});
+Object.assign(STRINGS.de, {"next_site": "Weiter zu Gebiet {n}", "need_boss": "Abreißen, um Gebiet {n} zu öffnen: {name}"});
+Object.assign(STRINGS.es, {"next_site": "Ir a la zona {n}", "need_boss": "Derriba esto para abrir la zona {n}: {name}"});
+Object.assign(STRINGS.pt, {"next_site": "Ir para a área {n}", "need_boss": "Derrube para abrir a área {n}: {name}"});
+Object.assign(STRINGS.it, {"next_site": "Vai alla zona {n}", "need_boss": "Abbatti per aprire la zona {n}: {name}"});
+Object.assign(STRINGS.tr, {"next_site": "{n}. bölgeye git", "need_boss": "{n}. bölge için yık: {name}"});
+Object.assign(STRINGS.ru, {"next_site": "В район {n}", "need_boss": "Снеси, чтобы открыть район {n}: {name}"});

@@ -2101,21 +2101,23 @@ function byHtml() {
     var w = wep(o.k); return '<div><span class="si" style="background:' + (w ? w.col : { ram: '#ff9f43', crew: '#3d8bd0', skill: '#8a4fd8' }[o.k]) + '">' + (w ? run.evo[o.k] && ICONS['e_' + o.k] || ICONS['w_' + o.k] : o.k === 'crew' ? ICONS.crew : o.k === 'skill' ? ICONS.xp : ICONS.power) + '</span><b>' + (w ? t((run.evo[o.k] ? 'e_' : 'w_') + o.k) : o.k === 'crew' ? t('crew') : t('by_' + o.k)) + '</b><span class="bar"><i style="width:' + (o.v / top.v * 100).toFixed(0) + '%"></i></span><em>' + Math.round(o.v / tot * 100) + '%</em></div>'; }).join('') + '</div>';
 }
 // quiet tap for every button that has no sound of its own
-document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab,.x,.pc,.slot,.pager .ar,.opt,#sclose,#pres,#pend,#again,#toyard,#hset,#mbtn'); if (b) { SFX.init(); SFX.fx('click'); } }, true);
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.tab,.x,.pc,.slot,.pager .ar,.opt,#sclose,#pres,#pend,#again,#nexts,#toyard,#hset,#mbtn'); if (b) { SFX.init(); SFX.fx('click'); } }, true);
 function showResult() {
-  var st = siteStars(), h = '<div class="pk panel res"><h2>' + (run.boss ? t('r_win') : t('r_lose', { name: t('k_' + landOf(run.site).id) })) + '</h2><div class="stz">';
+  var open = S.maxStage > run.site, st = siteStars(), h = '<div class="pk panel res"><h2>' + (run.boss ? t('r_win') : t('r_lose', { name: t('k_' + landOf(run.site).id) })) + '</h2><div class="stz">';
   ['r_s1', 'r_s2', 'r_s3'].forEach(function (k, i) { h += '<div class="' + (st[i] ? 'on' : '') + '"><b>★</b><small>' + t(k) + '</small></div>'; });
   h += '</div><div class="rr"><span>' + ICONS.coin + fmt(run.coins) + '</span>' + MATS.filter(function (m) { return run.mats[m] >= 1; }).map(function (m) { return '<span>' + ICONS[m] + fmt(run.mats[m]) + '</span>'; }).join('') +
     ((run.bp || 0) + run.fresh ? '<span>' + ICONS.bp + ((run.bp || 0) + run.fresh) + '</span>' : '') + (run.parts ? '<span>' + ICONS.wrench + run.parts + '</span>' : '') + (run.caught ? '<span class="ct"><canvas width="64" height="64"></canvas>x' + run.caught + '</span>' : '') + '</div>' +
-    byHtml() + (run.unlocked ? '<p class="un">' + t('r_unlocked', { n: run.site + 1 }) + '</p>' : '') + bestBtn() +
-    '<button class="big go" id="again">' + t('h_again') + '</button><div class="btns"><button class="big gray" id="toyard">' + t('h_home') + '</button>' + (Platform.ads.rewardedAvailable() && !run.x2 ? '<button class="big ad" id="rx2">' + t('r_x2') + '</button>' : '') + '</div></div>';
+    byHtml() + (run.unlocked ? '<p class="un">' + t('r_unlocked', { n: run.site + 1 }) + '</p>' : !run.boss && !open ? '<p class="un need">' + t('need_boss', { name: t('k_' + landOf(run.site).id), n: run.site + 1 }) + '</p>' : '') + bestBtn() +
+    (run.boss && open ? '<button class="big go" id="nexts">' + t('next_site', { n: run.site + 1 }) + '</button><div class="btns"><button class="big gray" id="again">' + t('h_again') + '</button>' : '<button class="big go" id="again">' + t('h_again') + '</button><div class="btns">' + (open ? '<button class="big gray" id="nexts">' + t('next_site', { n: run.site + 1 }) + '</button>' : '')) + '<button class="big gray" id="toyard">' + t('h_home') + '</button>' + (Platform.ads.rewardedAvailable() && !run.x2 ? '<button class="big ad" id="rx2">' + t('r_x2') + '</button>' : '') + '</div></div>';
   result.innerHTML = h;
   if (result.hidden && !run.shown) { run.shown = true; result.firstChild.classList.add('new'); var sn = 0; st.forEach(function (g, i) { if (g) { var n = sn++; setTimeout(function () { if (!result.hidden) SFX.fx('star', 1, 1 + n * 0.12); }, 260 + i * 260); } }); }
   result.hidden = false;
   var fc = result.querySelector('.ct canvas'); if (fc) Faces.draw(fc.getContext('2d'), 32, 24, 13, 'dead', { t: 0, seed: 0 });
   var r = run;
   result.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg')); }; });
-  $('again').onclick = function () { withAd(function () { return Platform.ads.showInterstitial('run_end'); }, function () { leaveRun(); startRun(); }); };
+  function go(site) { withAd(function () { return Platform.ads.showInterstitial('run_end'); }, function () { leaveRun(); S.stage = clamp(site, 1, S.maxStage); startRun(); }); }
+  $('again').onclick = function () { go(r.site); };
+  if ($('nexts')) $('nexts').onclick = function () { go(r.site + 1); };
   $('toyard').onclick = function () { withAd(function () { return Platform.ads.showInterstitial('run_end'); }, toYard); };
   if ($('rx2')) $('rx2').onclick = function () { this.disabled = true; withAd(function () { return Platform.ads.showRewarded('run_x2'); }, function (ok) { if (ok) { r.x2 = true; S.coins += r.coins; for (var m in r.mats) S.mats[m] += r.mats[m]; } save(); if (run === r) showResult(); }); };
 }
