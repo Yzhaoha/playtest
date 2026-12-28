@@ -574,7 +574,7 @@ function gainMeter(att, def, dmg) {
 }
 var DMG_SCALE = 0.6; // overall damage; lower = longer fights
 var KB_SCALE = 0.9; // overall knock-back; lower = longer fights, fewer instant ring-outs
-function kbBoost(def, dmg) { return (0.22 + Math.pow((def.maxHp - Math.max(0, def.hp - dmg)) / def.maxHp, 2.2) * 2.1) * (game.mod === 'heavy' ? 1.5 : 1) * (game.mod === 'lowgrav' ? 0.6 : 1); }
+function kbBoost(def, dmg) { return (0.22 + Math.pow(clamp((def.maxHp - Math.max(0, def.hp - dmg)) / def.maxHp, 0, 1), 2.2) * 2.1) * (game.mod === 'heavy' ? 1.5 : 1) * (game.mod === 'lowgrav' ? 0.6 : 1); }
 
 // ───────────────────────── melee hits ─────────────────────────
 function segDist(px, py, ax, ay, bx, by) {
