@@ -23,13 +23,15 @@ function norm(x, y) { var l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l
 var DT = 1 / 120, BASE_GRAV = 2300, GAME_SPEED = 0.8; // < 1 slows everything down for readability
 
 // ───────────────────────── content ─────────────────────────
-// Vendors: different bodies and one super move each.
+// Vendors: different bodies, one super move and one talent each. Health, might (their hitting power) and talent only count for vendors played by people,
+// so the levels' computer foes stay as tuned. arm: thrown weapons hit 35% harder · belly: 15% less knockback · spirit: super charges 20% faster ·
+// quick: charges attacks 30% faster · spring: one more jump in the air (jumps: 2).
 var CHARS = {
-  hero: { head: 'h-hero', sad: 'h-hero-hurt', win: 'h-hero-win', shirt: '#2fa36b', shirt2: '#22805a', pants: '#2b3350', skin: '#f6c9a0', apron: '#ff5a4a', spd: 1, wt: 1, pow: 1, jumps: 1, sup: 'dash', unlock: 0 },
-  dad:  { head: 'h-dad', sad: 'h-dad-hurt', win: 'h-dad-win', shirt: '#d8473f', shirt2: '#a8322c', pants: '#3a3550', skin: '#f2c19a', apron: '#4a8ef0', spd: 0.86, wt: 1.4, pow: 1.15, jumps: 1, sup: 'slam', unlock: 0 },
-  mei:  { head: 'h-mei', sad: 'h-mei-hurt', win: 'h-mei-win', shirt: '#8b5bd6', shirt2: '#6a3fb0', pants: '#33304a', skin: '#f6cba6', apron: '#ffd75e', spd: 1.05, wt: 0.9, pow: 1, jumps: 1, sup: 'barrage', unlock: 2 },
-  ace:  { head: 'h-ace', sad: 'h-ace-hurt', win: 'h-ace-win', shirt: '#f2c230', shirt2: '#c99a12', pants: '#2b4a8a', skin: '#f6c9a0', apron: '#2fb5a3', spd: 1.15, wt: 0.85, pow: 0.95, jumps: 1, sup: 'spin', unlock: 5 },
-  kiddo:{ head: 'h-kiddo', sad: 'h-kiddo-hurt', win: 'h-kiddo-win', shirt: '#f4f0ea', shirt2: '#cfc8bc', pants: '#4f9a4a', skin: '#f6c9a0', apron: '#ff8a3a', spd: 1.12, wt: 0.75, pow: 0.9, jumps: 2, sup: 'dash', unlock: 10 },
+  hero: { head: 'h-hero', sad: 'h-hero-hurt', win: 'h-hero-win', shirt: '#2fa36b', shirt2: '#22805a', pants: '#2b3350', skin: '#f6c9a0', apron: '#ff5a4a', hp: 100, might: 1.02, trait: 'arm', spd: 1, wt: 1, pow: 1, jumps: 1, sup: 'dash', unlock: 0 },
+  dad:  { head: 'h-dad', sad: 'h-dad-hurt', win: 'h-dad-win', shirt: '#d8473f', shirt2: '#a8322c', pants: '#3a3550', skin: '#f2c19a', apron: '#4a8ef0', hp: 108, might: 0.9, trait: 'belly', spd: 0.86, wt: 1.4, pow: 1.15, jumps: 1, sup: 'slam', unlock: 0 },
+  mei:  { head: 'h-mei', sad: 'h-mei-hurt', win: 'h-mei-win', shirt: '#8b5bd6', shirt2: '#6a3fb0', pants: '#33304a', skin: '#f6cba6', apron: '#ffd75e', hp: 98, might: 1.04, trait: 'spirit', spd: 1.05, wt: 0.9, pow: 1, jumps: 1, sup: 'barrage', unlock: 2 },
+  ace:  { head: 'h-ace', sad: 'h-ace-hurt', win: 'h-ace-win', shirt: '#f2c230', shirt2: '#c99a12', pants: '#2b4a8a', skin: '#f6c9a0', apron: '#2fb5a3', hp: 90, might: 1.15, trait: 'quick', spd: 1.15, wt: 0.85, pow: 0.95, jumps: 1, sup: 'spin', unlock: 5 },
+  kiddo:{ head: 'h-kiddo', sad: 'h-kiddo-hurt', win: 'h-kiddo-win', shirt: '#f4f0ea', shirt2: '#cfc8bc', pants: '#4f9a4a', skin: '#f6c9a0', apron: '#ff8a3a', hp: 93, might: 1.12, trait: 'spring', spd: 1.12, wt: 0.75, pow: 0.9, jumps: 2, sup: 'dash', unlock: 10 },
 };
 var CHAR_ORDER = ['hero', 'dad', 'mei', 'ace', 'kiddo'];
 var SWING_SLOW = 1.3; // swings take longer so the eye can follow them
@@ -127,13 +129,13 @@ function upgradePart(set, slot) { gearInit(); var st = partStars(set, slot), c =
 // apply what you wear to your fighter (1P modes and co-op P1 only; Versus stays fair)
 function applyGear(f) {
   gearInit(); var e = equipped(), st = function (sl) { return e[sl] ? partStars(e[sl], sl) : 0; };
-  f.gear = e; f.hp = f.maxHp = f.maxHp + 3 * st('hat'); f.kbTaken = 1 - 0.02 * st('apron'); f.dmgMul = 1 + 0.02 * st('gloves'); f.spdMul = 1 + 0.015 * st('shoes');
+  f.gear = e; f.hp = f.maxHp = f.maxHp + 3 * st('hat'); f.kbTaken = (f.kbTaken || 1) * (1 - 0.02 * st('apron')); f.dmgMul = 1 + 0.02 * st('gloves'); f.spdMul = 1 + 0.015 * st('shoes');
   f.sets = {}; GEAR_SETS.forEach(function (g) { var n = 0; SLOTS.forEach(function (sl) { if (e[sl] === g.id) n++; }); if (n >= 2) f.sets[g.id] = n; });
   var S = f.sets;
   if (S.porter) f.wt *= 1.2;
   if (S.king) { f.dmgMul *= 1.05; f.kbTaken *= 0.95; }
   if (S.lion) f.jumpMul = 1.08;
-  if (S.lion >= 4) f.meterMul = 1.25;
+  if (S.lion >= 4) f.meterMul = (f.meterMul || 1) * 1.25;
   if (S.sweet >= 4) f.fallMul = 0.5;
   var lv = masteryLevel(f.chId); if (lv >= LV_FAST) f.meterMul = (f.meterMul || 1) * 1.1; f.mastery = lv; if (sup2On(f.chId)) f.sup2 = SUP2[f.chId];
 }
@@ -263,6 +265,7 @@ function makeFighter(id, x, face, chId, ctrl, opts) {
     inp: { l: 0, r: 0, jump: 0, down: 0, atk: 0, sup: 0, toss: 0 }, prevAtk: 0, prevJump: 0, prevSup: 0, prevToss: 0, flash: 0, hits: 0, lastTip: null, tip: { x: 0, y: 0, dx: 1, dy: 0 }, tipV: { x: 0, y: 0 },
     ai: ctrl === 'cpu' ? { t: 0, want: 0.5, back: 0, jumpT: 0, rest: 0 } : null, wins: 0, recover: 0, armor: 0, meter: 0, sup: null, burn: 0, airJump: 0,
     headR: game.mod === 'bighead' ? 30 : 19, wt: ch.wt * (opts.boss ? 1.35 : 1), pow: ch.pow * (opts.boss ? 1.1 : 1) };
+  if (ctrl === 'p1' || ctrl === 'p2') { f.trait = ch.trait; f.hp = f.maxHp = ch.hp; f.pow = ch.might; if (f.trait === 'belly') f.kbTaken = 0.85; if (f.trait === 'spirit') f.meterMul = 1.2; }
   var y = groundY(x) - LEG;
   var off = [[0, 0], [0, -TORSO], [0, -TORSO - NECK], [6 * face, -TORSO + 14], [14 * face, -TORSO + 28], [-6 * face, -TORSO + 14], [-12 * face, -TORSO + 28], [4, 18], [4, 38], [-4, 18], [-4, 38]];
   for (var i = 0; i < 11; i++) f.pts.push({ x: x + off[i][0], y: y + off[i][1], px: x + off[i][0], py: y + off[i][1] });
@@ -403,7 +406,7 @@ function stepFighter(f, foe) {
       else { f.sprayT = (f.sprayT || 0) - DT; if (f.sprayT <= 0) { f.sprayT = 0.045; spray(f); } f.useT = (f.useT || 0) + DT; if (f.useT > 0.22) { f.useT = 0; wearWeapon(f, 1); } }
     }
     else if (a.st === 'wind') {
-      a.charge = clamp((a.t - 0.06) / 0.5, 0, 1);
+      a.charge = clamp((a.t - 0.06) / (f.trait === 'quick' ? 0.35 : 0.5), 0, 1);
       if (!inp.atk || atkRelease) {
         a.st = 'swing'; a.t = 0; a.hit = false; a.power = a.charge;
         if (W8.style === 'throw') { throwIt(f, a.charge); a.hit = true; }
@@ -730,7 +733,7 @@ function stepProjs() {
           hurt(f, 0.8, norm(q.vx, -60), 60, 0, pi); f.burn = 1.2; f.flinch = 0.1; if (att) gainMeter(att, f, 0.8); dead = true; break;
         }
         // durian
-        var spd = Math.hypot(q.vx, q.vy), dmg = clamp(spd / 70, 6, 16) * (att ? att.pow : 1) * (q.tossed ? 0.6 + WEAPONS[q.type].mass * 0.5 : 1);
+        var spd = Math.hypot(q.vx, q.vy), dmg = clamp(spd / 70, 6, 16) * (att ? att.pow : 1) * (q.tossed ? 0.6 + WEAPONS[q.type].mass * 0.5 : 1) * (att && att.trait === 'arm' ? 1.35 : 1);
         if (att) gainMeter(att, f, dmg); if (q.tossed && att && att.ctrl === 'p1') count('toss');
         hurt(f, dmg, norm(q.vx, -260), Math.min(1600, spd * 0.6 * kbBoost(f, dmg) / f.wt), dmg >= 9 ? 0.5 : 0, pi);
         pop(T('thud'), pt.x, pt.y - 40, '#b8ff7a', 26); sparks(q.x, q.y, '#9ad04a', 12); sfx(q.tossed && q.type === 'wok' ? 'bonk' : 'smack', 0.5); if (q.tossed) crumbs(q.x, q.y, q.type, 10, norm(q.vx, -100));
@@ -1942,6 +1945,15 @@ function drawRoad(c, x, y, w) {
   unlockIcon(c, nu, bx + bw + 30, y, 0.8);
   fitText(c, T('nextUnlock', nu.at - SAVE.trophies, unlockName(nu)), bx + bw / 2, y + 24, 15, bw + 40, '#fff', 'center');
 }
+// what makes this vendor different: four bars (spread out so differences are easy to see) and the talent
+var STATS = [['statHp', 'hp', 90, 108], ['statSpd', 'spd', 0.86, 1.15], ['statPow', 'might', 0.9, 1.15], ['statWt', 'wt', 0.75, 1.4]];
+function statBar(c, id, k, x, y, w, col) { var d = STATS[k], v = clamp((CHARS[id][d[1]] - d[2]) / (d[3] - d[2]), 0, 1) * 0.72 + 0.28; c.fillStyle = 'rgba(255,255,255,.18)'; rr(c, x, y - 4, w, 8, 4); c.fill(); c.fillStyle = col; rr(c, x, y - 4, w * v, 8, 4); c.fill(); }
+function drawVendorStats(c, id, x, y, w, cols) {
+  var rows = 4 / cols, cw = (w - 20) / cols, fs = port ? 16 : 14, step = port ? 26 : 22, y1 = y + (port ? 20 : 17);
+  c.fillStyle = 'rgba(25,14,48,.85)'; rr(c, x, y, w, port ? 84 : 92, 14); c.fill();
+  STATS.forEach(function (d, k) { var bx = x + 12 + (k % cols) * cw, by = y1 + ((k / cols) | 0) * step, lw = cols === 4 ? 40 : 46; fitText(c, T(d[0]), bx, by, fs, lw, '#d8c8f0', 'left', false); statBar(c, id, k, bx + lw + 4, by, cw - lw - 14, ['#ff6a5a', '#5ac8ff', '#ffb13b', '#8fd06a'][k]); });
+  var ty = y1 + rows * step; fitText(c, T('talent') + T('tr_' + CHARS[id].trait), x + 12, ty, fs + 1, w - 24, '#ffd75e', 'left'); fitText(c, T('trd_' + CHARS[id].trait), x + 12, ty + (port ? 23 : 19), fs, w - 24, '#9fe7ff', 'left', false);
+}
 function drawTitle(c) {
   c.fillStyle = 'rgba(10,5,25,.45)'; c.fillRect(0, 0, W, H);
   var bob = Math.sin(game.time * 2.5) * 4;
@@ -1962,6 +1974,7 @@ function drawTitle(c) {
     if (!ok) { drawTrophy(c, b.x + 20, b.y + 74, 0.7); text(c, String(CHARS[id].unlock), b.x + 38, b.y + 75, 15, '#ffd75e', 'center'); }
     else fitText(c, T('c_' + id), b.x + b.w / 2, b.y + 78, 13, b.w - 6, '#fff');
   });
+  drawVendorStats(c, SAVE.ch, cx0 + 336, 208, isTouch ? 290 : 314, 2);
   drawButton(c, tb, '#ff7a3a', '#a8401a', T('onePlayer') + ' · ' + T('streetBtn', Math.min(SAVE.street || 0, LV().length - 1) + 1, LV().length), 24);
   drawButton(c, qb, '#8b5bd6', '#55308f', T('quick'), 20);
   UI.tgear = isTouch ? { x: 170, y: 318, w: 132, h: 132 } : { x: 24, y: 318, w: 116, h: 132 };
@@ -1969,8 +1982,8 @@ function drawTitle(c) {
   UI.tfeats = isTouch ? { x: 170, y: 214, w: 132, h: 92 } : { x: 24, y: 214, w: 116, h: 92 }; featsBtn(c, UI.tfeats);
   gearInit(); coinIcon(c, UI.tgear.x + 22, UI.tgear.y + 14, 9); fitText(c, String(SAVE.coins), UI.tgear.x + 36, UI.tgear.y + 15, 14, UI.tgear.w - 40, '#ffd75e', 'left', false);
   if (!isTouch) {
-    text(c, T('twoPlayers'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 196, 22, '#9fe7ff');
-    text(c, T('oneKeyboard'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 222, 14, '#d8c8f0', 'center', false);
+    text(c, T('twoPlayers'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 474, 18, '#9fe7ff');
+    text(c, T('oneKeyboard'), (UI.pvp.x + UI.coop.x + UI.coop.w) / 2, 496, 14, '#d8c8f0', 'center', false);
     [['pvp', '#4a8ef0', '#25549c', T('versus')], ['coop', '#3fc46a', '#227a3a', T('coop')]].forEach(function (d) {
       var b = UI[d[0]]; drawButton(c, b, d[1], d[2], '', 20);
       var hA = img(CHARS.hero.head), hB = img(CHARS.dad.head), cyy = b.y + 48;
@@ -1980,7 +1993,7 @@ function drawTitle(c) {
       fitText(c, d[3], b.x + b.w / 2, b.y + 104, 22, b.w - 16, '#fff', 'center', 'rgba(20,10,40,.5)');
     });
   }
-  drawRoad(c, 270, 482, 420);
+  if (isTouch) drawRoad(c, 270, 482, 420); else drawRoad(c, 160, 482, 330);
   if (!isTouch) text(c, T('keys1'), 480, 526, 13, 'rgba(255,255,255,.8)', 'center', false);
   btnIcon(c, UI.tmute, speaker); btnIcon(c, UI.tmusic, noteIcon);
 }
@@ -2026,12 +2039,8 @@ function drawLobby(c) {
     if (im) { c.save(); c.translate(b.x + b.w / 2, b.y + 112); if (i) c.scale(-1, 1); var s1 = 110 / im.width; c.drawImage(im, -55, -im.height * s1 / 2, 110, im.height * s1); c.restore(); }
     [[b.x + 30, -1], [b.x + b.w - 30, 1]].forEach(function (a) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(a[0] + a[1] * 12, b.y + 112); c.lineTo(a[0] - a[1] * 8, b.y + 96); c.lineTo(a[0] - a[1] * 8, b.y + 128); c.fill(); });
     fitText(c, T('c_' + id), b.x + b.w / 2, b.y + 168, 26, b.w - 40, '#fff');
-    fitText(c, T('sup_' + C.sup), b.x + b.w / 2, b.y + 192, 15, b.w - 40, '#ffd75e', 'center', false);
-    [['statSpd', C.spd / 1.15], ['statPow', C.pow / 1.15], ['statWt', C.wt / 1.4]].forEach(function (st, k) {
-      var y = b.y + 208;
-      var sx = b.x + 40 + k * 84; text(c, T(st[0]), sx + 34, y, 12, '#d8c8f0', 'center', false);
-      c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, sx, y + 9, 68, 7, 3); c.fill(); c.fillStyle = col; rr(c, sx, y + 9, 68 * clamp(st[1], 0.2, 1), 7, 3); c.fill();
-    });
+    fitText(c, T('sup_' + C.sup) + ' · ' + T('tr_' + C.trait), b.x + b.w / 2, b.y + 191, 15, b.w - 40, '#ffd75e', 'center', false);
+    STATS.forEach(function (st, k) { var sx = b.x + 26 + k * 69; text(c, T(st[0]), sx + 30, b.y + 210, 12, '#d8c8f0', 'center', false); statBar(c, id, k, sx, b.y + 224, 60, col); });
     var rb = { x: b.x + 40, y: b.y + b.h - 64, w: b.w - 80, h: 50 };
     drawButton(c, rb, L.ready[i] ? '#4cc96a' : '#5a4a8a', L.ready[i] ? '#227a3a' : '#2c2050', L.ready[i] ? T('ready') : T(i ? 'pressReadyP2' : 'pressReadyP1'), 20);
   }
@@ -2642,15 +2651,16 @@ function renderPortraitUI(c) {
 }
 function drawPortTitle(c) {
   dim(c, 'rgba(10,5,25,.5)'); var m = VW / 2, u = (VH - insT - insB) / 960, y0 = insT, bob = Math.sin(game.time * 2.5) * 4;
-  if (!icon(c, 'logo', m, y0 + 170 * u + bob, 230 * Math.min(1.15, u))) fitText(c, T('title'), m, y0 + 170 * u + bob, 56, VW - 40, '#ffd75e', 'center', '#4a1a3a');
-  text(c, T('pickVendor'), m, y0 + 322 * u, 20, '#d8c8f0', 'center', false);
+  if (!icon(c, 'logo', m, y0 + 150 * u + bob, 205 * Math.min(1.15, u))) fitText(c, T('title'), m, y0 + 150 * u + bob, 56, VW - 40, '#ffd75e', 'center', '#4a1a3a');
+  text(c, T('pickVendor'), m, y0 + 274 * u, 20, '#d8c8f0', 'center', false);
   CHAR_ORDER.forEach(function (id, i) {
-    var b = { x: m - 252 + i * 102, y: y0 + 342 * u, w: 94, h: 128 }, ok = has('char', id), sel = SAVE.ch === id, im = img(CHARS[id].head); UI['ch' + i] = b;
+    var b = { x: m - 252 + i * 102, y: y0 + 292 * u, w: 94, h: 128 }, ok = has('char', id), sel = SAVE.ch === id, im = img(CHARS[id].head); UI['ch' + i] = b;
     c.fillStyle = sel ? 'rgba(255,215,94,.35)' : 'rgba(25,14,48,.8)'; rr(c, b.x, b.y, b.w, b.h, 14); c.fill(); if (sel) { c.strokeStyle = '#ffd75e'; c.lineWidth = 4; rr(c, b.x, b.y, b.w, b.h, 14); c.stroke(); }
     c.globalAlpha = ok ? 1 : 0.25; if (im) c.drawImage(im, b.x + 11, b.y + 10, 72, im.height * 72 / im.width); c.globalAlpha = 1;
     if (!ok) { drawTrophy(c, b.x + 32, b.y + 108, 0.9); text(c, String(CHARS[id].unlock), b.x + 58, b.y + 109, 20, '#ffd75e', 'center'); } else fitText(c, T('c_' + id), b.x + b.w / 2, b.y + 109, 18, b.w - 8, '#fff');
   });
-  var tb = UI.tourNow = { x: m - 240, y: y0 + 520 * u, w: 480, h: 96 }, qb = UI.quickNow = { x: m + 72, y: tb.y + 116, w: 168, h: 118 }, fb = UI.tfeats = { x: m - 84, y: tb.y + 116, w: 146, h: 118 }, gb = UI.tgear = { x: m - 240, y: tb.y + 116, w: 146, h: 118 };
+  drawVendorStats(c, SAVE.ch, m - 252, y0 + 292 * u + 138, 502, 4);
+  var tb = UI.tourNow = { x: m - 240, y: y0 + 292 * u + 236, w: 480, h: 96 }, qb = UI.quickNow = { x: m + 72, y: tb.y + 116, w: 168, h: 118 }, fb = UI.tfeats = { x: m - 84, y: tb.y + 116, w: 146, h: 118 }, gb = UI.tgear = { x: m - 240, y: tb.y + 116, w: 146, h: 118 };
   drawButton(c, tb, '#ff7a3a', '#a8401a', T('onePlayer') + ' · ' + T('streetBtn', Math.min(SAVE.street || 0, 29) + 1, 30), 29); drawButton(c, qb, '#8b5bd6', '#55308f', T('quick'), 26); featsBtn(c, fb);
   gearInit(); drawButton(c, gb, '#4a8ef0', '#25549c', '', 18); slotIcon(c, 'hat', gb.x + gb.w / 2, gb.y + 48, 1.6, '#ffd75e', '#a8401a', equipped().hat || 'bbq'); fitText(c, T('gear'), gb.x + gb.w / 2, gb.y + 97, 22, gb.w - 12, '#fff', 'center', 'rgba(20,10,40,.5)');
   coinIcon(c, m - 20, tb.y + 262, 12); text(c, String(SAVE.coins), m, tb.y + 263, 20, '#ffd75e', 'left');
