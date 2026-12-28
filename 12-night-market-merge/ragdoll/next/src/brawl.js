@@ -1772,7 +1772,9 @@ function drawFighter(c, f) {
     c.fillStyle = col; c.beginPath(); c.moveTo(hd.x - 9, ty + 12); c.lineTo(hd.x + 9, ty + 12); c.lineTo(hd.x, ty + 22); c.fill();
     c.font = '700 ' + (human ? 18 : 14) + 'px ' + FONT; var tw = c.measureText(tag).width + 16;
     c.fillStyle = f.mastery >= 10 ? '#f2b51f' : col; rr(c, hd.x - tw / 2, ty - 12, tw, 24, 12); c.fill();
-    text(c, tag, hd.x, ty, human ? 18 : 14, '#fff', 'center', false); c.restore();
+    text(c, tag, hd.x, ty, human ? 18 : 14, '#fff', 'center', false);
+    if ((human || f.showAs) && inFight()) { var mk = Math.min(1, f.meter / 100); c.fillStyle = 'rgba(15,8,35,.85)'; rr(c, hd.x - 25, ty - 25, 50, 9, 4); c.fill(); if (mk > 0) { c.fillStyle = mk >= 1 && Math.sin(game.time * 12) > 0 ? '#fff3a0' : '#ffb52e'; rr(c, hd.x - 23, ty - 23, Math.max(5, 46 * mk), 5, 2.5); c.fill(); } } // super meter where your eyes are
+    c.restore();
   }
   c.globalAlpha = 1;
 }
@@ -1822,6 +1824,22 @@ function drawScooter(c) {
   if (im) { var sh = 110 * im.height / im.width; c.drawImage(im, -55, 32 - sh, 110, sh); } else { c.fillStyle = '#8b5bd6'; rr(c, -50, -10, 100, 24, 10); c.fill(); }
   c.restore();
 }
+// super meter: a labelled bar with the percentage for people, a plain thin one for computer foes
+function drawMeter(c, f, x, y, w, h, right) {
+  var k = Math.min(1, f.meter / 100), full = k >= 1, human = f.ctrl !== 'cpu' || !!f.showAs, bh = human ? h : Math.min(h, 7);
+  c.fillStyle = 'rgba(15,8,35,.88)'; rr(c, x - 3, y - 3, w + 6, bh + 6, bh / 2 + 3); c.fill(); c.fillStyle = 'rgba(255,255,255,.14)'; rr(c, x, y, w, bh, bh / 2); c.fill();
+  if (k > 0) { var fw = Math.max(bh, w * k); c.fillStyle = full ? (Math.sin(game.time * 12) > 0 ? '#fff3a0' : '#ffd75e') : human ? '#ffb52e' : '#c9a64a'; rr(c, right ? x + w - fw : x, y, fw, bh, bh / 2); c.fill(); }
+  if (human) { var fs = Math.max(11, h - 1); fitText(c, T('superShort'), x + 8, y + bh / 2 + 1, fs, w * 0.5, '#fff', 'left'); fitText(c, Math.floor(k * 100) + '%', x + w - 8, y + bh / 2 + 1, fs, w * 0.35, '#fff', 'right'); }
+}
+// the on-screen super button is always there: it fills up like a clock and lights up when ready
+function superBtn(c, b, f, on) {
+  var k = Math.min(1, f.meter / 100), full = k >= 1, x = b.x + b.w / 2, y = b.y + b.h / 2, r = b.w / 2;
+  if (full) { circBtn(c, b, on, function () {}, true); drawStar(c, x, y, r * 0.5 + Math.sin(game.time * 8) * 2, '#fff'); return; }
+  c.fillStyle = 'rgba(255,255,255,.1)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  c.fillStyle = 'rgba(255,181,46,.4)'; c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.closePath(); c.fill();
+  c.lineWidth = 6; c.strokeStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.arc(x, y, r - 3, 0, 7); c.stroke(); if (k > 0) { c.strokeStyle = '#ffb52e'; c.beginPath(); c.arc(x, y, r - 3, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); c.stroke(); }
+  drawStar(c, x, y - 8, r * 0.34, 'rgba(255,255,255,.6)'); text(c, Math.floor(k * 100) + '%', x, y + r * 0.45, 17, '#fff', 'center');
+}
 function drawHud(c) {
   if (game.state === 'title' || game.state === 'lobby' || game.state === 'map' || game.state === 'gear' || game.state === 'feats' || game.state === 'splash' || !game.f.length) return;
   [0, 1].forEach(function (team) {
@@ -1836,11 +1854,9 @@ function drawHud(c) {
       f.shownHp = Math.max(hp, f.shownHp - 0.006);
       c.fillStyle = '#fff3a0'; var sw = bw * f.shownHp; rr(c, right ? bx + bw - sw : bx, by, Math.max(8, sw), bh, 7); c.fill();
       c.fillStyle = hp > 0.3 ? col : '#ff3030'; var w2 = bw * hp; if (w2 > 0) { rr(c, right ? bx + bw - w2 : bx, by, Math.max(8, w2), bh, 7); c.fill(); }
-      var my = by + bh + 5, mw = two ? 120 : 160, mx = right ? x - mw : x, full = f.meter >= 100;
-      c.fillStyle = 'rgba(15,8,35,.8)'; rr(c, mx - 3, my - 2, mw + 6, 11, 5); c.fill();
-      c.fillStyle = full ? (Math.sin(game.time * 12) > 0 ? '#fff3a0' : '#ffd75e') : '#c9a64a'; var m2 = mw * f.meter / 100; if (m2 > 1) { rr(c, right ? mx + mw - m2 : mx, my, m2, 7, 3); c.fill(); }
-      if (full && f.ctrl !== 'cpu') fitText(c, isTouch ? T('superReadyTouch') : f.ctrl === 'p2' ? T('superKeyP2') : (game.mode === 'pvp' || game.mode === 'coop') ? T('superKeyP1') : T('superKey'), mx + (right ? -8 : mw + 8), my + 4, 13, 170, '#ffd75e', right ? 'right' : 'left');
-      var im = img(f.ch.head), hy = two ? by + bh / 2 : by + 52;
+      var my = by + bh + 7, mw = two ? 130 : 180, mx = right ? x - mw : x, full = f.meter >= 100; drawMeter(c, f, mx, my, mw, two ? 11 : 14, right);
+      if (full && f.ctrl !== 'cpu') fitText(c, isTouch ? T('superReadyTouch') : f.ctrl === 'p2' ? T('superKeyP2') : (game.mode === 'pvp' || game.mode === 'coop') ? T('superKeyP1') : T('superKey'), mx + (right ? -8 : mw + 8), my + 6, 13, two ? 110 : 150, '#ffd75e', right ? 'right' : 'left');
+      var im = img(f.ch.head), hy = two ? by + bh / 2 : by + 64;
       if (!two) {
         if (im) { c.save(); c.translate(x - dir * 2, hy); c.scale(dir, 1); var s1 = 40 / im.width; c.drawImage(im, -20, -im.height * s1 / 2, 40, im.height * s1); c.restore(); }
         text(c, tagOf(f), x + dir * 30, hy, 17, '#fff', right ? 'right' : 'left', col);
@@ -1851,7 +1867,7 @@ function drawHud(c) {
       }
       c.globalAlpha = 1;
     });
-    var wx2 = team ? W - 24 - (two ? 0 : 100) : 24 + (two ? 0 : 100), wy2 = two ? 116 : 66;
+    var wx2 = team ? W - 24 - (two ? 0 : 100) : 24 + (two ? 0 : 100), wy2 = two ? 116 : 78;
     if (game.mode !== 'street') for (var w = 0; w < 2; w++) { c.fillStyle = w < game.wins[team] ? '#ffd75e' : 'rgba(255,255,255,.2)'; c.beginPath(); c.arc(wx2 + (team ? -1 : 1) * (two ? 8 + w * 20 : w * 20), wy2, 7, 0, 7); c.fill(); }
   });
   var tt = Math.ceil(Math.max(0, game.roundT));
@@ -1892,7 +1908,7 @@ function drawTouchButtons(c, B) {
   circ(B.tr, touch.r, function (x, y) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + 16, y); c.lineTo(x - 10, y - 16); c.lineTo(x - 10, y + 16); c.fill(); });
   circ(B.tj, touch.jump, function (x, y) { c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x, y - 18); c.lineTo(x + 16, y + 6); c.lineTo(x - 16, y + 6); c.fill(); });
   circ(B.ta, touch.atk, function (x, y) { c.save(); c.translate(x - 16, y + 8); c.rotate(-0.6); drawWeaponShape(c, 'wok'); c.restore(); });
-  if (game.f[0] && game.f[0].meter >= 100) circ(B.ts, touch.sup, function (x, y) { drawStar(c, x, y, 20, '#fff'); }, true);
+  if (game.f[0]) superBtn(c, B.ts, game.f[0], touch.sup);
   if (game.f[0] && game.f[0].weapon !== 'fist') circ(B.tt, touch.toss, function (x, y) { c.save(); c.translate(x - 4, y + 4); c.rotate(-0.9); c.scale(0.8, 0.8); c.translate(-18, 0); drawWeaponShape(c, game.f[0].weapon); c.restore(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 30, -2.6, -0.6); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(x + 26, y - 26); c.lineTo(x + 30, y - 10); c.lineTo(x + 16, y - 16); c.fill(); });
 }
 function drawRoundCard(c) {
@@ -2534,7 +2550,7 @@ function portZone(p) {
   if (p.x < 135) return 'l'; if (p.x < 275 && p.y > UI.P.tl.y - 60) return 'r';
   var me = game.f[0], best = null, bd = 130;
   [['atk', 'ta'], ['jump', 'tj'], ['sup', 'ts'], ['toss', 'tt']].forEach(function (z) {
-    if (z[0] === 'sup' && !(me && me.meter >= 100) || z[0] === 'toss' && !(me && me.weapon !== 'fist')) return;
+    if (z[0] === 'toss' && !(me && me.weapon !== 'fist')) return;
     var b = UI.P[z[1]], d = Math.hypot(p.x - b.x - b.w / 2, p.y - b.y - b.h / 2) - b.w / 2; if (d < bd) { bd = d; best = z[0]; }
   });
   return best;
@@ -2596,9 +2612,9 @@ function drawPortHud(c) {
       text(c, tagOf(f), right ? bx + bw - 8 : bx + 8, by + bh / 2 + 1, two ? 14 : 17, '#fff', right ? 'right' : 'left', 'rgba(20,10,40,.7)');
       if (f.weapon !== 'fist' && two) { c.save(); c.translate(right ? bx + 26 : bx + bw - 14, by + bh / 2); c.rotate(-0.4); c.scale(0.5, 0.5); c.translate(-18, 0); drawWeaponShape(c, f.weapon); c.restore(); }
       if (!two || f.ctrl !== 'cpu') {
-        var my = top + (two ? mem.length * 24 : 32) + (two ? row * 14 : 0), mw = bw * 0.72, mx = right ? x - mw : x, full = f.meter >= 100, m2 = mw * Math.min(100, f.meter) / 100;
-        c.fillStyle = 'rgba(15,8,35,.8)'; rr(c, mx - 3, my - 3, mw + 6, 14, 6); c.fill(); c.fillStyle = full ? (Math.sin(game.time * 12) > 0 ? '#fff3a0' : '#ffd75e') : '#c9a64a'; if (m2 > 6) { rr(c, right ? mx + mw - m2 : mx, my, m2, 8, 4); c.fill(); }
-        if (full && f.ctrl !== 'cpu' && !two) fitText(c, T('superReadyTouch'), x, my + 24, 17, bw, '#ffd75e', 'left');
+        var my = top + (two ? mem.length * 24 : 32) + (two ? row * 19 : 0), mw = bw * 0.72, mx = right ? x - mw : x, full = f.meter >= 100;
+        drawMeter(c, f, mx, my, mw, two ? 12 : 15, right);
+        if (full && f.ctrl !== 'cpu' && !two) fitText(c, T('superReadyTouch'), x, my + 30, 17, bw, '#ffd75e', 'left');
       }
       if (!two && f.weapon !== 'fist') { c.save(); c.translate(x + dir * (bw - 22), top + 42); c.rotate(-0.4); c.scale(0.8, 0.8); c.translate(-18, 0); drawWeaponShape(c, f.weapon); c.restore(); }
       c.globalAlpha = 1;
