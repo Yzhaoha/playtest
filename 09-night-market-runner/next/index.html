@@ -733,7 +733,7 @@ function spawnPattern(){ const z=S.nextZ, diff=clamp(S.t/150,0,1); let len=15; c
   else { const l=rnd(LN), t=rnd(['bag','lantern','scooter','bag']); add({k:'power',lane:l,z,t,y:.95}); coinLine(l,z+3,5); len=9; }
   // a roadside customer roughly every other pattern
   if(Math.random()<.5) addCustomer(z+len+10);
-  S.nextZ+=len+Math.max(22,34-diff*10)+Math.random()*6; }
+  S.nextZ+=len+Math.max(22,34-diff*10,S.v*.95)+Math.random()*6; }
 // flying ends: keep the landing strip free of obstacles (they are taken away while still far off) and protect the first moments on the ground
 function landing(){ const T=S.pw.lantern; if(T>2.2) S.safe=null; else if(T>0&&!S.safe){ const at=S.dist+PZ+S.v*(T+.46); S.safe=[at-4,at+S.v*1.1]; S.ents=S.ents.filter(e=>!inSafe(e)); } }
 const vendX=ph=>Math.asin(Math.sin(ph))/1.5708*LANE; // steady walk from kerb to kerb and back
@@ -747,8 +747,8 @@ function side(d){ if(!live()) return; const nl=clamp(S.lane+d,-1,1); if(nl===S.l
   const blk=S.ents.find(e=>{ if(!(e.k==='tables'||e.k==='queue'||e.k==='group'||e.k==='pole'||e.k==='ped'||e.k==='vendor')||e.lane!==nl) return false; const a=e.z-S.dist, b=a+(e.len||.3); return a<PZ+.25&&b>PZ-.25&&!(e.k==='tables'&&S.py>=ROOF-.15); });
   if(blk){ bump(); return; } S.lane=nl; sfx('lane'); }
 function bump(){ if(S.inv>0) return; buzz(30); S.shake=.3; S.stumble=.5; sfx('bump'); if(S.helmet>0&&S.hands.length){ S.helmet--; addFloat(L('头盔护住了，小吃没掉！','Helmet saved your snack!'),'#ffc93c'); } else if(S.hands.length){ const i=S.hands.pop(); addFloat(L(`蹭了一下，掉了${MENU[i].sign}`,`Bump! Dropped the ${MENU[i].en}`),'#ff8a7a'); } else addFloat(L('蹭了一下！','Bump!'),'#ff8a7a'); S.combo=0; }
-// a customer can be served from REACH units ahead until just after passing (×S.aim): ~1 s at start speed (the window grows with speed up to 23 m), ~0.7 s at top speed, so a phone tap has time
-const REACH=15; let RUSHZ=7; function reach(e,d){ const rz=e.z-d; return e.k==='cust'&&e.state==='wait'&&rz>(e.rush?PZ+RUSHZ:PZ-1.2*S.aim)&&rz<PZ+(Math.max(REACH,Math.min(23,S.v))+(has('horn')?3:0))*S.aim; }
+// a customer can be served from REACH units ahead until just after passing (×S.aim): ~1 s at start speed (the window grows with speed up to 28 m), ~0.7 s at top speed, so a phone tap has time
+const REACH=15; let RUSHZ=7; function reach(e,d){ const rz=e.z-d; return e.k==='cust'&&e.state==='wait'&&rz>(e.rush?PZ+RUSHZ:PZ-1.2*S.aim)&&rz<PZ+(Math.max(REACH,Math.min(28,S.v))+(has('horn')?3:0))*S.aim; }
 function target(sd){ return S.ents.filter(e=>e.side===sd&&reach(e,S.dist)).sort((a,b)=>a.z-b.z)[0]; }
 function throwTo(sd){ if(!live()) return; let c=target(sd);
   // phone: tapping the wrong half still serves the customer on the other side who wants something in hand
@@ -854,7 +854,7 @@ function tutTick(){ const d=S.dist; let c=S.tutC;
 function update(dt){ if(S.slow&&running) dt*=.3;
   S.floats.forEach(f=>f.t-=dt); S.floats=S.floats.filter(f=>f.t>0); if(S.flash>0) S.flash-=dt; if(S.shake>0) S.shake-=dt;
   if(!running) return;
-  S.t+=dt; { const tut=S.tut!=null&&S.tut<6, goal=tut?16:(17+10*Math.min(1,S.t/150))*ST().v; S.sp=S.sp==null?goal:S.sp+(goal-S.sp)*Math.min(1,dt*1.5); S.v=S.sp; } // 12/24, user: the start must feel clearly faster. 24 was a bit too fast (12/24, user), then "start slower, build up slowly" (12/25): start 17 m/s, an even climb to 27 over 150 s, tutorial 16, eases up after the tutorial
+  S.t+=dt; { const tut=S.tut!=null&&S.tut<6, goal=tut?16:Math.min(36,(S.t<60?17+9*S.t/60:26+6*(1-Math.exp(-(S.t-60)/60)))*ST().v); S.sp=S.sp==null?goal:S.sp+(goal-S.sp)*Math.min(1,dt*1.5); S.v=S.sp; } // 12/24, user: the start must feel clearly faster. 24 was a bit too fast (12/24, user), then "start slower, build up slowly" (12/25), "but it gets boring if it stays slow later" (12/28): start 17 m/s, 26 after one minute, on towards 32, never above 36 on the fast streets; tutorial 16, eases up after the tutorial
   if(S.stumble>0){ S.stumble-=dt; S.v*=.8; } if(S.dash>0){ S.dash-=dt; S.v*=1.2; }
   S.dist+=S.v*dt; S.ph+=dt*S.v*.95; S.score+=S.v*dt*.4*mult()*META.lvl;
   const fly=S.pw.lantern>0; for(const k in S.pw) if(S.pw[k]>0) S.pw[k]=Math.max(0,S.pw[k]-dt); if(fly){ landing(); if(S.pw.lantern<=0) S.inv=Math.max(S.inv,1.3); } if(S.inv>0) S.inv-=dt; if(S.roll>0) S.roll-=dt;
