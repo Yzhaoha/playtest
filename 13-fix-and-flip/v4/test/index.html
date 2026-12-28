@@ -2197,6 +2197,43 @@ window.FF = window.FF || {};
     ctx.drawImage(c, x, y, w, h);
     return true;
   };
+  // one long shelf out of the short painted one: its two ends, more wood in between, the carving in the middle, brackets below.
+  // measured in the pictures: cap = end piece, wood = plain stretch to repeat, carve = ornament, h = plank height, leg = bracket
+  const SHELF = [
+    { cap: 77, wood: [80, 150], h: 47, leg: [24, 78] },
+    { cap: 30, wood: [32, 200], h: 43, leg: [24, 74] },
+    { cap: 26, wood: [26, 58], carve: [58, 178], h: 44, leg: [22, 76] },
+    { cap: 32, wood: [34, 80], carve: [80, 154], h: 46, leg: [22, 78] },
+  ];
+  const planks = {};
+  FF.longShelf = function (ctx, tier, x, y, w, cols) {
+    const im = P('shop/shelf' + tier), m = SHELF[tier], k = 104 / 235;
+    if (!im) return ON && FF.imgComing(url('shop/shelf' + tier));
+    const key = tier + ':' + cols;
+    if (!planks[key]) {
+      const iw = im.naturalWidth, ih = im.naturalHeight, L = Math.round(w / k), c = document.createElement('canvas');
+      c.width = L; c.height = ih;
+      const g = c.getContext('2d'), lw = m.leg[1] - m.leg[0];
+      const leg = (dx) => g.drawImage(im, m.leg[0], m.h - 2, lw, ih - m.h + 2, dx, m.h - 2, lw, ih - m.h + 2);
+      leg(m.leg[0]);
+      for (let i = 1; i < cols - 1; i++) leg((L - lw) / 2);
+      g.save(); g.translate(L, 0); g.scale(-1, 1); leg(m.leg[0]); g.restore();
+      const from = m.cap - 1, to = L - m.cap + 1, ww = m.wood[1] - m.wood[0];
+      for (let dx = from, i = 0; dx < to; dx += ww - 1, i++) { // every other piece mirrored, so the grain meets
+        const part = Math.min(ww, to - dx);
+        g.save();
+        if (i % 2) { g.translate(dx + ww, 0); g.scale(-1, 1); g.drawImage(im, m.wood[0] + ww - part, 0, part, m.h, ww - part, 0, part, m.h); }
+        else g.drawImage(im, m.wood[0], 0, part, m.h, dx, 0, part, m.h);
+        g.restore();
+      }
+      if (m.carve) { const cw = m.carve[1] - m.carve[0]; g.drawImage(im, m.carve[0], 0, cw, m.h, Math.round((L - cw) / 2), 0, cw, m.h); }
+      g.drawImage(im, 0, 0, m.cap, m.h, 0, 0, m.cap, m.h);
+      g.drawImage(im, iw - m.cap, 0, m.cap, m.h, L - m.cap, 0, m.cap, m.h);
+      planks[key] = c;
+    }
+    ctx.drawImage(planks[key], x, y, w, im.naturalHeight * k);
+    return true;
+  };
   // draw picture `name` centred at x,y, `size` = its longer side
   FF.sprite = function (ctx, name, x, y, size, rot) {
     const im = P(name);
@@ -5290,27 +5327,23 @@ window.FF = window.FF || {};
       rrect(900, 104, 52, 22, 11, '#e2563f', OL, 2);
       txt('x' + WIN_MULT[S.window], 926, 115, 13, '#fff', 'center', { maxW: 46 });
     }
-    // empty spots you can still buy
-    if (has('shelf')) for (let i = S.shelves; i < T.maxShelves; i++) {
+    // one long shelf per row, wide enough for the spots you can still buy: those stand empty, with a dashed outline
+    const spots = Math.max(S.shelves, has('shelf') ? T.maxShelves : 0), rows = {};
+    for (let i = 0; i < spots; i++) { const p = slotPos(i), r = rows[p.y] = rows[p.y] || { x: p.x, n: 0 }; r.n++; }
+    Object.keys(rows).forEach((y) => { const r = rows[y], w = 104 + (r.n - 1) * 108; if (!FF.longShelf(ctx, S.tier, r.x - 52, +y + (S.tier ? 33 : 31), w, r.n)) rrect(r.x - 48, +y + 34, w - 8, 14, 4, '#a8663a', OL, 3); });
+    for (let i = S.shelves; i < spots; i++) {
       const p = slotPos(i);
-      ctx.save();
-      ctx.setLineDash([6, 5]);
-      rrect(p.x - 48, p.y + 34, 96, 14, 4, 'rgba(255,255,255,0.35)', 'rgba(58,42,34,0.4)', 2);
+      ctx.save(); ctx.setLineDash([6, 5]);
+      rrect(p.x - 32, p.y - 16, 64, 46, 8, 'rgba(255,255,255,0.2)', 'rgba(58,42,34,0.4)', 2);
       ctx.restore();
-    }
-    // shelves
-    const board = FF.pic('shop/shelf' + S.tier);
-    for (let i = 0; i < S.shelves; i++) {
-      const p = slotPos(i);
-      if (board) ctx.drawImage(board, p.x - 52, p.y + (S.tier ? 33 : 31), 104, (104 * board.naturalHeight) / board.naturalWidth);
-      else rrect(p.x - 48, p.y + 34, 96, 14, 4, '#a8663a', OL, 3);
     }
     for (let i = 0; i < S.shelves; i++) {
       const p = slotPos(i);
       const it = S.shelf[i];
       if (it) {
         const bob = reserved[i] ? Math.sin(time * 12) * 2 : 0;
-        standOn(it, p.x - 4, p.y + 36 + bob, 74);
+        const [bw, bh] = SHOW[BIG.includes(it.id) ? 2 : SMALL.includes(it.id) ? 0 : 1];
+        standOn(it, p.x, p.y + 36 + bob, 74, bw, bh);
         if (it.rarity !== 'common' && Math.random() < 0.02) addPart({ kind: 'star', x: p.x + rand(-30, 30), y: p.y + rand(-30, 20), vy: -20, life: 0.6, size: 7, color: '#fff7c2' });
         const tag = FF.pic('shop/tag');
         if (tag) { ctx.drawImage(tag, p.x + 2, p.y + 36, 54, 26); txt(fmt(it.price), p.x + 34, p.y + 49, 14, OL, 'center', { maxW: 32 }); }
@@ -5405,16 +5438,23 @@ window.FF = window.FF || {};
   }
   // draw a shop item so that its lowest painted pixel rests exactly on `y`
   const footCache = {};
-  function standOn(it, x, y, size) {
+  // on the shelf a bicycle looks bigger than an alarm clock: the room each kind may fill, small / middle / big
+  const SHOW = [[60, 46], [80, 60], [100, 71]];
+  const BIG = ['bike', 'tricycle', 'cart', 'popcorn', 'carousel', 'mirror', 'jukebox', 'pinball', 'gramophone', 'mailbox', 'sign', 'shipwheel', 'tv', 'guitar', 'suitcase', 'modelship', 'dollhouse', 'drum', 'telescope', 'orrery', 'divehelmet', 'gnome'];
+  const SMALL = ['alarm', 'camera', 'handbell', 'jewelbox', 'musicbox', 'top', 'grinder', 'sextant', 'songbird', 'car', 'microscope', 'oilcan'];
+  // with bw,bh: as large as fits that room, its middle at x
+  function standOn(it, x, y, size, bw, bh) {
     const th = thumb(it.id, it.rarity), key = it.id + ':' + it.rarity;
     if (th === noThumb) return;
     if (footCache[key] === undefined) {
       const d = th.getContext('2d').getImageData(0, 0, ART, ART).data;
-      let row = ART - 1;
-      for (; row > 200; row--) { let n = 0; for (let q = 0; q < ART; q += 2) if (d[(row * ART + q) * 4 + 3] > 120) n++; if (n > 3) break; }
-      footCache[key] = (row + 1) / ART;
+      let x0 = ART, x1 = 0, y0 = ART, y1 = 0;
+      for (let v = 0; v < ART; v += 2) { let n = 0, a = ART, b = 0; for (let q = 0; q < ART; q += 2) if (d[(v * ART + q) * 4 + 3] > 120) { n++; if (q < a) a = q; b = q; } if (n > 3) { if (v < y0) y0 = v; y1 = v; if (a < x0) x0 = a; if (b > x1) x1 = b; } }
+      footCache[key] = x1 > x0 ? { x0, y0, w: x1 - x0 + 2, h: y1 - y0 + 2 } : { x0: 0, y0: 0, w: ART, h: ART };
     }
-    ctx.drawImage(th, x - size / 2, y - size * footCache[key], size, size);
+    const b = footCache[key];
+    if (bw) { const k = Math.min(bw / b.w, bh / b.h); ctx.drawImage(th, b.x0, b.y0, b.w, b.h, x - b.w * k / 2, y - b.h * k, b.w * k, b.h * k); }
+    else ctx.drawImage(th, x - size / 2, y - size * (b.y0 + b.h) / ART, size, size);
   }
   function shape2(color, path) {
     ctx.beginPath();
