@@ -133,7 +133,7 @@ function stat() {
   };
   return statCache;
 }
-var HARD = 1.27, HARD2 = 1.05, LATE = 1.43, MATG = 1.165, ENDLESS = 1.24; // makes up for everything the garage now does; tuned with the bot runs
+var HARD = 1.08, HARD2 = 1, LATE = 1.33, MATG = 1.165, ENDLESS = 1.25; // makes up for everything the garage now does; tuned with the bot runs
 function stageCfg(s, wave) {
   var sizes = [[3, 2], [3, 3], [3, 3], [4, 3], [4, 3], [5, 3]];
   var sz = sizes[Math.min(s, 6) - 1];
@@ -1203,7 +1203,15 @@ function gain(m, b, opts, left) {
 }
 function addXp(x) {
   run.xp += x * Math.pow(1.22, Math.min(run.site - 1, 24)) * (1 + 0.12 * P('xp')) * (1 + 0.05 * lv('xp'));
-  while (run.xp >= run.need) { run.xp -= run.need; run.lvl++; run.need = xpNeed(run.lvl); run.picks++; }
+  run.xp = Math.min(run.xp, run.need * 1.5); // nothing piles up behind the pacing below
+}
+// Like other survivors-style games every level takes longer than the one before, whatever the site or the garage:
+// a level needs its experience AND this many seconds since the last one.
+function lvlGap(l) { return (5 + 0.3 * l) / (1 + 0.02 * lv('xp') + 0.08 * P('xp')); }
+function tryLevel() {
+  if (run.xp < run.need || (run.t || 0) < run.lvAt) return;
+  run.xp -= run.need; run.lvl++; run.need = xpNeed(run.lvl); run.picks++; run.lvAt = run.t + lvlGap(run.lvl);
+  if (run.extra > 0) { run.extra--; run.picks++; } // bonus picks bought for the start arrive with the first levels
 }
 function xpNeed(l) { return 20 + 10 * Math.pow(l - 1, 1.5) + 0.35 * Math.pow(l - 1, 2.7); }
 
@@ -1899,7 +1907,7 @@ function startRun(pre) {
   var boost = {};
   BOOST.forEach(function (b) { if ((S.boosts[b.id] || 0) > 0 && !S.boostOff[b.id]) { S.boosts[b.id]--; boost[b.id] = true; } });
   bump('runs', 1);
-  run = { site: S.stage, time: runTime() + (boost.fuel ? 15 : 0), xp: 0, lvl: 1, need: S.st.runs === 1 ? 8 : xpNeed(1), picks: (S.st.runs > 1 ? 1 : 0) + perk('start') + (boost.head ? 2 : 0), w: {}, p: {}, evo: {}, cd: {}, mats: {}, coins: 0, blocks: 0, blds: 0, parts: 0, wave: 0, boss: false, bossLeft: 0, cleared: false, caught: 0, lost: 0, rerolls: 1 + Math.floor(fac('radar') / 2), by: {}, boost: boost, first: S.st.runs === 1, pickT: 0 };
+  run = { site: S.stage, time: runTime() + (boost.fuel ? 15 : 0), xp: 0, lvl: 1, need: S.st.runs === 1 ? 8 : xpNeed(1), picks: S.st.runs > 1 ? 1 : 0, extra: perk('start') + (boost.head ? 2 : 0), lvAt: S.st.runs > 1 ? 6 : 4, w: {}, p: {}, evo: {}, cd: {}, mats: {}, coins: 0, blocks: 0, blds: 0, parts: 0, wave: 0, boss: false, bossLeft: 0, cleared: false, caught: 0, lost: 0, rerolls: 1 + Math.floor(fac('radar') / 2), by: {}, boost: boost, first: S.st.runs === 1, pickT: 0 };
   if (boost.tnt) run.w.tnt = 2;
   statCache = null; clearFx(); chunks.length = 0; pops.length = 0; dusts.length = 0; loot.length = 0; combo = 0; freeze = 0;
   input.thr = 0; input.active = false;
@@ -2239,6 +2247,7 @@ function step(dt) {
     if (!S.tutDrive && driveTime > 1.2) { S.tutDrive = true; save(); }
     if (stageState === 'play') { run.time -= S.tutDrive ? dt : 0; checkStage(); }
     else if (now >= stageTimer) { if (run.wave === 0) openClear(); else nextStage(); }
+    tryLevel();
     if (run.pickT > 0) run.pickT -= dt;
     else if (run.picks > 0) openPick();
     if (run.time <= 0 && stageState === 'play') endRun();
@@ -2265,7 +2274,7 @@ var NEED = [10, 25, 60, 110, 180], MAXSTAR = 5, GEMS = [5, 10, 20, 40, 80];
 var ACH = [
   { id: 'blocks', tiers: [500, 5000, 50000, 250000, 1000000] }, { id: 'collapses', tiers: [20, 200, 1000, 5000, 20000] }, { id: 'gold', tiers: [1, 15, 80, 300, 1000] },
   { id: 'combo', tiers: [50, 150, 400, 800, 1500] }, { id: 'maxStage', tiers: [2, 4, 7, 12, 20] }, { id: 'stages', tiers: [1, 5, 20, 60, 150] }, { id: 'bosses', tiers: [1, 5, 20, 60, 150] },
-  { id: 'runs', tiers: [3, 15, 50, 150, 400] }, { id: 'level', tiers: [8, 14, 20, 26, 32] }, { id: 'evos', tiers: [1, 5, 20, 80, 200] }, { id: 'codex', tiers: [1, 3, 5, 8] },
+  { id: 'runs', tiers: [3, 15, 50, 150, 400] }, { id: 'level', tiers: [6, 10, 14, 18, 24] }, { id: 'evos', tiers: [1, 5, 20, 80, 200] }, { id: 'codex', tiers: [1, 3, 5, 8] },
   { id: 'crafts', tiers: [1, 5, 15, 40, 80] }, { id: 'sets', tiers: [1, 2, 3, 4, 6] }, { id: 'stars', tiers: [4, 12, 30, 60, 120] }, { id: 'mast', tiers: [3, 10, 25, 50, 80] },
   { id: 'facs', tiers: [2, 8, 16, 30, 50] }, { id: 'arms', tiers: [5, 6, 7, 8] }, { id: 'vehicles', tiers: [2, 3, 4] }, { id: 'crewMax', tiers: [1, 3, 5, 8, 11] },
   { id: 'buys', tiers: [3, 15, 60, 200, 600] }, { id: 'deals', tiers: [1, 10, 40, 120, 300] }, { id: 'orders', tiers: [1, 10, 30, 100, 300] }, { id: 'runner', tiers: [1, 15, 75, 300, 1000] }, { id: 'flee', tiers: [1, 3, 5, 7] }, { id: 'mats', tiers: [1e3, 1e4, 1e5, 1e6, 1e7] }, { id: 'earned', tiers: [1e4, 1e6, 1e8, 1e10, 1e12] }
@@ -2393,7 +2402,7 @@ function ensureOrders() {
   var s = S.maxStage, kinds = ['house', 'brick', 'shop'].concat(s >= 4 ? ['apt'] : [], s >= 6 ? ['factory'] : []);
   var pool = [
     { type: 'kind:' + kinds[Math.floor(Math.random() * kinds.length)], n: 25 + 5 * Math.floor(Math.random() * 6) }, { type: 'blocks', n: 3000 + 500 * Math.floor(Math.random() * 6) },
-    { type: 'gold', n: 5 + Math.floor(Math.random() * 5) }, { type: 'runs', n: 5 }, { type: 'bosses', n: 3 }, { type: 'evos', n: 2 }, { type: 'level', n: 12 + Math.min(8, s) }, { type: 'collapses', n: 150 }, { type: 'runner', n: 6 }, { type: 'runner', n: 10 }
+    { type: 'gold', n: 5 + Math.floor(Math.random() * 5) }, { type: 'runs', n: 5 }, { type: 'bosses', n: 3 }, { type: 'evos', n: 2 }, { type: 'level', n: 9 + Math.min(6, s) }, { type: 'collapses', n: 150 }, { type: 'runner', n: 6 }, { type: 'runner', n: 10 }
   ].sort(function () { return Math.random() - 0.5; });
   S.orders = { day: dayKey(), list: pool.slice(0, 3).map(function (o, i) { o.prog = 0; o.gems = 10 + i * 5; o.shards = 4; return o; }) };
 }
