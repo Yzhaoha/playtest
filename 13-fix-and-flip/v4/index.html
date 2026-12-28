@@ -3859,8 +3859,12 @@ window.FF = window.FF || {};
     C.drops = has('workshop') ? rollDrops(C.def, C.spec.rarity) : null;
     markSave();
   }
+  // a shop with bare shelves looks closed: this many pieces always stay out, customers only buy what comes on top
+  const keepOut = () => (S.shelves < 2 ? 0 : Math.min(S.shelves - 1, Math.round(S.shelves * 0.65)));
+  const onShelf = () => { let n = 0; for (let i = 0; i < S.shelves; i++) if (S.shelf[i] && !reserved[i]) n++; return n; };
+  let newest = -1, rotate = false; // the piece just put out; and now and then one of the older ones may go as well
   function emptySlot() {
-    if (S.window && !S.win && !reserved[WIN]) return WIN;
+    if (S.window && !S.win && !reserved[WIN] && onShelf() >= keepOut()) return WIN; // the shelves are dressed first
     for (let i = 0; i < S.shelves; i++) if (!S.shelf[i]) return i;
     return -1;
   }
@@ -3876,15 +3880,16 @@ window.FF = window.FF || {};
     C.phase = 'fly';
     C.t = 0;
     C.flySlot = slot;
-    const to = slot >= 0 ? slotPos(slot) : { x: 672, y: 412 };
+    C.flyAt = slot >= 0 && slot !== WIN ? choosePlace(C.spec.id, slot) : null;
+    const sp = spotAt(C.flyAt), to = sp ? { x: sp.x, y: sp.foot - 34 } : slot >= 0 ? slotPos(slot) : { x: 672, y: 412 };
     C.fly = { x0: STAGE.cx, y0: STAGE.cy, x1: to.x, y1: to.y, s0: STAGE.s, s1: slot >= 0 ? 0.19 : 0.1 };
     FF.Audio.whoosh();
   }
   function landItem() {
-    const item = { id: C.spec.id, rarity: C.spec.rarity, price: C.price * (C.doubled ? 2 : 1) };
+    const item = { id: C.spec.id, rarity: C.spec.rarity, price: C.price * (C.doubled ? 2 : 1), at: C.flyAt };
     Object.keys(S.sup).forEach((k) => { if (S.sup[k] > 0 && k !== 'flyer') S.sup[k]--; });
     if (C.def.story) FF.Audio.pop(); // a keepsake, not for sale
-    else if (C.flySlot >= 0 && !getSlot(C.flySlot)) { setSlot(C.flySlot, item); FF.Audio.pop(); }
+    else if (C.flySlot >= 0 && !getSlot(C.flySlot)) { rotate = onShelf() >= keepOut() && keepOut() > 1 && Math.random() < 0.25; setSlot(C.flySlot, item); newest = C.flySlot; FF.Audio.pop(); }
     else S.stock.push(item);
     S.itemsDone++;
     S.cur = null;
@@ -4447,7 +4452,7 @@ window.FF = window.FF || {};
   function achRip() { rips = rips.filter((q) => perfNow - q < 6).concat(perfNow); if (rips.length >= 5) secret('rip5'); }
   function achLook() { // things to notice on screen
     if (customers.length >= 4) secret('crowd');
-    if (S.shelves > 1 && S.shelf.length >= S.shelves && S.shelf.slice(0, S.shelves).every((q) => q && q.rarity === 'legendary')) secret('goldshelf');
+    if (S.shelves > 1 && onShelf() >= Math.max(2, keepOut()) && S.shelf.every((q) => !q || q.rarity === 'legendary')) secret('goldshelf');
     if (S.login.n >= 7) secret('week');
   }
 
@@ -4564,12 +4569,42 @@ window.FF = window.FF || {};
 
   // ---------- shop ----------
   const FLOOR_Y = 468;
-  function slotPos(i) {
-    if (i === WIN) return { x: 888, y: 170 };
-    const c = i < 2 ? i : i + 1; // grid cell 2 (top right) is the shop window
-    const row = Math.floor(c / 3), col = c % 3;
-    return { x: 692 + col * 108, y: 130 + row * 92 };
+  // Where a finished piece goes, as in a real shop: big ones stand on the floor, some hang on the wall, small ones go on the shelves.
+  // The room it may fill there: [width, height].
+  const ON_FLOOR = { bike: [112, 84], tricycle: [86, 72], cart: [104, 100], popcorn: [84, 106], carousel: [86, 100], mailbox: [66, 104], jukebox: [82, 106], pinball: [92, 104],
+    telescope: [84, 98], dollhouse: [90, 84], orrery: [82, 90], suitcase: [78, 64], drum: [82, 66], gnome: [58, 68] };
+  const ON_WALL = ['sign', 'cuckoo', 'guitar', 'shipwheel', 'mirror', 'pan', 'birdhouse', 'trumpet'];
+  const SMALL = ['alarm', 'camera', 'handbell', 'jewelbox', 'musicbox', 'top', 'grinder', 'sextant', 'songbird', 'car', 'microscope', 'oilcan'];
+  const planks = () => (S.tier === 0 ? [166] : S.tier === 1 ? [258] : [258, 345]);
+  // the free places of this shop, [x, y of the foot]; bought decor keeps its own
+  function places(zone) {
+    const deco = (sl) => S.ws && DECOS.some((d) => S.ws.deco[d.id + ':' + sl]);
+    if (zone === 'f') return S.tier === 0 ? [[894, 448]] : deco('counter') ? [[794, 448], [902, 448]] : [[698, 448], [800, 448], [902, 448]];
+    if (zone === 'w') return S.tier === 0 ? [[780, 268]] : deco('sign') ? [[688, 184]] : [[680, 184], [748, 184], [812, 184]];
+    return planks().flatMap((y) => (S.tier === 0 ? [682, 750, 816] : [682, 760, 838, 916]).map((x) => [x, y]));
   }
+  const spotAt = (at) => { const p = at && places(at[0])[+at.slice(1)]; return p ? { x: p[0], foot: p[1], zone: at[0] } : null; };
+  function choosePlace(id, skip) {
+    const used = {};
+    for (let i = 0; i < S.shelves; i++) if (i !== skip && S.shelf[i] && S.shelf[i].at) used[S.shelf[i].at] = 1;
+    const order = ON_FLOOR[id] ? (id === 'bike' ? 'fws' : 'fsw') : ON_WALL.includes(id) ? 'wsf' : 'sfw';
+    for (const z of order) { const n = places(z).findIndex((p, k) => !used[z + k]); if (n >= 0) return z + n; }
+    return 's0';
+  }
+  // pieces from the backroom, from older saves or from before the shop grew still need a place
+  function settle() {
+    const used = {};
+    for (let i = 0; i < S.shelves; i++) { const it = S.shelf[i]; if (it && it.at && (used[it.at] || !spotAt(it.at))) it.at = null; if (it && it.at) used[it.at] = 1; }
+    for (let i = 0; i < S.shelves; i++) { const it = S.shelf[i]; if (it && !it.at) it.at = choosePlace(it.id, i); }
+  }
+  const roomFor = (id, zone, foot) => (zone === 'f' ? ON_FLOOR[id] || [64, 60] : zone === 'w' ? [66, foot < 200 && S.ws && DECOS.some((d) => S.ws.deco[d.id + ':lamp']) ? 60 : 72] : SMALL.includes(id) ? [54, 44] : [72, foot > 300 ? 55 : 60]);
+  function slotPos(i) { // the middle of the piece in this slot
+    if (i === WIN) return { x: 888, y: 170 };
+    const it = S.shelf[i], p = spotAt(it && it.at) || spotAt('s0');
+    return { x: p.x, y: p.foot - 36 };
+  }
+  // where the buyer stops: beside a big piece on the floor, in front of anything else
+  function standBy(i) { const it = i !== WIN && S.shelf[i], x = slotPos(i).x; return (it && it.at && it.at[0] === 'f' ? x + (x > 860 ? -58 : 54) : x) + rand(-8, 8); }
   let customers = [];
   let spawnT = 1.2;
   const reserved = {};
@@ -4582,7 +4617,7 @@ window.FF = window.FF || {};
   function newLook() { const free = LOOKS.filter((l) => !customers.some((cu) => cu.look === l)); const here = free.filter((l) => FF.allLoaded(FF.lookPics(l.i))), from = here.length ? here : free; return from[Math.floor(Math.random() * from.length)]; } // someone whose pictures are here
   function updateShop(dt) {
     // refill empty shelves from the backroom
-    if (S.window && !S.win && S.stock.length && !reserved[WIN]) {
+    if (S.window && !S.win && S.stock.length && !reserved[WIN] && onShelf() >= keepOut()) {
       // the window gets the most valuable piece in the backroom
       let bi = 0;
       S.stock.forEach((it, i) => { if (it.price > S.stock[bi].price) bi = i; });
@@ -4593,23 +4628,26 @@ window.FF = window.FF || {};
     for (let i = 0; i < S.shelves; i++) if (!S.shelf[i] && S.stock.length && !reserved[i]) { S.shelf[i] = S.stock.shift(); FF.Audio.pop(); markSave(); }
     const free = [];
     if (S.win && !reserved[WIN]) free.push(WIN);
-    for (let i = 0; i < S.shelves; i++) if (S.shelf[i] && !reserved[i]) free.push(i);
+    settle();
+    const out = onShelf(), spare = out > keepOut();
+    if (spare) for (let i = 0; i < S.shelves; i++) if (S.shelf[i] && !reserved[i]) { if (i === newest) free.unshift(i); else free.push(i); } // whoever waited for it gets the newest
+    if (rotate && !spare && !free.length && !customers.length) { rotate = false; for (let i = 0; i < S.shelves; i++) if (S.shelf[i]) free.push(i); }
     spawnT -= dt; fairT -= dt;
     if (free.length && spawnT <= 0 && customers.length < 4 && !customers.some((cu) => cu.slot === null)) { // whoever is already waiting goes first
       const slot = free[Math.floor(Math.random() * free.length)];
       reserved[slot] = true;
-      customers.push({ x: 990, slot, tx: slotPos(slot).x + rand(-10, 10), state: 'in', t: 0, look: newLook(), face: -1 });
+      customers.push({ x: 990, slot, tx: standBy(slot), state: 'in', t: 0, look: newLook(), face: -1 });
       spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (fairT > 0 ? 3 : 1) / (1 + 0.25 * S.tier) / (1 + 0.15 * S.up.sign) / (decoSetDone('rustic') ? 1.3 : 1);
     }
     // nothing for sale yet: someone still drops by and waits for the piece you are working on
-    if (!free.length && !customers.length && spawnT <= 0) {
+    if (!free.length && !customers.length && spawnT <= 0 && out >= keepOut()) { // while the shelves are being dressed nobody waits in vain
       customers.push({ x: 990, slot: null, tx: 890, state: 'in', t: 0, look: newLook(), face: -1 });
     }
     customers.forEach((cu) => {
       cu.t += dt;
       if (cu.state === 'wait') {
         const slot = free.find((i) => !reserved[i]);
-        if (slot !== undefined) { reserved[slot] = true; cu.slot = slot; cu.tx = Math.min(cu.x, slotPos(slot).x + rand(-10, 10)); cu.state = 'in'; cu.t = 0; }
+        if (slot !== undefined) { reserved[slot] = true; cu.slot = slot; cu.tx = Math.min(cu.x, standBy(slot)); cu.state = 'in'; cu.t = 0; }
       } else if (cu.state === 'in') {
         cu.x -= 190 * dt;
         cu.face = -1;
@@ -4695,6 +4733,16 @@ window.FF = window.FF || {};
   let offline = null;
   wsInit();
   achInit();
+  // a save from before the shelves were kept dressed: put out pieces this player has already restored
+  if (!S.dressed) {
+    S.dressed = 1;
+    const had = ITEMS.filter((i) => !i.story && FF.RARITY_ORDER.some((q) => S.found[i.id + ':' + q]));
+    for (let k = 0; onShelf() < keepOut() && had.length; k++) {
+      const i = [0, 1, 2, 3, 4, 5, 6, 7].find((q) => !S.shelf[q]), kind = [(d) => ON_FLOOR[d.id], (d) => ON_WALL.includes(d.id), (d) => !ON_FLOOR[d.id] && !ON_WALL.includes(d.id)][Math.min(k % 4, 2)];
+      const def = had.splice(Math.max(0, had.findIndex(kind)), 1)[0];
+      S.shelf[i] = { id: def.id, rarity: 'common', price: Math.round(priceOf({ id: def.id, rarity: 'common' })), at: null };
+    }
+  }
   (function calcOffline() {
     const away = Math.min((8 + 4 * ((S.up && S.up.storage) || 0)) * 3600, (Date.now() - (S.lastSeen || Date.now())) / 1000);
     if (away < 90 || S.itemsDone < 1) return;
@@ -4703,8 +4751,8 @@ window.FF = window.FF || {};
     const canSell = Math.floor(mins * 1.5 * S.shelves);
     let n = 0;
     if (S.win && n < canSell) { coins += slotPrice(WIN, S.win); S.win = null; n++; }
-    for (let i = 0; i < S.shelves && n < canSell; i++) if (S.shelf[i]) { coins += S.shelf[i].price; S.shelf[i] = null; n++; }
     while (S.stock.length && n < canSell) { coins += S.stock.shift().price; n++; }
+    for (let i = S.shelves - 1; i >= 0 && n < canSell && onShelf() > keepOut(); i--) if (S.shelf[i]) { coins += S.shelf[i].price; S.shelf[i] = null; n++; }
     S.sold += n;
     coins = keepUp(coins, mins * 0.08);
     if (decoSetDone('grand')) coins = Math.round(coins * 1.5);
@@ -5308,29 +5356,22 @@ window.FF = window.FF || {};
       rrect(900, 104, 52, 22, 11, '#e2563f', OL, 2);
       txt('x' + WIN_MULT[S.window], 926, 115, 13, '#fff', 'center', { maxW: 46 });
     }
-    // one long shelf per row, wide enough for the spots you can still buy: those stand empty, with a dashed outline
-    const spots = Math.max(S.shelves, has('shelf') ? T.maxShelves : 0), rows = {};
-    for (let i = 0; i < spots; i++) { const p = slotPos(i), r = rows[p.y] = rows[p.y] || { x: p.x, n: 0 }; r.n++; }
-    Object.keys(rows).forEach((y) => { const r = rows[y], w = 104 + (r.n - 1) * 108; if (!FF.longShelf(ctx, S.tier, r.x - 52, +y + (S.tier ? 33 : 31), w, r.n)) rrect(r.x - 48, +y + 34, w - 8, 14, 4, '#a8663a', OL, 3); });
-    for (let i = S.shelves; i < spots; i++) {
-      const p = slotPos(i);
-      ctx.save(); ctx.setLineDash([6, 5]);
-      rrect(p.x - 32, p.y - 16, 64, 46, 8, 'rgba(255,255,255,0.2)', 'rgba(58,42,34,0.4)', 2);
-      ctx.restore();
-    }
-    for (let i = 0; i < S.shelves; i++) {
-      const p = slotPos(i);
-      const it = S.shelf[i];
-      if (it) {
-        const bob = reserved[i] ? Math.sin(time * 12) * 2 : 0;
-        const [bw, bh] = SHOW[BIG.includes(it.id) ? 2 : SMALL.includes(it.id) ? 0 : 1];
-        standOn(it, p.x, p.y + 36 + bob, 74, bw, bh);
-        if (it.rarity !== 'common' && Math.random() < 0.02) addPart({ kind: 'star', x: p.x + rand(-30, 30), y: p.y + rand(-30, 20), vy: -20, life: 0.6, size: 7, color: '#fff7c2' });
-        const tag = FF.pic('shop/tag');
-        if (tag) { ctx.drawImage(tag, p.x + 2, p.y + 36, 54, 26); txt(fmt(it.price), p.x + 34, p.y + 49, 14, OL, 'center', { maxW: 32 }); }
-        else { rrect(p.x + 8, p.y + 20, 44, 20, 8, '#fff7e0', OL, 2); txt(fmt(it.price), p.x + 30, p.y + 30, 13, OL, 'center', { maxW: 40 }); }
+    // long shelves, then what hangs, what lies on the shelves and what stands on the floor
+    planks().forEach((y) => { const w = S.tier ? 320 : 212; if (!FF.longShelf(ctx, S.tier, 640, y - 3 - (S.tier ? 0 : 2), w, S.tier ? 3 : 2)) rrect(644, y - 2, w - 8, 14, 4, '#a8663a', OL, 3); });
+    settle();
+    'wsf'.split('').forEach((zone) => {
+      for (let i = 0; i < S.shelves; i++) {
+        const it = S.shelf[i], p = it && spotAt(it.at);
+        if (!p || p.zone !== zone) continue;
+        const bob = reserved[i] ? Math.sin(time * 12) * 2 : 0, [bw, bh] = roomFor(it.id, zone, p.foot);
+        if (zone === 'f') { ctx.fillStyle = 'rgba(40,22,12,0.28)'; ctx.beginPath(); ctx.ellipse(p.x, p.foot - 2, bw * 0.46, 7, 0, 0, 7); ctx.fill(); }
+        standOn(it, p.x, p.foot + bob, 74, bw, bh);
+        if (it.rarity !== 'common' && Math.random() < 0.02) addPart({ kind: 'star', x: p.x + rand(-30, 30), y: p.foot - rand(10, 60), vy: -20, life: 0.6, size: 7, color: '#fff7c2' });
+        const tag = FF.pic('shop/tag'), tx = p.x - 22, ty = zone === 's' ? p.foot : p.foot - 8;
+        if (tag) { ctx.drawImage(tag, tx, ty, 54, 26); txt(fmt(it.price), tx + 32, ty + 13, 14, OL, 'center', { maxW: 32 }); }
+        else { rrect(tx + 6, ty, 44, 20, 8, '#fff7e0', OL, 2); txt(fmt(it.price), tx + 28, ty + 10, 13, OL, 'center', { maxW: 40 }); }
       }
-    }
+    });
     // backroom
     if (S.stock.length) {
       FF.icon('crate', ctx, 672, 418, 40);
@@ -5419,10 +5460,6 @@ window.FF = window.FF || {};
   }
   // draw a shop item so that its lowest painted pixel rests exactly on `y`
   const footCache = {};
-  // on the shelf a bicycle looks bigger than an alarm clock: the room each kind may fill, small / middle / big
-  const SHOW = [[60, 46], [80, 60], [100, 71]];
-  const BIG = ['bike', 'tricycle', 'cart', 'popcorn', 'carousel', 'mirror', 'jukebox', 'pinball', 'gramophone', 'mailbox', 'sign', 'shipwheel', 'tv', 'guitar', 'suitcase', 'modelship', 'dollhouse', 'drum', 'telescope', 'orrery', 'divehelmet', 'gnome'];
-  const SMALL = ['alarm', 'camera', 'handbell', 'jewelbox', 'musicbox', 'top', 'grinder', 'sextant', 'songbird', 'car', 'microscope', 'oilcan'];
   // with bw,bh: as large as fits that room, its middle at x
   function standOn(it, x, y, size, bw, bh) {
     const th = thumb(it.id, it.rarity), key = it.id + ':' + it.rarity;
