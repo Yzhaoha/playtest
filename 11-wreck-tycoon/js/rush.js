@@ -146,7 +146,7 @@ function stageCfg(s, wave) {
     { house: 0.12, brick: 0.2, shop: 0.2, apt: 0.23, factory: 0.25, dens: 0.88, trees: 0.2 },
     { house: 0.1, brick: 0.15, shop: 0.2, apt: 0.2, factory: 0.2, tower: 0.15, dens: 0.9, trees: 0.15 }
   ];
-  return { nbx: sz[0], nby: sz[1], mix: mixes[Math.min(s, 7) - 1], boss: true, hpMul: 1.2 * Math.pow(1.72, Math.min(s - 1, 7)) * Math.pow(1.45, clamp(s - 8, 0, 4)) * Math.pow(LATE, clamp(s - 12, 0, 13)) * Math.pow(ENDLESS, Math.max(0, s - 25)) * Math.pow(1.36, clamp(s - 2, 0, 4)) * Math.pow(1.14, clamp(s - 6, 0, 2)) * Math.pow(HARD, clamp(s - 2, 0, 6)) * Math.pow(HARD2, clamp(s - 8, 0, 4)) * Math.pow(2.2, wave), valMul: Math.pow(1.48, s - 1) * Math.pow(1.1, wave) };
+  return { nbx: sz[0], nby: sz[1], mix: mixes[Math.min(s, 7) - 1], boss: true, hpMul: 1.2 * Math.pow(1.72, Math.min(s - 1, 7)) * Math.pow(1.45, clamp(s - 8, 0, 4)) * Math.pow(LATE, clamp(s - 12, 0, 13)) * Math.pow(ENDLESS, Math.max(0, s - 25)) * Math.pow(1.36, clamp(s - 2, 0, 4)) * Math.pow(1.14, clamp(s - 6, 0, 2)) * Math.pow(HARD, clamp(s - 2, 0, 6)) * Math.pow(HARD2, clamp(s - 8, 0, 4)) * Math.pow(2.2, wave), valMul: 0.45 * Math.pow(1.4, Math.min(s - 1, 14)) * Math.pow(1.26, clamp(s - 15, 0, 15)) * Math.pow(1.42, Math.max(0, s - 30)) * Math.pow(1.1, wave) };
 }
 var LANDS = [{ id: 'townhall', top: '#e8d8b0' }, { id: 'bank', top: '#bfe3c0' }, { id: 'plant', top: '#d9b3a0' }, { id: 'stadium', top: '#b7c7ee' }, { id: 'castle', top: '#c9b8d8' }];
 function landOf(s) { return LANDS[(s - 1) % LANDS.length]; }
@@ -1968,6 +1968,7 @@ function endRun() {
   // collect what is still flying
   chunks.forEach(function (c) { S.coins += c.val; run.coins += c.val; }); chunks.length = 0;
   loot.forEach(function (L) { takeShard(L); }); loot.length = 0;
+  if (run.blocks > 20) { S.last = { coins: run.coins, mats: Object.assign({}, run.mats) }; S.loads = 0; }
   banner(run.quit ? t('r_done') : t('r_timeup')); SFX.fanfare();
   save();
 }
@@ -2135,6 +2136,7 @@ function showResult() {
   var fc = result.querySelector('.ct canvas'); if (fc) Faces.draw(fc.getContext('2d'), 32, 24, 13, 'dead', { t: 0, seed: 0 });
   var r = run;
   result.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg')); }; });
+  bindOpen(result);
   function go(site) { withAd(function () { return Platform.ads.showInterstitial('run_end'); }, function () { leaveRun(); S.stage = clamp(site, 1, S.maxStage); startRun(); }); }
   $('again').onclick = function () { go(r.site); };
   if ($('nexts')) $('nexts').onclick = function () { go(r.site + 1); };
@@ -2441,7 +2443,7 @@ var MW = { wood: 1, brick: 0.7, glass: 0.4, stone: 0.7, steel: 0.18 }; // how co
 function newDeal() {
   var ms = matsOpen().slice().sort(function () { return Math.random() - 0.5; }).slice(0, 2 + (Math.random() < 0.4 ? 1 : 0)), c = {}, size = 0.7 + Math.random() * 1.4;
   ms.forEach(function (m) { c[m] = Math.round(420 * MW[m] * size * pm()); });
-  var r = Math.random(), rw = r < 0.4 ? { gems: Math.round(9 * size) } : r < 0.75 ? { shards: Math.round(5 * size) + 1, set: rollSet() } : r < 0.9 ? { coins: Math.round(1800 * size * Math.pow(1.4, S.maxStage - 1)) } : { bp: 1 };
+  var r = Math.random(), rw = r < 0.4 ? { gems: Math.round(9 * size) } : r < 0.75 ? { shards: Math.round(5 * size) + 1, set: rollSet() } : r < 0.9 ? { coins: Math.round(1100 * size * Math.pow(1.33, S.maxStage - 1)) } : { bp: 1 };
   return { cost: c, rw: rw };
 }
 function ensureDeals() { if (!S.deals) S.deals = []; while (S.deals.length < 3) S.deals.push(newDeal()); }
@@ -2469,10 +2471,13 @@ function newItem(k) {
     c[setDef(set).mat] = Math.round(q * 55 * MW[setDef(set).mat] * pm() * (set === 'legend' ? 4 : 1)); c.coins = Math.round(q * 60 * Math.pow(1.3, S.maxStage - 1));
     return { t: 'shard', set: set, slot: slot, n: q, cost: c };
   }
-  if (r < 0.72) { q = Math.round((130 + Math.random() * 130) * pm()); if (Math.random() < 0.5) c.coins = Math.round(2500 * Math.pow(1.5, S.maxStage - 1)); else c[a] = Math.round(q * MW[a] * 1.35); return { t: 'mat', mat: b, n: Math.round(q * MW[b]), cost: c }; }
+  if (r < 0.72) { q = Math.round((130 + Math.random() * 130) * pm()); if (Math.random() < 0.5) c.coins = Math.round(2000 * Math.pow(1.42, S.maxStage - 1)); else c[a] = Math.round(q * MW[a] * 1.35); return { t: 'mat', mat: b, n: Math.round(q * MW[b]), cost: c }; }
   if (r < 0.86) { c.coins = Math.round(900 * Math.pow(1.38, S.maxStage - 1)); return { t: 'gems', n: 8 + Math.floor(Math.random() * 6), cost: c }; }
   c.gems = 25; return { t: 'bigcrate', n: 10, cost: c };
 }
+// always in stock: a truckload of materials for coins. Priced by what the last run brought in, dearer with every load until the next run
+function loadOf() { var L = S.last, m = {}, k; if (!L || !(L.coins > 0)) return null; for (k in L.mats) if (L.mats[k] >= 2) m[k] = Math.round(L.mats[k] * 0.5); return Object.keys(m).length ? { mats: m, cost: { coins: Math.ceil(L.coins * 0.8 * Math.pow(1.8, S.loads || 0)) } } : null; }
+function buyLoad() { var L = loadOf(); if (!L || !pay(L.cost)) return; S.loads = (S.loads || 0) + 1; for (var k in L.mats) S.mats[k] = (S.mats[k] || 0) + L.mats[k]; bump('buys', 1); SFX.fanfare(); dirty(); }
 function buyItem(i) {
   var it = S.stock[i]; if (!it || it.sold || !pay(scaleCost(it.cost, disc()))) return '';
   it.sold = true; bump('buys', 1); SFX.fanfare(); dirty();
@@ -2600,11 +2605,20 @@ function bestBuy() {
   if ((!best || lv('power') >= upCap(UPG[0]) && lv('power') < UPG[0].max) && tabsOpen().indexOf('yard') >= 0) { var F = FAC[0], fc = facCost(F); if (fac('hq') < F.max && can(fc)) best = { act: 'fac', arg: 'hq', cost: fc, col: F.col, ic: F.ic, name: t('f_hq') }; }
   return best;
 }
+// nothing affordable: show the next thing to save for and what is still missing
+function goalBtn() {
+  var best = null, bs = 1e99; if (tabsOpen().indexOf('truck') < 0) return '';
+  UPG.forEach(function (u) { if (lv(u.id) >= upCap(u)) return; var c = upCost(u), miss = 0; for (var k in c) miss = Math.max(miss, c[k] / Math.max(1, have(k))); if (miss < bs) { bs = miss; best = { cost: c, col: u.color, ic: ICONS[u.id], name: t('u_' + u.id), tab: 'truck' }; } });
+  if (tabsOpen().indexOf('yard') >= 0 && fac('hq') < FAC[0].max && lv('power') >= upCap(UPG[0])) best = { cost: facCost(FAC[0]), col: FAC[0].col, ic: FAC[0].ic, name: t('f_hq'), tab: 'yard' };
+  if (best && have('coins') >= best.cost.coins && tabsOpen().indexOf('shop') >= 0 && loadOf()) best.tab = 'shop'; // only materials are short: coins can buy those
+  return best ? '<button class="best goal" data-open="' + best.tab + '"><span class="si" style="background:' + best.col + '">' + best.ic + '</span><b>' + best.name + '</b>' + price(best.cost) + '</button>' : '';
+}
 function bestBtn() {
-  var b = bestBuy(); if (!b) return '';
+  var b = bestBuy(); if (!b) return goalBtn();
   return '<button class="best" data-act="' + b.act + '" data-arg="' + b.arg + '" data-best="1"><span class="si" style="background:' + b.col + '">' + b.ic + '</span><b>' + t('h_up', { name: b.name }) + '</b>' + price(b.cost) + '</button>';
 }
-function bindActs(root) { root.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); S.tutHome = true; hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg'), b.hasAttribute('data-best')); }; }); }
+function bindOpen(root) { root.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { SFX.init(); SFX.fx('card', 0.7); if (run) toYard(); openHub(b.getAttribute('data-open')); var L = b.getAttribute('data-open') === 'shop' && hub.querySelector('[data-act=load]'); if (L) L.closest('.sc').scrollIntoView({ block: 'center' }); }; }); }
+function bindActs(root) { bindOpen(root); root.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); S.tutHome = true; hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg'), b.hasAttribute('data-best')); }; }); }
 function goHome() {
   SFX.track('yard'); ensureOrders(); ensureDeals(); if (!S.stock) restock();
   hub.hidden = true; result.hidden = true; $('banner').classList.remove('on');
@@ -2613,7 +2627,7 @@ function goHome() {
 function renderHome() {
   var st = S.sites[S.stage] || [0, 0, 0], n = st[0] + st[1] + st[2], tabs = tabsOpen(), pend = pending();
   var gs = GROUPS.filter(function (g) { return g.tabs.some(function (x) { return tabs.indexOf(x) >= 0; }); });
-  var h = '<div class="h-top"><div class="pill h-cash">' + ICONS.coin + '<span>' + fmt(S.coins) + '</span></div>' +
+  var h = '<div class="h-top"><button class="pill h-cash" data-open="truck">' + ICONS.coin + '<span>' + fmt(S.coins) + '</span><i>+</i></button>' +
     '<div class="h-site"><button class="ar" data-act="site" data-arg="-1"' + (S.stage <= 1 ? ' disabled' : '') + ' aria-label="-">‹</button><div class="pill"><small>' + t('r_site', { n: S.stage }) + '</small><b>' + t('k_' + landOf(S.stage).id) + '</b><span class="h-st">' + '★★★'.slice(0, n) + '<i>' + '★★★'.slice(n) + '</i></span></div><button class="ar" data-act="site" data-arg="1"' + (S.stage >= S.maxStage ? ' disabled' : '') + ' aria-label="+">›</button></div>' +
     '<button class="icobtn h-set" id="hset" aria-label="' + t('h_set') + '">' + svg('<path d="M10 2h4l.6 2.600 2.200 1 2.400-1.400 2.600 2.800-1.400 2.300.9 2.200 2.500.7v3.600l-2.600.7-.9 2.100 1.300 2.400-2.700 2.600-2.300-1.300-2.100.9L14 22h-4l-.6-2.700-2.100-.9L5 19.700 2.300 17l1.300-2.300-.9-2.200L.2 11.800V8.200l2.500-.7.9-2.100L2.400 3 5 .4z" transform="translate(1.500 1.500) scale(.88)" fill="#fff"/><circle cx="12" cy="12" r="3.600" fill="#1d2333"/>') + '</button></div>' +
     '<div class="h-low">' + '<div class="h-mid">' + bestBtn() + '<button class="big go" data-act="go">' + t('r_start') + '</button></div><div class="h-nav n' + gs.length + '">' +
@@ -2674,6 +2688,7 @@ function hubAct(a, arg, best) {
   else if (a === 'boost') { x = find(BOOST, arg); if ((S.boosts[arg] || 0) < 5 && pay(boostCost(x))) { S.boosts[arg] = (S.boosts[arg] || 0) + 1; delete S.boostOff[arg]; bump('buys', 1); SFX.upgrade(); } }
   else if (a === 'boff') { if (S.boostOff[arg]) delete S.boostOff[arg]; else S.boostOff[arg] = 1; }
   else if (a === 'buy') hubMsg = buyItem(+arg);
+  else if (a === 'load') buyLoad();
   else if (a === 'restock') { var n = S.rerollN || 0; if (pay({ gems: 5 * (n + 1) })) { var r = S.shopRuns; restock(); S.shopRuns = r; S.rerollN = n + 1; SFX.pop(); } }
   else if (a === 'sel') selPart = arg;
   else if (a === 'craft') { q = arg.split('.'); craft(q[0], q[1]); }
@@ -2809,6 +2824,7 @@ var VIEW = {
     var h = '<h3>' + t('r_boosts') + '</h3><div class="sgrid">';
     BOOST.forEach(function (b) { var n = S.boosts[b.id] || 0; h += '<div class="sc' + (n ? S.boostOff[b.id] ? ' off' : ' use' : '') + '"><span class="shelf"><span class="si" style="background:' + b.col + '">' + b.ic + '</span></span><b>' + t('b_' + b.id) + (n ? ' <i>x' + n + '</i>' : '') + '</b><small>' + t('bd_' + b.id) + '</small>' + (n ? '<button class="act tgb' + (S.boostOff[b.id] ? '' : ' can') + '" data-act="boff" data-arg="' + b.id + '" aria-pressed="' + !S.boostOff[b.id] + '"><em>' + t(S.boostOff[b.id] ? 'b_off' : 'b_on') + '</em><i class="tg' + (S.boostOff[b.id] ? '' : ' on') + '"></i></button>' : '') + (n >= 5 ? tag(t('max')) : btn('boost', b.id, boostCost(b))) + '</div>'; });
     h += '</div><h3>' + t('r_stock') + ' <small>' + t('r_restock', { n: 2 - (S.shopRuns || 0) }) + '</small>' + btn('restock', '', { gems: 5 * ((S.rerollN || 0) + 1) }, t('r_refresh')) + '</h3><div class="sgrid">';
+    var LD = loadOf(); if (LD) h += '<div class="sc"><span class="shelf">' + (img(pic('load', 200, 150, function (g) { ['steel', 'glass', 'stone', 'wood', 'brick'].forEach(function (m, k) { Art.icon(g, m, [62, 138, 100, 60, 142][k], [48, 48, 66, 98, 98][k], 84); }); })) || '<span class="si" style="background:#2b3550">' + ICONS.brick + '</span>') + '</span><b>' + t('r_trade') + '</b><small class="ldm">' + MATS.filter(function (m) { return LD.mats[m]; }).map(function (m) { return '<span>' + ICONS[m] + fmt(LD.mats[m]) + '</span>'; }).join('') + '</small>' + btn('load', '', LD.cost) + '</div>';
     S.stock.forEach(function (it, i) {
       var col, ic, nm, ds;
       if (it.t === 'shard') { col = setDef(it.set).col; ic = partIcon(it.set, it.slot, 1); if (Art.ready) col = '#2b3550'; nm = t('set_' + it.set) + ' ' + t('slot_' + it.slot); var c2 = craftCost(it.set, it.slot); ds = '+' + it.n + ' ' + t('shards') + (c2 ? ' (' + (S.shards[partKey(it.set, it.slot)] || 0) + '/' + c2.shards + ')' : ''); }
@@ -2891,7 +2907,7 @@ function boot() {
 // debug/test hook
 window.__WT = {
   get S() { return S; }, get run() { return run; }, truck: truck, get boss() { return boss; }, get now() { return now; }, progress: progress, stat: stat, save: save, step: step, draw: draw,
-  get at() { return worldToScreen(truck.x, truck.y); }, start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { if (!clearEl.hidden) leaveClear(true, true); else choose(i, true); }, tab: function (x) { openHub(x); }, get picking() { return !pick.hidden || !clearEl.hidden; }, get clear() { return !clearEl.hidden; }, get result() { return !result.hidden; }, get hub() { return !home.hidden; }, get panel() { return !hub.hidden; }, home: goHome, homeTick: homeTick, tabs: tabsOpen, best: bestBuy, might: might, ms: ms,
+  get load() { return loadOf(); }, get at() { return worldToScreen(truck.x, truck.y); }, start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { if (!clearEl.hidden) leaveClear(true, true); else choose(i, true); }, tab: function (x) { openHub(x); }, get picking() { return !pick.hidden || !clearEl.hidden; }, get clear() { return !clearEl.hidden; }, get result() { return !result.hidden; }, get hub() { return !home.hidden; }, get panel() { return !hub.hidden; }, home: goHome, homeTick: homeTick, tabs: tabsOpen, best: bestBuy, might: might, ms: ms,
   get runners() { return runners; }, get crews() { return crews; }, get buildings() { return buildings; }, flee: startRunner, tantrum: tantrum, styles: STYLES,
   upg: UPG, wep: WEP, fac: FAC, lab: LAB, sets: SETS, slots: SLOTS, ach: ACH, boost: BOOST, upCost: upCost, upCap: upCap, facCost: facCost, masterCost: masterCost, canCraft: canCraft, wpos: function () { var t0 = nearestCellFrom(truck.x, truck.y, 0); return t0; },
   drive: function (x, y) { var d = Math.hypot(x - truck.x, y - truck.y) || 1; input.dx = (x - truck.x) / d; input.dy = (y - truck.y) / d; input.thr = 1; }, CELL: CELL
