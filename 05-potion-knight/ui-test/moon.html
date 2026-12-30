@@ -384,12 +384,12 @@ body #gearM.g1 .card{max-width:calc(100vw - 14px)}
 #gearM .card>h2.out{align-self:center;margin:-30px 0 6px}
 #hubBody{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column}
 #hubBody>div{margin:auto;width:100%}
-#gearM #gp0,#gearM #gp1,#gearM #gp2,#gearM #gp3,body #gearM.g1 #gp1{display:none}
-#gearM:not(.g1):not(.g2):not(.g3) #gp0{display:flex;align-items:center;justify-content:center;gap:18px}
-body #gearM.g1 #gp1{display:grid} #gearM.g2 #gp2,#gearM.g3 #gp3{display:block}
+#gearM #gp0,#gearM #gp1,#gearM #gp2,#gearM #gp3,#gearM #gp4,body #gearM.g1 #gp1{display:none}
+#gearM:not(.g1):not(.g2):not(.g3):not(.g4) #gp0{display:flex;align-items:center;justify-content:center;gap:18px}
+body #gearM.g1 #gp1{display:grid} #gearM.g2 #gp2,#gearM.g3 #gp3,#gearM.g4 #gp4{display:block}
 body #gearM #gearX{position:absolute;right:10px;top:10px;width:38px;height:38px;min-width:0;margin:0;padding:0;border:1.5px solid #d8b979;border-image:none;border-radius:50%;background:linear-gradient(160deg,#7c3440,#451420);color:#ffe9c4;font-size:18px;font-weight:900;line-height:1;box-shadow:0 2px 4px #0008;cursor:pointer;z-index:2}
 #hubGold{position:absolute;left:14px;top:14px;font-size:16px;font-weight:900;color:#ffe9a0;background:#0d1a27aa;border:1px solid #8a6f42;border-radius:15px;padding:3px 12px 3px 8px}
-body #gtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 auto 8px;width:100%;max-width:560px;flex:none}
+body #gtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 auto 8px;width:100%;max-width:640px;flex:none}
 body #gtabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:5px 4px;font-size:15px;font-weight:900;border-radius:10px;color:#cdbb95;opacity:.86}
 body #gtabs button.on{outline:none;opacity:1;color:#fff6d8!important;border-color:#ffe49b!important;background:linear-gradient(160deg,#c08a30,#6e451a 85%)!important;box-shadow:inset 0 1px 1px #ffe9b088,0 2px 5px #0008!important}
 .gi{display:inline-block;width:24px;height:24px;flex:none} .gi img,.gi svg{width:100%;height:100%;display:block;object-fit:contain}
@@ -417,17 +417,23 @@ body #gearM.g1 #setInfo{grid-column:1/-1;display:grid;grid-template-columns:1fr 
 #gp3 .pips{display:flex;gap:3px;justify-content:center;margin:3px 0} #gp3 .pips i{width:13px;height:7px;border-radius:2px;background:#0007;border:1px solid #6a5a3c} #gp3 .pips i.on{background:linear-gradient(#ffe28a,#d2902c);border-color:#ffe9b0} #gp3 .srow .btn{min-width:120px}
 /* recipes tab */
 #gp2 .mxg{max-width:none;grid-template-columns:repeat(5,1fr);gap:6px} #gp2 .mx{padding:7px 4px;min-height:58px;font-size:12px;border-radius:10px;display:flex;flex-direction:column;justify-content:center} #gp2 .mx b{font-size:15px} #gp2 .bn{font-size:14px;text-align:center}
+/* shop tab */
+#gp4 .mh{font-size:14px;font-weight:900;color:#ffe9b8;text-align:left;margin:4px 2px 5px} #gp4 .mg3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px} #gp4 .mg6{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#gp4 .mc{display:flex;align-items:center;gap:8px;padding:9px 9px;border-radius:12px;border:1px solid #6a5a3c;background:#0d1a2799;text-align:left} #gp4 .mc.on{border-color:#6fdc6a;background:#1f4a2c88} #gp4 .mc.off{opacity:.5} #gp4 .mc img{width:42px;height:42px;object-fit:contain;flex:none} #gp4 .mc>div{flex:1;min-width:0} #gp4 .mc b{display:block;font-size:15px;font-weight:900} #gp4 .mc small{display:block;font-size:11.5px;font-weight:700;color:#b9c4cc;line-height:1.25} #gp4 .btn{margin:0;min-width:0;font-size:15px;padding:6px 10px;white-space:nowrap}
+#gp4 .mc.s{flex-direction:column;text-align:center;gap:3px;padding:8px 4px} #gp4 .mc.s img{width:36px;height:36px} #gp4 .mc.s small{min-height:28px} #gp4 .mc.s .btn{font-size:13px;padding:5px 7px;max-width:100%}
 /* after a win */
 body #wnGrow{display:none;align-items:center;justify-content:center;gap:7px;margin:9px auto 0;font-size:17px;padding:6px 20px;position:relative} body #wnGrow.dot{display:flex;width:max-content} 
 @media(max-width:640px),(max-aspect-ratio:11/10){
   body #gearM .card{width:460px;height:min(94vh,660px);padding:12px 10px 10px}
   #hubGold{left:10px;top:10px;font-size:14px;padding:2px 10px 2px 7px} body #gearM #gearX{right:7px;top:7px;width:36px;height:36px} #gearM .card>h2.out{font-size:20px;padding-left:22px;padding-right:22px}
   body #gtabs{gap:5px;margin-top:18px} body #gtabs button{flex-direction:column;gap:1px;font-size:12.5px;padding:4px 2px}
-  #gearM:not(.g1):not(.g2):not(.g3) #gp0{flex-direction:column;gap:6px} #gp0r{width:100%} #gp0r #gearInfo2,#gp0r #setLine{text-align:center} #gearPick{justify-content:center}
+  #gearM:not(.g1):not(.g2):not(.g3):not(.g4) #gp0{flex-direction:column;gap:6px} #gp0r{width:100%} #gp0r #gearInfo2,#gp0r #setLine{text-align:center} #gearPick{justify-content:center}
   body #gearM.g1 #gp1{grid-template-columns:1fr;row-gap:4px} body #gearM.g1 .shd{width:78px;font-size:12px} body #gearM.g1 .srow{justify-content:space-between}
   body #gearM.g1 #setInfo{font-size:12px;padding:6px 9px;column-gap:8px} body #setInfo .acts .btn{font-size:13px;padding:6px 9px}
   #gp3 #shopRows{grid-template-columns:1fr;gap:8px} #gp3 .srow{flex-direction:row;text-align:left;gap:9px;padding:9px 10px} #gp3 .srow canvas{width:52px;height:52px} #gp3 .pips{justify-content:flex-start} #gp3 .srow .si em{min-height:0} #gp3 .srow .btn{min-width:84px;padding-left:10px;padding-right:10px}
   #gp2 .mxg{grid-template-columns:repeat(3,1fr);gap:5px}
+  #gp4 .mg3{grid-template-columns:1fr;gap:6px} #gp4 .mg6{grid-template-columns:repeat(3,1fr);gap:6px} #gp4 .mc{padding:7px 9px} #gp4 .mc.s small{min-height:0}
+  body #gtabs button{font-size:11.5px}
 }
 @media(max-width:640px) and (max-height:600px){ body #gearM #gearDoll{width:140px;height:153px} body #gearM .gslot canvas{width:42px;height:42px} body #gearM.g1 .srow{padding:1px 6px} #gp2 .mx{min-height:46px;padding:4px 3px} }
 </style>
@@ -449,7 +455,7 @@ body #wnGrow{display:none;align-items:center;justify-content:center;gap:7px;marg
 <div class="modal" id="mapM"><div class="card"><h2 class="out" data-t="route"></h2><canvas id="mapC" width="10" height="10"></canvas><div id="mapLg"></div><button class="btn" id="mapX">OK</button></div></div>
 <div class="modal" id="cardM"><div class="card"><div id="cardTop"><h2 class="out" data-t="pickCard"></h2><div id="cardTimer">10</div></div><div id="cards"></div><div id="cardRs"></div><div id="cardBtns"><button class="btn ad" id="cardAgain" data-t="again"></button><button class="btn" id="cardOk" data-t="next"></button></div></div></div>
 <div class="modal" id="lootM"><div class="card"><h2 class="out" data-t="loot"></h2><div id="lootCmp"><div class="lc"><canvas id="lootOld" width="120" height="120"></canvas><span id="lootOldNm"></span></div><div id="lootArrow">➜</div><div class="lc"><canvas id="lootIc" width="200" height="200"></canvas><span id="lootNm" class="out"></span></div></div><div id="lootSt"></div><canvas id="lootDoll" width="10" height="10"></canvas><div id="lootRs"></div><div id="lootBtns"><button class="btn" id="lootEq" data-t="wear"></button><button class="btn" id="lootSell"></button></div><button class="btn" id="lootOk" data-t="next"></button></div></div>
-<div class="modal" id="gearM"><div class="card"><h2 class="out" data-t="myGear"></h2><div id="hubGold"><span class="coin"></span> <span id="hubN">0</span></div><button id="gearX" aria-label="close">✕</button><div id="gtabs"><button data-g="0" class="on"><i class="gi"></i><span data-t="tabGear"></span></button><button data-g="1"><i class="gi"></i><span data-t="tabSets"></span></button><button data-g="3"><i class="gi"></i><span data-t="tabUp"></span></button><button data-g="2"><i class="gi"></i><span data-t="tabBook"></span></button></div><div id="hubBody"><div id="gp0"><div id="gearBody"><div class="gcol" id="gcolL"></div><canvas id="gearDoll" width="10" height="10"></canvas><div class="gcol" id="gcolR"></div></div><div id="gp0r"><div id="gearInfo2"></div><div id="gearPick"></div><div id="gearSum"></div><div id="setLine"></div></div></div><div id="gp1"></div><div id="gp2"></div><div id="gp3"><div id="shopRows"></div></div></div></div></div>
+<div class="modal" id="gearM"><div class="card"><h2 class="out" data-t="myGear"></h2><div id="hubGold"><span class="coin"></span> <span id="hubN">0</span></div><button id="gearX" aria-label="close">✕</button><div id="gtabs"><button data-g="0" class="on"><i class="gi"></i><span data-t="tabGear"></span></button><button data-g="1"><i class="gi"></i><span data-t="tabSets"></span></button><button data-g="3"><i class="gi"></i><span data-t="tabUp"></span></button><button data-g="4"><i class="gi"></i><span data-t="tabShop"></span></button><button data-g="2"><i class="gi"></i><span data-t="tabBook"></span></button></div><div id="hubBody"><div id="gp0"><div id="gearBody"><div class="gcol" id="gcolL"></div><canvas id="gearDoll" width="10" height="10"></canvas><div class="gcol" id="gcolR"></div></div><div id="gp0r"><div id="gearInfo2"></div><div id="gearPick"></div><div id="gearSum"></div><div id="setLine"></div></div></div><div id="gp1"></div><div id="gp2"></div><div id="gp3"><div id="shopRows"></div></div><div id="gp4"></div></div></div></div>
 <div id="introM"><canvas id="introC"></canvas><div id="introTx"><div id="inLogo"><span>POTION KNIGHT</span><br><small></small></div><div id="inStory" class="out"></div></div><div id="inTap" class="out"></div></div>
 <div class="modal" id="dailyM"><div class="card"><h2 class="out" data-t="daily"></h2><div id="days"></div><div id="dailyHint" data-t="dailyHint"></div><div id="wnBtns"><button class="btn ad" id="dailyDbl">📺 ×2</button><button class="btn" id="dailyOk" data-t="claim"></button></div></div></div>
 <div id="endM"><canvas id="endC"></canvas><div id="endTx"><div id="endT1" class="out"></div><div id="endT2" class="out"></div><div id="endT3" class="out"></div></div><button class="btn" id="endGo"></button></div>
@@ -602,8 +608,8 @@ function fight(L){
   var w= L.kind==='n' ? (L.final? 0.85 : 0.55) : (L.kind==='boss' ? (L.role==='boss'?1.05:0.3) : (L.role==='big'?1.1:0.22));
   if (L.elite && !L.final) w*=1.4;
   // endless mode keeps growing for a while (floor 97 on, for players in better gear), then levels off at floor 240
-  var e=Math.max(0, Math.min(1, (L.level-96)/144)); w*=1+1.6*e;
-  var hpK=1.3*Math.min(2,1+0.01*(L.level-1))*(L.role==='big'?1.3:(L.role==='boss'?1.1:(L.role==='mini'?1.15:1)))*(1+1.2*e);
+  var e=Math.max(0, Math.min(1, (L.level-96)/144)); var x=Math.max(0,(L.level-240)/400); w*=(1+1.6*e)*(1+0.7*x);
+  var hpK=1.3*Math.min(2,1+0.01*(L.level-1))*(L.role==='big'?1.3:(L.role==='boss'?1.1:(L.role==='mini'?1.15:1)))*(1+1.2*e)*(1+x);
   return {atk:ATK, heroMax:100, hHp:100, shield:0, heal:35, stun:4, psn:3, poison:0, def:0, crit:0, par:L.steps, moves:0, strikes:0, heavy:L.role!=='min',
     mMax:Math.max(20, Math.round(ATK*na*hpK/5)*5), mHp:0, interval:interval, cd:interval, mDmg:Math.max(4, Math.ceil(100*w/hits))};
 }
@@ -720,6 +726,16 @@ var TL={
 "ud_s":["Hits harder, and sword wind cuts on every pour", "Frappe plus fort, le vent d'épée blesse à chaque versement", "Colpisce più forte, il vento di spada ferisce a ogni mossa", "Schlägt härter, Schwertwind trifft bei jedem Gießen", "Golpea más fuerte y el viento hiere al verter", "Daha sert vurur, her dökmede rüzgâr keser", "砍得更疼，倒药水时剑气也更快", "一撃が強くなり、注ぐたびの剣風も速くなる", "더 세게 베고 검풍도 빨라져요", "Bate mais forte, o vento fere a cada gole", "Бьёт сильнее, ветер меча режет чаще"],
 "ud_a":["More health to survive the monster's blows", "Plus de vie pour encaisser", "Più vita per resistere", "Mehr Leben zum Aushalten", "Más vida para resistir", "Daha çok can", "血更多，更扛打", "体力が増えて倒れにくい", "체력이 늘어 더 버텨요", "Mais vida para resistir", "Больше здоровья"],
 "ud_h":["Heals more; what is left over becomes a golden ward", "Soigne plus ; le surplus devient un bouclier doré", "Cura di più; l'eccesso diventa scudo dorato", "Heilt mehr; Überschuss wird goldener Schutz", "Cura más; lo que sobra es escudo dorado", "Daha çok iyileştirir; fazlası altın kalkan olur", "回血更多，多出来的变成金色护体", "回復が増え、余りは金の守りに", "더 회복하고 남으면 금빛 보호막", "Cura mais; a sobra vira escudo dourado", "Лечит больше, лишнее — золотой щит"],
+"tabShop":["Shop", "Boutique", "Negozio", "Laden", "Tienda", "Dükkân", "商店", "ショップ", "상점", "Loja", "Лавка"],
+"master":["Master", "Maître", "Maestro", "Meister", "Maestro", "Usta", "大师", "達人", "장인", "Mestre", "Мастер"],
+"supplyT":["Supplies for floor {n}", "Provisions pour l'étage {n}", "Provviste per il piano {n}", "Vorräte für Ebene {n}", "Provisiones para el piso {n}", "{n}. kat için erzak", "第 {n} 层补给（只管这一层）", "{n}階の補給（この階だけ）", "{n}층 보급품 (이 층만)", "Suprimentos para o andar {n}", "Припасы на этаж {n}"],
+"shardT":["Gold for shards", "De l'or contre des éclats", "Oro per frammenti", "Gold gegen Splitter", "Oro por fragmentos", "Altınla parçacık", "金币换碎片", "ゴールドでかけら", "골드로 조각", "Ouro por fragmentos", "Осколки за золото"],
+"sp_oil":["Blade oil", "Huile de lame", "Olio da lama", "Klingenöl", "Aceite de hoja", "Kılıç yağı", "剑油", "剣の油", "검 기름", "Óleo de lâmina", "Масло для меча"],
+"spd_oil":["Attack +25%", "Attaque +25 %", "Attacco +25%", "Angriff +25 %", "Ataque +25 %", "Saldırı +%25", "攻击 +25%", "攻撃 +25%", "공격 +25%", "Ataque +25%", "Атака +25%"],
+"sp_ward":["Guard charm", "Amulette de garde", "Talismano di guardia", "Schutzamulett", "Amuleto protector", "Koruma tılsımı", "护身符", "お守り", "수호 부적", "Amuleto protetor", "Оберег"],
+"spd_ward":["Start every room with a golden ward", "Bouclier doré au début de chaque salle", "Scudo dorato in ogni stanza", "Goldener Schutz in jedem Raum", "Escudo dorado en cada sala", "Her odada altın kalkan", "每个房间开局带金色护体", "各部屋を金の守りで開始", "방마다 금빛 보호막으로 시작", "Escudo dourado em cada sala", "Золотой щит в каждой комнате"],
+"sp_luck":["Lucky bag", "Sac porte-bonheur", "Sacca fortunata", "Glücksbeutel", "Bolsa de la suerte", "Şans kesesi", "幸运袋", "幸運の袋", "행운 주머니", "Bolsa da sorte", "Мешочек удачи"],
+"spd_luck":["Monsters drop twice the shards", "Deux fois plus d'éclats", "Il doppio dei frammenti", "Doppelt so viele Splitter", "El doble de fragmentos", "İki kat parçacık", "怪物掉的碎片翻倍", "かけらが2倍", "조각 2배", "O dobro de fragmentos", "Вдвое больше осколков"],
 "setAll":["all part stats +{p}% ({r})", "stats des pièces +{p} % ({r})", "statistiche dei pezzi +{p}% ({r})", "alle Teilewerte +{p} % ({r})", "atributos de las piezas +{p} % ({r})", "tüm parça değerleri +%{p} ({r})", "全部部件属性 +{p}%（{r}）", "全部位の性能 +{p}%（{r}）", "모든 부위 능력치 +{p}% ({r})", "atributos das peças +{p}% ({r})", "все параметры частей +{p}% ({r})"],
 "setPick":["Tap a part to make, upgrade or wear it. Shards ◆ drop from every room.", "Touche une pièce pour la créer, l'améliorer ou la porter. Les éclats ◆ tombent dans chaque salle.", "Tocca un pezzo per crearlo, migliorarlo o indossarlo. I frammenti ◆ cadono in ogni stanza.", "Tippe ein Teil an, um es zu bauen, zu verbessern oder anzulegen. Splitter ◆ gibt es in jedem Raum.", "Toca una pieza para crearla, mejorarla o equiparla. Los fragmentos ◆ caen en cada sala.", "Bir parçaya dokun: yap, geliştir ya da kuşan. Parçacıklar ◆ her odada düşer.", "点一个部件来合成、升级或穿上。每个房间都会掉碎片 ◆", "部品をタップして作成・強化・装備。かけら◆は毎部屋で手に入る", "부품을 눌러 제작·강화·착용. 조각 ◆은 방마다 떨어져요", "Toque numa peça para criar, melhorar ou equipar. Fragmentos ◆ caem em cada sala.", "Нажми на часть, чтобы создать, улучшить или надеть. Осколки ◆ выпадают в каждой комнате."],
 "craft":["Make", "Créer", "Crea", "Bauen", "Crear", "Yap", "合成", "作成", "제작", "Criar", "Создать"],
@@ -1236,9 +1252,9 @@ function backOut(t){ t=Math.max(0,Math.min(1,t)); var c=1.9; return 1+(c+1)*Math
 // ---------------- state ----------------
 var SAVE={v:5, level:1, coins:0, up:{s:0,a:0,h:0}, gear:{}}, curStage=0, curLane=0, curType='f', RT=null, choosing=false, nextRoom=null, carryHp=null, entryHp=null, walk=0, energy=0, magic=false, revived=false, lastReward=0, UPMAX=10, L=null, B=[], KN=[], V=[], sel=-1, hist=[], undoLeft=5, extra=0, anims=[], won=false, winT=0, moved=0, hintMv=null, hintUntil=0, parts=[], bw=40, bh=124, uh=24, stuckShown=false, lastAdT=performance.now(), F=null, VS=null, lost=false, laters=[], floats=[], orbs=[], STG={top:58,h:150,x:10,w:300,sd:false};
 function later(sec, fn){ laters.push({t:sec, fn:fn}); }
-function loadSave(){ try{ var s=!QS.has('inspect') && PF.loadData('dj_save_v5'); if (s && !QS.has('reset')){ var o=JSON.parse(s); if (o && o.v===5 && o.level>=1) SAVE=o; } SAVE.coins=SAVE.coins|0; SAVE.up=SAVE.up||{}; ['s','a','h'].forEach(function(k){ SAVE.up[k]=Math.max(0,Math.min(UPMAX,SAVE.up[k]|0)); }); SAVE.gear=SAVE.gear||{}; SLOTS.forEach(function(k){ var r=SAVE.gear[k]; SAVE.gear[k]=(r>=0 && r<=3)? r|0 : -1; }); SAVE.mix=SAVE.mix||{};
+function loadSave(){ try{ var s=!QS.has('inspect') && PF.loadData('dj_save_v5'); if (s && !QS.has('reset')){ var o=JSON.parse(s); if (o && o.v===5 && o.level>=1) SAVE=o; } SAVE.coins=SAVE.coins|0; SAVE.up=SAVE.up||{}; ['s','a','h'].forEach(function(k){ SAVE.up[k]=Math.max(0,Math.min(999,SAVE.up[k]|0)); }); SAVE.gear=SAVE.gear||{}; SLOTS.forEach(function(k){ var r=SAVE.gear[k]; SAVE.gear[k]=(r>=0 && r<=3)? r|0 : -1; }); SAVE.mix=SAVE.mix||{};
   // sets: old saves keep what they wear, as parts of the first set
-  SAVE.shards=SETS6.map(function(i){ return Math.max(0,(SAVE.shards||[])[i]|0); });
+  SAVE.shards=SETS6.map(function(i){ return Math.max(0,(SAVE.shards||[])[i]|0); }); SAVE.star=SETS6.map(function(i){ return Math.max(0,(SAVE.star||[])[i]|0); }); SAVE.buy=SAVE.buy||{};
   if (!SAVE.parts){ SAVE.parts=SETS6.map(function(){ var o={}; SLOTS.forEach(function(k){ o[k]=-1; }); return o; }); SAVE.wear={}; SLOTS.forEach(function(k){ if (SAVE.gear[k]>=0){ SAVE.parts[0][k]=SAVE.gear[k]; SAVE.wear[k]=0; } }); }
   SAVE.wear=SAVE.wear||{}; SLOTS.forEach(function(k){ for (var q=0;q<NSET;q++){ var v=(SAVE.parts[q]=SAVE.parts[q]||{})[k]; SAVE.parts[q][k]=(v>=0 && (q<4? v<=3 : v===q))? v|0 : -1; } var w=SAVE.wear[k]; if (!(w>=0&&w<NSET)) w=SAVE.wear[k]=0; SAVE.gear[k]=SAVE.parts[w][k]; }); }catch(e){} if (QS.has('level')) SAVE.level=Math.max(1,+QS.get('level')||1); }
 function saveNow(){ if(QS.has('inspect')) return; PF.saveData('dj_save_v5', JSON.stringify(SAVE)); }
@@ -1277,9 +1293,10 @@ function applySets(F){ var a=setLv(0), b=setLv(1), c=setLv(2), d=setLv(3), dk=se
   if (d>=1) F.heroMax=Math.round(F.heroMax*1.15); if (d>=2) F.heavyMul=0.7; if (d>=3){ if (guardLv!==L.level){ guardLv=L.level; guardLeft=1; } F.guard=guardLeft; }
   if (dk>=1) F.atk=Math.round(F.atk*1.3); if (dk>=2) F.crit+=0.15; if (dk>=3) F.firstX=2;
   if (bm>=1) F.heroMax=Math.round(F.heroMax*1.25); if (bm>=2) F.atkHeal=3; if (bm>=3) F.mixTwice=true;
+  if (supplied('oil', L.level)) F.atk=Math.round(F.atk*1.25);
   freeUndo= a>=2; }
 var GSTAT={hat:{k:'hp',v:[8,16,26,40,52,66]}, top:{k:'hp',v:[12,24,40,60,78,100]}, glv:{k:'atk',v:[4,7,12,18,24,32]}, pnt:{k:'def',v:[1,2,3,5,6,8]}, sho:{k:'spd',v:[1,2,3,4,5,6]}, rng:{k:'crit',v:[8,14,22,35,42,50]}, amu:{k:'heal',v:[4,8,14,22,28,36]}};
-function gearSum(k){ var t=0; SLOTS.forEach(function(sl){ var r=SAVE.gear[sl]; if (r>=0 && GSTAT[sl].k===k) t+=GSTAT[sl].v[r]; }); return fullSet()>=0? Math.round(t*(1+SETBON[wornTier()]/100)) : t; }
+function gearSum(k){ var t=0; SLOTS.forEach(function(sl){ var r=SAVE.gear[sl]; if (r>=0 && GSTAT[sl].k===k) t+=GSTAT[sl].v[r]; }); var fq=fullSet(); return fq>=0? Math.round(t*(1+SETBON[wornTier()]/100+0.03*((SAVE.star||[])[fq]||0))) : t; }
 function gearVal(sl,r){ var g=GSTAT[sl], v=g.v[r]; return g.k==='crit'? v+'%' : (g.k==='def'? '-'+v : '+'+v); }
 function loadLevel(n, keepExtra, st, hp, lane, type){
   curStage=st||0; curLane=lane||0; curType=type||'f'; walk=0; magic=false; L=DJ.gen(n,curStage,curLane,curType); L.lane=curLane; L.tut=n===1; L.coach=n<=3; B=L.bottles.map(function(b){ return b.slice(); });
@@ -1292,6 +1309,7 @@ function loadLevel(n, keepExtra, st, hp, lane, type){
   if (hp==null){ F.hHp=F.heroMax; if (!keepExtra) revived=false; } else F.hHp=Math.max(1,Math.min(F.heroMax,Math.round(hp))); entryHp=F.hHp;
   useChapter(chOf(L.level)); loadChArt(chOf(L.level)); loadChArt(chOf(L.level+3)); if (L.level>=2 && !SAVE.mixTip && !Object.keys(SAVE.mix||{}).length){ SAVE.mixTip=1; later(1.2, function(){ toast(tl('mixHint')); }); }
   VS={hHp:F.hHp, mHp:F.mHp, hBar:F.hHp/F.heroMax, mBar:1, hLag:F.hHp/F.heroMax, mLag:1, fadeIn:curStage>0&&hp!=null?0.45:0, shield:0, poison:0, hAtk:0, hHurt:0, hDrink:0, hDead:0, hGlow:0, dc:0, shPop:0, shBreak:0, mAtk:0, mHurt:0, mDead:0, mIn:0.7, landed:0, poofed:0, dizzy:0, cd:F.cd, cdPop:0, cdSeq:cdSeq, kind:monsterKind(L), tier:L.role==='big'? (Math.floor(n/24)+3)%4 : tierOf(n), scn:VCH||tierOf(n)}; fx=[]; shk=0;
+  if (supplied('ward', L.level)) giveWard();
   drawMap($('mini'), false); updHud(); layout(); syncAll();
   Snd.mode(L.king? 'b' : 'n');
   $('winM').classList.remove('show'); $('loseM').classList.remove('show');
@@ -2890,10 +2908,10 @@ $('mini').addEventListener('pointerdown', function(){ Snd.unlock(); if (!$('mapM
 
 // ---------------- rooms, loot, skills ----------------
 function afterKill(){
-  var shS=dropSet(), shN=Math.max(1,(L.king? (L.kind==='big'? 22 : 12) : (L.final? 6 : (L.elite? 5 : 2)))+Math.floor(Math.random()*3)-1); if (L.level>96 && shS<4) shN*=2; SAVE.shards[shS]+=shN;   // endless mode: twice the shards of the four chapter sets
+  var shS=dropSet(), shN=Math.max(1,(L.king? (L.kind==='big'? 22 : 12) : (L.final? 6 : (L.elite? 5 : 2)))+Math.floor(Math.random()*3)-1); if (L.level>96 && shS<4) shN*=2; if (supplied('luck', L.level)) shN*=2; SAVE.shards[shS]+=shN;   // endless mode: twice the shards of the four chapter sets
   later(0.45, function(){ var g0=stg(), pic=UI2['shard-'+shS]; floatTx(g0.mx-(pic? 12*g0.k : 0), g0.gy-96*g0.k, '+'+shN+(pic? '' : ' ◆'), SETC[shS], true); if (pic) fx.push({ty:'spr', nm:'shard-'+shS, x:g0.mx+26*g0.k, y:g0.gy-98*g0.k, t:0, d:1.2, s:46*g0.k, up:26*g0.k}); Snd.coin(); });
   var fin=L.final, it= L.king ? null : rollDrop(), bonus= L.elite? (fin? 10 : 12) : 0;
-  if (fin){ SAVE.level=L.level+1; var hr=F.hHp/F.heroMax; winStars=revived?1:(hr>=0.7?3:(hr>=0.4?2:1)); lastReward=10+winStars*5+(L.kind==='big'?80:(L.kind==='boss'?25:bonus)); SAVE.coins+=lastReward; Snd.win(); confetti(); PF.happy(); }
+  if (fin){ SAVE.level=L.level+1; var hr=F.hHp/F.heroMax; winStars=revived?1:(hr>=0.7?3:(hr>=0.4?2:1)); lastReward=10+winStars*5+Math.min(30,Math.floor(L.level/8))+(L.kind==='big'?80:(L.kind==='boss'?25:bonus)); SAVE.coins+=lastReward; Snd.win(); confetti(); PF.happy(); }
   else { Snd.buy(); if (bonus){ SAVE.coins+=bonus; var g0=stg(); floatTx(g0.mx, g0.gy-60*g0.k, '+'+bonus, '#ffe98a', true); Snd.coin(); } }
   saveNow();
   var cont=function(){ if (fin){ if (L.level===FINAL) playEnding(showWin); else showWin(); return; } carryHp=F.hHp+Math.round(F.heroMax*0.15); updHud(); advance(); };
@@ -3030,13 +3048,31 @@ function buildGear(){
   var gs=$('gearSum'); gs.innerHTML=''; var SIC={hp:'heal',atk:'atk',def:'shd',crit:'star',heal:'heal2',spd:'stun'}, any=false;
   [['hp','+'],['atk','+'],['def','-'],['crit',''],['heal','+'],['spd','+']].forEach(function(q){ var v=gearSum(q[0]); if (!v) return; any=true; var row=document.createElement('div'); row.className='gsr';
     row.innerHTML='<span class="ic">'+ICO.svg(SIC[q[0]])+'</span><span class="gsn"></span><b></b>'; row.children[1].textContent=tl('st_'+q[0]); row.children[2].textContent=(q[0]==='crit'? v+'%' : q[1]+v); gs.appendChild(row); });
-  var sL=$('setLine'); sL.innerHTML=''; for (var q=0;q<NSET;q++){ var sn=setCount(q); if (!sn) continue; if (sL.firstChild) sL.appendChild(document.createTextNode('  ·  ')); var sp3=document.createElement('span'); sp3.textContent=tl('set'+q)+' '+sn+'/7'+(sn>=7? ' ✓ '+tl('r'+wornTier())+' +'+SETBON[wornTier()]+'%' : ''); if (sn>=7) sp3.style.color=RAR[wornTier()]; sL.appendChild(sp3); }
+  var sL=$('setLine'); sL.innerHTML=''; for (var q=0;q<NSET;q++){ var sn=setCount(q); if (!sn) continue; if (sL.firstChild) sL.appendChild(document.createTextNode('  ·  ')); var sp3=document.createElement('span'); sp3.textContent=tl('set'+q)+' '+sn+'/7'+(sn>=7? ' ✓ '+tl('r'+wornTier())+' +'+(SETBON[wornTier()]+3*SAVE.star[q])+'%'+(SAVE.star[q]? ' ★'+SAVE.star[q] : '') : ''); if (sn>=7) sp3.style.color=RAR[wornTier()]; sL.appendChild(sp3); }
 }
 var gTab=0, setSel=null;
 // what can be done right now, tab by tab (green dots): 0 a better part lies unused, 1 a part can be made or upgraded, 3 an upgrade is affordable, 2 a new recipe
+function starCost(q){ return 150+50*SAVE.star[q]; }
+function setDone(q){ return SLOTS.every(function(k){ return SAVE.parts[q][k]===topTier(q); }); }
+function canStar(q){ return setDone(q) && SAVE.shards[q]>=starCost(q); }
+// ---------- shop: supplies for one floor, and gold for shards. Prices: tools/economy.js ----------
+var SUPPLY=[{k:'oil',ic:'ic-up-atk'},{k:'ward',ic:'ic-up-shd'},{k:'luck',ic:'ic-chest'}], SHPRICE=[80,80,80,80,160,300];
+function supplyCost(k){ var l=Math.min(240,SAVE.level); return Math.round((k==='luck'? 25+0.15*l : 15+0.1*l)/5)*5; }
+function supplied(k,l){ return !!SAVE.buy && SAVE.buy[k]===l; }
+function shardOpen(q){ return SAVE.level>=(q<4? q*24+1 : HFROM[q]); }
+function drawMall(){ var box=$('gp4'); box.innerHTML=''; var h=function(t){ var d=document.createElement('div'); d.className='mh'; d.textContent=t; box.appendChild(d); }, price=function(b,n){ b.textContent=n+' '; var co=document.createElement('span'); co.className='coin'; b.appendChild(co); };
+  h(tl('supplyT',{n:SAVE.level})); var g=document.createElement('div'); g.className='mg3'; box.appendChild(g);
+  SUPPLY.forEach(function(u){ var c=document.createElement('div'), on=supplied(u.k,SAVE.level), cost=supplyCost(u.k); c.className='mc'+(on? ' on' : ''); c.innerHTML='<img alt="" src="'+UI2P+u.ic+'.webp"><div><b></b><small></small></div>'; c.querySelector('b').textContent=tl('sp_'+u.k); c.querySelector('small').textContent=tl('spd_'+u.k);
+    var b=document.createElement('button'); b.className='btn'; b.dataset.k=u.k; if (on){ b.textContent='✓'; b.disabled=true; } else { price(b,cost); b.disabled=SAVE.coins<cost; }
+    b.onclick=function(){ if (SAVE.coins<cost || supplied(u.k,SAVE.level)) return; SAVE.coins-=cost; SAVE.buy[u.k]=SAVE.level; saveNow(); Snd.buy(); refit(); if (u.k==='ward' && L && !won && !lost && L.level===SAVE.level) giveWard(); drawMall(); hubMarks(); updHud(); }; c.appendChild(b); g.appendChild(c); });
+  h(tl('shardT')); g=document.createElement('div'); g.className='mg6'; box.appendChild(g);
+  SETS6.forEach(function(q){ var c=document.createElement('div'), op=shardOpen(q), cost=SHPRICE[q]; c.className='mc s'+(op? '' : ' off'); c.innerHTML='<img alt="" src="'+UI2P+'shard-'+q+'.webp"><b></b><small></small>'; c.querySelector('b').textContent='+10'; c.querySelector('small').textContent=tl('set'+q)+' · '+SAVE.shards[q]; c.querySelector('small').style.color=SETC[q];
+    var b=document.createElement('button'); b.className='btn'; b.dataset.q=q; if (!op){ b.textContent=tl('floor',{n:q<4? q*24+1 : HFROM[q]}); b.disabled=true; } else { price(b,cost); b.disabled=SAVE.coins<cost; }
+    b.onclick=function(){ if (SAVE.coins<cost || !shardOpen(q)) return; SAVE.coins-=cost; SAVE.shards[q]+=10; saveNow(); Snd.buy(); drawMall(); hubMarks(); updHud(); }; c.appendChild(b); g.appendChild(c); }); }
+function giveWard(){ var w=Math.round(F.heroMax*0.25); F.ward=(F.ward||0)+w; VS.ward=(VS.ward||0)+w; }
 function canCraft(q,sl){ var r=SAVE.parts[q][sl]; return r<topTier(q) && SAVE.shards[q]>=partCost(q,r); }
-function growDots(){ return {0:SLOTS.some(function(k){ return SAVE.gear[k]<0 && SETS6.some(function(q){ return SAVE.parts[q][k]>=0; }); }), 1:SETS6.some(function(q){ return SLOTS.some(function(k){ return canCraft(q,k); }); }),
-  3:UPS.some(function(u){ return SAVE.up[u.k]<UPMAX && SAVE.coins>=upCost(SAVE.up[u.k]); }), 2:Object.keys(SAVE.mix||{}).length>(SAVE.mixSeen||0)}; }
+function growDots(){ return {0:SLOTS.some(function(k){ return SAVE.gear[k]<0 && SETS6.some(function(q){ return SAVE.parts[q][k]>=0; }); }), 1:SETS6.some(function(q){ return SLOTS.some(function(k){ return canCraft(q,k); }) || canStar(q); }),
+  3:UPS.some(function(u){ return SAVE.coins>=upCost(SAVE.up[u.k]); }), 2:Object.keys(SAVE.mix||{}).length>(SAVE.mixSeen||0)}; }
 function hubMarks(){ var d=growDots(), any=d[0]||d[1]||d[2]||d[3]; [].forEach.call($('gtabs').children, function(b){ b.className=(+b.dataset.g===gTab? 'on' : '')+(d[b.dataset.g]? ' dot' : ''); }); $('gearBtn').classList.toggle('dot', any); $('wnGrow').classList.toggle('dot', d[0]||d[1]||d[3]); $('hubN').textContent=SAVE.coins; }
 function openHub(t){ Snd.unlock(); if (PF.adBusy) return; gTab=t; if (t===0 && !gearSel2) gearSel2='hat'; showGTab(); $('gearM').classList.add('show'); startDolls(); }
 // put parts on in the middle of a fight: the numbers follow at once (health never goes up by it)
@@ -3044,26 +3080,27 @@ function refit(){ if (!F || !L || won || lost){ updHud(); return; } var N={}; fo
   F.atk+=5*SAVE.up.s+gearSum('atk'); F.heroMax+=10*SAVE.up.a+gearSum('hp'); F.heal+=6*SAVE.up.h+gearSum('heal'); F.def=gearSum('def'); F.crit=gearSum('crit')/100; var g0=freeUndo; applySets(F); freeUndo=g0; F=K;
   ['atk','heroMax','heal','def','crit','stun','interval','psnMul','skullHeal','comboMul','heavyMul','firstX','atkHeal','mixTwice'].forEach(function(k){ if (N[k]!==undefined) F[k]=N[k]; }); F.hHp=Math.min(F.hHp,F.heroMax); VS.hHp=F.hHp; updHud(); }
 [].forEach.call($('gtabs').children, function(b){ b.onclick=function(){ gTab=+b.dataset.g; Snd.pop(); showGTab(); }; });
-function showGTab(){ var m=$('gearM'); m.classList.remove('g1','g2','g3'); $('hubBody').scrollTop=0; if (gTab) m.classList.add('g'+gTab); if (gTab===2){ SAVE.mixSeen=Object.keys(SAVE.mix).length; saveNow(); }
+function showGTab(){ var m=$('gearM'); m.classList.remove('g1','g2','g3','g4'); $('hubBody').scrollTop=0; if (gTab) m.classList.add('g'+gTab); if (gTab===2){ SAVE.mixSeen=Object.keys(SAVE.mix).length; saveNow(); }
   if (gTab===0 && !gearSel2) gearSel2='hat';
-  if (gTab===0) buildGear(); else if (gTab===1) buildSets(); else if (gTab===3) drawShop(); else buildBook(); hubMarks(); }
+  if (gTab===0) buildGear(); else if (gTab===1) buildSets(); else if (gTab===3) drawShop(); else if (gTab===4) drawMall(); else buildBook(); hubMarks(); }
 // sets tab: one row per set (shards, worn count), its seven parts; the picked part can be made, upgraded or worn
 function buildSets(){ var box=$('gp1'); box.innerHTML='';
-  for (var q=0;q<NSET;q++) (function(q){ var row=document.createElement('div'); row.className='srow'; var hd=document.createElement('div'); hd.className='shd'; if (setSel && setSel.q===q) row.className+=' cur'; hd.style.color=SETC[q]; hd.textContent=tl('set'+q); hd.onclick=function(){ setSel={q:q, sl:(setSel&&setSel.sl)||'hat'}; Snd.pop(); buildSets(); }; hd.style.cursor='pointer'; var sm=document.createElement('small'); sm.textContent=SAVE.shards[q]+' ◆  ·  '+setCount(q)+'/7'; shardify(sm,q); hd.appendChild(sm); var br=document.createElement('span'); br.className='bar'; br.innerHTML='<i style="width:'+Math.round(100*setCount(q)/7)+'%"></i>'; hd.appendChild(br); row.appendChild(hd);
+  for (var q=0;q<NSET;q++) (function(q){ var row=document.createElement('div'); row.className='srow'; var hd=document.createElement('div'); hd.className='shd'; if (setSel && setSel.q===q) row.className+=' cur'; hd.style.color=SETC[q]; hd.textContent=tl('set'+q); hd.onclick=function(){ setSel={q:q, sl:(setSel&&setSel.sl)||'hat'}; Snd.pop(); buildSets(); }; hd.style.cursor='pointer'; var sm=document.createElement('small'); sm.textContent=SAVE.shards[q]+' ◆  ·  '+(SAVE.star[q]? '★'+SAVE.star[q] : setCount(q)+'/7'); shardify(sm,q); hd.appendChild(sm); var br=document.createElement('span'); br.className='bar'; br.innerHTML='<i style="width:'+Math.round(100*setCount(q)/7)+'%"></i>'; hd.appendChild(br); row.appendChild(hd);
     SLOTS.forEach(function(sl){ var cv=document.createElement('canvas'); cv.width=cv.height=76; var r=SAVE.parts[q][sl]; gearTile(cv, sl, r, r>=0? q : -1); if (setSel && setSel.q===q && setSel.sl===sl) cv.className='on'; if (r>=0 && SAVE.wear[sl]===q && SAVE.gear[sl]>=0) cv.classList.add('wear');
       cv.onclick=function(){ setSel={q:q, sl:sl}; Snd.pop(); buildSets(); }; var wr=document.createElement('span'); wr.className='cvw'+(canCraft(q,sl)? ' up' : ''); wr.appendChild(cv); row.appendChild(wr); }); box.appendChild(row); })(q);
   var inf=document.createElement('div'); inf.id='setInfo'; box.appendChild(inf);
   if (!setSel){ var bq=-1; SETS6.forEach(function(q){ if (bq<0 && SLOTS.some(function(k){ return canCraft(q,k); })) bq=q; }); if (bq<0) bq=chOf(SAVE.level); var bs=SLOTS.filter(function(k){ return canCraft(bq,k); })[0]||'hat'; setSel={q:bq, sl:bs}; return buildSets(); }
   var q=setSel.q, sl=setSel.sl, r=SAVE.parts[q][sl], cost= r<topTier(q)? partCost(q,r) : 0, worn= r>=0 && SAVE.wear[sl]===q && SAVE.gear[sl]>=0, lv=setLv(q);
   var t=document.createElement('div'); t.style.color=SETC[q]; t.textContent=tl('set'+q)+' · '+slotLine(sl,r)+(r>=0? '  ·  '+tl('st_'+GSTAT[sl].k)+' '+gearVal(sl,r) : ''); inf.appendChild(t);
-  [2,4,7].forEach(function(n,i){ var d=document.createElement('div'); d.className='bl'+(lv>i? ' on' : ''); d.textContent=n+': '+tl('sb'+q+'_'+i)+(n===7? ' · '+tl('setAll',{p:SETBON[setTier(q)], r:tl('r'+setTier(q))}) : ''); if (n===7 && lv===3) d.style.color=RAR[setTier(q)]; inf.appendChild(d); });
+  [2,4,7].forEach(function(n,i){ var d=document.createElement('div'); d.className='bl'+(lv>i? ' on' : ''); d.textContent=n+': '+tl('sb'+q+'_'+i)+(n===7? ' · '+tl('setAll',{p:SETBON[setTier(q)]+3*SAVE.star[q], r:tl('r'+setTier(q))}) : ''); if (n===7 && lv===3) d.style.color=RAR[setTier(q)]; inf.appendChild(d); });
   var fd=document.createElement('div'); fd.className='bl'; fd.textContent= q<4? tl('setFrom',{a:q*24+1,b:q*24+24}) : tl(q===4? 'setFrom4' : 'setFrom5',{a:HFROM[q]}); inf.appendChild(fd);
   var ac=document.createElement('div'); ac.className='acts'; inf.appendChild(ac); var bt=document.createElement('button'); bt.className='btn'; bt.id='setAct'; ac.appendChild(bt);
   if (r<topTier(q)){ bt.textContent=(r<0? tl('craft') : tl('upgrade'))+'  '+cost+' ◆'; shardify(bt,q); bt.disabled=SAVE.shards[q]<cost;
     bt.onclick=function(){ if (SAVE.shards[q]<cost) return; SAVE.shards[q]-=cost; var nr=nextTier(q,r); SAVE.parts[q][sl]=nr; if (r<0 && SAVE.gear[sl]<0) wearPart(q,sl); else if (SAVE.wear[sl]===q && SAVE.gear[sl]>=0) SAVE.gear[sl]=nr; saveNow(); refit(); Snd.win(); lootFlash=1; buildSets(); }; }
   if (r>=0 && !worn){ var bw2=document.createElement('button'); bw2.className='btn sec'; bw2.id='setWear'; bw2.textContent=tl('wear'); bw2.onclick=function(){ wearPart(q,sl); saveNow(); refit(); Snd.clank(); buildSets(); }; ac.appendChild(bw2); }
   var ow=SLOTS.filter(function(k){ return SAVE.parts[q][k]>=0; }); if (ow.length>=2 && ow.some(function(k){ return SAVE.wear[k]!==q || SAVE.gear[k]<0; })){ var ba=document.createElement('button'); ba.className='btn sec'; ba.id='setAll7'; ba.textContent=tl('wearSet')+' '+ow.length+'/7'; ba.onclick=function(){ ow.forEach(function(k){ wearPart(q,k); }); saveNow(); refit(); Snd.win(); buildSets(); }; ac.appendChild(ba); }
-  if (r>=topTier(q)){ bt.textContent=tl('maxed'); bt.disabled=true; }
+  if (r>=topTier(q)){ bt.textContent=tl('maxed'); bt.disabled=true;
+    if (setDone(q)){ bt.textContent='★'+(SAVE.star[q]+1)+'  +3%  '+starCost(q)+' ◆'; shardify(bt,q); bt.disabled=!canStar(q); bt.onclick=function(){ if (!canStar(q)) return; SAVE.shards[q]-=starCost(q); SAVE.star[q]++; saveNow(); refit(); Snd.win(); buildSets(); hubMarks(); }; } }
 }
 // recipe book: the fifteen mixes, found ones with what they do
 function buildBook(){ var box=$('gp2'); box.innerHTML=''; var ids=Object.keys(DJ.MIX), n=ids.filter(function(id){ return SAVE.mix[id]; }).length;
@@ -3073,7 +3110,7 @@ function buildBook(){ var box=$('gp2'); box.innerHTML=''; var ids=Object.keys(DJ
 $('gearBtn').onclick=function(){ var d=growDots(); openHub(d[0]? 0 : (d[1]? 1 : (d[3]? 3 : 0))); };   // straight to where something can be done
 $('gearX').onclick=function(){ $('gearM').classList.remove('show'); };
 $('gearBtn').innerHTML='<span class="ic">'+ICO.svg('helm')+'</span><small data-t="growBtn"></small>';
-[['helm'],['set'],['up'],['book']].forEach(function(k,i){ var el=$('gtabs').children[i].querySelector('.gi'), pic={set:'set-badge-1',up:'ic-up-atk',book:''}[k[0]]; el.innerHTML= pic? '<img alt="" src="'+UI2P+pic+'.webp">' : ICO.svg(k[0]==='book'? 'flask' : 'helm'); });
+[['helm'],['set'],['up'],['shop'],['book']].forEach(function(k,i){ var el=$('gtabs').children[i].querySelector('.gi'), pic={set:'set-badge-1',up:'ic-up-atk',shop:'ic-chest',book:''}[k[0]]; el.innerHTML= pic? '<img alt="" src="'+UI2P+pic+'.webp">' : ICO.svg(k[0]==='book'? 'flask' : 'helm'); });
 $('wnGrow').querySelector('.gi').innerHTML=ICO.svg('helm');
 $('wnGrow').onclick=function(){ var d=growDots(); openHub(d[1]? 1 : (d[3]? 3 : 0)); };
 // ----- going down to the next floor: the knight rides down a stairway, then the new floor's name -----
@@ -3423,7 +3460,7 @@ function maybeDaily(){
 
 // ---------------- rewards + hero upgrades ----------------
 var winStars=3;
-function upCost(lv){ return 30+20*lv+10*lv*lv; }
+function upCost(lv){ return lv<UPMAX? 30+20*lv+10*lv*lv : 1200+150*(lv-UPMAX); }   // past level 10: master levels, no last one (tools/economy.js)
 function showWin(){
   hubMarks();
   var b0=Math.floor((L.level-1)/6)*6;
@@ -3439,9 +3476,9 @@ $('wnDbl').onclick=function(){ var b=this; if (PF.adBusy) return; b.disabled=tru
 var UPS=[{k:'s',n:'u_sw',ic:'atk',col:'#ff8a7a',st:function(l){ return ''+(25+5*l); }},{k:'a',n:'u_ar',ic:'shd',col:'#6aa8ff',st:function(l){ return 'HP '+(100+10*l); }},{k:'h',n:'u_el',ic:'heal',col:'#8df07a',st:function(l){ return '+'+(35+6*l); }}];
 function drawShop(){
   var box=$('shopRows'); box.innerHTML='';
-  UPS.forEach(function(u){ var lv=SAVE.up[u.k], max=lv>=UPMAX, cost=upCost(lv), row=document.createElement('div'); row.className='srow';
+  UPS.forEach(function(u){ var lv=SAVE.up[u.k], max=false, cost=upCost(lv), row=document.createElement('div'); row.className='srow';
     row.className+=' up3'; var cvs=document.createElement('canvas'); cvs.width=cvs.height=88; var c2=cvs.getContext('2d'); if (!ui2(c2,'ic-up-'+u.ic,44,44,88)){ c2.fillStyle='#4a3256'; c2.beginPath(); c2.arc(44,44,42,0,6.3); c2.fill(); icon(c2,u.ic,44,44,24,u.col,5); }
-    var info=document.createElement('div'); info.className='si'; info.textContent=tl(u.n)+'  Lv.'+lv; var pp=document.createElement('div'); pp.className='pips'; for (var pi=0;pi<UPMAX;pi++) pp.innerHTML+='<i'+(pi<lv? ' class="on"' : '')+'></i>'; info.appendChild(pp); var sm=document.createElement('small'); sm.textContent=u.st(lv)+(max?'':'  →  '+u.st(lv+1)); info.appendChild(sm); var em=document.createElement('em'); em.textContent=tl('ud_'+u.k); info.appendChild(em);
+    var info=document.createElement('div'); info.className='si'; info.textContent=tl(u.n)+(lv>=UPMAX? '  '+tl('master')+' '+(lv-UPMAX+1) : '  Lv.'+lv); var pp=document.createElement('div'); pp.className='pips'; for (var pi=0;pi<UPMAX;pi++) pp.innerHTML+='<i'+(pi<lv? ' class="on"' : '')+'></i>'; info.appendChild(pp); var sm=document.createElement('small'); sm.textContent=u.st(lv)+(max?'':'  →  '+u.st(lv+1)); info.appendChild(sm); var em=document.createElement('em'); em.textContent=tl('ud_'+u.k); info.appendChild(em);
     var bt=document.createElement('button'); bt.className='btn';
     if (max){ bt.textContent='MAX'; bt.disabled=true; } else { bt.textContent=cost+' '; var co=document.createElement('span'); co.className='coin'; bt.appendChild(co); bt.disabled=SAVE.coins<cost;
       bt.onclick=function(){ if (SAVE.coins<cost) return; SAVE.coins-=cost; SAVE.up[u.k]++; saveNow(); Snd.buy();
@@ -3449,7 +3486,7 @@ function drawShop(){
         drawShop(); updHud(); }; }
     row.appendChild(cvs); row.appendChild(info); row.appendChild(bt); box.appendChild(row); });
 }
-$('shopBtn').onclick=function(){ openHub(3); };
+$('shopBtn').onclick=function(){ openHub(growDots()[3]? 3 : 4); };
 
 // ---------------- input ----------------
 addEventListener('keydown', function(e){ Snd.unlock(); var dk={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[e.code]; if (dk){ e.preventDefault(); if (choosing) goDir(dk[0],dk[1]); return; } if (e.code==='KeyZ') undo(); if (e.code==='KeyR') restart(); if ((e.code==='Enter'||e.code==='Space') && $('winM').classList.contains('show')) $('wnNext').click(); });
