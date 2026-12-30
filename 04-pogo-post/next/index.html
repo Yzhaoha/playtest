@@ -200,12 +200,14 @@ html:lang(zh) #title .tb small:empty{display:none}
 .upPay{border-radius:999px;padding:5px 10px;font-weight:900;background:#ffd05e;border:2px solid #633f45;color:#37263b}.upPay.no{background:#eee3cf;color:#8b7a80}.upPay.lock{background:#e6ddf3}.upPay.max{background:none;border:0;padding:0;font-size:12px}
 .upWin{position:relative}.panel .wardrobe.upWin button{--control:var(--art-mint);white-space:nowrap}
 .upSlot:empty{display:none}#fUp .upWin{margin:4px 0 6px}
-#title .tb #tUp,html:lang(zh) #title .tb #tUp{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:auto;aspect-ratio:auto;min-height:50px;margin:3px 4px 2px;box-sizing:border-box;padding:4px 14px 8px;font-size:18px;line-height:1.1;color:#37263b;background:none;border:12px solid transparent;border-width:0;border-image:var(--art-mint) 47 50 fill/14px/0 stretch}
+#title .tb #tUp,html:lang(zh) #title .tb #tUp{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:auto;aspect-ratio:auto;min-height:58px;margin:3px 4px 2px;box-sizing:border-box;padding:4px 14px 8px;font-size:18px;line-height:1.1;color:#370a20;background:none;border:0;border-radius:0;box-shadow:none;isolation:isolate}
+#title .tb #tUp::before,html:lang(zh) #title .tb #tUp::before{content:"";display:block;position:absolute;inset:0;left:0;top:0;width:auto;height:auto;transform:none;z-index:-1;border:0;border-radius:0;box-shadow:none;background:none;border-image:var(--art-mint) 47 50 fill/14px/0 stretch;filter:hue-rotate(38deg) saturate(.95) brightness(1.12)}
+#title .tb #tUp::after{display:none}
 #title .tb #tUp[hidden]{display:none}#tUp .tuTx{min-width:0;overflow:hidden}#tUp .tuTx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#tUp .upIc{flex:0 0 44px;height:44px;margin:-6px 0}#tUp .upIc img{width:44px;height:44px;object-fit:contain;display:block}#tUp .upIc canvas{position:static;display:block}
-#tUp .tuTx{flex:1;text-align:left}#tUp .tuTx b{font-size:18px}#tUp .bar{margin-top:3px;height:8px}
+#tUp .upIc{flex:0 0 44px;height:44px;margin:-1px 0 -3px}#tUp .upIc img{width:44px;height:44px;object-fit:contain;display:block}#tUp .upIc canvas{position:static;display:block}
+#tUp .tuTx{flex:1;text-align:left}#tUp .tuTx b{font-size:22px;font-weight:900;-webkit-text-stroke:.9px #370a20;letter-spacing:.5px}#tUp .bar{margin-top:3px;height:8px}
 #tUp em{font-style:normal;font-size:14px;font-weight:900}#tUp .dot{top:-3px;right:4px}
-@media(max-height:520px){#title .tb .kbd[data-t=how]{display:none}#title .tb #tUp,html:lang(zh) #title .tb #tUp{min-height:42px;padding:2px 12px 6px}#shopTabs .tab{min-height:40px}.skb.upRow{min-height:56px}}
+@media(max-height:520px){#title .tb .kbd[data-t=how]{display:none}#title .tb #tUp,html:lang(zh) #title .tb #tUp{min-height:46px;padding:2px 12px 6px}#tUp .upIc,#tUp .upIc img{width:36px;height:36px}#tUp .upIc{flex-basis:36px}#tUp .tuTx b{font-size:18px}#shopTabs .tab{min-height:40px}.skb.upRow{min-height:56px}}
 @media(min-aspect-ratio:6/5) and (min-height:521px){
  #shopL .panel{width:min(860px,94vw)!important;height:min(640px,100%)}
  #shopL .skgrid:not(.ups):not(.items):not(.sets){grid-template-columns:repeat(6,minmax(0,1fr))}
