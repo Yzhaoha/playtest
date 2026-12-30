@@ -103,11 +103,12 @@ FF.STRINGS = {
     mb_price: '10: prices +15%',
     ds_rustic: 'Rustic', ds_retro: 'Retro', ds_antique: 'Antique', ds_grand: 'Grand',
     deco_sign: 'Sign', deco_counter: 'Counter', deco_lamp: 'Lamp', deco_rug: 'Rug',
-    dsb_rustic: 'Set: more customers',
+    dsb_rustic: 'More bidding wars',
     dsb_retro: 'Set: prices +10%',
     dsb_antique: 'Set: more rare finds',
     dsb_grand: 'Set: offline coins +50%',
     dsb_all: 'All 4 sets: prices +10% more',
+    gain_speed: 'Speed {v}', gain_price: 'Prices {v}', gain_bids: 'Bidding wars {v}', bidding: 'Bidding war! +50%', gain_help: 'Helper power {v}', gain_stick: 'Stickers per pull {v}', gain_away: 'Away {v}', gain_rare: 'Rare finds {v}',
     set_bonus_on: 'Set bonus on!',
     show_in_shop: 'Shown in shop',
     loading: 'Loading...',
@@ -2060,6 +2061,35 @@ window.FF = window.FF || {};
     x.fillRect(0, 0, 128, 128);
     return c; // code drawing: not cached, the picture may still arrive
   }
+  // How a tool looks at each rank: 1 from level 5, 2 from 10, 3 from 20. The coloured parts take the rank's colour, the bare
+  // metal turns brass and then gold. A master tool is gold all over, with the grips in the rank's colour.
+  FF.TOOL_LOOK = [null, { hue: 28, sat: 0.95, col: '#ff9a3c' }, { hue: 152, sat: 0.75, col: '#39d39a' }, { hue: 282, sat: 0.72, col: '#b86bff' }];
+  const lookCache = {};
+  function toolLook(name, rank, gold) {
+    const key = name + rank + (gold ? 'g' : '');
+    if (lookCache[key]) return lookCache[key];
+    const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
+    if (!im) return null;
+    const c = document.createElement('canvas'), n = c.width = c.height = im.naturalWidth, x = c.getContext('2d');
+    x.drawImage(im, 0, 0, n, n);
+    const g = gold ? document.createElement('canvas') : null;
+    if (g) { g.width = g.height = n; g.getContext('2d').drawImage(tinted(im, 'legendary', name + ':gold' + n), 0, 0); }
+    const d = x.getImageData(0, 0, n, n), p = d.data, gp = g && g.getContext('2d').getImageData(0, 0, n, n).data, L = FF.TOOL_LOOK[rank];
+    const metal = rank === 1 ? [1.12, 0.98, 0.74] : rank === 2 ? [1.2, 1.0, 0.6] : [1.28, 1.02, 0.46];
+    const f = (l, q, s) => { const k = (q + L.hue / 30) % 12, a = s * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]), l = (mx + mn) / 510, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255));
+      const line = Math.max(0, Math.min(1, (mx - 50) / 40)); // the drawn outline stays
+      const grip = Math.max(0, Math.min(1, (s - 0.3) / 0.15)), lc = Math.min(0.9, l * 1.04 + 0.02);
+      for (let q = 0; q < 3; q++) {
+        const col = f(lc, [0, 8, 4][q], L.sat), bare = gp ? gp[i + q] : Math.min(255, p[i + q] * metal[q]);
+        p[i + q] = p[i + q] * (1 - line) + (col * grip + bare * (1 - grip)) * line;
+      }
+    }
+    x.putImageData(d, 0, 0);
+    return (lookCache[key] = c);
+  }
   I.arrowL = function (c, x, y, s) {
     c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
     shape(c, '#fff', () => { c.moveTo(30, -40); c.lineTo(-30, 0); c.lineTo(30, 40); c.closePath(); }, 8);
@@ -2085,6 +2115,8 @@ window.FF = window.FF || {};
   FF.LATE_FILES = {};
   if (ART_ON) FF.DECOR2.forEach((d) => FF.DECOR_SLOTS.forEach((sl) => { FF.LATE_FILES['deco_' + d.id + '_' + sl] = ART + 'workshop/deco_' + d.id + '_' + sl + '.webp'; }));
   FF.icon = function (name, c, x, y, s, extra) {
+    const lk = /^(\w+):r([123])(g?)$/.exec(name);
+    if (lk) { const im = toolLook(lk[1], +lk[2], !!lk[3]); if (im) { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; } name = lk[1]; }
     if (name.endsWith(':gold')) { c.drawImage(goldIcon(name.slice(0, -5)), x - s / 2, y - s / 2, s, s); return; }
     const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
     if (im) { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
@@ -2840,8 +2872,14 @@ window.FF = window.FF || {};
       || FF.DECOR_SETS.some((d) => FF.DECOR_SLOTS.some((sl) => !S.ws.deco[d.id + ':' + sl] && canPay(d.cost, S.ws.parts)));
   }
   // the gold version of a tool's picture once its master tool is crafted
-  const ti = (tool) => (S.ws && S.ws.master[tool] ? tool + ':gold' : tool);
+  // the picture of a tool as this player owns it: it changes at level 5, 10 and 20, and turns gold as a master tool
+  const rankOf = (tool, lv) => { const n = lv === undefined ? S.up[tool] || 0 : lv; return n >= 20 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; };
+  const ti = (tool, lv) => { const m = S.ws && S.ws.master[tool], r = rankOf(tool, lv); return r ? tool + ':r' + r + (m ? 'g' : '') : m ? tool + ':gold' : tool; };
 
+  const SHELF_PRICE = 0.02;
+  // more guests than goods: the chance that two of them want the same piece, and the higher bid
+  const guests = () => (1 + 0.15 * S.up.sign) * (decoSetDone('rustic') ? 1.3 : 1);
+  const bidChance = () => Math.min(0.6, 0.4 * (guests() - 1)), BID = 1.5;
   function priceOf(spec) {
     const def = itemById(spec.id);
     // later pieces take about 1.6 times as long to clean as they once did, and pay for it
@@ -2855,6 +2893,7 @@ window.FF = window.FF || {};
     p *= (1 + FF.MASTERY.price * mastOf(def.id)) * (1 + achPrice() / 100 + FF.TRAIN.price * trainSum() + 0.02 * talCount('bright')
       + FF.HALL.price * S.hall.length + FF.HALL.shinePrice * shineSum() + FF.FAIR.price * S.fairs + FF.DECOR2_BONUS * deco2Sets());
     if (decoSetDone('retro')) p *= 1.1;
+    p *= 1 + SHELF_PRICE * (S.shelves - 1); // more to choose from
     if (decoAll()) p *= 1.1;
     return Math.round(p);
   }
@@ -2937,18 +2976,20 @@ window.FF = window.FF || {};
     glue: { r: () => 20 + 1.5 * lvOf('glue'), power: () => 0.5 * (1 + 0.2 * lvOf('glue')) },
     mallet: { r: () => 44 + 2 * lvOf('mallet'), power: () => 0.05 * (1 + 0.2 * lvOf('mallet')), tap: () => 1.5 * (1 + 0.18 * lvOf('mallet')) },
   };
-  // Pace. Better tools get tougher dirt: without this a full tool cleans a whole step in 3-4 seconds. The toughness is fixed
-  // when a piece arrives, so a new upgrade is always felt.
+  // Pace. The dirt gets tougher with the story and with practice at a step, never because a tool was upgraded:
+  // someone who keeps up spends 7-10 s on a step, every extra level is time saved, falling behind costs time.
   const TOOL0 = {}; // reach and power of each tool at level 0
   [['hose', 30, 0.3], ['scraper', 24, 0.28], ['buffer', 36, 0.2], ['sander', 32, 0.24], ['spray', 36, 0.3], ['duster', 48, 0.2], ['heatgun', 30, 0.2], ['glue', 20, 0.5]].forEach((a) => { TOOL0[a[0]] = a; });
-  // how much of the tool's growth the dirt takes back, tuned with a mouse at a steady hand's speed to 7-10 s a step
-  const PACE = { hose: 1.2, glue: 1, scraper: 0.55, buffer: 0.72, duster: 0.75, sander: 0.4, spray: 0.6, heatgun: 0.8, max: 30 };
+  const PACE = { hose: 1.1, glue: 0.5, scraper: 0.55, buffer: 0.6, duster: 0.4, sander: 0.15, spray: 0.5, heatgun: 0.7, max: 30 };
+  const KEEP_UP = [0, 1, 3, 5, 7, 9, 11, 14, 17, 19, 21, 23, 25]; // tool level expected after so many chapters
   function toughness(tool, stepKey) {
-    const b = TOOL0[tool], T = TOOLS[tool];
+    const b = TOOL0[tool], T = TOOLS[tool], ch = Math.min(chaptersDone(), 12);
     if (!b) return 1;
-    const wide = T.spread ? 1 + Math.max(...T.spread()) : 1;
-    const v = (T.r() / b[1]) * wide * (T.power() / b[2]) * (has('skills') ? 1 + 0.05 * skillLv(stepKey) : 1);
-    return clamp(Math.pow(v, PACE[tool]), 1, PACE.max);
+    const own = S.up[tool], tal = S.tal[tool];
+    S.up[tool] = Math.min(KEEP_UP[ch], Math.floor((S.xp[stepKey] || 0) / 900)); S.tal[tool] = null; // the same tool as it is expected to be by now
+    const wide = T.spread ? 1 + Math.max(...T.spread()) : 1, v = (T.r() / b[1]) * wide * (T.power() / toolBoost(tool) / b[2]) * (1 + 0.05 * Math.min(ch * 1.4, 16));
+    S.up[tool] = own; if (tal) S.tal[tool] = tal; else delete S.tal[tool];
+    return clamp(Math.pow(v, PACE[tool]) * (1 + 0.07 * ch), 1, PACE.max);
   }
   // master tools (workshop) make their tool stronger
   Object.keys(TOOLS).forEach((k) => {
@@ -2959,7 +3000,7 @@ window.FF = window.FF || {};
     if (tp0) T0.tap = () => tp0() * toolBoost(k);
   });
   function helperLevel(tool) { return tool === 'buffer' ? S.up.auto : tool === 'hose' ? roleStar('wash') * 0.8 : tool === 'scraper' ? roleStar('scrape') * 0.8 : 0; }
-  const lvOf = (k) => (S.up[k] <= 10 ? S.up[k] : 10 + (S.up[k] - 10) * 0.4);
+  const lvOf2 = (n) => (n <= 10 ? n : 10 + (n - 10) * 0.4), lvOf = (k) => lvOf2(S.up[k]);
   const hasTal = (k, id) => !!(S.tal[k] && S.tal[k].includes(id));
   const talCount = (id) => Object.values(S.tal).filter((q) => q.includes(id)).length;
   function formOn(tool) { return S.up[tool] >= 5; }
@@ -3466,6 +3507,7 @@ window.FF = window.FF || {};
     FF.Audio.pop();
     return true;
   }
+  const stickersPer = (lv) => 1 + 0.12 * lvOf2(lv);
   function pullSticker(x, y) {
     const g = G.grab, pc = g.pc;
     const d = Math.hypot(x - g.sx, y - g.sy);
@@ -3478,6 +3520,10 @@ window.FF = window.FF || {};
     if (pc.pull >= 1) {
       const k = 900 / Math.max(1, d);
       popPiece(g.L, pc, (x - g.sx) * k, (y - g.sy) * k - 200);
+      // a better heat gun loosens the neighbours too: they come off with the one you pull
+      let more = stickersPer(S.up.heatgun) - 1; more = Math.floor(more) + (Math.random() < more % 1 ? 1 : 0);
+      g.L.pieces.filter((q) => !q.gone && q !== pc && q.cells.length).sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y)).slice(0, more)
+        .forEach((q) => popPiece(g.L, q, (x - g.sx) * k * rand(0.6, 1.2), (y - g.sy) * k - rand(80, 260)));
       G.grab = null;
       if (perfNow - G.niceT > 1.2) { G.niceT = perfNow; floatText(t('nice_rip'), x, y - 40, '#c9f27a', 26); }
       checkStep();
@@ -3978,8 +4024,11 @@ window.FF = window.FF || {};
     const def = pool[Math.floor(Math.random() * pool.length)] || ITEMS[0];
     return { id: def.id, rarity: rollRarity(false, src.rare) };
   }
+  function rarityWeights(minRare, bonus) {
+    return { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + (supOn('gloves') ? 16 : 0) + 4 * S.up.luck + (bonus || 0) + 3 * roleStar('appraise') + (decoSetDone('antique') ? 6 : 0), legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck + roleStar('lucky') };
+  }
   function rollRarity(minRare, bonus) {
-    const w = { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + (supOn('gloves') ? 16 : 0) + 4 * S.up.luck + (bonus || 0) + 3 * roleStar('appraise') + (decoSetDone('antique') ? 6 : 0), legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck + roleStar('lucky') };
+    const w = rarityWeights(minRare, bonus);
     let r = Math.random() * (w.common + w.rare + w.legendary);
     for (const k of FF.RARITY_ORDER) { if ((r -= w[k]) < 0) return k; }
     return 'common';
@@ -4652,8 +4701,10 @@ window.FF = window.FF || {};
     if (free.length && spawnT <= 0 && customers.length < 4 && !customers.some((cu) => cu.slot === null)) { // whoever is already waiting goes first
       const slot = free[0] === WIN && Math.random() < 0.5 ? WIN : free[Math.floor(Math.random() * free.length)]; // the window catches the eye
       reserved[slot] = true;
-      customers.push({ x: 990, slot, tx: standBy(slot), state: 'in', t: 0, look: newLook(), face: -1 });
-      spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (fairT > 0 ? 3 : 1) / (1 + 0.25 * S.tier) / (1 + 0.15 * S.up.sign) / (decoSetDone('rustic') ? 1.3 : 1) * (!keepOut() || shown > keepOut() ? 1 : shown === keepOut() ? 2 : 3.5); // fewer people when there is less to see
+      const bid = customers.length < 3 && Math.random() < bidChance(), at = standBy(slot);
+      customers.push({ x: 990, slot, tx: at, state: 'in', t: 0, look: newLook(), face: -1, bid });
+      if (bid) customers.push({ x: 1050, slot: -1, tx: Math.min(930, at + 46), state: 'in', t: 0, look: newLook(), face: -1, fan: true }); // the one who bids against them
+      spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (fairT > 0 ? 3 : 1) / (1 + 0.25 * S.tier) / guests() * (!keepOut() || shown > keepOut() ? 1 : shown === keepOut() ? 2 : 3.5); // fewer people when there is less to see
     }
     // nothing for sale yet: someone still drops by and waits for the piece you are working on
     if (!free.length && !customers.length && spawnT <= 0 && !keepOut()) { // only the very first stall, with nothing on show
@@ -4669,20 +4720,21 @@ window.FF = window.FF || {};
         cu.face = -1;
         if (cu.x <= cu.tx) { cu.x = cu.tx; cu.state = cu.slot === null ? 'wait' : 'look'; cu.t = 0; }
       } else if (cu.state === 'look') {
-        if (cu.t > 1.0 / (1 + 0.3 * roleStar('sales'))) { buyer = cu.look.i; sell(cu.slot); buyer = -1; cu.state = 'out'; cu.t = 0; }
+        if (cu.t > 1.0 / (1 + 0.3 * roleStar('sales'))) { if (!cu.fan) { buyer = cu.look.i; sell(cu.slot, cu.bid); buyer = -1; } cu.state = 'out'; cu.t = 0; }
       } else {
         cu.x += 210 * dt;
         cu.face = 1;
       }
     });
-    customers = customers.filter((cu) => cu.x < 1010);
+    customers = customers.filter((cu) => cu.x < 1010 || cu.state === 'in');
   }
-  function sell(slot) {
+  function sell(slot, bid) {
     const item0 = getSlot(slot);
     reserved[slot] = false;
     if (!item0) return;
     setSlot(slot, null);
-    const item = { price: slotPrice(slot, item0) };
+    const item = { price: Math.round(slotPrice(slot, item0) * (bid ? BID : 1)) };
+    if (bid) { const q = slotPos(slot); floatText(t('bidding'), clamp(q.x, 720, 880), q.y - 62, '#ff9a3c', 24); }
     S.coins += item.price;
     S.earned += item.price;
     S.sold++;
@@ -4721,7 +4773,7 @@ window.FF = window.FF || {};
       const need = rankNeed(u);
       if (need) { pay(need, S.ws.parts); talentPick = { tool: u.id, at: S.up[u.id] }; modal = 'talent'; FF.Audio.gold(); }
       S.up[u.id]++;
-      if (u.form && S.up[u.id] === 5) { banner(t('new_form'), '#ef8a3c', t(u.form)); FF.Audio.gold(); }
+      if (isTool(u) && [5, 10, 20].includes(S.up[u.id])) { banner(t('new_form'), FF.TOOL_LOOK[rankOf(u.id)].col, u.form && S.up[u.id] === 5 ? t(u.form) : t('up_' + u.id), ti(u.id)); FF.Audio.gold(); }
     }
     FF.Audio.buy();
     sparkleBurst(480, 280, 20, 200);
@@ -4729,13 +4781,27 @@ window.FF = window.FF || {};
     markSave();
   }
   function anyAffordable() { return has('upgrades') && UPG.some((u) => canBuy(u)); }
+  // what one more level really does, in numbers
+  function toolSpeed(id) { const T = TOOLS[id], b = TOOL0[id]; if (!b) return T.tap() / 1.5; return (T.r() / b[1]) * (T.spread ? 1 + Math.max(...T.spread()) : 1) * (T.power() / b[2]); }
+  function upGain(u, lvl, mx) {
+    const pc = (v) => Math.round(v * 100) + '%', to = (a, b) => (lvl >= mx ? a : a + ' > ' + b);
+    if (u.id === 'heatgun') return t('gain_stick', { v: to(stickersPer(lvl).toFixed(1), stickersPer(lvl + 1).toFixed(1)) });
+    if (isTool(u)) { const a = toolSpeed(u.id); S.up[u.id]++; const b = toolSpeed(u.id); S.up[u.id]--; return t('gain_speed', { v: to(pc(a), pc(b)) }); }
+    if (u.id === 'tags') return t('gain_price', { v: to('+' + lvl * 5 + '%', '+' + (lvl + 1) * 5 + '%') });
+    if (u.id === 'sign') { const q = (n) => { const s0 = S.up.sign; S.up.sign = n; const v = pc(bidChance()); S.up.sign = s0; return v; }; return t('gain_bids', { v: to(q(lvl), q(lvl + 1)) }); }
+    if (u.id === 'shelf') return t('gain_price', { v: to('+' + pc(SHELF_PRICE * lvl), '+' + pc(SHELF_PRICE * (lvl + 1))) });
+    if (u.id === 'auto') return t('gain_help', { v: to(lvl, lvl + 1) });
+    if (u.id === 'storage') return t('gain_away', { v: to(8 + 4 * lvl + 'h', 12 + 4 * lvl + 'h') });
+    if (u.id === 'luck') { const q = (n) => { const S0 = S.up.luck; S.up.luck = n; const w = rarityWeights(); S.up.luck = S0; return Math.round((100 * (w.rare + w.legendary)) / (w.common + w.rare + w.legendary)) + '%'; }; return t('gain_rare', { v: to(q(lvl), q(lvl + 1)) }); }
+    return null;
+  }
   function upDesc(u) {
     if (u.id === 'window') return t('up_window_d', { n: Math.round((WIN_MULT[Math.min(3, S.window + 1)] - 1) * 100) });
     if (u.form && S.up[u.id] < 5) return t('form_at', { name: t(u.form) });
     if (u.form) return t(u.form);
     return upDesc0(u);
   }
-  function upDesc0(u) { return u.id === 'shop' ? t('up_shop_d', { n: Math.round(((TIERS[Math.min(3, S.tier + 1)].mult / tier().mult) - 1) * 100) }) : t('up_' + u.id + '_d'); }
+  function upDesc0(u) { return u.id === 'shop' && S.tier >= 3 ? t('gain_price', { v: 'x' + tier().mult }) : u.id === 'shop' ? t('up_shop_d', { n: Math.round(((TIERS[Math.min(3, S.tier + 1)].mult / tier().mult) - 1) * 100) }) : t('up_' + u.id + '_d'); }
 
   // ---------- daily / offline ----------
   function dailyAvailable() { return has('daily') && S.daily !== todayStr() && !S.queue.some((q) => q.daily) && !(C && C.spec.daily); }
@@ -5216,6 +5282,11 @@ window.FF = window.FF || {};
       sp.forEach((o) => { ctx.moveTo(ptr.x + o * r + r, ptr.y); ctx.arc(ptr.x + o * r, ptr.y, r, 0, 7); });
       ctx.fill();
       ctx.restore();
+    }
+    if (!L.part && rankOf(L.st.tool)) { // a ranked tool glows in its colour, brighter while it works
+      const col = FF.TOOL_LOOK[rankOf(L.st.tool)].col, gr = r * 1.25, g = ctx.createRadialGradient(ptr.x, ptr.y, gr * 0.2, ptr.x, ptr.y, gr);
+      g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save(); ctx.globalAlpha = (0.12 + 0.07 * rankOf(L.st.tool)) * (rubLevel > 0.05 ? 1.5 : 1); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ptr.x, ptr.y, gr, 0, 7); ctx.fill(); ctx.restore();
     }
     if (G.grab) { FF.icon('hand', ctx, ptr.x + 14, ptr.y + 22, 64); return; }
     if (L.part) {
@@ -5858,7 +5929,12 @@ window.FF = window.FF || {};
       if (!onPage(i)) return;
       const { x, y } = pos(i);
       const lvl = upLevel(u), mx = upMax(u);
-      card(x, y, u.icon, t('up_' + u.id), upDesc(u), t('level', { n: lvl + (u.id === 'shelf' ? 1 : 0) }), u.color);
+      const gain = upGain(u, lvl, mx), tool = isTool(u);
+      card(x, y, tool ? ti(u.id) : u.icon, t('up_' + u.id), gain || upDesc(u), t('level', { n: lvl + (u.id === 'shelf' ? 1 : 0) }), u.color);
+      if (tool && !upReq(u) && !rankNeed(u)) { // the next look, with the level that brings it
+        const nx = [5, 10, 20].find((q) => q > lvl);
+        if (nx) { FF.icon(ti(u.id, nx), ctx, x + 211, y + 64, 26); txt(String(nx), x + 194, y + 66, 12, '#8a7060', 'right'); }
+      }
       const req = upReq(u);
       if (req) { lockedOver(x, y, req); return; }
       const bx = x + 236, bw = 110;
@@ -5931,7 +6007,7 @@ window.FF = window.FF || {};
         rrect(x, y, 148, 132, 16, own ? '#fff3c4' : '#f3e3c3', own ? '#e2a21b' : OL, 3);
         ctx.save();
         if (!open) { ctx.globalAlpha = 0.3; ctx.filter = 'grayscale(1)'; }
-        FF.icon(own ? m.tool + ':gold' : m.tool, ctx, x + 74, y + 40, 60);
+        FF.icon(own ? ti(m.tool) : m.tool, ctx, x + 74, y + 40, 60);
         ctx.restore();
         if (own) { FF.icon('check', ctx, x + 130, y + 16, 24); txt(t('up_' + m.tool) || m.tool, x + 74, y + 88, 13, '#8a6a12', 'center', { maxW: 136 }); txt('+15%', x + 74, y + 110, 16, '#8a6a12', 'center'); return; }
         if (!open) { txt(t('master_need_tool'), x + 74, y + 92, 12, '#6b5446', 'center', { maxW: 136, weight: 'normal' }); return; }
@@ -6793,7 +6869,7 @@ window.FF = window.FF || {};
       ctx.globalAlpha = 1 - k * k;
       ctx.translate(STAGE.cx, STAGE.cy);
       ctx.scale(easeOutBack(Math.min(1, k * 3)) * 1.6, easeOutBack(Math.min(1, k * 3)) * 1.6);
-      FF.icon(curLayer().st.tool, ctx, 0, 0, 90);
+      FF.icon(ti(curLayer().st.tool), ctx, 0, 0, 90);
       ctx.restore();
     }
     drawDonePanel(time);
