@@ -133,7 +133,7 @@ function stat() {
   };
   return statCache;
 }
-var HARD = 1.11, HARD2 = 1, LATE = 1.33, MATG = 1.165, ENDLESS = 1.25; // makes up for everything the garage now does; tuned with the bot runs
+var HARD = 1.11, HARD2 = 1, LATE = 1.33, MATG = 1.165, ENDLESS = 1.235; // makes up for everything the garage now does; tuned with the bot runs
 function stageCfg(s, wave) {
   var sizes = [[3, 2], [3, 3], [3, 3], [4, 3], [4, 3], [5, 3]];
   var sz = sizes[Math.min(s, 6) - 1];
@@ -146,7 +146,7 @@ function stageCfg(s, wave) {
     { house: 0.12, brick: 0.2, shop: 0.2, apt: 0.23, factory: 0.25, dens: 0.88, trees: 0.2 },
     { house: 0.1, brick: 0.15, shop: 0.2, apt: 0.2, factory: 0.2, tower: 0.15, dens: 0.9, trees: 0.15 }
   ];
-  return { nbx: sz[0], nby: sz[1], mix: mixes[Math.min(s, 7) - 1], boss: true, hpMul: 1.2 * Math.pow(1.72, Math.min(s - 1, 7)) * Math.pow(1.45, clamp(s - 8, 0, 4)) * Math.pow(LATE, clamp(s - 12, 0, 13)) * Math.pow(ENDLESS, Math.max(0, s - 25)) * Math.pow(1.36, clamp(s - 2, 0, 4)) * Math.pow(1.14, clamp(s - 6, 0, 2)) * Math.pow(HARD, clamp(s - 2, 0, 6)) * Math.pow(HARD2, clamp(s - 8, 0, 4)) * Math.pow(2.2, wave), valMul: 0.45 * Math.pow(1.4, Math.min(s - 1, 14)) * Math.pow(1.26, clamp(s - 15, 0, 15)) * Math.pow(1.42, Math.max(0, s - 30)) * Math.pow(1.1, wave) };
+  return { nbx: sz[0], nby: sz[1], mix: mixes[Math.min(s, 7) - 1], boss: true, hpMul: 1.2 * Math.pow(1.72, Math.min(s - 1, 7)) * Math.pow(1.45, clamp(s - 8, 0, 4)) * Math.pow(LATE, clamp(s - 12, 0, 13)) * Math.pow(ENDLESS, Math.max(0, s - 25)) * Math.pow(1.36, clamp(s - 2, 0, 4)) * Math.pow(1.14, clamp(s - 6, 0, 2)) * Math.pow(HARD, clamp(s - 2, 0, 6)) * Math.pow(HARD2, clamp(s - 8, 0, 4)) * Math.pow(2.2, wave), valMul: 0.45 * Math.pow(1.4, Math.min(s - 1, 14)) * Math.pow(1.26, clamp(s - 15, 0, 15)) * Math.pow(1.53, Math.max(0, s - 30)) * Math.pow(1.1, wave) };
 }
 var LANDS = [{ id: 'townhall', top: '#e8d8b0' }, { id: 'bank', top: '#bfe3c0' }, { id: 'plant', top: '#d9b3a0' }, { id: 'stadium', top: '#b7c7ee' }, { id: 'castle', top: '#c9b8d8' }];
 function landOf(s) { return LANDS[(s - 1) % LANDS.length]; }
@@ -1182,6 +1182,8 @@ ICONS.coins = ICONS.coin; ICONS.gems = ICONS.gem;
 ICONS.time = svg('<circle cx="12" cy="13" r="8.5" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M12 8v5l3.5 2M9 2h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>');
 ICONS.xp = svg('<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.800 21l1.400-7L2 9.300l7-.8z" fill="#fff"/>');
 var MATQ = { wood: 1.4, brick: 1, glass: 1.5, stone: 0.9, steel: 1.8 };
+// fewer wooden houses and more steel on later sites: keep all five materials worth about the same
+function scarce(id) { var s = Math.max(0, run.site - 6); return id === 'wood' ? 1 + Math.min(1.6, 0.09 * s) : id === 'glass' ? 1 + Math.min(0.5, 0.05 * s) : id === 'steel' ? 1 / (1 + Math.min(1.2, 0.07 * s)) : 1; }
 function matYield() { return Math.pow(1.1, run.site - 1) * Math.pow(1.05, run.wave) * (1 + 0.1 * fac('smelter')) * (1 + 0.15 * P('greed')) * (run.boost.scrap ? 2 : 1); }
 // hitting a wall already pays part of its experience, so tough blocks never feel like wasted time
 function hurt(i, dmg) {
@@ -1194,7 +1196,7 @@ function gain(m, b, opts, left) {
   if (!run) return;
   var id = MATOF[m];
   if (id) {
-    var q = matYield() * (m === M_TREE ? 0.5 : MATQ[id]) * (opts.rich ? 2 : 1) * (b >= 0 && buildings[b].gold ? 2 : 1);
+    var q = matYield() * (m === M_TREE ? 0.5 : MATQ[id]) * scarce(id) * (opts.rich ? 2 : 1) * (b >= 0 && buildings[b].gold ? 2 : 1);
     S.mats[id] = (S.mats[id] || 0) + q; run.mats[id] = (run.mats[id] || 0) + q;
     S.st.mats = (S.st.mats || 0) + q;
   }
@@ -1968,7 +1970,7 @@ function endRun() {
   // collect what is still flying
   chunks.forEach(function (c) { S.coins += c.val; run.coins += c.val; }); chunks.length = 0;
   loot.forEach(function (L) { takeShard(L); }); loot.length = 0;
-  if (run.blocks > 20) { S.last = { coins: run.coins, mats: Object.assign({}, run.mats) }; S.loads = 0; }
+  if (run.blocks > 20) { S.last = { coins: run.coins, mats: Object.assign({}, run.mats) }; S.loads = 0; S.crateN = 0; }
   banner(run.quit ? t('r_done') : t('r_timeup')); SFX.fanfare();
   save();
 }
@@ -2473,11 +2475,12 @@ function newItem(k) {
   }
   if (r < 0.72) { q = Math.round((130 + Math.random() * 130) * pm()); if (Math.random() < 0.5) c.coins = Math.round(2000 * Math.pow(1.42, S.maxStage - 1)); else c[a] = Math.round(q * MW[a] * 1.35); return { t: 'mat', mat: b, n: Math.round(q * MW[b]), cost: c }; }
   if (r < 0.86) { c.coins = Math.round(900 * Math.pow(1.38, S.maxStage - 1)); return { t: 'gems', n: 8 + Math.floor(Math.random() * 6), cost: c }; }
-  c.gems = 25; return { t: 'bigcrate', n: 10, cost: c };
+  return { t: 'gems', n: 14, cost: { coins: Math.round(1500 * Math.pow(1.38, S.maxStage - 1)) } };
 }
 // always in stock: a truckload of materials for coins. Priced by what the last run brought in, dearer with every load until the next run
 function loadOf() { var L = S.last, m = {}, k; if (!L || !(L.coins > 0)) return null; for (k in L.mats) if (L.mats[k] >= 2) m[k] = Math.round(L.mats[k] * 0.5); return Object.keys(m).length ? { mats: m, cost: { coins: Math.ceil(L.coins * 0.8 * Math.pow(1.8, S.loads || 0)) } } : null; }
 function buyLoad() { var L = loadOf(); if (!L || !pay(L.cost)) return; S.loads = (S.loads || 0) + 1; for (var k in L.mats) S.mats[k] = (S.mats[k] || 0) + L.mats[k]; bump('buys', 1); SFX.fanfare(); dirty(); }
+function gemCrateCost() { return { gems: 25 + 10 * (S.crateN || 0) }; } // always in stock, a little dearer each time until the next run
 function buyItem(i) {
   var it = S.stock[i]; if (!it || it.sold || !pay(scaleCost(it.cost, disc()))) return '';
   it.sold = true; bump('buys', 1); SFX.fanfare(); dirty();
@@ -2603,6 +2606,16 @@ function bestBuy() {
   var W = { power: 1, size: 0.85, value: 0.8, time: 0.75, speed: 0.7, xp: 0.65 }, best = null, bs = 1e99;
   UPG.forEach(function (u) { if (lv(u.id) >= upCap(u)) return; var c = upCost(u), v = c.coins / W[u.id]; if (can(c) && v < bs) { bs = v; best = { act: 'up', arg: u.id, cost: c, col: u.color, ic: ICONS[u.id], name: t('u_' + u.id) }; } });
   if ((!best || lv('power') >= upCap(UPG[0]) && lv('power') < UPG[0].max) && tabsOpen().indexOf('yard') >= 0) { var F = FAC[0], fc = facCost(F); if (fac('hq') < F.max && can(fc)) best = { act: 'fac', arg: 'hq', cost: fc, col: F.col, ic: F.ic, name: t('f_hq') }; }
+  // nothing cheaper on the truck itself: labs are free, then parts, weapons, crew and vehicles, cheapest first
+  var T = tabsOpen(), W2 = [], push = function (act, arg, c, col, ic, name, w) { if (can(c)) W2.push({ v: (c.coins || 0) / w, b: { act: act, arg: arg, cost: c, col: col, ic: ic, name: name } }); };
+  if (T.indexOf('lab') >= 0) LAB.forEach(function (p) { if (perk(p.id) < p.max) push('perk', p.id, { bp: perk(p.id) + 1 }, '#2b6fd0', ICONS.bp, t('l_' + p.id), 1); });
+  if (T.indexOf('parts') >= 0) SETS.forEach(function (st) { SLOTS.forEach(function (sl) { var k = partKey(st.id, sl.id), on = S.eq[sl.id]; if (setOpen(st) && canCraft(st.id, sl.id) && (!on || on === st.id)) push('craft', k, craftCost(st.id, sl.id).pay, '#2b3550', partIcon(st.id, sl.id, 1), t('set_' + st.id) + ' ' + t('slot_' + sl.id), 1.2); }); });
+  if (T.indexOf('arms') >= 0) WEP.forEach(function (w) { if (owned(w.id) ? mastery(w.id) < MASTER : S.maxStage >= w.stage) push('arm', w.id, owned(w.id) ? masterCost(w.id) : w.cost, w.col, ICONS['w_' + w.id] || w.ic, t('w_' + w.id), 0.8); });
+  if (T.indexOf('cars') >= 0) { if (S.crew < crewMax()) push('crew', '', crewPrice(), '#3d8bd0', ICONS.crew, t('crew'), 1); VEH.forEach(function (V) { if (S.owned.indexOf(V.id) < 0 && S.maxStage >= V.stage) push('veh', V.id, V.cost, '#ff9f43', ICONS.garage, t('veh_' + V.id), 1.3); }); }
+  W2.sort(function (x, y) { return x.v - y.v; });
+  if (W2.length && (!best || best.act === 'up' && W2[0].v < bs)) best = W2[0].b;
+  var LD = !best && T.indexOf('shop') >= 0 && loadOf(); // rich but short of materials: buy a load
+  if (LD && S.coins >= LD.cost.coins * 1.5) best = { act: 'load', arg: '', cost: LD.cost, col: '#2b3550', ic: ICONS.brick, name: t('r_trade'), raw: true };
   return best;
 }
 // nothing affordable: show the next thing to save for and what is still missing
@@ -2615,7 +2628,7 @@ function goalBtn() {
 }
 function bestBtn() {
   var b = bestBuy(); if (!b) return goalBtn();
-  return '<button class="best" data-act="' + b.act + '" data-arg="' + b.arg + '" data-best="1"><span class="si" style="background:' + b.col + '">' + b.ic + '</span><b>' + t('h_up', { name: b.name }) + '</b>' + price(b.cost) + '</button>';
+  return '<button class="best" data-act="' + b.act + '" data-arg="' + b.arg + '" data-best="1"><span class="si" style="background:' + b.col + '">' + b.ic + '</span><b>' + (b.raw ? b.name : b.act === 'veh' || b.act === 'arm' && !owned(b.arg) ? t('r_unlock') + ' ' + b.name : t('h_up', { name: b.name })) + '</b>' + price(b.cost) + '</button>';
 }
 function bindOpen(root) { root.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { SFX.init(); SFX.fx('card', 0.7); if (run) toYard(); openHub(b.getAttribute('data-open')); var L = b.getAttribute('data-open') === 'shop' && hub.querySelector('[data-act=load]'); if (L) L.closest('.sc').scrollIntoView({ block: 'center' }); }; }); }
 function bindActs(root) { bindOpen(root); root.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { SFX.init(); S.tutHome = true; hubAct(b.getAttribute('data-act'), b.getAttribute('data-arg'), b.hasAttribute('data-best')); }; }); }
@@ -2689,6 +2702,7 @@ function hubAct(a, arg, best) {
   else if (a === 'boff') { if (S.boostOff[arg]) delete S.boostOff[arg]; else S.boostOff[arg] = 1; }
   else if (a === 'buy') hubMsg = buyItem(+arg);
   else if (a === 'load') buyLoad();
+  else if (a === 'gcrate') { if (pay(gemCrateCost())) { S.crateN = (S.crateN || 0) + 1; bump('buys', 1); hubMsg = crateLoot(10); SFX.fanfare(); dirty(); } }
   else if (a === 'restock') { var n = S.rerollN || 0; if (pay({ gems: 5 * (n + 1) })) { var r = S.shopRuns; restock(); S.shopRuns = r; S.rerollN = n + 1; SFX.pop(); } }
   else if (a === 'sel') selPart = arg;
   else if (a === 'craft') { q = arg.split('.'); craft(q[0], q[1]); }
@@ -2824,6 +2838,7 @@ var VIEW = {
     var h = '<h3>' + t('r_boosts') + '</h3><div class="sgrid">';
     BOOST.forEach(function (b) { var n = S.boosts[b.id] || 0; h += '<div class="sc' + (n ? S.boostOff[b.id] ? ' off' : ' use' : '') + '"><span class="shelf"><span class="si" style="background:' + b.col + '">' + b.ic + '</span></span><b>' + t('b_' + b.id) + (n ? ' <i>x' + n + '</i>' : '') + '</b><small>' + t('bd_' + b.id) + '</small>' + (n ? '<button class="act tgb' + (S.boostOff[b.id] ? '' : ' can') + '" data-act="boff" data-arg="' + b.id + '" aria-pressed="' + !S.boostOff[b.id] + '"><em>' + t(S.boostOff[b.id] ? 'b_off' : 'b_on') + '</em><i class="tg' + (S.boostOff[b.id] ? '' : ' on') + '"></i></button>' : '') + (n >= 5 ? tag(t('max')) : btn('boost', b.id, boostCost(b))) + '</div>'; });
     h += '</div><h3>' + t('r_stock') + ' <small>' + t('r_restock', { n: 2 - (S.shopRuns || 0) }) + '</small>' + btn('restock', '', { gems: 5 * ((S.rerollN || 0) + 1) }, t('r_refresh')) + '</h3><div class="sgrid">';
+    h += '<div class="sc"><span class="shelf">' + (img(pic('crate', 200, 150, function (g) { Art.icon(g, 'crate', 100, 78, 148); })) || '<span class="si" style="background:#7b3fe4">' + ICONS.wrench + '</span>') + '</span><b>' + t('r_crate') + '</b><small>' + t('r_crated', { n: 10 }) + '</small>' + btn('gcrate', '', gemCrateCost()) + '</div>';
     var LD = loadOf(); if (LD) h += '<div class="sc"><span class="shelf">' + (img(pic('load', 200, 150, function (g) { ['steel', 'glass', 'stone', 'wood', 'brick'].forEach(function (m, k) { Art.icon(g, m, [62, 138, 100, 60, 142][k], [48, 48, 66, 98, 98][k], 84); }); })) || '<span class="si" style="background:#2b3550">' + ICONS.brick + '</span>') + '</span><b>' + t('r_trade') + '</b><small class="ldm">' + MATS.filter(function (m) { return LD.mats[m]; }).map(function (m) { return '<span>' + ICONS[m] + fmt(LD.mats[m]) + '</span>'; }).join('') + '</small>' + btn('load', '', LD.cost) + '</div>';
     S.stock.forEach(function (it, i) {
       var col, ic, nm, ds;
