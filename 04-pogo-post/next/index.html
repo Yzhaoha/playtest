@@ -257,6 +257,8 @@ html:lang(zh) #title .tb small:empty{display:none}
 </style>
 </head>
 <body>
+<div id="ld"><style>#ld{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#9fd8ff;color:#2b2340;font:900 20px system-ui,sans-serif;text-align:center;padding:20px}#ld i{display:block;width:44px;height:44px;border:4px solid #370a20;border-radius:9px;background:linear-gradient(90deg,transparent 40%,#c98a43 40% 60%,transparent 60%),#e7b06a;animation:ldj .7s infinite alternate cubic-bezier(.3,0,.7,1)}#ld u{display:block;width:46px;height:8px;border-radius:50%;background:#2b234033;animation:lds .7s infinite alternate cubic-bezier(.3,0,.7,1)}#ld small{font-size:14px;font-weight:700;opacity:0;animation:ldt .5s 8s forwards;max-width:300px}@keyframes ldj{0%{transform:translateY(0) scale(1.08,.9)}100%{transform:translateY(-46px) rotate(8deg)}}@keyframes lds{100%{transform:scale(.6);opacity:.5}}@keyframes ldt{to{opacity:.85}}</style><i></i><u></u><b>Loading…</b><small>Slow connection, almost there</small>
+<script>(function(){var t={zh:['正在加载…','网有点慢，再等一下'],fr:['Chargement…','Connexion lente, encore un peu'],it:['Caricamento…','Connessione lenta, ancora un attimo'],de:['Lädt…','Langsame Verbindung, gleich geht es los'],es:['Cargando…','Conexión lenta, ya casi está'],tr:['Yükleniyor…','Bağlantı yavaş, az kaldı'],ja:['読み込み中…','通信が遅いようです。もう少し'],ko:['불러오는 중…','연결이 느려요. 조금만 기다려 주세요'],pt:['A carregar…','Ligação lenta, está quase'],ru:['Загрузка…','Медленная сеть, ещё чуть-чуть']}[(navigator.language||'').slice(0,2).toLowerCase()],l=document.getElementById('ld');if(t){l.querySelector('b').textContent=t[0];l.querySelector('small').textContent=t[1]}})()</script></div>
 <canvas id="cv"></canvas>
 <button id="pauseB" class="icon-btn" aria-label="pause" hidden>II</button>
 <button id="muteB" class="icon-btn" aria-label="sound"></button>
@@ -3086,7 +3088,7 @@ requestAnimationFrame(frame);
 // single-file portal builds put the kid, the set pieces and the music after this script (tools/late.py), so level 1 can start while they download
 window.__ppLate=()=>{const Q=window.__ppLateQ||[];while(Q.length){const p=Q.shift();for(const k in p.art||{}){ART2[k]=p.art[k];const im=new Image();im.src=p.art[k];A2[k]=im}for(const k in p.snd||{}){SND[k]=p.snd[k];if(sndLoaded&&AC)sndDecode(AC,k)}}};window.__ppLate();
 // open & play: first visit drops straight into level 1 (the tutorial); gameplay starts only after the SDK reports loading finished
-let booted=false;function boot(){if(booted)return;booted=true;try{window.PokiSDK&&PokiSDK.gameLoadingFinished()}catch(e){}if(true){const enter=()=>{if(!LP[0])startLevel(0);else goTitle()};if(HOST.preroll)adBreak(enter,true);else enter()}}
+let booted=false;function boot(){if(booted)return;booted=true;{const l=$('ld');if(l)l.remove()}try{window.PokiSDK&&PokiSDK.gameLoadingFinished()}catch(e){}if(true){const enter=()=>{if(!LP[0])startLevel(0);else goTitle()};if(HOST.preroll)adBreak(enter,true);else enter()}}
 try{if(window.PokiSDK){PokiSDK.init().then(boot,boot);setTimeout(boot,HOST.bootWait||4000)}else boot()}catch(e){boot()}
 })();
 </script>
