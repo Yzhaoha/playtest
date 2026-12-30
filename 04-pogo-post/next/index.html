@@ -34,6 +34,7 @@ h2{margin:0 0 8px;font-size:26px;font-weight:900}
 .cn{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--y);border:2px solid var(--ink);vertical-align:-.06em;margin:0 .22em 0 .1em;box-shadow:inset -2px -2px 0 #e09a00}
 .skgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.skgrid.items{grid-template-columns:1fr 1fr}.skb.item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}.skb.item small{font-size:11px;font-weight:800;opacity:.75}.skb.item .buy{margin-top:2px}.skb.item .use{margin-top:4px;border:2px solid var(--ink);border-radius:999px;padding:2px 8px;font-size:11px;background:#eee}.skb.item .use.on{background:#bff0d4}#shopTabs .tab{flex:1 1 18%;font-size:12px;padding:6px 2px}
 .skb{border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:900;font-size:14px;color:var(--ink);font-family:inherit;box-shadow:0 4px 0 var(--ink);cursor:pointer;padding:6px 2px 4px;line-height:1.1}
+.skgrid.ups{display:flex;gap:10px;align-items:flex-start}.upTop{flex:0 0 112px;text-align:center;font-size:14px}.upTop canvas,.upIc canvas,.upCmp canvas{position:static;display:block}.upList{flex:1;min-width:0;display:grid;gap:6px}.skb.upRow{display:flex;align-items:center;gap:8px;padding:5px 8px;text-align:left;aspect-ratio:auto;width:100%}.upIc{flex:0 0 40px;height:40px;display:block}.upTx{flex:1;min-width:0}.upTx b{font-size:14px}.upTx small{display:block;font-size:11px;line-height:1.2;font-weight:700}.pips{display:inline-flex;gap:3px;margin:0 0 0 6px;vertical-align:middle}.pips u{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:#fff}.upPay{flex:0 0 auto;font-size:14px;white-space:nowrap;text-align:center}.upCmp{display:flex;align-items:center;gap:6px}.stat.fx{color:#17644a}@media(orientation:portrait){.skgrid.ups{flex-direction:column;align-items:stretch;gap:6px}.upTop{flex:none;display:flex;align-items:center;justify-content:center;gap:10px}}@media(orientation:portrait) and (max-height:760px){.upTop canvas{display:none}}@media(orientation:landscape){.upList{grid-template-columns:1fr 1fr}}.upWin .upIc{flex:0 0 36px;height:36px}.upWin small{font-size:11px;line-height:1.15;display:block}.upWin.got{background:#d9f7e8}
 .skb svg{display:block;margin:0 auto 2px}.skb.own{background:#eef9f3}.skb.on{background:#ffe08a;transform:translateY(-2px)}.skb.no{animation:nope .3s}
 @keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}#fScore{font-size:20px;opacity:1}#fScore b{color:var(--o)}
 .btn small{display:block;font-size:13px;opacity:.9}
@@ -57,7 +58,7 @@ h2{margin:0 0 8px;font-size:26px;font-weight:900}
 .setSh{font-weight:900;display:flex;align-items:center;gap:3px}.shardIc{display:inline-block;width:1em;height:1em;vertical-align:-.15em;transform:rotate(45deg) scale(.75);border:2px solid var(--ink);border-radius:3px;object-fit:contain}img.shardIc{transform:none;border:0;border-radius:0;width:1.2em;height:1.2em}
 .setFrom{display:block;opacity:.75;font-size:11px;margin:2px 0 6px}.setParts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.skb.part{aspect-ratio:auto;padding:4px 2px;font-size:11px}.skb.part svg,.skb.part img{width:40px;height:40px;display:block;margin:0 auto}.skb.part small{display:block;font-size:10px}.skb.part .pc{font-weight:900;font-size:12px}.skb.part .ic{width:18px;height:18px;position:static;display:block;margin:1px auto 0}.skb.part .ic img,.skb.part .ic svg{width:18px!important;height:18px!important}
 .setB{margin:4px 0 0;font-size:12px;font-weight:800;opacity:.55}.setB.on{opacity:1;color:#1e7a4f}
-#buyBox{position:absolute;inset:8px;z-index:6;background:#fff7e6;border:3px solid var(--ink);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;box-shadow:0 6px 0 var(--ink)}#buyBox[hidden]{display:none}#buyBox .bbPrev{width:180px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}#buyBox .bbPrev>*{transform:scale(2.3);transform-origin:center}#buyBox .bbPrev small{display:none}#buyBox .stat{font-size:17px;font-weight:900;color:#1e7a4f;background:#d9f7e8;border-radius:12px;padding:6px 12px;text-align:center}#buyBox .bbQ{font-size:20px;font-weight:900;margin:6px 0 0}#buyBox .bbP{font-size:22px;font-weight:900;margin:0}#buyBox .bbNo{color:#e0303f;font-weight:900;margin:0}#buyBox .row{width:100%}.lvb{position:relative}.lvb i{position:absolute;top:-8px;right:-7px;font-size:14px;font-style:normal}
+#buyBox{position:absolute;inset:8px;z-index:6;background:#fff7e6;border:3px solid var(--ink);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;box-shadow:0 6px 0 var(--ink)}#buyBox[hidden]{display:none}#buyBox .bbPrev{width:180px;height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center}#buyBox .bbPrev>*{transform:scale(2.3);transform-origin:center}#buyBox .bbPrev small{display:none}#buyBox .bbPrev>.upCmp{transform:none}#buyBox .bbPrev:has(.upCmp){width:auto;height:auto}#buyBox .stat{font-size:17px;font-weight:900;color:#1e7a4f;background:#d9f7e8;border-radius:12px;padding:6px 12px;text-align:center}#buyBox .bbQ{font-size:20px;font-weight:900;margin:6px 0 0}#buyBox .bbP{font-size:22px;font-weight:900;margin:0}#buyBox .bbNo{color:#e0303f;font-weight:900;margin:0}#buyBox .row{width:100%}.lvb{position:relative}.lvb i{position:absolute;top:-8px;right:-7px;font-size:14px;font-style:normal}
 .lvb small{display:block;font-size:11px;color:#e0a000;letter-spacing:-1px}
 .lvb.boss{background:#ffe9b0;font-size:16px;letter-spacing:-1px}.lvb.lock{background:#eee8f2;color:#b9add0;box-shadow:0 4px 0 #b9add0;border-color:#b9add0;cursor:default}
 .lvb.cur{background:#ffd8cc;animation:pulse 1s ease-in-out infinite}
@@ -446,6 +447,18 @@ Object.assign(TXT.ru,{"tabSet": "Комплекты", "shards": "осколко�
 function T(k,o){let s=(TXT[LANG]&&TXT[LANG][k]);if(s==null)s=TXT.en[k];if(s==null)s=k;if(o&&typeof s==='string')for(const a in o)s=s.replace('{'+a+'}',o[a]);return s}
 const pickQ=k=>{const a=T(k);return Array.isArray(a)?a[Math.random()*a.length|0]:a};
 
+Object.assign(TXT.en,{"guardOn": "Box shield: parcel saved!", "tabUp": "Upgrades", "upPad": "Wide foot", "upSpr": "Tough spring", "upWing": "Balance wings", "upRack": "Parcel rack", "upLamp": "Path lamp", "ePad": "Lands even {n} cm past the roof edge", "eSpr": "Hits the wall up to {n} cm too low? It bounces you onto the roof", "eWing": "Straightens you {n}% on the way down", "eRack": "Parcels stay on up to {n}° of lean", "eLamp": "Shows {n}% of the jump while you charge", "upBtn": "Upgrade", "upMax": "MAX", "upStars": "{n} stars needed", "gPf": "Perfect landing {n}% easier", "gBull": "Bullseyes {n}% bigger", "gFrag": "Keeps {n} parcel(s) safe per level", "sk4": "3 perfect landings in a row = a golden shield that saves you from a fall", "shieldOn": "Golden shield ready!", "shieldUsed": "The golden shield saved you!", "upNow": "now"});
+Object.assign(TXT.zh,{"guardOn": "箱子护住了一件！", "tabUp": "改装", "upPad": "宽脚垫", "upSpr": "强力弹簧", "upWing": "平衡翼", "upRack": "包裹托架", "upLamp": "探路灯", "ePad": "离屋顶边 {n} 厘米也能站住", "eSpr": "差 {n} 厘米没跳上，会把你弹上屋顶", "eWing": "下落时自动扶正 {n}%", "eRack": "包裹塔歪到 {n}° 才会掉", "eLamp": "蓄力时能看到 {n}% 的路线", "upBtn": "升级", "upMax": "满级", "upStars": "需要 {n} 颗星", "gPf": "完美落地容易 {n}%", "gBull": "靶心变大 {n}%", "gFrag": "每关护住 {n} 个包裹不丢", "sk4": "连续 3 次完美落地，得到金盾，能挡一次摔倒", "shieldOn": "金盾准备好了！", "shieldUsed": "金盾救了你一次！", "upNow": "现在"});
+Object.assign(TXT.fr,{"guardOn": "Colis protégé !", "tabUp": "Améliorations", "upPad": "Pied large", "upSpr": "Ressort costaud", "upWing": "Ailes d’équilibre", "upRack": "Porte-colis", "upLamp": "Lampe de route", "ePad": "Tient même à {n} cm du bord du toit", "eSpr": "Trop court de {n} cm ? Il te fait rebondir sur le toit", "eWing": "Te redresse de {n} % en descendant", "eRack": "Les colis tiennent jusqu’à {n}°", "eLamp": "Montre {n} % du saut pendant la charge", "upBtn": "Améliorer", "upMax": "MAX", "upStars": "{n} étoiles requises", "gPf": "Atterrissage parfait {n} % plus facile", "gBull": "Cibles {n} % plus grandes", "gFrag": "Protège {n} colis par niveau", "sk4": "3 atterrissages parfaits d’affilée = un bouclier doré qui évite une chute", "shieldOn": "Bouclier doré prêt !", "shieldUsed": "Le bouclier doré t’a sauvé !", "upNow": "actuel"});
+Object.assign(TXT.it,{"guardOn": "Pacco protetto!", "tabUp": "Potenziamenti", "upPad": "Piede largo", "upSpr": "Molla robusta", "upWing": "Ali d’equilibrio", "upRack": "Portapacchi", "upLamp": "Lampada guida", "ePad": "Atterri anche a {n} cm dal bordo del tetto", "eSpr": "Ti mancano {n} cm? Ti fa rimbalzare sul tetto", "eWing": "Ti raddrizza del {n}% in discesa", "eRack": "I pacchi reggono fino a {n}°", "eLamp": "Mostra il {n}% del salto mentre carichi", "upBtn": "Potenzia", "upMax": "MAX", "upStars": "Servono {n} stelle", "gPf": "Atterraggio perfetto {n}% più facile", "gBull": "Bersagli {n}% più grandi", "gFrag": "Protegge {n} pacchi per livello", "sk4": "3 atterraggi perfetti di fila = uno scudo d’oro che evita una caduta", "shieldOn": "Scudo d’oro pronto!", "shieldUsed": "Lo scudo d’oro ti ha salvato!", "upNow": "ora"});
+Object.assign(TXT.de,{"guardOn": "Paket geschützt!", "tabUp": "Tuning", "upPad": "Breiter Fuß", "upSpr": "Starke Feder", "upWing": "Balance-Flügel", "upRack": "Paketträger", "upLamp": "Weglampe", "ePad": "Hält noch {n} cm neben der Dachkante", "eSpr": "Bis zu {n} cm zu tief? Sie federt dich aufs Dach", "eWing": "Richtet dich beim Fallen {n} % auf", "eRack": "Pakete halten bis {n}° Neigung", "eLamp": "Zeigt beim Aufladen {n} % des Sprungs", "upBtn": "Verbessern", "upMax": "MAX", "upStars": "{n} Sterne nötig", "gPf": "Perfekte Landung {n} % leichter", "gBull": "Zielscheiben {n} % größer", "gFrag": "Schützt {n} Paket(e) pro Level", "sk4": "3 perfekte Landungen in Folge = ein Goldschild, der einen Sturz abfängt", "shieldOn": "Goldschild bereit!", "shieldUsed": "Der Goldschild hat dich gerettet!", "upNow": "jetzt"});
+Object.assign(TXT.es,{"guardOn": "¡Paquete protegido!", "tabUp": "Mejoras", "upPad": "Pie ancho", "upSpr": "Muelle resistente", "upWing": "Alas de equilibrio", "upRack": "Portapaquetes", "upLamp": "Lámpara guía", "ePad": "Aguanta hasta {n} cm fuera del borde", "eSpr": "¿Te faltan {n} cm? Te rebota hasta el tejado", "eWing": "Te endereza un {n}% al bajar", "eRack": "Los paquetes aguantan hasta {n}°", "eLamp": "Muestra el {n}% del salto al cargar", "upBtn": "Mejorar", "upMax": "MÁX", "upStars": "Faltan estrellas: {n}", "gPf": "Aterrizaje perfecto {n}% más fácil", "gBull": "Dianas {n}% más grandes", "gFrag": "Protege {n} paquete(s) por nivel", "sk4": "3 aterrizajes perfectos seguidos = un escudo dorado que evita una caída", "shieldOn": "¡Escudo dorado listo!", "shieldUsed": "¡El escudo dorado te salvó!", "upNow": "ahora"});
+Object.assign(TXT.tr,{"guardOn": "Paket korundu!", "tabUp": "Geliştirme", "upPad": "Geniş ayak", "upSpr": "Güçlü yay", "upWing": "Denge kanatları", "upRack": "Paket rafı", "upLamp": "Yol lambası", "ePad": "Çatı kenarının {n} cm dışında bile tutunur", "eSpr": "{n} cm eksik mi kaldı? Seni çatıya sektirir", "eWing": "İnerken seni %{n} doğrultur", "eRack": "Paketler {n}° eğime kadar düşmez", "eLamp": "Şarj ederken zıplamanın %{n} kısmını gösterir", "upBtn": "Geliştir", "upMax": "MAKS", "upStars": "{n} yıldız gerekli", "gPf": "Mükemmel iniş %{n} daha kolay", "gBull": "Hedefler %{n} daha büyük", "gFrag": "Her bölümde {n} paketi korur", "sk4": "Art arda 3 mükemmel iniş = bir düşüşü önleyen altın kalkan", "shieldOn": "Altın kalkan hazır!", "shieldUsed": "Altın kalkan seni kurtardı!", "upNow": "şimdi"});
+Object.assign(TXT.ja,{"guardOn": "荷物を守った！", "tabUp": "改造", "upPad": "ワイドフット", "upSpr": "強力スプリング", "upWing": "バランスウイング", "upRack": "荷物ラック", "upLamp": "ルートライト", "ePad": "屋根の端から {n} cm はみ出しても着地", "eSpr": "あと {n} cm 足りなくても屋根に跳ね上げる", "eWing": "落下中に {n}% 姿勢を直す", "eRack": "荷物は {n}° まで落ちない", "eLamp": "チャージ中にジャンプの {n}% が見える", "upBtn": "強化", "upMax": "最大", "upStars": "星が {n} 個必要", "gPf": "パーフェクト着地が {n}% 簡単に", "gBull": "的が {n}% 大きく", "gFrag": "1 面ごとに荷物を {n} 個守る", "sk4": "パーフェクト着地 3 連続で金の盾。転倒を 1 回防ぐ", "shieldOn": "金の盾、準備完了！", "shieldUsed": "金の盾が守ってくれた！", "upNow": "現在"});
+Object.assign(TXT.ko,{"guardOn": "택배를 지켰다!", "tabUp": "개조", "upPad": "넓은 발판", "upSpr": "강력 스프링", "upWing": "균형 날개", "upRack": "택배 선반", "upLamp": "길잡이 램프", "ePad": "지붕 끝에서 {n}cm 벗어나도 착지", "eSpr": "{n}cm 모자라도 지붕 위로 튕겨 줌", "eWing": "내려올 때 {n}% 바로 세워 줌", "eRack": "택배가 {n}°까지 안 떨어짐", "eLamp": "충전 중 점프 경로 {n}% 표시", "upBtn": "강화", "upMax": "최대", "upStars": "별 {n}개 필요", "gPf": "퍼펙트 착지 {n}% 쉬워짐", "gBull": "과녁 {n}% 커짐", "gFrag": "스테이지마다 택배 {n}개 보호", "sk4": "퍼펙트 착지 3연속 = 추락을 한 번 막는 황금 방패", "shieldOn": "황금 방패 준비 완료!", "shieldUsed": "황금 방패가 구해 줬어요!", "upNow": "현재"});
+Object.assign(TXT.pt,{"guardOn": "Encomenda protegida!", "tabUp": "Melhorias", "upPad": "Pé largo", "upSpr": "Mola resistente", "upWing": "Asas de equilíbrio", "upRack": "Porta-encomendas", "upLamp": "Lâmpada guia", "ePad": "Aguenta até {n} cm fora da beira", "eSpr": "Faltam {n} cm? Faz-te saltar para o telhado", "eWing": "Endireita-te {n}% na descida", "eRack": "As encomendas aguentam até {n}°", "eLamp": "Mostra {n}% do salto ao carregar", "upBtn": "Melhorar", "upMax": "MÁX", "upStars": "São precisas {n} estrelas", "gPf": "Aterragem perfeita {n}% mais fácil", "gBull": "Alvos {n}% maiores", "gFrag": "Protege {n} encomenda(s) por nível", "sk4": "3 aterragens perfeitas seguidas = um escudo dourado que evita uma queda", "shieldOn": "Escudo dourado pronto!", "shieldUsed": "O escudo dourado salvou-te!", "upNow": "agora"});
+Object.assign(TXT.ru,{"guardOn": "Посылка спасена!", "tabUp": "Тюнинг", "upPad": "Широкая опора", "upSpr": "Мощная пружина", "upWing": "Крылья баланса", "upRack": "Багажник", "upLamp": "Фонарь пути", "ePad": "Держит даже в {n} см за краем крыши", "eSpr": "Не хватило {n} см? Подбросит на крышу", "eWing": "Выравнивает в падении на {n}%", "eRack": "Посылки держатся до {n}° наклона", "eLamp": "Показывает {n}% прыжка при зарядке", "upBtn": "Улучшить", "upMax": "МАКС", "upStars": "Нужно звёзд: {n}", "gPf": "Идеальное приземление легче на {n}%", "gBull": "Мишени больше на {n}%", "gFrag": "Спасает посылок за уровень: {n}", "sk4": "3 идеальных приземления подряд — золотой щит, спасает от одного падения", "shieldOn": "Золотой щит готов!", "shieldUsed": "Золотой щит спас вас!", "upNow": "сейчас"});
+
 /* ================= constants ================= */
 const DT=1/120,AIM_F=0.7,CRASH_EASY=1.45,QUICK_LV=5,ASSIST_ATTEMPT=7,AIR_LV=3,G=2000,CHARGE_T=0.85,V0=380,V1=480,LAUNCH=0.48,AIR_ALPHA=7.5,CRASH_TH=0.95,DROP_TH=0.62,TRAMP_V=1150,HEAD=96,BULL_R=18,RAIN_K=0.4,RAIN_F=2.2,SNOW_K=0.62,SNOW_F=1.3;
 const PK={box:{h:26,w:36},frag:{h:26,w:34},cake:{h:24,w:40},chick:{h:26,w:30},long:{h:18,w:70}};
@@ -722,6 +735,8 @@ function genNext(L){const g=L.g,n=L.plats.length,pv=L.plats[n-1],R=()=>rnd(g),zo
 function ensure(L,x){while(L.plats[L.plats.length-1][0]<x+1800)genNext(L)}
 
 function rnd(s){s.seed=(s.seed+0x6D2B79F5)|0;let t=s.seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
+const upL=(s,k)=>s.up&&s.up[k]||0,gxL=(s,k)=>s.gx&&s.gx[k]||0;
+const edgeOf=s=>6+4*upL(s,'pad'),tiltOf=s=>CRASH_TH+0.05*upL(s,'wing'),climbOf=s=>upL(s,'spr')?26+12*upL(s,'spr'):0,dropOf=s=>DROP_TH+0.022*upL(s,'rack');
 function newState(L,seed){const p=L.plats[0];return{x:L.start,y:p[2],vx:0,vy:0,th:0,om:0,on:0,charge:0,charging:false,needRel:false,prevHold:false,
  stack:L.pk.map(t=>({t,crack:0})),psi:0,psv:0,t:0,dead:null,won:false,seed:seed|0,chickT:1.2,lost:0,ev:[],safe:null,jumps:0,airT:0,score:0,combo:0,maxC:0,hits:0,lastP:0,claim:L.plats.map(()=>0),cpd:[]}}
 function snap(s,L){s.safe={dx:s.x-PX(L.plats[s.on],s.t),y:s.y,on:s.on,stack:s.stack.map(p=>({t:p.t,crack:p.crack})),lost:s.lost,score:s.score,combo:s.combo,hits:s.hits,lastP:s.lastP,claim:s.claim.slice(),cpd:s.cpd.slice()}}
@@ -733,18 +748,18 @@ function ropeY(r,x){const k=(x-r[0])/(r[1]-r[0]);return r[2]-r[3]*4*k*(1-k)}
 function PX(p,t){return p[4]?p[0]+p[4]*Math.sin(t*p[5]+p[6]):p[0]}
 function windAt(L,x,t){if(!L.winds)return(L.wind||0)+(L.gust?L.gust*Math.sin((t||0)*0.9+(L.gp||0)):0);for(let k=L.winds.length-1;k>=0;k--){const w=L.winds[k];if(x>=w[0])return x<w[1]?w[2]:0}return 0}
 function die(s,why){if(s.dead||s.won)return;s.dead=why;ev(s,'crash',{why})}
-function loseAt(s,i,why){const p=s.stack[i];if(!p)return;if(s.tape&&why!=='break'){s.tape=0;s.psi*=0.25;s.psv*=0.2;ev(s,'tape');return}s.stack.splice(i,1);s.lost++;ev(s,'lose',{t:p.t,i,why,dir:Math.sign(s.psi)||1});if(!s.stack.length)die(s,'empty')}
+function loseAt(s,i,why){const p=s.stack[i];if(!p)return;if(gxL(s,'frag')>(s.fragN||0)){s.fragN=(s.fragN||0)+1;s.psi*=0.25;s.psv*=0.2;ev(s,'guard',{i});return true}if(s.tape&&why!=='break'){s.tape=0;s.psi*=0.25;s.psv*=0.2;ev(s,'tape');return true}s.stack.splice(i,1);s.lost++;ev(s,'lose',{t:p.t,i,why,dir:Math.sign(s.psi)||1});if(!s.stack.length)die(s,'empty')}
 function jump(s){const v=V0+V1*s.charge;s.vx=v*Math.sin(LAUNCH);s.vy=v*Math.cos(LAUNCH);const Tf=2*s.vy/G;
  s.th=0.3;s.om=-(0.3+0.6*s.charge)/Tf;s.on=-1;s.charging=false;s.jumps++;s.airT=0;ev(s,'jump',{c:s.charge})}
 function land(s,L,i,pvy){
  const p=L.plats[i];
  for(const tr of L.tramps){if(tr[2]===p[2]&&s.x>=tr[0]-6&&s.x<=tr[0]+tr[1]+6){s.vy=Math.max(-pvy*0.9,TRAMP_V);s.om=-s.th*1.5;s.psv-=0.5;ev(s,'bounce');return}}
  const th=s.th,impact=-pvy;
- if(Math.abs(th)>(!L.endless&&L.i<1?CRASH_EASY:CRASH_TH)){s.y=p[2];die(s,'face');return}
+ if(Math.abs(th)>(!L.endless&&L.i<1?CRASH_EASY:tiltOf(s))){s.y=p[2];die(s,'face');return}
  s.on=i;s.y=p[2];s.vy=0;if(i>0)s.firstShort=false;
- const q=Math.abs(th),hard=q>0.42||impact>1350;
+ const q=Math.abs(th),hard=q>0.42+0.05*upL(s,'spr')||impact>1350+70*upL(s,'spr'),pf=0.12+gxL(s,'pf');
  s.psv+=th*5.5+s.vx*0.0016+(rnd(s)-0.5)*0.5*(impact/900);
- if(q<0.12){s.psv*=0.25;s.psi*=0.4} // perfect landing: the tower settles straight away
+ if(q<pf){s.psv*=0.25;s.psi*=0.4} // perfect landing: the tower settles straight away
  for(let k=s.stack.length-1;k>=0;k--){const pk=s.stack[k];if(pk.t==='frag'&&hard){if(pk.crack){ev(s,'break',{i:k});loseAt(s,k,'break')}else{pk.crack=1;ev(s,'crack',{i:k})}}}
  s.vx=precisionAt(L,i)?0:L.snow?s.vx*SNOW_K:L.rain?s.vx*RAIN_K:0;s.om=-th*2;s.needRel=s.holdT>0.12; // held through the landing (leaning) -> release first; pressed <0.12s before -> buffered charge
  // bullseye: hit the centre mark before moving on; leaving one behind resets the streak (score only, no physics)
@@ -752,8 +767,8 @@ function land(s,L,i,pvy){
  if(i>s.lastP){for(let k=Math.max(1,s.lastP);k<i;k++)if(L.bull[k]!=null&&!s.claim[k]){if(s.combo>1)ev(s,'cbreak');s.combo=0;break}
   if(L.endless){s.score+=5*(i-s.lastP);if(L.cp[i]&&!s.cpd[i]){s.cpd[i]=1;const b=20*s.stack.length;s.score+=b;let got=null;if(s.stack.length<4){got=L.cpPk[i];s.stack.push({t:got,crack:0})}ev(s,'cp',{i,b,got})}}
   s.lastP=i}
- const bx=L.bull[i];if(bx!=null&&!s.claim[i]&&Math.abs(s.x-bx-PX(p,s.t)+p[0])<=BULL_R){s.claim[i]=1;s.combo++;s.hits++;if(s.combo>s.maxC)s.maxC=s.combo;const gold=!!(L.gold&&L.gold[i]),pts=10*s.combo*(gold?3:1);s.score+=pts;ev(s,'bull',{i,n:s.combo,pts,gold})}
- ev(s,'land',{q,hard,perfect:q<0.12&&fresh,fresh,impact}); // perfect only counts on the first landing on a new roof
+ const bx=L.bull[i];if(bx!=null&&!s.claim[i]&&Math.abs(s.x-bx-PX(p,s.t)+p[0])<=BULL_R+gxL(s,'bull')){s.claim[i]=1;s.combo++;s.hits++;if(s.combo>s.maxC)s.maxC=s.combo;const gold=!!(L.gold&&L.gold[i]),pts=10*s.combo*(gold?3:1);s.score+=pts;ev(s,'bull',{i,n:s.combo,pts,gold})}
+ ev(s,'land',{q,hard,perfect:q<pf&&fresh,fresh,impact}); // perfect only counts on the first landing on a new roof
  if(s.dead)return;
  if(i===L.goal){s.won=true;ev(s,'win')}else snap(s,L);
 }
@@ -772,7 +787,7 @@ function step(s,L,hold){
   }
   if(s.on>=0){
    const p=L.plats[s.on];if(p[4])s.x+=PX(p,s.t)-PX(p,s.t-DT);
-   if(s.vx){s.x+=s.vx*dt;s.vx*=Math.exp(-(L.snow?SNOW_F:RAIN_F)*dt);if(Math.abs(s.vx)<5)s.vx=0;const px=PX(p,s.t);if(s.x<px-6||s.x>px+p[1]+6){s.on=-1;s.vy=0;s.om=s.vx*0.004;ev(s,'slip')}}
+   if(s.vx){s.x+=s.vx*dt;s.vx*=Math.exp(-(L.snow?SNOW_F:RAIN_F)*dt);if(Math.abs(s.vx)<5)s.vx=0;const px=PX(p,s.t);if(s.x<px-edgeOf(s)||s.x>px+p[1]+edgeOf(s)){s.on=-1;s.vy=0;s.om=s.vx*0.004;ev(s,'slip')}}
    const tgt=s.charging?s.charge*0.28:0;s.om+=(-70*(s.th-tgt)-13*s.om)*dt;s.th+=s.om*dt;
   }
  }else{
@@ -781,31 +796,34 @@ function step(s,L,hold){
   if(hasLong)s.vx-=s.vx*0.22*dt;
   for(const f of L.fans){if(s.x>f[0]&&s.x<f[0]+f[2]&&s.y+60>f[1]&&s.y<f[1]+f[3]){s.vx+=f[4]*mul*dt;s.psv+=f[4]*0.0014*mul*dt}}
   if(hold&&!s.needRel)s.om+=AIR_ALPHA*dt;
+  if(s.vy<0&&!hold&&upL(s,'wing')){const w=upL(s,'wing');s.om+=(-3.2*w*s.th-0.9*w*s.om)*dt} // balance wings: only while falling with the button up
   s.th+=s.om*dt;
   const py=s.y,pvy=s.vy;s.x+=s.vx*dt;s.y+=s.vy*dt;
   let landed=false;
-  if(s.vy<=0)for(let i=0;i<L.plats.length;i++){const p=L.plats[i],px=PX(p,s.t);if(py>=p[2]-0.01&&s.y<=p[2]&&s.x>=px-6&&s.x<=px+p[1]+6){s.y=p[2];land(s,L,i,pvy);landed=true;break}}
-  if(!landed&&!s.dead){for(const p of L.plats){const px=PX(p,s.t);if(s.x>px&&s.x<px+p[1]&&s.y<p[2]-2){die(s,'wall');break}}
+  if(s.vy<=0)for(let i=0;i<L.plats.length;i++){const p=L.plats[i],px=PX(p,s.t);if(py>=p[2]-0.01&&s.y<=p[2]&&s.x>=px-edgeOf(s)&&s.x<=px+p[1]+edgeOf(s)){s.y=p[2];land(s,L,i,pvy);landed=true;break}}
+  if(!landed&&!s.dead){for(const p of L.plats){const px=PX(p,s.t);if(s.x>px&&s.x<px+p[1]&&s.y<p[2]-2){if(p[2]-s.y<=climbOf(s)){s.y=p[2]+1;s.vy=430;s.vx=Math.min(s.vx,150);s.om=-s.th*2.2;ev(s,'climb');break}die(s,'wall');break}}
    if(s.y<-420)die(s,'fall')}
  }
  if(s.dead||s.won)return;
  // clotheslines
  const hp=headPos(s);
- for(const r of L.ropes){if(hp.x<r[0]||hp.x>r[1])continue;const ry=ropeY(r,hp.x);
+ if(s.on>=0)s.ropeOk=null;
+ for(const r of L.ropes){if(hp.x<r[0]||hp.x>r[1]||s.ropeOk===r[0])continue;const ry=ropeY(r,hp.x);
   if(ry>s.y+24&&ry<hp.y){die(s,'rope');return}
   let base=hp.y;const ca=Math.cos(s.th+s.psi*0.8);let k=0;
   for(;k<s.stack.length;k++){const top=base+PK[s.stack[k].t].h*ca;if(top>ry-2&&base<ry+60)break;base=top}
-  if(k<s.stack.length&&base<ry+60){while(s.stack.length>k){const pk=s.stack[s.stack.length-1];ev(s,'snag',{t:pk.t,x:hp.x,y:ry,r:L.ropes.indexOf(r)});loseAt(s,s.stack.length-1,'rope');if(s.dead)return}s.psv*=0.5}}
+  if(k<s.stack.length&&base<ry+60){while(s.stack.length>k){const pk=s.stack[s.stack.length-1];if(loseAt(s,s.stack.length-1,'rope')){s.ropeOk=r[0];break} // saved: the tower slips past this line (before 12-30 the line took it on the next pass and the tape was wasted)
+   ev(s,'snag',{t:pk.t,x:hp.x,y:ry,r:L.ropes.indexOf(r)});if(s.dead)return}s.psv*=0.5}}
  // dogs
  for(const d of L.dogs){const dx=dogX(d,s.t);if(Math.abs(s.x-dx)<28&&s.y<d[3]+34&&s.y>d[3]-6){die(s,'dog');return}}
  // parcel stack
  const n=s.stack.length;
  if(n){const oma=(s.om-omPrev)/dt;let k=22/(1+0.1*n);if(s.on<0)k*=0.6;
   const grav=s.on>=0?7*(1+0.08*n)*Math.sin(s.psi+s.th*0.6):0;
-  const a=-k*s.psi-(3.5+(s.steady||0)*2)*s.psv+grav*(1-(s.steady||0)*0.25)-0.18*oma;s.psv+=a*dt;s.psi+=s.psv*dt;
+  const a=-k*s.psi-(3.5+(s.steady||0)*2+0.2*upL(s,'rack'))*s.psv+grav*(1-(s.steady||0)*0.25)-0.18*oma;s.psv+=a*dt;s.psi+=s.psv*dt;
   if(s.stack.some(p=>p.t==='chick')){s.chickT-=dt;if(s.chickT<=0){s.chickT=0.9+rnd(s)*1.3;s.psv+=(rnd(s)<0.5?-1:1)*(1.1+rnd(s)*0.8);ev(s,'cluck')}}
-  if(s.on>=0&&Math.abs(s.psi+s.th)>0.5){const ci=s.stack.findIndex(p=>p.t==='cake');if(ci>=0){loseAt(s,ci,'cake');s.psi*=0.7;if(s.dead)return}}
-  if(Math.abs(s.psi)>DROP_TH){loseAt(s,s.stack.length-1,'wobble');s.psi*=0.4;s.psv*=0.4}
+  if(s.on>=0&&Math.abs(s.psi+s.th)>0.5+0.025*upL(s,'rack')){const ci=s.stack.findIndex(p=>p.t==='cake');if(ci>=0){loseAt(s,ci,'cake');s.psi*=0.7;if(s.dead)return}}
+  if(Math.abs(s.psi)>dropOf(s)){loseAt(s,s.stack.length-1,'wobble');s.psi*=0.4;s.psv*=0.4}
  }
 }
 
@@ -917,6 +935,19 @@ function addCoins(n){if(n>0){COINS+=n;store.set(coinKey,COINS)}}
 const statOf=(tab,q)=>!q||!q.c?null:tab==='skin'?{k:'stCoin',n:Math.min(25,Math.max(2,Math.round(q.c/60)))}:tab==='pogo'?{k:'stPerfect',n:q.c>=800?4:q.c>=250?3:q.c>=120?2:1}
  :tab==='trail'?{k:'stBull',n:q.c>=600?4:q.c>=400?3:q.c>=200?2:1}:tab==='box'?{k:'stClear',n:Math.max(5,Math.round(q.c/20))}:null;
 const bonus=k=>{const q=k==='skin'?SKINS[SKI]:(COS[k].list[COS[k].sel]);const st=statOf(k,q);return (st?st.n:0)+setBonusOf({skin:'stCoin',pogo:'stPerfect',trail:'stBull',box:'stClear'}[k])};
+// Pogo parts (user 12-30: 成长内容要对玩家有实际用、能看出效果). Five parts, five levels, all of them change how the game plays and how the pogo looks.
+const UPS=['pad','spr','wing','rack','lamp'],UP_COST=[60,130,240,400,650],UP_STAR=[0,0,20,60,120],UP_COL=['#a9b8d2','#3fd0c9','#518ee4','#b45cff','#ffc23d'];
+let UPG=Object.assign({pad:0,spr:0,wing:0,rack:0,lamp:0},store.get('upg',{}));
+const upName=k=>T('up'+k[0].toUpperCase()+k.slice(1)),deg=x=>Math.round(x*57.3);
+// the number shown to the player for a part at a level; the same formulas as the physics (1 px = 100/60 cm)
+const upVal=(k,l)=>k==='pad'?Math.round((6+4*l)*100/60):k==='spr'?Math.round((26+12*l)*100/60):k==='wing'?[0,24,42,55,65,72][l]:k==='rack'?deg(DROP_TH+0.022*l):[0,30,45,60,75,90][l];
+const upText=(k,l)=>T('e'+k[0].toUpperCase()+k.slice(1),{n:upVal(k,l)});
+const starSum=()=>LP.reduce((a,x)=>a+(+x||0),0);
+const upNextOf=k=>{const l=UPG[k];return l>=5?null:{l,cost:UP_COST[l],star:UP_STAR[l],open:starSum()>=UP_STAR[l]}};
+function buyUp(k){const q=upNextOf(k);if(!q||!q.open||COINS<q.cost)return false;COINS-=q.cost;store.set(coinKey,COINS);UPG[k]++;store.set('upg',UPG);SFX.perfect(Math.min(5,UPG[k]));return true}
+// what the shop gear does in play, by price tier (1-4): pogo sticks widen the perfect landing, trails the bullseye, boxes protect fragile parcels
+const gearFx=(tab,q)=>{const st=statOf(tab,q),n=st?st.n:0;return tab==='pogo'?{k:'gPf',n:Math.round(n*12.5),v:0.015*n}:tab==='trail'?{k:'gBull',n:Math.round(n*300/BULL_R),v:3*n}:tab==='box'&&n?{k:'gFrag',n:q.c>=900?3:q.c>=150?2:1,v:q.c>=900?3:q.c>=150?2:1}:{n:0,v:0}};
+function gearUp(s){s.up=Object.assign({},UPG);const of=k=>gearFx(k,COS[k].list[COS[k].sel]).v;s.gx={pf:of('pogo'),bull:of('trail'),frag:of('box')};s.fragN=0}
 const SETS=[{id:'sun',col:'#ffc23d',col2:'#ff8a3d',b2:['stCoin',5],trail:'star'},{id:'harbor',col:'#2f6db5',col2:'#3fbfb5',b2:['stPerfect',2],trail:'bub'},
  {id:'snow',col:'#bfe6ff',col2:'#ffffff',b2:['stBull',2],trail:'snow'},{id:'neon',col:'#c04dff',col2:'#ff4fb0',b2:['stClear',20],trail:'spark'},{id:'gold',col:'#ffc23d',col2:'#e09a00',b2:['stCoin',15],trail:'gold'}];
 const PARTS=['hat','pogo','trail','box'],PART_COST=[10,15,20,25];
@@ -926,7 +957,7 @@ const setBonusOf=key=>SETS.reduce((a,q,i)=>a+(setCount(i)>=2&&q.b2[0]===key?q.b2
 const setOfLevel=i=>Math.min(4,(i/PER|0)/3|0),maxSetOpen=()=>{const lp=store.get('lvp',[]);let m=0;for(let i=0;i<lp.length;i++)if(lp[i])m=i;return Math.min(3,setOfLevel(m))};
 function gainShards(i,n,x,y){if(n<=0)return;SHARD[i]+=n;store.set('shard',SHARD);GS.runShards=GS.runShards||{};GS.runShards[i]=(GS.runShards[i]||0)+n;if(x!=null)wobbleText(x,y,'+'+n+' '+T('shards'),SETS[i].col,1)}
 const shardIco=i=>{const im=ART2['k_set_'+SETS[i].id+'_shard']||ART2['set_'+SETS[i].id+'_shard'];return im?'<img class="shardIc" src="'+im+'" alt="">':'<i class="shardIc" style="background:'+SETS[i].col+'"></i>'};
-const statHtml=(tab,q)=>{const st=statOf(tab,q);return st?'<span class="stat">'+(ART2['i_'+st.k]?ic(st.k)+' ':'')+T(st.k,{n:st.n})+'</span>':''};
+const statHtml=(tab,q)=>{const st=statOf(tab,q);return st?'<span class="stat">'+(ART2['i_'+st.k]?ic(st.k)+' ':'')+T(st.k,{n:st.n})+'</span>'+(gearFx(tab,q).n?'<span class="stat fx">'+T(gearFx(tab,q).k,{n:gearFx(tab,q).n})+'</span>':''):''};
 // daily gift: from the 2nd day on, the first visit of each day gives coins; consecutive days give more (up to day 7)
 const dayNo=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),dailyAmt=d=>10+10*Math.min(7,d);
 let DL=store.get('dl',null),GIFT=null;
@@ -966,7 +997,9 @@ function upNext(L){
  return '<div class="delivery"><b>'+ic('mail')+' '+T('lvN',{n:L.i+2})+'</b><span>'+ic('box')+' × '+next.pk.length+' · '+challenge+'</span></div>';
 }
 const buyAndWear={en:'Buy & wear',zh:'购买并穿上',fr:'Acheter et porter',it:'Compra e indossa',de:'Kaufen & anziehen',es:'Comprar y vestir',tr:'Satın al ve giy',ja:'購入して着替える',ko:'구매 후 착용',pt:'Comprar e vestir',ru:'Купить и надеть'};
+function upOffer(){if(GS.L.endless||GS.L.i<1)return null;return UPS.map(k=>[k,upNextOf(k)]).filter(([,q])=>q&&q.open&&q.cost<=COINS).sort((a,b)=>a[1].cost-b[1].cost)[0]||null}
 function goalLine(){
+ const up=upOffer();if(up){const [k,q]=up;return '<div class="wardrobe upWin"><span class="upIc" data-k="'+k+'" data-l="'+(q.l+1)+'"></span><div><b>'+upName(k)+' '+(q.l+1)+'/5</b><br><small>'+upText(k,q.l+1)+'</small></div><button id="upReward" class="tab">'+T('upBtn')+' · <i class="cn"></i>'+q.cost+'</button></div>'}
  const cost=nextSkinCost();
  if(!cost)return '';
  const k=SKINS.findIndex((skin,i)=>!OWN[i]&&skin.c===cost);
@@ -1128,7 +1161,7 @@ function recordFailure(L){
 function startLevel(i,keepRevive,EL){
  GS.finale=null;GS.hopT=0;GS.windTravel=0;
  const L=EL||LEVELS[i];if(GS.L!==L){GS.retrySpot=null;failsHere=0;GS.lastFall=null}GS.taunt=null;GS.praise=null;GS.gap=null;GS.cross=null;GS.anim.touchdown=null;GS.landingStamp=null;if(L.tut)GS.lastCh=null;GS.L=L;GS.result=null;GS.autoFn=null;GS.s=newState(L,1234+i*77);snap(GS.s,L);GS.mode='play';GS.acc=0;GS.hold=false;GS.debris=[];GS.fx=[];GS.pops=[];GS.shake=0;GS.slow=0;GS.endT=0;
- GS.splashed=false;GS.airSlow=0;GS.coinFly=[];GS.pfN=0;GS.fallV=0;GS.grounded=false;GS.wallet=COINS;GS.setTape=skill('snow')?1:0;GS.s.tape=(INV.tape>0&&USE.tape)||GS.setTape?1:0;GS.s.steady=skill('harbor')?1:0;GS.endShardAt=100;beginAttempt(L);if(!keepRevive){GS.runCoins=0;GS.revived=false;GS.paid=0}if(!keepRevive&&!L.endless&&!L.tut&&GS.goalLv!==L.i){GS.goalLv=L.i;GS.goalAt=GS.time}GS.retryHint=false;GS.tutStep=L.tut?1:0;GS.anim.touchdown=-Infinity;GS.anim.face=0;GS.dogBark=0;
+ GS.splashed=false;GS.airSlow=0;GS.coinFly=[];GS.pfN=0;GS.fallV=0;GS.grounded=false;GS.wallet=COINS;GS.setTape=skill('snow')?1:0;GS.s.tape=(INV.tape>0&&USE.tape)||GS.setTape?1:0;GS.s.steady=skill('harbor')?1:0;gearUp(GS.s);GS.shield=false;GS.endShardAt=100;beginAttempt(L);if(!keepRevive){GS.runCoins=0;GS.revived=false;GS.paid=0}if(!keepRevive&&!L.endless&&!L.tut&&GS.goalLv!==L.i){GS.goalLv=L.i;GS.goalAt=GS.time}GS.retryHint=false;GS.tutStep=L.tut?1:0;GS.anim.touchdown=-Infinity;GS.anim.face=0;GS.dogBark=0;
  GS.cam.x=GS.s.x+150;GS.cam.y=GS.s.y;GS.cam.z=1;GS.backdropOrigin=GS.cam.x;
  hideTip();if(L.endless){if(!store.get('te',0)){store.set('te',1);showTip(T('t_endless'),5)}}
  else if(!L.tut&&L.nb&&!store.get('tb',0)){store.set('tb',1);showTip(T('t_bull'),5)}
@@ -1148,7 +1181,7 @@ function handleEvents(){const s=GS.s;if(!s.ev.length)return;const evs=s.ev.splic
   if(e.k==='charge'){}
   else if(e.k==='jump'){GS.cross=null;GS.lastCh=e.c;GS.airUsed=false;GS.coached=false;SFX.jump(e.c);buzz(8);GS.anim.sqv=6;chargeSnd(false);burst(s.x,s.y+4,['#fff','#e8e1d6'],6,140)}
   else if(e.k==='land'){GS.anim.touchdown=s.t;if(e.fresh)GS.landingStamp={x:s.x,y:s.y,t:GS.time,perfect:e.perfect};if(e.fresh&&!e.perfect)GS.pfN=0;if(GS.airUsed&&AIRN<3){AIRN++;store.set('air2',AIRN)}SFX.land(e.q);buzz(e.hard?28:12);GS.anim.sqv=-7-e.impact/220;burst(s.x,s.y+2,['#fff','#e8e1d6'],e.hard?12:6,e.hard?260:160);
-   if(e.perfect){GS.pfN=(GS.pfN||0)+1;const n=Math.min(5,GS.pfN);if(GS.pfN>=2)GS.flash=Math.min(0.4,0.1+0.07*GS.pfN);let lab=T('perfect');if(GS.L.endless){s.score+=5*n;lab+=' +'+5*n}else{const pb=bonus('pogo');addCoins(n+pb);GS.runCoins=(GS.runCoins||0)+n+pb;lab+=' +'+(n+pb);const k=S*GS.cam.z;for(let j=0;j<n;j++)GS.coinFly.push({x0:W(s.x)+(j-1)*8*k,y0:H(s.y+HEAD),t:-j*0.08,v:j===n-1?n:0})}SFX.perfect(GS.pfN);wobbleText(s.x,s.y+HEAD+stackH(s)+50,lab+(GS.pfN>1?'  ×'+GS.pfN:''),GS.pfN>=3?'#ff6b4a':'#3fbf88',Math.min(2,1.1+0.18*GS.pfN));GS.fx.push({kind:'ring',x:s.x,y:s.y,t:0,life:0.45+0.08*Math.min(5,GS.pfN),col:GS.pfN>=3?'#ffc23d':null});if(GS.pfN>=2)burst(s.x,s.y+30,['#3fbf88','#ffc23d','#fff'],6+4*Math.min(5,GS.pfN),260+40*Math.min(5,GS.pfN));GS.bump=1}
+   if(e.perfect){GS.pfN=(GS.pfN||0)+1;if(skill('gold')&&GS.pfN>=3&&!GS.shield){GS.shield=true;showTip(T('shieldOn'),2);SFX.star(2)}const n=Math.min(5,GS.pfN);if(GS.pfN>=2)GS.flash=Math.min(0.4,0.1+0.07*GS.pfN);let lab=T('perfect');if(GS.L.endless){s.score+=5*n;lab+=' +'+5*n}else{const pb=bonus('pogo');addCoins(n+pb);GS.runCoins=(GS.runCoins||0)+n+pb;lab+=' +'+(n+pb);const k=S*GS.cam.z;for(let j=0;j<n;j++)GS.coinFly.push({x0:W(s.x)+(j-1)*8*k,y0:H(s.y+HEAD),t:-j*0.08,v:j===n-1?n:0})}SFX.perfect(GS.pfN);wobbleText(s.x,s.y+HEAD+stackH(s)+50,lab+(GS.pfN>1?'  ×'+GS.pfN:''),GS.pfN>=3?'#ff6b4a':'#3fbf88',Math.min(2,1.1+0.18*GS.pfN));GS.fx.push({kind:'ring',x:s.x,y:s.y,t:0,life:0.45+0.08*Math.min(5,GS.pfN),col:GS.pfN>=3?'#ffc23d':null});if(GS.pfN>=2)burst(s.x,s.y+30,['#3fbf88','#ffc23d','#fff'],6+4*Math.min(5,GS.pfN),260+40*Math.min(5,GS.pfN));GS.bump=1}
    else if(e.q>0.42){wobbleText(s.x,s.y+HEAD+stackH(s)+50,T('wobbly'),'#ff5d7a',1);GS.shake=6}
    if(e.hard)GS.shake=Math.max(GS.shake,5)}
   else if(e.k==='bull'){bulled=true;SFX.bull(e.n);buzz([18,40,18]);const bp=GS.L.plats[e.i],bx=GS.L.bull[e.i]+PX(bp,s.t)-bp[0],by=bp[2];
@@ -1163,6 +1196,8 @@ function handleEvents(){const s=GS.s;if(!s.ev.length)return;const evs=s.ev.splic
   else if(e.k==='bounce'){SFX.bounce();GS.anim.sqv=8;GS.trampHit=performance.now()}
   else if(e.k==='crack'){SFX.crack();const p=pkWorld(s,e.i);wobbleText(p.x+40,p.y,T('crack'),'#ff5d7a',0.9);burst(p.x,p.y,['#cfe9ff','#fff'],8,180)}
   else if(e.k==='break'){SFX.smash();const p=pkWorld(s,e.i);burst(p.x,p.y,['#cfe9ff','#9ad3ff','#fff'],22,320)}
+  else if(e.k==='climb'){SFX.bounce();GS.anim.sqv=8;GS.shake=Math.max(GS.shake,3);wobbleText(s.x,s.y+HEAD+stackH(s)+30,upName('spr')+'!',UP_COL[Math.max(0,upL(s,'spr')-1)],1.1);burst(s.x,s.y,['#ffdf8b','#fff'],8,200)}
+  else if(e.k==='guard'){GS.skFx={k:'sk_ice',t:GS.time};SFX.bounce();wobbleText(s.x,s.y+HEAD+stackH(s)+50,T('guardOn'),'#3fbf88',1.1)}
   else if(e.k==='tape'){if(GS.setTape){GS.setTape=0;GS.skFx={k:'sk_ice',t:GS.time}}else{INV.tape=Math.max(0,INV.tape-1);store.set('inv',INV)}SFX.bounce();wobbleText(s.x,s.y+HEAD+stackH(s)+50,T('tapeSave'),'#3fbf88',1.1)}
   else if(e.k==='lose'){SFX.lose();if(e.why==='rope'||e.why==='break')continue;const hp=headPos(s);const h=stackH(s);flyPk(e.t,hp.x+e.dir*20,hp.y+h+14,e.dir*(180+Math.random()*120)+s.vx*0.5,260+Math.random()*120,e.dir*(5+Math.random()*4))}
   else if(e.k==='snag'){GS.debris.push({kind:'hang',t:e.t,x:e.x,r:e.r,life:0,sw:(Math.random()-0.5)*0.6});burst(e.x,e.y,['#fff'],5,120)}
@@ -1264,6 +1299,7 @@ function startTaunt(s,why,repeat){hideTip();
 function endTaunt(){const q=GS.taunt;if(!q||q.done)return;q.done=true;if(GS.mode!=='crash')return;kidHush();GS.guardT=performance.now()+450; // someone tapping away must not hit a button of the panel that appears
  const s=GS.s;
  if(skill('sun')&&!GS.L.endless&&!GS.revived&&s&&s.safe&&!(s.safe.on===0&&s.jumps<2)){revive();GS.skFx={k:'sk_sun',t:GS.time};showTip(T('setSaved'),2);SFX.star(2);return} // Sunny Street set skill
+ if(GS.shield&&s&&s.safe){const rv=GS.revived;revive();GS.revived=rv;GS.shield=false;GS.pfN=0;GS.skFx={k:'sk_sun',t:GS.time};showTip(T('shieldUsed'),2);SFX.star(2);return}
  if(q.after)q.after();else showFail()}
 // user 12-23: 嘲讽要持续三到五秒，两秒后可以跳过. A press before TAUNT_SKIP does nothing and is not remembered; praise keeps TAUNT_MIN.
 function tauntOn(){const q=GS.taunt;return !!(q&&!q.done&&GS.mode==='crash')}
@@ -1631,6 +1667,7 @@ function showWin(){hideTip();const r=GS.result,L=GS.L;$('wT').textContent=T(GS.f
  [0,1,2].forEach(k=>{if(k<r.st)setTimeout(()=>SFX.star(k),150+k*250)});
  $('wQuip').textContent=pickQ(r.lost?'q_drop':'q_win');
  $('wChips').innerHTML=[[T('st1'),1],[T('st2'),!r.lost],[T('st3',{n:L.par})+' · '+T('time',{n:r.time.toFixed(1)}),r.time<=L.par]].concat([['<i class="cn"></i>+'+r.coins,1,1]],r.nb?[[ic('target')+' '+r.hits+'/'+r.nb,r.hits>=r.nb,1]]:[]).map(([t,on,raw])=>`<span class="chip${on?' on':''}">${raw?'':ic(on?'star':'staroff')+' '}${t}</span>`).join('')+(r.shards?'<div class="gift">'+shardIco(r.shards.i)+' +'+r.shards.n+' '+T('set'+r.shards.i)+' '+T('shards')+'</div>':'')+giftLine(L)+goalLine()+upNext(L);
+ const upB=$('upReward');if(upB){const el=upB.parentNode.querySelector('.upIc'),k=el.dataset.k;el.appendChild(upIcon(k,+el.dataset.l,36));upB.onclick=()=>{if(GS.mode!=='win')return;clearInterval(GS.anT);$('wNext').textContent=T('next');if(!buyUp(k))return;const w=upB.parentNode;upB.disabled=true;upB.innerHTML=ic('check');w.classList.add('got');$('tCoins').textContent=COINS;GS.wallet=COINS;gearUp(GS.s)}}
  const wear=$('wearReward');
  if(wear){
   const cost=nextSkinCost(),k=SKINS.findIndex((q,i)=>!OWN[i]&&q.c===cost);
@@ -1691,7 +1728,7 @@ function hatSvg(q,o){const d=`<path d="M10 11a10 10 0 0 1 20 0z" fill="${q.cap}"
 function skSvg(k){const q=SKINS[k];
  if(q.sprite)return '<img class="riderThumb" alt="'+riderName(q)+'" src="'+riderUrls[q.sprite]+'">';
  const o='stroke="#2b2340" stroke-width="2"';return`<svg viewBox="0 0 40 58" width="40" height="58"><rect x="18" y="30" width="4" height="26" rx="2" fill="${q.pg}" ${o}/><rect x="8" y="47" width="24" height="5" rx="2" fill="#c9d3e6" ${o}/><rect x="13" y="38" width="5" height="10" rx="2" fill="${q.lg}" ${o}/><rect x="22" y="38" width="5" height="10" rx="2" fill="${q.lg}" ${o}/><rect x="9" y="21" width="22" height="20" rx="7" fill="${q.jk}" ${o}/><path d="M11 24 28 39" stroke="${q.st}" stroke-width="2.5"/><rect x="15" y="28" width="9" height="6" rx="2" fill="${q.pk}" stroke="#2b2340" stroke-width="1.5"/><ellipse cx="11.5" cy="14" rx="4" ry="6.5" fill="#7a4526" ${o}/><circle cx="20" cy="12" r="10" fill="#ffd2b0" ${o}/><path d="M10 11a10 10 0 0 1 20 0q-5-4-9-1-5-3-11 1z" fill="#7a4526" ${o}/>${hatSvg(q,o)}<circle cx="17" cy="15" r="1.6" fill="#2b2340"/><circle cx="24" cy="15" r="1.6" fill="#2b2340"/></svg>`}
-let shopTab='skin';
+let shopTab='up';
 function shopIcon(tab,q){
  const i=tab==='item'?21+ITEMS.indexOf(q):({pogo:0,trail:8,box:15})[tab]+COS[tab].list.indexOf(q);
  return '<img class="riderThumb" alt="" src="'+propImages[i].src+'">'
@@ -1702,6 +1739,12 @@ function partIcon(i,pt){const q=SETS[i],im=a2('set_'+q.id+'_'+pt);if(im)return '
  if(pt==='box')return '<svg viewBox="0 0 40 40" width="40" height="40"><rect x="7" y="10" width="26" height="22" rx="3" fill="'+q.col+'" stroke="#2b2340" stroke-width="2.5"/><rect x="17" y="10" width="6" height="22" fill="'+q.col2+'" stroke="#2b2340" stroke-width="2"/></svg>';
  return '<svg viewBox="0 0 40 40" width="40" height="40"><path d="M8 24a12 12 0 0 1 24 0z" fill="'+q.col+'" stroke="#2b2340" stroke-width="2.5"/><rect x="5" y="23" width="30" height="5" rx="2.5" fill="'+q.col2+'" stroke="#2b2340" stroke-width="2.5"/></svg>'}
 const partName=pt=>T({hat:'partHat',pogo:'tabPogo',trail:'tabTrail',box:'tabBox'}[pt]);
+function upPage(g){const top=document.createElement('div');top.className='upTop';top.appendChild(upPicture(UPG,112,132));const st=document.createElement('b');st.innerHTML=ic('star')+' '+starSum();top.appendChild(st);g.appendChild(top);
+ const box=document.createElement('div');box.className='upList';UPS.forEach(k=>{const l=UPG[k],q=upNextOf(k),b=document.createElement('button');b.className='skb upRow'+(q?'':' on');
+  b.innerHTML='<span class="upIc"></span><span class="upTx"><b>'+upName(k)+'</b><i class="pips">'+[1,2,3,4,5].map(i=>'<u'+(i<=l?' style="background:'+UP_COL[l-1]+'"':'')+'></u>').join('')+'</i><small>'+(l?upText(k,l)+(q?' → '+upVal(k,l+1):''):upText(k,1))+'</small></span><span class="upPay">'+(!q?ic('check')+'<br>'+T('upMax'):!q.open?ic('star')+q.star:'<i class="cn"></i>'+q.cost)+'</span>';
+  b.querySelector('.upIc').appendChild(upIcon(k,l,40));b.onclick=()=>{if(!q)return;if(!q.open){buyFx(b);showTip(T('upStars',{n:q.star}),2);return}askUp(k)};box.appendChild(b)});g.appendChild(box)}
+function askUp(k,after){const q=upNextOf(k);askBuy('<div class="upCmp"></div><small>'+upName(k)+' '+(q.l+1)+'/5</small>',q.cost,'<span class="stat">'+(q.l?upText(k,q.l)+'<br>↓<br>':'')+'<b>'+upText(k,q.l+1)+'</b></span>',()=>{if(buyUp(k)){if(after)after();else openShop()}});
+ const m=$('buyBox').querySelector('.upCmp');const pw=innerHeight<520?82:128,ph=innerHeight<520?118:184;m.appendChild(upPicture(UPG,pw,ph));const a=document.createElement('b');a.textContent='→';m.appendChild(a);m.appendChild(upPicture(Object.assign({},UPG,{[k]:q.l+1}),pw,ph))}
 function setCard(q,i){const d=document.createElement('div');d.className='setCard';const n=setCount(i),em=a2('set_'+q.id+'_emblem');
  d.innerHTML='<div class="setHead">'+(em?'<img class="setEm" src="'+em.src+'" alt="">':'<i class="setEm" style="background:'+q.col+'"></i>')+'<b>'+T('set'+i)+'</b><span class="setSh">'+shardIco(i)+SHARD[i]+'</span></div>'+
   '<small class="setFrom">'+(i===4?T('setFromGold'):T('setFrom',{a:i*3+1,b:i*3+3}))+'</small><div class="setParts"></div>'+
@@ -1722,8 +1765,9 @@ function askBuy(html,price,stat,ok,cur){ // preview + confirm before any purchas
   '<div class="row"><button class="btn sec" id="bbNo">'+T('cancel')+'</button><button class="btn" id="bbYes"'+(short>0?' disabled':'')+'>'+T(cur?'craft':'buyBtn')+'</button></div>';
  bx.hidden=false;SFX.click();$('bbNo').onclick=()=>{SFX.click();bx.hidden=true};$('bbYes').onclick=()=>{if((cur?cur.have:COINS)<price){SFX.nomoney();return}bx.hidden=true;ok()}}
 function openShop(){{const bx=$('buyBox');if(bx)bx.hidden=true}gp(false);if(!Ads.busy)$('sAd').disabled=false;$('sCoins').textContent=COINS;const g=$('skGrid');g.innerHTML='';
- const tabs=$('shopTabs');tabs.innerHTML='';[['set','tabSet'],['skin','tabSkin'],['pogo','tabPogo'],['trail','tabTrail'],['box','tabBox'],['item','tabItem']].forEach(([id,key])=>{const t=document.createElement('button');t.className='tab'+(shopTab===id?' on':'');t.textContent=T(key);t.onclick=()=>{SFX.click();shopTab=id;openShop();g.scrollTop=0};tabs.appendChild(t)});
- if(shopTab==='set')SETS.forEach((q,i)=>g.appendChild(setCard(q,i)));
+ const tabs=$('shopTabs');tabs.innerHTML='';[['up','tabUp'],['set','tabSet'],['skin','tabSkin'],['pogo','tabPogo'],['trail','tabTrail'],['box','tabBox'],['item','tabItem']].forEach(([id,key])=>{const t=document.createElement('button');t.className='tab'+(shopTab===id?' on':'');t.textContent=T(key);t.onclick=()=>{SFX.click();shopTab=id;openShop();g.scrollTop=0};tabs.appendChild(t)});
+ if(shopTab==='up')upPage(g);
+ else if(shopTab==='set')SETS.forEach((q,i)=>g.appendChild(setCard(q,i)));
  else if(shopTab==='skin')SKINS.map((q,k)=>k).sort((a,b)=>SKINS[a].c-SKINS[b].c).forEach(k=>{const q=SKINS[k],b=document.createElement('button'),own=!!OWN[k];b.className='skb'+(own?' own':'')+(k===SKI?' on':'');b.innerHTML=skSvg(k)+(q.sprite?'<small class="riderName">'+riderName(q)+'</small>':'')+statHtml('skin',q)+(k===SKI?ic('check'):own?'&nbsp;':'<i class="cn"></i>'+q.c);
   const wear=()=>{SKI=k;SK=SKINS[k];store.set('skin',k);openShop()};
   b.onclick=()=>{if(OWN[k]){SFX.click();wear();return}askBuy(skSvg(k)+(q.sprite?'<small class="riderName">'+riderName(q)+'</small>':''),q.c,statHtml('skin',q)||'<span class="stat">'+T('stBase')+'</span>',()=>{COINS-=q.c;store.set(coinKey,COINS);OWN[k]=1;store.set('own',OWN);SFX.star(2);wear()})};g.appendChild(b)});
@@ -1734,7 +1778,7 @@ function openShop(){{const bx=$('buyBox');if(bx)bx.hidden=true}gp(false);if(!Ads
    b.innerHTML=shopIcon(shopTab,q)+statHtml(shopTab,q)+(k===C.sel?ic('check'):own?'&nbsp;':'<i class="cn"></i>'+q.c);
    const tab=shopTab,use=()=>{C.sel=k;store.set(tab==='box'?'boxs':tab,k);openShop()};
    b.onclick=()=>{if(C.own[k]){SFX.click();use();return}askBuy(shopIcon(tab,q),q.c,statHtml(tab,q)||'<span class="stat">'+T('stBase')+'</span>',()=>{COINS-=q.c;store.set(coinKey,COINS);C.own[k]=1;store.set('own'+C.k,C.own);SFX.star(2);use()})};g.appendChild(b)})}
- g.className='skgrid'+(shopTab==='item'?' items':'')+(shopTab==='set'?' sets':'');
+ g.className='skgrid'+(shopTab==='item'?' items':'')+(shopTab==='set'?' sets':shopTab==='up'?' ups':'');
  $('sAd').hidden=!hasReward();if(HOST.adLabel)$('sAd').innerHTML=adText('+60 <i class="cn"></i>');showLayer('shopL')}
 $('tShop').onclick=()=>{SFX.click();openShop()};$('sBack').onclick=()=>goTitle();$('sAd').onclick=()=>Ads.rewarded(ok=>{if(ok){addCoins(60);SFX.star(1);openShop()}},$('sAd'));
 $('tPlay').onclick=()=>{SFX.click();startLevel(curLevel())};$('tMap').onclick=()=>openMap();$('tEnd').onclick=()=>{SFX.click();startEndless()};
@@ -1867,7 +1911,8 @@ function update(rdt){
    const gy=s.on>=0?s.y:Math.max(s.y-80,Math.min(GS.cam.y,s.y));const falling=s.dead&&s.on<0&&!GS.splashed,ty=s.dead&&GS.splashed?GS.cam.y:falling?Math.max(s.y+60,GROUND_Y+0.18*CH/(S*GS.cam.z)):gy;GS.cam.y+=(ty-GS.cam.y)*Math.min(1,rdt*(falling?6:2.5))}
   const zt=GS.finale?1+.36*cutProgress(GS.finale.time,1.1,1.85)-.66*cutProgress(GS.finale.time,2.8,4.1):GS.mode==='crash'&&GS.slow>0?1.12:GS.mode==='title'?(CH>=CW?1.35:1.15):1;GS.cam.z+=(zt-GS.cam.z)*Math.min(1,rdt*6);
  }
- GS.preview=charging&&GS.aimAssist?traceJump(s,GS.L):null;
+ GS.preview=charging&&(GS.aimAssist||UPG.lamp)?traceJump(s,GS.L):null;
+ if(GS.preview&&!GS.aimAssist){const P=GS.preview.points;GS.preview={points:P.slice(0,Math.max(2,Math.round(P.length*upVal('lamp',UPG.lamp)/100))),landing:false}}
  if(s&&GS.mode==='play'){
   const wind=windAt(GS.L,s.x,s.t);
   // Accumulate distance from the current gust instead of recalculating position from its speed.
@@ -2612,7 +2657,7 @@ function drawTargets(c,L){const z=S*GS.cam.z,s=GS.s;c.lineJoin='round';
    c.fillStyle=s&&s.claim[i]?'#58d49c':L.gold&&L.gold[i]?'#ffb300':'#fff1be';
    c.fillRect(X-3*z,H(bp[2])+z,6*z,2*z);continue;
   }
-  const Y=H(bp[2]),R=Math.min(BULL_R,bp[1]/2-1)*z,done=s&&s.claim&&s.claim[i],gone=!done&&s&&s.lastP>i,gold=L.gold&&L.gold[i]&&!done&&!gone,col=done?'#3fbf88':gone?'#bdb5cc':gold?'#ffb300':'#ff4f6d',t=Y-6*z,h=8*z,m=LW*0.4;
+  const Y=H(bp[2]),R=Math.min(BULL_R+(s?gxL(s,'bull'):0),bp[1]/2-1)*z,done=s&&s.claim&&s.claim[i],gone=!done&&s&&s.lastP>i,gold=L.gold&&L.gold[i]&&!done&&!gone,col=done?'#3fbf88':gone?'#bdb5cc':gold?'#ffb300':'#ff4f6d',t=Y-6*z,h=8*z,m=LW*0.4;
   const BI=!done&&!gone&&a2(gold?'bullgold':'bull');if(BI){const w=2*R*1.45,hh=w*BI.height/BI.width;c.drawImage(BI,X-w/2,Y-hh*(gold?0.72:0.62),w,hh);continue}
   c.lineWidth=LW*0.8;c.strokeStyle=INK;c.fillStyle=col;rr(c,X-R,t,2*R,h,3*z);c.fill();c.stroke();
   c.fillStyle=done?'#d9f7e8':gone?'#ece8f2':'#fff';c.fillRect(X-R*0.62,t+m,R*1.24,h-2*m);c.fillStyle=col;c.fillRect(X-R*0.24,t+m,R*0.48,h-2*m);
@@ -2719,6 +2764,30 @@ function drawFarewellPose(c,key,frame,tipX,tipY,unit,time){
  c.restore();c.restore();
 }
 /* courier: foot at (x,y), body axis rotated by th */
+// Upgraded parts on the pogo: origin = the tip of the stick, y up is negative, one unit = one world pixel. col = level colour, level 5 glows.
+function upGlow(c,l,z){if(l>=5){c.shadowColor='#ffd96b';c.shadowBlur=9*z}}
+function drawUpBack(c,U,z,fold,lamp){ // behind the rider: wings and the lamp's beam
+ const l=U.wing;if(l){const f=fold;c.save();upGlow(c,l,z);c.lineWidth=Math.max(1.5,2*z);c.strokeStyle='#370a20';c.lineJoin='round';
+  for(const d of [-1,1]){c.save();c.scale(d,1);c.translate(6*z,-34*z);c.rotate(-0.25-0.55*f);const w=(17+4.6*l)*z,n=l>=4?4:l>=2?3:2;
+   for(let i=n-1;i>=0;i--){const len=w*(1-i*0.17),y=i*6.2*z;c.beginPath();c.moveTo(0,y-1*z);c.quadraticCurveTo(len*0.6,y-9*z,len,y-3*z);c.quadraticCurveTo(len*0.7,y+5*z,0,y+6*z);c.closePath();c.fillStyle=i%2?'#ffffff':UP_COL[l-1];c.fill();c.stroke()}
+   c.restore()}c.restore()}
+ const g=U.lamp;if(g&&lamp>0){const r=(46+20*g)*z;c.save();c.translate(14*z,-32*z);c.rotate(-0.55);const G=c.createRadialGradient(0,0,2*z,0,0,r);G.addColorStop(0,'rgba(255,238,150,'+0.75*lamp+')');G.addColorStop(1,'rgba(255,238,150,0)');c.fillStyle=G;c.beginPath();c.moveTo(0,0);c.arc(0,0,r,-0.34,0.34);c.closePath();c.fill();c.restore()}}
+function drawUpFront(c,U,z,press){
+ c.save();c.lineJoin=c.lineCap='round';c.strokeStyle='#370a20';
+ if(U.spr){const l=U.spr,h=(15+l)*(1-0.4*press)*z,w=(4.2+0.55*l)*z,n=4,t=(2.1+0.22*l)*z;c.save();upGlow(c,l,z); // coil by coil, so the dark line between them stays
+  for(let k=0;k<n;k++){const y=-6.5*z-h*(k+0.5)/n,sk=1.1*z;for(const [col,lw] of [['#370a20',t+1.7*z],[UP_COL[l-1],t]]){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(-w,y+sk);c.lineTo(w,y-sk);c.stroke()}c.strokeStyle='#ffffff99';c.lineWidth=0.8*z;c.beginPath();c.moveTo(-w*0.6,y+sk*0.2-t*0.2);c.lineTo(w*0.2,y-sk*0.6-t*0.2);c.stroke();c.shadowBlur=0}c.restore()}
+ if(U.pad){const l=U.pad,w=(9+3.6*l)*z,h=(4.5+0.5*l)*z;c.save();upGlow(c,l,z);c.lineWidth=2*z;c.fillStyle=UP_COL[l-1];rr(c,-w,-h,2*w,h+1*z,Math.min(h,4*z));c.fill();c.stroke();c.fillStyle='#370a20';for(let i=-l;i<=l;i+=2)c.fillRect(i*3.2*z-0.8*z,-h*0.35,1.6*z,h*0.55);c.restore()}
+ if(U.lamp){const l=U.lamp,q=(3.4+0.42*l)*z;c.save();upGlow(c,l,z);c.translate(11*z,-31*z);c.rotate(-0.4);c.lineWidth=2*z;c.fillStyle=UP_COL[l-1];rr(c,-q*1.25,-q,q*2,q*2,3*z);c.fill();c.stroke();c.fillStyle='#fff3b0';c.beginPath();c.ellipse(q*0.85,0,q*0.5,q*0.95,0,0,7);c.fill();c.stroke();c.restore()}
+ c.restore()}
+function drawUpRack(c,U,z){const l=U.rack;if(!l)return;const w=(15+2.2*l)*z,h=(6+3.2*l)*z;c.save();upGlow(c,l,z);c.lineJoin=c.lineCap='round';
+ for(const [col,lw] of [['#370a20',5.4*z],[UP_COL[l-1],2.8*z]]){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(-w-2*z,-h);c.lineTo(-w,1*z);c.lineTo(w,1*z);c.lineTo(w+2*z,-h);if(l>=3){c.moveTo(-w-1.4*z,-h*0.5);c.lineTo(-w+5*z,-h*0.5);c.moveTo(w+1.4*z,-h*0.5);c.lineTo(w-5*z,-h*0.5)}c.stroke()}c.restore()}
+// the rider with a given set of parts, for the shop: before / after
+function upPicture(U,w,h,part){const cv2=document.createElement('canvas'),q=2;cv2.width=w*q;cv2.height=h*q;cv2.style.width=w+'px';cv2.style.height=h+'px';const c=cv2.getContext('2d'),z=h*q/172,key=SK.sprite+'0',frame=frames[key];
+ c.translate(w*q/2,h*q-10*z);c.fillStyle='#0002';c.beginPath();c.ellipse(0,0,26*z,5*z,0,0,7);c.fill();drawUpBack(c,U,z,0.6,1);
+ if(frame&&(outfitPoses[key]||chapterArt).naturalWidth){const k=102/frame[3],[tx,ty]=tipAnchor[SK.sprite][0],[hx,hy]=parcelSeat[key];drawEquippedPose(c,key,frame,-tx*k*z,-ty*k*z,102*frame[2]/frame[3]*z,102*z,0);drawUpFront(c,U,z,0);c.translate((hx-tx)*k*z,(hy-ty)*k*z);drawUpRack(c,U,z);for(const t of ['box','frag']){const ph=PK[t].h*z;c.save();c.translate(0,-ph/2);drawParcel(c,t,z,0,0);c.restore();c.translate(0,-ph+2.5*z)}}
+ else drawUpFront(c,U,z,0);return cv2}
+function upIcon(k,l,w){const cv2=document.createElement('canvas'),q=2;cv2.width=cv2.height=w*q;cv2.style.width=cv2.style.height=w+'px';const c=cv2.getContext('2d'),U={[k]:Math.max(1,l)},z=w*q/(k==='wing'?86:k==='rack'?64:48);if(!l)c.globalAlpha=0.45;
+ if(k==='wing'){c.translate(w*q/2,w*q/2+30*z);drawUpBack(c,U,z,0.4,0)}else if(k==='rack'){c.translate(w*q/2,w*q/2+9*z);drawUpRack(c,U,z)}else if(k==='lamp'){c.translate(w*q/2-12*z,w*q/2+32*z);drawUpBack(c,U,z,0,0.8);drawUpFront(c,U,z,0)}else{c.translate(w*q/2,w*q/2+(k==='spr'?16:3)*z);drawUpFront(c,U,z,0)}return cv2}
 function drawCourier(c,s,dead){const z=S*GS.cam.z,A=GS.anim;const X=W(s.x),Y=H(s.y)-(GS.mode==='win'&&GS.hopT>0?Math.abs(Math.sin(GS.hopT*11))*16*z:0);
  const ch=s.on>=0&&s.charging?s.charge:0;const sq=Math.max(-0.3,Math.min(0.3,A.sq));const spring=Math.max(0.35,1-ch*0.55+sq*0.6);
  c.save();c.translate(X,Y);
@@ -2731,6 +2800,7 @@ function drawCourier(c,s,dead){const z=S*GS.cam.z,A=GS.anim;const X=W(s.x),Y=H(s
   c.save();c.globalAlpha=(1-phase)*0.8;c.strokeStyle='#ffdf8b';c.lineWidth=2*z;
   c.beginPath();c.ellipse(0,0,(5+17*phase)*z,(1+2*phase)*z,0,0,Math.PI*2);c.stroke();c.restore();
  }
+ if(GS.shield&&!dead){const k=0.5+0.2*Math.sin(GS.time*6);c.save();const G=c.createRadialGradient(0,-60*z,40*z,0,-60*z,84*z);G.addColorStop(0,'rgba(255,214,90,0)');G.addColorStop(0.85,'rgba(255,206,70,'+k*0.55+')');G.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=G;c.beginPath();c.arc(0,-60*z,84*z,0,7);c.fill();c.strokeStyle='rgba(255,196,40,'+(k+0.25)+')';c.lineWidth=3*z;c.beginPath();c.arc(0,-60*z,76*z,0,7);c.stroke();c.restore()} // golden shield (gold set)
  c.rotate(s.th);c.lineWidth=LW;c.strokeStyle=INK;c.lineJoin='round';c.lineCap='round';
  const sp=18*spring;const peg=-6-sp; // spring from 0 → peg
  const farewell=!!GS.finale&&GS.finale.time>=1.62;
@@ -2745,7 +2815,8 @@ function drawCourier(c,s,dead){const z=S*GS.cam.z,A=GS.anim;const X=W(s.x),Y=H(s
   const scale=height/frame[3];
   if(farewell){
    drawFarewellPose(c,key,frame,tipX,tipY,scale*z,GS.finale.time);
-  }else drawEquippedPose(c,key,frame,-tipX*scale*z,-tipY*scale*z,width*z,height*z,pose);
+  }else{const U=s.up;if(U){GS.wingA=(GS.wingA||0)+((s.on<0&&s.vy<0?1:s.on<0?0.45:0.1)-(GS.wingA||0))*0.18;drawUpBack(c,U,z,GS.wingA+(s.on<0&&s.vy<0?Math.sin(GS.time*22)*0.18:0),s.charging?0.5+0.5*s.charge:0)}
+   drawEquippedPose(c,key,frame,-tipX*scale*z,-tipY*scale*z,width*z,height*z,pose);if(U){c.save();if(pose===2)c.rotate(0.2);drawUpFront(c,U,z,ch+(contact?0.5*Math.sin(Math.PI*sinceLand/0.24):0));c.restore()}}
   const [headX,headY]=parcelSeat[key];
   parcelX=(headX-tipX)*scale;parcelY=(headY-tipY)*scale;
   const SH=!farewell&&SETEQ.hat>=0?a2('set_'+SETS[SETEQ.hat].id+'_hat'):null;
@@ -2813,7 +2884,7 @@ function drawCourier(c,s,dead){const z=S*GS.cam.z,A=GS.anim;const X=W(s.x),Y=H(s
  }
  }
  // parcel stack on head (bends with psi)
- if(!dead&&s.stack.length){c.translate(parcelX*z,parcelY*z);const n=s.stack.length;
+ if(!dead&&s.stack.length){c.translate(parcelX*z,parcelY*z);if(s.up)drawUpRack(c,s.up,z);const n=s.stack.length;
   for(let i=0;i<n;i++){const p=s.stack[i],h=PK[p.t].h*z;c.rotate(s.psi*(i===0?0.55:0.25/Math.max(1,(n-1)/3)));c.save();c.translate(0,-h/2);drawParcel(c,p.t,z,p.crack,0);if(i===0&&s.steady){const RP=a2('sk_rope');if(RP){const rw=PK[p.t].w*z*1.35,rh=rw*0.42;c.drawImage(RP,-rw/2,h*0.12-rh/2,rw,rh)}}c.restore();c.translate(0,-h+2.5*z)}}
  c.restore()}
 // the control to press, drawn as a key cap that keeps pressing itself down (space bar / mouse / screen, whichever the player is using)
@@ -2873,7 +2944,7 @@ function traceJump(s,L){
   let landed=false,blocked=false;
   for(const p of L.plats){
    const left=PX(p,t);
-   if(vy<=0&&lastY>=p[2]-.01&&y<=p[2]&&x>=left-6&&x<=left+p[1]+6){y=p[2];landed=true;break}
+   if(vy<=0&&lastY>=p[2]-.01&&y<=p[2]&&x>=left-edgeOf(s)&&x<=left+p[1]+edgeOf(s)){y=p[2];landed=true;break}
    if(x>left&&x<left+p[1]&&y<p[2]-2)blocked=true;
   }
   const end=landed||blocked||y<=floor;
