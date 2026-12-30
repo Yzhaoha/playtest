@@ -126,20 +126,37 @@ function equipped() { gearInit(); var out = {}; SLOTS.forEach(function (sl) { va
 function setCount(id) { var e = equipped(), n = 0; SLOTS.forEach(function (sl) { if (e[sl] === id) n++; }); return n; }
 function craftPart(set, slot) { gearInit(); if (partStars(set, slot) || (SAVE.frags[set] || 0) < CRAFT) return false; SAVE.frags[set] -= CRAFT; SAVE.parts[set + ':' + slot] = 1; if (!SAVE.equip[slot]) SAVE.equip[slot] = set; save(); return true; }
 function upgradePart(set, slot) { gearInit(); var st = partStars(set, slot), c = upCost(st); if (!st || st >= 5 || (SAVE.frags[set] || 0) < c.frags || SAVE.coins < c.coins) return false; SAVE.frags[set] -= c.frags; SAVE.coins -= c.coins; SAVE.parts[set + ':' + slot] = st + 1; save(); return true; }
-// apply what you wear to your fighter (1P modes and co-op P1 only; Versus stays fair)
+// What each worn part gives per star. Every number here was measured (tools/test/growth_value.js): a full set must clearly win more fights.
+var GV = { hat: 6, apron: 0.04, gloves: 0.05, shoes: 0.03 };
+var ML = { hp: 1.5, dmg: 0.01 }; // each mastery level above 1
+// weapon upgrades: coins, five levels, +8% damage and +15% use per level
+var WL_COST = [100, 200, 350, 550, 800], WL_DMG = 0.08, WL_DUR = 0.15, WL_ORDER = ['wok', 'skewer', 'fish', 'durian', 'pin', 'cracker', 'chili'];
+function weaponLv(id) { return (SAVE.wl || {})[id] || 0; }
+function upgradeWeapon(id) { var l = weaponLv(id); gearInit(); if (l >= 5 || !has('weapon', id) || SAVE.coins < WL_COST[l]) return false; SAVE.coins -= WL_COST[l]; SAVE.wl = SAVE.wl || {}; SAVE.wl[id] = l + 1; save(); return true; }
+function weaponDur(id, lv) { return Math.ceil(WEAPONS[id].dur * (1 + WL_DUR * lv)); }
+// badge stars open standing perks
+var PERKS = [{ at: 4, id: 'arm' }, { at: 10, id: 'coin' }, { at: 18, id: 'meter' }, { at: 28, id: 'fall' }];
+function badgeStars() { var n = 0; for (var k in (SAVE.badges || {})) n += SAVE.badges[k]; return n; }
+function perkOn(id) { var n = badgeStars(); return PERKS.some(function (q) { return q.id === id && n >= q.at; }); }
+// apply what you wear, know and own to your fighter (1P modes and co-op P1 only; Versus stays fair)
 function applyGear(f) {
-  gearInit(); var e = equipped(), st = function (sl) { return e[sl] ? partStars(e[sl], sl) : 0; };
-  f.gear = e; f.hp = f.maxHp = f.maxHp + 3 * st('hat'); f.kbTaken = (f.kbTaken || 1) * (1 - 0.02 * st('apron')); f.dmgMul = 1 + 0.02 * st('gloves'); f.spdMul = 1 + 0.015 * st('shoes');
+  gearInit(); var e = equipped(), st = function (sl) { return e[sl] ? partStars(e[sl], sl) : 0; }, lv = masteryLevel(f.chId);
+  f.gear = e; f.gearStars = { hat: st('hat'), apron: st('apron'), gloves: st('gloves'), shoes: st('shoes') };
   f.sets = {}; GEAR_SETS.forEach(function (g) { var n = 0; SLOTS.forEach(function (sl) { if (e[sl] === g.id) n++; }); if (n >= 2) f.sets[g.id] = n; });
-  var S = f.sets;
-  if (S.porter) f.wt *= 1.2;
-  if (S.king) { f.dmgMul *= 1.05; f.kbTaken *= 0.95; }
-  if (S.lion) f.jumpMul = 1.08;
-  if (S.lion >= 4) f.meterMul = (f.meterMul || 1) * 1.25;
-  if (S.sweet >= 4) f.fallMul = 0.5;
-  var lv = masteryLevel(f.chId); if (lv >= LV_FAST) f.meterMul = (f.meterMul || 1) * 1.1; f.mastery = lv; if (sup2On(f.chId)) f.sup2 = SUP2[f.chId];
+  var S = f.sets, hp = GV.hat * st('hat') + ML.hp * (lv - 1), dmg = 1 + GV.gloves * st('gloves') + ML.dmg * (lv - 1), take = 1 - GV.apron * st('apron'), kb = 1 - GV.apron * st('apron');
+  var spd = 1 + GV.shoes * st('shoes'), fall = 1 - 0.08 * st('shoes'), meter = f.meterMul || 1;
+  if (S.bbq) dmg += 0.1; if (S.sea) hp += 15;
+  if (S.porter) { f.wt *= 1.25; }
+  if (S.king) { dmg += 0.18; take -= 0.15; }
+  if (S.lion) { f.jumpMul = 1.12; meter *= 1.35; } if (S.lion >= 4) f.meter = 50;
+  if (S.sweet >= 4) fall *= 0.5;
+  if (lv >= LV_FAST) meter *= 1.1; if (perkOn('meter')) f.meter = Math.min(100, f.meter + 30); if (perkOn('fall')) fall *= 0.7;
+  f.hp = f.maxHp = Math.round(f.maxHp + hp); f.dmgMul = dmg; f.hurtMul = Math.max(0.5, take); f.kbTaken = (f.kbTaken || 1) * kb; f.spdMul = spd; f.fallMul = fall; f.meterMul = meter;
+  f.mastery = lv; if (sup2On(f.chId)) f.sup2 = SUP2[f.chId]; f.wl = SAVE.wl || {};
+  if (perkOn('arm')) { f.weapon = pick(weaponPool()); f.dur = weaponDur(f.weapon, f.wl[f.weapon] || 0); }
 }
-function gearDmg(att) { var m = att.dmgMul || 1, S = att.sets || {}; if (S.bbq && (att.weapon === 'skewer' || att.weapon === 'chili')) m *= 1.15; if (S.sea && (att.weapon === 'fish' || att.weapon === 'wok')) m *= 1.15; return m; }
+// everything that makes your hits stronger: gloves, sets, mastery and the level of the weapon that did it
+function gearDmg(att, weapon) { if (!att) return 1; return (att.dmgMul || 1) * (1 + WL_DMG * ((att.wl || {})[weapon === undefined ? att.weapon : weapon] || 0)); }
 // vendor mastery: play a vendor to level it up (Lv 4: second super, Lv 5: super charges 10% faster, Lv 7: victory move, Lv 10: golden name tag)
 var MASTERY = [0, 3, 8, 15, 25, 40, 60, 85, 115, 150];
 function masteryLevel(id) { var xp = ((SAVE.mastery || {})[id]) || 0, l = 1; for (var i = 1; i < MASTERY.length; i++) if (xp >= MASTERY[i]) l = i + 1; return l; }
@@ -155,6 +172,7 @@ function awardDrops(r, won) {
   for (var i = 0; i < n; i++) { var sid = pick(pool); r.frags[sid] = (r.frags[sid] || 0) + 1; }
   if (game.mode === 'street' && STREETS[game.streetIdx || 0].legend && game.level && game.level.boss) r.frags.king = (r.frags.king || 0) + 2;
   if (game.daily && !r.dailyDone) { r.frags.king = (r.frags.king || 0) + 1; r.coins += 40; var extra = pick(['bbq', 'sweet', 'sea', 'lion', 'porter']); r.frags[extra] = (r.frags[extra] || 0) + 3; }
+  if (perkOn('coin')) r.coins = Math.round(r.coins * 1.2);
   SAVE.coins += r.coins; for (var k in r.frags) SAVE.frags[k] = (SAVE.frags[k] || 0) + r.frags[k];
 }
 // daily challenge: one special fight per day (same for everyone on that date); first win of the day pays a legendary fragment
@@ -280,7 +298,7 @@ function respawn(f) {
   var sp = STAGES[game.stage].spawn, x = sp[f.team] + (f.id % 3 === 2 ? 60 : 0) * (f.team ? -1 : 1), p0 = P(f, 0), dx = x - p0.x, dy = (CEIL + 80) - p0.y; // drop back in just below the ceiling, fully on screen
   f.pts.forEach(function (q) { q.x += dx; q.y += dy; q.px = q.x; q.py = q.y; });
   f.rag = 0; f.armor = 1.4; f.burn = 0; f.atk.st = 'idle'; f.atk.charge = 0; f.liftT = 0.6;
-  pop('-' + FALL_DMG, x, 90, '#ff7a6a', 34);
+  pop('-' + Math.round(FALL_DMG * (f.fallMul || 1)), x, 90, '#ff7a6a', 34);
 }
 function alive(f) { return !f.out && !f.ko; }
 function nearestFoe(f) {
@@ -317,7 +335,7 @@ function stepFighter(f, foe) {
   if (f.wob > 0) f.wob -= DT;
   if (f.slowT > 0) f.slowT -= DT;
   if (f.sets && f.sets.sweet && f.hp > 0 && f.hp < f.maxHp && !f.out) { f.regenT = (f.regenT || 0) + DT; if (f.regenT > 3) { f.regenT = 0; f.hp = Math.min(f.maxHp, f.hp + 1); } }
-  if (f.sets && f.sets.porter >= 4 && foe && !foe.out && (f.shoveCd = (f.shoveCd || 0) - DT) <= 0 && Math.abs(vel(P(f, 0)).x) > 220 && Math.abs(P(foe, 0).x - P(f, 0).x) < 52 && Math.abs(P(foe, 0).y - P(f, 0).y) < 50) { f.shoveCd = 1; hurt(foe, 3, norm(sign(P(foe, 0).x - P(f, 0).x), -0.5), 560, 0.35, 1); pop(T('shove'), P(foe, 0).x, P(foe, 0).y - 70, '#f2c230', 24); sfx('smack', 0.4); }
+  if (f.sets && f.sets.porter >= 4 && foe && !foe.out && (f.shoveCd = (f.shoveCd || 0) - DT) <= 0 && Math.abs(vel(P(f, 0)).x) > 140 && (P(foe, 0).x - P(f, 0).x) * vel(P(f, 0)).x > 0 && Math.abs(P(foe, 0).x - P(f, 0).x) < 66 && Math.abs(P(foe, 0).y - P(f, 0).y) < 50) { f.shoveCd = 1; hurt(foe, 5, norm(sign(P(foe, 0).x - P(f, 0).x), -0.5), 620, 0.35, 1); pop(T('shove'), P(foe, 0).x, P(foe, 0).y - 70, '#f2c230', 24); sfx('smack', 0.4); }
   if (f.burn > 0) { f.burn -= DT; f.burnTick = (f.burnTick || 0) - DT; if (f.burnTick <= 0) { f.burnTick = 0.25; hurt(f, 0.9, { x: 0, y: -1 }, 30, 0, 1); if (Math.random() < 0.6) game.fx.push({ x: ch.x + rnd(-10, 10), y: ch.y, vx: rnd(-30, 30), vy: -120, t: 0, life: 0.4, color: '#ff8a3a', star: false }); } }
   var ragdoll = f.rag > 0 || f.ko;
   if (f.rag > 0) { f.rag -= DT; if (f.rag <= 0) f.recover = 0.18; }
@@ -350,7 +368,7 @@ function stepFighter(f, foe) {
     var vy0 = (pel.y - pel.py) / DT;
     f.ground = !!gr && (vy0 > -120 || (!(f.jumpT > 0) && !(f.liftT > 0) && !f.sup));
     if (f.ground) { f.coyote = 0.08; f.airJump = C.jumps; if (gr.move) { pel.x += gr.dx; pel.px += gr.dx; } } else f.coyote -= DT;
-    var spd = (f.atk.st === 'wind' || f.atk.st === 'spray' ? 170 : 250) * C.spd * (f.spdMul || 1) * (f.slowT > 0 ? 0.6 : 1);
+    var spd = (f.atk.st === 'wind' || f.atk.st === 'spray' ? 170 : 250) * C.spd * (f.spdMul || 1) * (f.slowT > 0 ? 0.45 : 1);
     if (f.flinch > 0) spd *= 0.4;
     var slip = game.mod === 'oil' || game.slipT > 0;
     // players get snappy control: full speed almost at once, stop almost at once (ragdoll is for hits, not for steering)
@@ -406,7 +424,7 @@ function stepFighter(f, foe) {
       else { f.sprayT = (f.sprayT || 0) - DT; if (f.sprayT <= 0) { f.sprayT = 0.045; spray(f); } f.useT = (f.useT || 0) + DT; if (f.useT > 0.22) { f.useT = 0; wearWeapon(f, 1); } }
     }
     else if (a.st === 'wind') {
-      a.charge = clamp((a.t - 0.06) / (f.trait === 'quick' ? 0.35 : 0.5), 0, 1);
+      if (f.slowT > 0) a.t -= DT * 0.5; a.charge = clamp((a.t - 0.06) / (f.trait === 'quick' ? 0.35 : 0.5), 0, 1);
       if (!inp.atk || atkRelease) {
         a.st = 'swing'; a.t = 0; a.hit = false; a.power = a.charge;
         if (W8.style === 'throw') { throwIt(f, a.charge); a.hit = true; }
@@ -561,7 +579,7 @@ function stepSuper(f, foe, nvx) {
   return nvx;
 }
 function superHit(att, def, dmg, dir, kb, stun) {
-  dmg *= att.pow;
+  dmg *= att.pow * (att.dmgMul || 1) * (att.sets && att.sets.lion >= 4 ? 1.3 : 1);
   gainMeter(att, def, dmg);
   hurt(def, dmg * 0.8, dir, Math.min(1500, kb * 0.65 / def.wt * kbBoost(def, dmg)), stun, 1);
   if (!stun) { def.flinch = 0.2; }
@@ -601,7 +619,8 @@ function checkHits(att, def) {
     var qv = vel(q), rv = Math.hypot(att.tipV.x - qv.x, att.tipV.y - qv.y);
     var power = Math.max(380, rv) * W8.mass * (1 + 0.35 * (a.power || 0));
     var sweet = att.weapon !== 'fist' && sd.t > 0.65 && (a.power || 0) > 0.75;
-    var dmg = power / 290 * (pi === 2 ? (game.mod === 'bighead' ? 1.5 : 1.25) : 1) * (sweet ? 1.3 : 1) * att.pow * gearDmg(att);
+    var dmg = power / 290 * (pi === 2 ? (game.mod === 'bighead' ? 1.5 : 1.25) : 1) * (sweet ? 1.3 : 1) * att.pow * gearDmg(att), lucky = att.sets && att.sets.king >= 4 && Math.random() < 0.2; // Night Market King: golden double hits
+    if (lucky) { dmg *= 2; pop(T('lucky'), q.x, q.y - 74, '#ffd75e', 30); for (var gc = 0; gc < 12; gc++) game.fx.push({ x: q.x, y: q.y, vx: rnd(-280, 280), vy: rnd(-460, -120), t: 0, life: 0.9, color: '#ffd75e', coin: true }); }
     dmg = clamp(dmg, 1.5, 36);
     a.hit = true; att.flailCd = 0.3;
     var blocked = def.weapon === 'wok' && def.rag <= 0 && def.atk.st === 'idle' && !def.sup && sign(P(att, 0).x - P(def, 0).x) === def.face;
@@ -619,8 +638,8 @@ function checkHits(att, def) {
     if (!big) { def.flinch = 0.2; def.atk.st = 'idle'; def.atk.t = 0; }
     gainMeter(att, def, dmg);
     hurt(def, dmg, dir, Math.min(1800, power * 0.14 * kbBoost(def, dmg) * (big ? 1 : 0.6) * (W8.kb || 1) / def.wt), stun, pi);
-    if (att.sets && att.sets.bbq >= 4) def.burn = Math.max(def.burn, 1.0);
-    if (att.sets && att.sets.sea >= 4) def.slowT = 1.2;
+    if (att.sets && att.sets.bbq >= 4) def.burn = Math.max(def.burn, 2.2);
+    if (att.sets && att.sets.sea >= 4) { def.slowT = 2.5; }
     att.hits++;
     wearWeapon(att, 1);
     if (dmg >= 14 && def.weapon !== 'fist' && Math.random() < 0.5) dropWeapon(def, dir);
@@ -636,7 +655,7 @@ function checkHits(att, def) {
 }
 function hurt(f, dmg, dir, kb, stun, part) {
   if (dmg > 0) hypeUp(dmg * 0.6);
-  dmg *= DMG_SCALE; kb *= KB_SCALE * (f.kbTaken || 1);
+  dmg *= DMG_SCALE * (f.hurtMul || 1); kb *= KB_SCALE * (f.kbTaken || 1);
   if (dmg > 0) { f.hp = Math.max(0, f.hp - dmg); f.flash = 0.12; }
   f.lastHitT = game.time; f.lastKb = Math.round(kb); if (kb > 150) f.liftT = 0.7;
   if (game.log && dmg > 0) game.log.push([Math.round(game.time * 10) / 10, f.id, Math.round(dmg), Math.round(kb), (new Error().stack.split('\n')[2] || '').trim().split(' ')[1]]);
@@ -694,8 +713,7 @@ function explode(x, y, owner) {
     if (f.out || f.ko || f.armor > 0) return;
     var c = P(f, 1), d = Math.hypot(c.x - x, c.y - y);
     if (d > 100) return;
-    var k = 1 - d / 100, dmg = 6 + 9 * k;
-    var att = owner >= 0 ? game.f[owner] : null;
+    var att = owner >= 0 ? game.f[owner] : null, k = 1 - d / 100, dmg = (6 + 9 * k) * gearDmg(att, 'cracker');
     if (att && att !== f && att.team === f.team) return;
     if (att && att !== f) gainMeter(att, f, dmg);
     hurt(f, dmg, norm(c.x - x, c.y - y - 40), Math.min(1500, (450 + 600 * k) / f.wt * kbBoost(f, dmg)), 0.6, 1);
@@ -730,10 +748,10 @@ function stepProjs() {
         if (q.type === 'cracker') { explode(q.x, q.y, q.owner); dead = true; break; }
         if (fire) {
           if (f.id === q.owner) continue;
-          hurt(f, 0.8, norm(q.vx, -60), 60, 0, pi); f.burn = 1.2; f.flinch = 0.1; if (att) gainMeter(att, f, 0.8); dead = true; break;
+          hurt(f, 0.8 * gearDmg(att, 'chili'), norm(q.vx, -60), 60, 0, pi); f.burn = 1.2; f.flinch = 0.1; if (att) gainMeter(att, f, 0.8); dead = true; break;
         }
         // durian
-        var spd = Math.hypot(q.vx, q.vy), dmg = clamp(spd / 70, 6, 16) * (att ? att.pow : 1) * (q.tossed ? 0.6 + WEAPONS[q.type].mass * 0.5 : 1) * (att && att.trait === 'arm' ? 1.35 : 1);
+        var spd = Math.hypot(q.vx, q.vy), dmg = clamp(spd / 70, 6, 16) * (att ? att.pow : 1) * (q.tossed ? 0.6 + WEAPONS[q.type].mass * 0.5 : 1) * (att && att.trait === 'arm' ? 1.35 : 1) * gearDmg(att, q.type);
         if (att) gainMeter(att, f, dmg); if (q.tossed && att && att.ctrl === 'p1') count('toss');
         hurt(f, dmg, norm(q.vx, -260), Math.min(1600, spd * 0.6 * kbBoost(f, dmg) / f.wt), dmg >= 9 ? 0.5 : 0, pi);
         pop(T('thud'), pt.x, pt.y - 40, '#b8ff7a', 26); sparks(q.x, q.y, '#9ad04a', 12); sfx(q.tossed && q.type === 'wok' ? 'bonk' : 'smack', 0.5); if (q.tossed) crumbs(q.x, q.y, q.type, 10, norm(q.vx, -100));
@@ -783,7 +801,7 @@ function stepItems() {
       var pel = P(fi, 0), hand = P(fi, 4);
       if (it.type === 'bun') { if (Math.hypot(pel.x - it.x, pel.y + 20 - it.y) < 46) { fi.hp = Math.min(fi.maxHp, fi.hp + 15); pop('+15', pel.x, pel.y - 90, '#7aff9a', 26); sfx('pickup'); game.items.splice(i, 1); break; } continue; }
       if (Math.hypot(pel.x - it.x, pel.y + 20 - it.y) < 46 || Math.hypot(hand.x - it.x, hand.y - it.y) < 30) {
-        fi.weapon = it.type; fi.dur = it.dur || WEAPONS[it.type].dur; fi.atk.st = 'idle'; game.items.splice(i, 1);
+        fi.weapon = it.type; fi.dur = it.dur || weaponDur(it.type, (fi.wl || {})[it.type] || 0); fi.atk.st = 'idle'; game.items.splice(i, 1);
         pop(T('w_' + it.type), pel.x, pel.y - 90, '#ffd75e', 20); sfx('pickup');
         if (fi.ctrl !== 'cpu' && !isTouch && (SAVE.tossTips || 0) < 4) { SAVE.tossTips = (SAVE.tossTips || 0) + 1; pop(fi.ctrl === 'p2' ? 'O ↗' : T('tossHint'), pel.x, pel.y - 118, '#9fe7ff', 18); }
         break;
@@ -1669,7 +1687,7 @@ function drawWeaponShape(c, type) {
 }
 function drawWeaponAt(c, f, noHand) {
   var t = f.tip, hand = P(f, 4), ang = Math.atan2(t.dy, t.dx);
-  if (f.weapon !== 'fist') { c.save(); c.translate(hand.x, hand.y); c.rotate(ang); drawWeaponShape(c, f.weapon); c.restore(); }
+  if (f.weapon !== 'fist') { c.save(); c.translate(hand.x, hand.y); c.rotate(ang); drawLevelWeapon(c, f.weapon, (f.wl || {})[f.weapon] || 0); c.restore(); }
   if (noHand) return;
   c.fillStyle = f.ch.skin; c.beginPath(); c.arc(hand.x, hand.y, f.weapon === 'fist' ? 7.5 : 7, 0, 7); c.fill();
 }
@@ -1686,26 +1704,30 @@ function legDraw(c, hip, knee, foot, C, fa, shade) {
 }
 // equipped vendor gear drawn on the body (placeholder shapes until the gear art arrives)
 function drawGearBody(c, f) {
-  var G = f.gear, pel = P(f, 0), ch = P(f, 1);
+  var G = f.gear, pel = P(f, 0), ch = P(f, 1), Z = f.gearStars || {};
+  if (G.apron) partShine(c, (pel.x + ch.x) / 2, (pel.y + ch.y) / 2 + 2, 20, Z.apron, setInfo(G.apron), 0.2);
+  if (G.shoes) [8, 10].forEach(function (i) { partShine(c, P(f, i).x + f.face * 4, P(f, i).y, 13, Z.shoes, setInfo(G.shoes), i * 0.13); });
+  if (G.gloves) partShine(c, P(f, 6).x, P(f, 6).y, 13, Z.gloves, setInfo(G.gloves), 0.7);
   if (G.apron) { var ga = setInfo(G.apron); c.save(); c.translate((pel.x + ch.x) / 2, (pel.y + ch.y) / 2 + 2); c.rotate(Math.atan2(ch.y - pel.y, ch.x - pel.x) + Math.PI / 2); slotIcon(c, 'apron', 0, 2, 1.15, ga.col, ga.col2, G.apron); c.restore(); }
   if (G.shoes && img('gear-' + G.shoes + '-shoes')) { [8, 10].forEach(function (i) { var q = P(f, i); c.save(); c.translate(q.x + f.face * 4, q.y + 1); c.scale(f.face, 1); icon(c, 'gear-' + G.shoes + '-shoes', 0, 0, 20); c.restore(); }); }
   else if (G.shoes) { var gs = setInfo(G.shoes); [8, 10].forEach(function (i) { var q = P(f, i); c.fillStyle = gs.col; c.beginPath(); c.ellipse(q.x + f.face * 5, q.y + 4, 12, 6, 0, 0, 7); c.fill(); c.fillStyle = gs.col2; c.fillRect(q.x + f.face * 5 - 10, q.y + 6, 20, 2.5); }); }
   if (G.gloves && img('gear-' + G.gloves + '-gloves')) { [6].forEach(function (i) { var q = P(f, i); c.save(); c.translate(q.x, q.y); c.scale(f.face, 1); icon(c, 'gear-' + G.gloves + '-gloves', 0, 0, 20); c.restore(); }); }
   else if (G.gloves) { var gg = setInfo(G.gloves); [4, 6].forEach(function (i) { var q = P(f, i); c.fillStyle = gg.col; c.beginPath(); c.arc(q.x, q.y, 8, 0, 7); c.fill(); c.strokeStyle = gg.col2; c.lineWidth = 2; c.stroke(); }); }
-  if (f.sets && f.sets.king >= 4) { c.strokeStyle = 'rgba(255,215,94,' + (0.4 + Math.sin(game.time * 6) * 0.25) + ')'; c.lineWidth = 4; c.beginPath(); c.ellipse(ch.x, ch.y + 10, 34, 52, 0, 0, 7); c.stroke(); }
 }
+function foot0(f) { return Math.max(P(f, 8).y, P(f, 10).y); }
 function drawFighter(c, f) {
   var pel = P(f, 0), ch = P(f, 1), hd = P(f, 2), C = f.ch, fa = f.face;
   var alpha = f.out ? 0.6 : 1; c.globalAlpha = alpha;
   var gr = groundUnder(pel.x, pel.y, 400, false);
   if (gr && !f.out) { var dd = clamp((gr.y - pel.y) / 300, 0, 1); c.fillStyle = 'rgba(0,0,0,' + (0.3 * (1 - dd)) + ')'; c.beginPath(); c.ellipse(pel.x, gr.y + 2, 26 * (1 - dd * 0.5), 6, 0, 0, 7); c.fill(); }
+  if (f.sets) drawSetAura(c, f);
   if (f.sup || (f.meter >= 100 && game.state === 'fight')) { var gl = c.createRadialGradient(ch.x, ch.y, 6, ch.x, ch.y, 70); gl.addColorStop(0, f.sup ? 'rgba(255,215,94,.55)' : 'rgba(255,215,94,.25)'); gl.addColorStop(1, 'rgba(255,215,94,0)'); c.fillStyle = gl; c.beginPath(); c.arc(ch.x, ch.y, 70, 0, 7); c.fill(); }
   if (f.boss) { c.strokeStyle = 'rgba(255,80,80,.5)'; c.lineWidth = 3; c.beginPath(); c.ellipse(pel.x, pel.y + LEG, 34, 8, 0, 0, 7); c.stroke(); }
-  var tc = colOf(f), live = !f.out && game.state !== 'title' && game.state !== 'lobby';
+  var tc = colOf(f), live = !f.doll && !f.out && game.state !== 'title' && game.state !== 'lobby';
   // team colour ring on the ground
   if (gr && live) { c.strokeStyle = tc; c.lineWidth = 4; c.globalAlpha = alpha * 0.9; c.beginPath(); c.ellipse(pel.x, gr.y + 2, 30, 8, 0, 0, 7); c.stroke(); c.globalAlpha = alpha; }
   // swing trail so attacks are easy to read
-  if (f.trail && f.trail.length > 1) { for (var tr = 1; tr < f.trail.length; tr++) { var q0 = f.trail[tr - 1], q1 = f.trail[tr], k1 = tr / f.trail.length; c.strokeStyle = 'rgba(255,255,255,' + (0.7 * k1) + ')'; c.lineWidth = 4 + 12 * k1; c.lineCap = 'round'; c.beginPath(); c.moveTo(q0.x, q0.y); c.lineTo(q1.x, q1.y); c.stroke(); } }
+  if (f.trail && f.trail.length > 1) { for (var tr = 1; tr < f.trail.length; tr++) { var q0 = f.trail[tr - 1], q1 = f.trail[tr], k1 = tr / f.trail.length; c.strokeStyle = 'rgba(' + trailRGB(f) + ',' + (0.75 * k1) + ')'; c.lineWidth = 4 + 12 * k1; c.lineCap = 'round'; c.beginPath(); c.moveTo(q0.x, q0.y); c.lineTo(q1.x, q1.y); c.stroke(); } }
   var art = hasParts(f.chId);
   if (art) {
     var OL2 = live ? tc : '#1a1030';
@@ -1751,10 +1773,11 @@ function drawFighter(c, f) {
   if (f.boss && icon(c, 'ui-crown', 0, -40, 22)) { /* painted crown */ } else if (f.boss) { c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(-14, -30); c.lineTo(-14, -42); c.lineTo(-7, -35); c.lineTo(0, -46); c.lineTo(7, -35); c.lineTo(14, -42); c.lineTo(14, -30); c.fill(); }
   if (im) { var s = (art ? 56 : 50) / im.width; c.drawImage(im, -im.width * s / 2, -im.height * s * (art ? 0.66 : 0.62), im.width * s, im.height * s); }
   else { c.fillStyle = C.skin; c.beginPath(); c.arc(0, 0, 19, 0, 7); c.fill(); }
-  if (f.gear && f.gear.hat) { var gh = setInfo(f.gear.hat); slotIcon(c, 'hat', 2, -34, 1.3, gh.col, gh.col2, f.gear.hat); }
+  if (f.gear && f.gear.hat) { var gh = setInfo(f.gear.hat); partShine(c, 2, -34, 20, (f.gearStars || {}).hat, gh, 0.35); slotIcon(c, 'hat', 2, -34, 1.3, gh.col, gh.col2, f.gear.hat); }
   if (f.flash > 0) { c.globalAlpha = alpha * 0.5; c.fillStyle = '#fff'; c.beginPath(); c.arc(0, 0, 20, 0, 7); c.fill(); c.globalAlpha = alpha; }
   c.restore();
   if (f.rag > 0 || f.ko) for (var i = 0; i < 3; i++) { var a = game.time * 6 + i * 2.1; drawStar(c, hd.x + Math.cos(a) * 22 * hs, hd.y - 26 * hs + Math.sin(a) * 6, 5, '#ffd75e'); }
+  if (f.slowT > 0 && !f.out) { c.save(); c.globalAlpha = Math.min(0.6, f.slowT); c.fillStyle = '#9fe4ff'; rr(c, pel.x - 26, ch.y - 44, 52, foot0(f) - ch.y + 48, 16); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.restore(); }
   if (f.burn > 0) for (i = 0; i < 3; i++) { c.fillStyle = 'rgba(255,' + (120 + i * 40) + ',40,.7)'; c.beginPath(); c.ellipse(ch.x + Math.sin(game.time * 20 + i * 2) * 8, ch.y - 10 - i * 8, 6 - i, 10 - i * 2, 0, 0, 7); c.fill(); }
   if (art) { drawWeaponAt(c, f, true); FRONT_ARM.forEach(function (q) { partDraw(c, q[0] + f.chId, P(f, q[1]), P(f, q[2]), q[3], q[4], fa); });
     if (f.gear && f.gear.gloves && img('gear-' + f.gear.gloves + '-gloves')) { var q4 = P(f, 4); c.save(); c.translate(q4.x, q4.y); c.scale(fa, 1); icon(c, 'gear-' + f.gear.gloves + '-gloves', 0, 0, 20); c.restore(); } }
@@ -1764,7 +1787,7 @@ function drawFighter(c, f) {
     c.beginPath(); c.arc(f.tip.x, f.tip.y, 10 + f.atk.charge * 10, 0, 7); c.stroke();
     if (f.atk.charge >= 1) drawStar(c, f.tip.x, f.tip.y, 8 + Math.sin(game.time * 30) * 2, '#fff3a0');
   }
-  if (!f.out && game.state !== 'title') {
+  if (!f.out && !f.doll && game.state !== 'title') {
     var tag = tagOf(f), col = colOf(f), human = f.ctrl !== 'cpu', ty = Math.min(hd.y, ch.y) - 52 * hs - (human ? 6 + Math.abs(Math.sin(game.time * 4)) * 5 : 0);
     var stack = 0; game.f.forEach(function (o) { if (o !== f && o.id < f.id && !o.out && Math.abs(P(o, 2).x - hd.x) < 70 && Math.abs(P(o, 2).y - hd.y) < 60) stack++; }); ty -= stack * 30;
     var lk = labelK(), tx = hd.x; if (port) { var pv = portView(), hx0 = 34 * lk; if (hd.x > pv.l - 10 && hd.x < pv.r + 10) tx = clamp(hd.x, pv.l + hx0, pv.r - hx0); } // tags stay readable at the edge
@@ -1809,7 +1832,7 @@ function drawProp(c, pr) {
 function drawProj(c, q) {
   if (q.type === 'fire') { var k = q.t / q.life; c.fillStyle = 'rgba(255,' + Math.round(200 - k * 150) + ',40,' + (1 - k) + ')'; c.beginPath(); c.arc(q.x, q.y, 6 + k * 10, 0, 7); c.fill(); return; }
   c.save(); c.translate(q.x, q.y); c.rotate(q.ang); c.translate(-6, 0);
-  drawWeaponShape(c, q.type);
+  drawLevelWeapon(c, q.type, ((game.f[q.owner] || {}).wl || {})[q.type] || 0);
   c.restore();
   if (q.fuse) { c.fillStyle = Math.sin(game.time * 40) > 0 ? '#fff' : '#ffd75e'; c.beginPath(); c.arc(q.x + 8, q.y - 14, 3, 0, 7); c.fill(); }
 }
@@ -2216,9 +2239,10 @@ function slotIcon(c, slot, x, y, s, col, col2, set) {
   c.restore();
 }
 function drawGear(c) {
+  if (game.gearTab === 'arms') { drawArms(c); return; }
   gearInit();
   c.fillStyle = 'rgba(10,5,25,.9)'; c.fillRect(0, 0, W, H);
-  text(c, T('gearTitle'), 480, 40, 32, '#ffd75e', 'center', '#4a1a3a');
+  gearTabs(c, 480, 18, 130, 44);
   coinIcon(c, 808, 40, 12); text(c, String(SAVE.coins), 826, 41, 20, '#fff', 'left');
   UI.gearBack = { x: 24, y: 18, w: 110, h: 44 }; drawButton(c, UI.gearBack, '#5a4a8a', '#2c2050', T('back'), 18);
   SLOTS.forEach(function (sl, ci) { fitText(c, T('slot_' + sl), gearCell(0, ci).x + 34, 80, 13, 70, '#d8c8f0', 'center', false); });
@@ -2237,30 +2261,24 @@ function drawGear(c) {
       UI['gc' + ri + '_' + ci] = b;
     });
   });
-  // right column: what you wear and which set bonuses are on
-  var e = equipped(); c.fillStyle = 'rgba(25,14,48,.9)'; rr(c, 610, 84, 326, 196, 16); c.fill();
-  text(c, T('wearing'), 773, 104, 17, '#ffd75e');
-  SLOTS.forEach(function (sl, i) { var x = 650 + i * 74; c.fillStyle = 'rgba(60,45,100,.9)'; rr(c, x - 30, 120, 60, 54, 10); c.fill(); if (e[sl]) { var g = setInfo(e[sl]); slotIcon(c, sl, x, 142, 0.85, g.col, g.col2, e[sl]); for (var k = 0; k < 5; k++) uiStar(c, x - 22 + k * 11, 166, 4, k < partStars(e[sl], sl)); } else fitText(c, '—', x, 146, 18, 50, 'rgba(255,255,255,.3)', 'center'); });
-  var y2 = 196, any = false;
-  GEAR_SETS.forEach(function (g) { var n = setCount(g.id); if (n >= 2 && y2 < 250) { any = true; fitText(c, T('set_' + g.id) + ' (' + n + '/4)', 773, y2, 14, 300, '#7aff9a', 'center'); fitText(c, T('bonus2_' + g.id), 773, y2 + 17, 12, 300, '#c8ffd8', 'center', false); if (n >= 4) fitText(c, T('bonus4_' + g.id), 773, y2 + 32, 12, 300, '#c8ffd8', 'center', false); y2 += n >= 4 ? 50 : 36; } });
-  if (!any) fitText(c, T('noSetBonus'), 773, y2, 13, 310, '#d8c8f0', 'center', false);
-  var ml = masteryLevel(SAVE.ch); fitText(c, T('c_' + SAVE.ch) + ' · ' + T('masteryLv', ml) + (ml >= 10 ? ' ★' : ''), 773, 266, 14, 310, '#9fe7ff', 'center', false);
+  drawWearPanel(c, 610, 84, 326, 196); // you, dressed, with your totals
   // bottom: the selected part
   var S = game.gearSel, g0 = setInfo(S.set), st0 = partStars(S.set, S.slot), have = SAVE.frags[S.set] || 0;
   c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, 610, 292, 326, 236, 16); c.fill();
   slotIcon(c, S.slot, 650, 330, 1.4, g0.col, g0.col2, S.set);
   fitText(c, T('set_' + S.set) + ' · ' + T('slot_' + S.slot), 690, 320, 17, 236, '#fff', 'left');
-  fitText(c, T('stat_' + S.slot, st0 ? st0 : 1), 690, 342, 13, 236, '#d8c8f0', 'left', false);
-  fitText(c, '2/4: ' + T('bonus2_' + S.set), 626, 372, 13, 300, '#9fe7ff', 'left', false);
-  fitText(c, '4/4: ' + T('bonus4_' + S.set), 626, 392, 13, 300, '#9fe7ff', 'left', false);
-  fitText(c, T('dropsFrom_' + S.set), 626, 412, 12, 300, '#d8c8f0', 'left', false);
-  UI.gearAct = { x: 626, y: 440, w: 170, h: 56 }; UI.gearWear = { x: 806, y: 440, w: 116, h: 56 };
+  fitText(c, T('dropsFrom_' + S.set), 690, 341, 12, 236, '#d8c8f0', 'left', false);
+  drawDiff(c, 626, 366, 296, 13, 17, 3);
+  fitText(c, '2/4: ' + T('bonus2_' + S.set), 626, 438, 12, 300, '#9fe7ff', 'left', false);
+  fitText(c, '4/4: ' + T('bonus4_' + S.set), 626, 455, 12, 300, '#9fe7ff', 'left', false);
+  UI.gearAct = { x: 626, y: 469, w: 170, h: 48 }; UI.gearWear = { x: 806, y: 469, w: 116, h: 48 };
   if (!st0) { var can = have >= CRAFT; drawButton(c, UI.gearAct, can ? '#3fa36b' : '#4a4060', can ? '#227a3a' : '#2c2540', T('craft', have, CRAFT), 16); }
   else if (st0 < 5) { var cost = upCost(st0), can2 = have >= cost.frags && SAVE.coins >= cost.coins; drawButton(c, UI.gearAct, can2 ? '#ff7a3a' : '#4a4060', can2 ? '#a8401a' : '#2c2540', T('upgrade', cost.frags, cost.coins), 14); }
   else drawButton(c, UI.gearAct, '#4a4060', '#2c2540', T('maxed'), 16);
   if (st0) drawButton(c, UI.gearWear, SAVE.equip[S.slot] === S.set ? '#5a4a8a' : '#4a8ef0', SAVE.equip[S.slot] === S.set ? '#2c2050' : '#25549c', SAVE.equip[S.slot] === S.set ? T('takeOff') : T('wear'), 16);
 }
 function gearClick(p) {
+  if (tabClick(p)) return; if (game.gearTab === 'arms') { armsClick(p); return; }
   if (inside(UI.gearBack, p)) { closeGear(); return; }
   for (var r = 0; r < GEAR_SETS.length; r++) for (var ci = 0; ci < SLOTS.length; ci++) { var b = UI['gc' + r + '_' + ci]; if (b && inside(b, p)) { game.gearSel = { set: GEAR_SETS[r].id, slot: SLOTS[ci] }; sfx2('ui'); return; } }
   var S = game.gearSel, st0 = partStars(S.set, S.slot);
@@ -2268,6 +2286,7 @@ function gearClick(p) {
   if (st0 && UI.gearWear && inside(UI.gearWear, p)) { SAVE.equip[S.slot] = SAVE.equip[S.slot] === S.set ? null : S.set; save(); sfx2('pickup'); return; }
 }
 function gearKey(code) {
+  if (code === 'Tab' || code === 'KeyT') { game.gearTab = game.gearTab === 'arms' ? 'gear' : 'arms'; sfx2('ui'); return; } if (game.gearTab === 'arms') { if (code === 'Escape' || code === 'KeyG') closeGear(); return; }
   var S = game.gearSel, r = GEAR_SETS.map(function (g) { return g.id; }).indexOf(S.set), ci = SLOTS.indexOf(S.slot);
   if (code === 'ArrowRight' || code === 'KeyD') ci = Math.min(3, ci + 1); else if (code === 'ArrowLeft' || code === 'KeyA') ci = Math.max(0, ci - 1);
   else if (code === 'ArrowDown' || code === 'KeyS') r = Math.min(GEAR_SETS.length - 1, r + 1); else if (code === 'ArrowUp' || code === 'KeyW') r = Math.max(0, r - 1);
@@ -2304,7 +2323,7 @@ function render() {
   game.projs.forEach(function (q) { drawProj(c, q); }); drawShots(c);
   if (game.stage === 'counter') drawScooter(c);
   game.rings.forEach(function (r) { c.strokeStyle = 'rgba(255,215,94,' + (1 - r.t / 0.35) + ')'; c.lineWidth = 6; c.beginPath(); c.ellipse(r.x, r.y, r.r, r.r * 0.45, 0, 0, 7); c.stroke(); });
-  game.fx.forEach(function (p) { c.globalAlpha = Math.max(0, 1 - p.t / p.life); if (p.star) drawStar(c, p.x, p.y, 5, p.color); else if (p.crumb) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; if (p.crumb === 'noodle') { c.strokeStyle = p.color; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-7, 0); c.quadraticCurveTo(0, -6, 7, 0); c.stroke(); } else rr(c, -p.sz / 2, -p.sz / 2, p.sz, p.sz * 0.8, 1.5), c.fill(); c.restore(); } else { c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, 3, 0, 7); c.fill(); } });
+  game.fx.forEach(function (p) { c.globalAlpha = Math.max(0, 1 - p.t / p.life); if (p.coin) coinIcon(c, p.x, p.y, 7); else if (p.star) drawStar(c, p.x, p.y, 5, p.color); else if (p.crumb) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.color; if (p.crumb === 'noodle') { c.strokeStyle = p.color; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-7, 0); c.quadraticCurveTo(0, -6, 7, 0); c.stroke(); } else rr(c, -p.sz / 2, -p.sz / 2, p.sz, p.sz * 0.8, 1.5), c.fill(); c.restore(); } else { c.fillStyle = p.color; c.beginPath(); c.arc(p.x, p.y, 3, 0, 7); c.fill(); } });
   c.globalAlpha = 1;
   game.texts.forEach(function (t) { var k = t.t < 0.1 ? 1 + (0.1 - t.t) * 5 : 1; c.globalAlpha = Math.max(0, 1 - Math.max(0, t.t - 0.6) / 0.3); c.save(); if (port) portText(c, t, k); else { c.translate(t.x, t.y); c.scale(k, k); } c.rotate(-0.08); text(c, t.text, 0, 0, t.size, t.color, 'center', '#2a1030'); c.restore(); });
   c.globalAlpha = 1;
@@ -2359,6 +2378,99 @@ function stepCam(dt) {
     }
   }
 }
+// ───────────── how growth looks: worn parts glow with their stars, full sets have their own aura, levelled weapons shine ─────────────
+function glow(c, x, y, r, col, a) { var g = c.createRadialGradient(x, y, 1, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); c.save(); c.globalAlpha *= a; c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.restore(); }
+function twinkle(c, x, y, seed, col) { var k = (game.time * 0.9 + seed) % 1; if (k < 0.5) drawStar(c, x, y, 2 + Math.sin(k * 6.28) * 6, col || '#fff8d0'); }
+// 1–2 stars: plain · 3–4: glows in the set's colour · 5: golden glow and sparkle
+function partShine(c, x, y, r, stars, g, seed) { if (stars < 3) return; glow(c, x, y, r * (stars >= 5 ? 1.7 : 1.4), stars >= 5 ? '#ffcf4a' : g.col, stars >= 5 ? 0.85 + Math.sin(game.time * 5 + seed) * 0.15 : 0.7); if (stars >= 5) { twinkle(c, x + r * 0.5, y - r * 0.5, seed); twinkle(c, x - r * 0.6, y + r * 0.2, seed + 0.45); } }
+function fullSet(f) { if (f.sets) for (var k in f.sets) if (f.sets[k] >= 4) return k; return null; }
+// aura of a complete set, drawn behind the fighter; particles are a pure function of time, so nothing to store
+function drawSetAura(c, f) {
+  var id = fullSet(f); if (!id || f.out) return;
+  var g = setInfo(id), pel = P(f, 0), ch = P(f, 1), t = game.time, foot = pel.y + LEG;
+  glow(c, ch.x, ch.y + 12, 72, g.col, id === 'king' ? 0.75 : 0.5);
+  c.save(); c.strokeStyle = g.col; c.globalAlpha *= 0.85; c.lineWidth = 4; c.beginPath(); c.ellipse(pel.x, foot + 2, 40, 11, 0, 0, 7); c.stroke(); c.strokeStyle = g.col2; c.lineWidth = 2; c.setLineDash([10, 9]); c.lineDashOffset = -t * 40; c.beginPath(); c.ellipse(pel.x, foot + 2, 47, 14, 0, 0, 7); c.stroke(); c.restore();
+  for (var i = 0; i < 11; i++) {
+    var k = (t * (0.45 + (i % 4) * 0.1) + i * 0.37) % 1, a = i * 2.4 + t * 0.8, x = pel.x + Math.sin(a) * (30 + (i % 3) * 8), y = foot - k * 125, al = Math.sin(k * Math.PI);
+    c.save(); c.globalAlpha *= al; c.translate(x, y);
+    if (id === 'bbq') { c.fillStyle = i % 2 ? '#ffb13b' : '#ff5a2a'; c.beginPath(); c.moveTo(0, -11); c.quadraticCurveTo(8, 1, 0, 7); c.quadraticCurveTo(-8, 1, 0, -11); c.fill(); }
+    else if (id === 'sweet') { c.fillStyle = i % 2 ? 'rgba(255,170,220,.75)' : '#4a2a3a'; c.beginPath(); c.arc(0, 0, 5 + i % 3, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(-2, -2, 1.7, 0, 7); c.fill(); }
+    else if (id === 'sea') { c.rotate(t + i); c.strokeStyle = '#d8f4ff'; c.lineWidth = 2; for (var s = 0; s < 3; s++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(-7, 0); c.lineTo(7, 0); c.stroke(); } }
+    else if (id === 'lion') { c.rotate(Math.sin(t * 3 + i) * 1.4); c.fillStyle = i % 2 ? '#ffd75e' : '#e8332c'; c.fillRect(-3, -8, 6, 15); }
+    else if (id === 'porter') { c.fillStyle = i % 2 ? '#f2c230' : '#9aa6b4'; c.rotate(0.6); c.fillRect(-6, -3, 12, 6); }
+    else { drawStar(c, 0, 0, 7, i % 2 ? '#ffd75e' : '#fff8d0'); }
+    c.restore();
+  }
+  if (id === 'king') { c.save(); c.translate(ch.x, ch.y + 4); c.rotate(t * 0.5); c.globalAlpha *= 0.28; for (var q = 0; q < 10; q++) { c.rotate(Math.PI / 5); c.fillStyle = '#ffd75e'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-7, -88); c.lineTo(7, -88); c.fill(); } c.restore(); }
+}
+function trailRGB(f) { var id = fullSet(f), wl = (f.wl || {})[f.weapon] || 0; return id ? { bbq: '255,120,50', sweet: '255,150,215', sea: '140,220,255', lion: '255,70,50', porter: '242,200,60', king: '255,210,80' }[id] : wl >= 5 ? '255,210,80' : wl >= 3 ? '150,215,255' : '255,255,255'; }
+// a levelled weapon: 1–2 a light edge, 3–4 blue shine, 5 gold with sparkles (drawn in the weapon's own space, handle at 0,0)
+function drawLevelWeapon(c, id, lv) {
+  if (lv) { var L = WEAPON_ART_LEN[id] || 40, mx = L * 0.45, im = img('w-' + id), col = lv >= 5 ? '#ffd23a' : lv >= 3 ? '#6fd0ff' : '#ffffff'; glow(c, mx, 0, L * 0.62, col, lv >= 5 ? 0.8 : lv >= 3 ? 0.6 : 0.28);
+    if (im) { var sil = silhouette('w-' + id, im, col), h = im.height * L / im.width, o = lv >= 3 ? 2.4 : 1.4; [[o, 0], [-o, 0], [0, o], [0, -o]].forEach(function (d) { c.drawImage(sil, -8 + d[0], -h / 2 + d[1], L, h); }); } }
+  drawWeaponShape(c, id);
+  if (lv >= 5) { twinkle(c, L * 0.8, -8, 0.1); twinkle(c, L * 0.35, 8, 0.55); }
+}
+// a vendor standing still in what you wear, for the menus
+function dollWith(equip, wl) { var keep = SAVE.equip; SAVE.equip = equip || keep; var f = makeFighter(0, 480, 1, SAVE.ch, 'p1', { team: 0 }); applyGear(f); SAVE.equip = keep; f.doll = true; f.ground = true; f.weapon = wl ? wl : 'fist'; return f; }
+function drawDoll(c, f, x, y, s) {
+  var pel = P(f, 0), b = Math.sin(game.time * 2.2) * 1.2, x0 = pel.x, y0 = pel.y; c.save(); c.translate(x, y); c.scale(s, s); c.translate(-x0, -(y0 + LEG)); [1, 2, 3, 4, 5, 6].forEach(function (i) { P(f, i).y += b; }); f.shade = true; drawFighter(c, f); c.restore();
+}
+// your totals as [label, number, text]; the same list is used for "now" and "after"
+function totals(f) { return [['statHp', f.maxHp, '' + f.maxHp], ['gvDmg', f.dmgMul, '+' + Math.round((f.dmgMul - 1) * 100) + '%'], ['gvTake', -f.hurtMul, '-' + Math.round((1 - f.hurtMul) * 100) + '%'], ['gvKb', -f.kbTaken, '-' + Math.round((1 - f.kbTaken) * 100) + '%'], ['gvSpd', f.spdMul, '+' + Math.round((f.spdMul - 1) * 100) + '%'], ['gvFall', -f.fallMul, '-' + Math.round(FALL_DMG * f.fallMul)], ['gvMeter', f.meterMul, '+' + Math.round((f.meterMul - 1) * 100) + '%']]; }
+// what changes if you make / wear / upgrade the selected part: only the rows that differ
+function partDiff(set, slot) {
+  gearInit(); var key = set + ':' + slot, st = partStars(set, slot), worn = SAVE.equip[slot] === set && st, eq = {}, had = SAVE.parts[key]; for (var k in SAVE.equip) eq[k] = SAVE.equip[k]; if (worn && st >= 5) return { rows: [], max: true };
+  var a = dollWith(), next = worn ? st + 1 : Math.max(1, st); eq[slot] = set; SAVE.parts[key] = next; var b = dollWith(eq); if (had) SAVE.parts[key] = had; else delete SAVE.parts[key];
+  var A = totals(a), B = totals(b), rows = []; A.forEach(function (r, i) { if (r[2] !== B[i][2]) rows.push([T(r[0]), r[2], B[i][2], B[i][1] > r[1]]); });
+  for (var g in b.sets) if (b.sets[g] >= 2 && ((a.sets[g] || 0) < 2 || (b.sets[g] >= 4 && a.sets[g] < 4))) rows.unshift([T('set_' + g), '', b.sets[g] + '/4 ✓', true]);
+  return { rows: rows, act: worn ? 'upTo' : st ? 'ifWorn' : 'ifMade' };
+}
+function drawDiff(c, x, y, w, fs, step, max) {
+  var S = game.gearSel, key = [S.set, S.slot, SAVE.coins, SAVE.ch, JSON.stringify(SAVE.equip), JSON.stringify(SAVE.parts)].join(); if (game.diffKey !== key) { game.diffKey = key; game.diff = partDiff(S.set, S.slot); }
+  var d = game.diff; fitText(c, d.max ? T('partMax') : T(d.act), x, y, fs, w, '#ffd75e', 'left', false);
+  d.rows.slice(0, max).forEach(function (r, i) { var yy = y + (i + 1) * step; fitText(c, r[0], x, yy, fs, w * 0.42, '#d8c8f0', 'left', false); fitText(c, (r[1] ? r[1] + ' → ' : '') + r[2], x + w * 0.44, yy, fs + 1, w * 0.56, r[3] ? '#7aff9a' : '#ff9a8a', 'left', false); });
+}
+function drawWearPanel(c, x, y, w, h) {
+  var key = [SAVE.ch, JSON.stringify(SAVE.equip), JSON.stringify(SAVE.parts), JSON.stringify(SAVE.mastery), JSON.stringify(SAVE.badges)].join(); if (game.dollKey !== key) { game.dollKey = key; game.doll = dollWith(); }
+  var f = game.doll, dw = port ? 150 : 130, s = (h - 26) / 128, id = fullSet(f), tx = x + dw, tw = w - dw - 12, cols = port ? 2 : 1, step = port ? 20 : 16.5, fs = port ? 15 : 13;
+  c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, x, y, w, h, 16); c.fill(); if (id) { c.strokeStyle = setInfo(id).col; c.lineWidth = 3; c.stroke(); }
+  c.save(); rr(c, x, y, dw + 6, h, 16); c.clip(); drawDoll(c, f, x + dw / 2, y + h - 14, s); c.restore();
+  totals(f).forEach(function (r, i) { var cx = tx + (i % cols) * tw / cols, yy = y + 17 + ((i / cols) | 0) * step, cw = tw / cols; fitText(c, T(r[0]), cx, yy, fs, cw * 0.56, '#d8c8f0', 'left', false); fitText(c, r[2], cx + cw * 0.6, yy, fs + 1, cw * 0.38, '#fff', 'left', false); });
+  var y2 = y + 17 + Math.ceil(7 / cols) * step + (port ? 2 : 0), any = 0; GEAR_SETS.forEach(function (g) { var n = setCount(g.id); if (n < 2 || any >= 2) return; any++; fitText(c, T('set_' + g.id) + ' ' + n + '/4' + (n >= 4 ? ' ★' : ''), tx, y2, fs + 1, tw, '#7aff9a', 'left', false); y2 += step - 1; if (any === 1) { fitText(c, T('bonus2_' + g.id) + (n >= 4 ? ' · ' + T('bonus4_' + g.id) : ''), tx, y2, fs - 1, tw, '#c8ffd8', 'left', false); y2 += step - 1; } });
+  if (!any) fitText(c, T('noSetBonus'), tx, y2, fs, tw, '#9fe7ff', 'left', false);
+}
+function gearTabs(c, m, y, w, h) {
+  [['gear', 'gear'], ['arms', 'armsTab']].forEach(function (d, i) { var b = UI['gtab' + i] = { x: m - w - 4 + i * (w + 8), y: y, w: w, h: h }, on = (game.gearTab || 'gear') === d[0]; c.fillStyle = on ? '#ff7a3a' : 'rgba(90,74,138,.9)'; rr(c, b.x, b.y, b.w, b.h, 14); c.fill(); if (on) { c.strokeStyle = '#ffd75e'; c.lineWidth = 3; c.stroke(); } fitText(c, T(d[1]), b.x + b.w / 2, b.y + b.h / 2 + 1, port ? 20 : 18, b.w - 12, '#fff', 'center'); });
+}
+function drawArms(c) {
+  gearInit(); dim(c, 'rgba(10,5,25,.9)'); var t = port ? insT : 0, m = (port ? VW : W) / 2, cols = port ? 2 : 4, cw = port ? 254 : 224, top = t + (port ? 80 : 78), chh = port ? Math.min(236, (VH - insB - top - 10) / 4) : 222;
+  UI.gearBack = port ? { x: 12, y: t + 12, w: 100, h: 52 } : { x: 24, y: 18, w: 110, h: 44 }; drawButton(c, UI.gearBack, '#5a4a8a', '#2c2050', T('back'), port ? 20 : 18); gearTabs(c, m, port ? t + 14 : 18, port ? 118 : 130, port ? 48 : 44);
+  var cx = port ? VW - 98 : 808; coinIcon(c, cx, t + (port ? 38 : 40), 12); fitText(c, String(SAVE.coins), cx + 18, t + (port ? 39 : 41), 20, 76, '#fff', 'left');
+  WL_ORDER.forEach(function (id, i) {
+    var x = m - cols * cw / 2 + (i % cols) * cw + 5, y = top + ((i / cols) | 0) * chh, w = cw - 10, h = chh - 8, l = weaponLv(id), ok = has('weapon', id), im = h - 128, scl = Math.min(1.9, im / 34);
+    c.fillStyle = l >= 5 ? 'rgba(110,80,16,.96)' : l >= 3 ? 'rgba(34,62,100,.96)' : 'rgba(35,25,55,.96)'; rr(c, x, y, w, h, 14); c.fill(); if (l >= 5) { c.strokeStyle = '#ffd75e'; c.lineWidth = 3; c.stroke(); }
+    c.save(); c.globalAlpha = ok ? 1 : 0.3; c.translate(x + w / 2, y + im / 2 + 8); c.rotate(-0.35); c.scale(scl, scl); c.translate(-(WEAPON_ART_LEN[id] || 40) / 2 + 8, 0); drawLevelWeapon(c, id, l); c.restore();
+    var yy = y + im + 12; fitText(c, T('w_' + id), x + 12, yy, 17, w * 0.45, '#fff', 'left'); for (var k = 0; k < 5; k++) uiStar(c, x + w - 82 + k * 17, yy, 7, k < l);
+    var d0 = Math.round(WL_DMG * l * 100), d1 = Math.round(WL_DMG * (l + 1) * 100), u0 = weaponDur(id, l), u1 = weaponDur(id, l + 1);
+    [[T('gvDmg'), '+' + d0 + '%', '+' + d1 + '%'], [T('armUse'), u0, u1]].forEach(function (r, n) { var y3 = yy + 21 + n * 18; fitText(c, r[0], x + 12, y3, 14, w * 0.4, '#d8c8f0', 'left', false); fitText(c, r[1] + (l < 5 ? ' → ' + r[2] : ''), x + w * 0.46, y3, 15, w * 0.5, l < 5 ? '#7aff9a' : '#fff', 'left', false); });
+    var b = UI['arm' + i] = { x: x + 10, y: y + h - 50, w: w - 20, h: 40 }, can = ok && l < 5 && SAVE.coins >= WL_COST[l];
+    if (!ok) { drawTrophy(c, b.x + b.w / 2 - 16, b.y + 22, 0.9); text(c, String(WEAPONS[id].unlock), b.x + b.w / 2 + 14, b.y + 22, 18, '#ffd75e', 'center'); }
+    else drawButton(c, b, can ? '#ff7a3a' : '#4a4060', can ? '#a8401a' : '#2c2540', l >= 5 ? T('maxed') : T('armUp', WL_COST[l]), 17);
+  });
+  if (!port) { fitText(c, T('armsTip'), m + 1.5 * cw, top + 1.35 * chh, 15, cw - 24, '#9fe7ff', 'center', false); fitText(c, T('armsTip2'), m + 1.5 * cw, top + 1.35 * chh + 24, 14, cw - 24, '#d8c8f0', 'center', false); }
+}
+function armsClick(p) {
+  if (inside(UI.gearBack, p)) { closeGear(); return true; }
+  for (var i = 0; i < WL_ORDER.length; i++) if (UI['arm' + i] && inside(UI['arm' + i], p)) { sfx2(upgradeWeapon(WL_ORDER[i]) ? 'unlock' : 'no'); return true; }
+  return true;
+}
+function tabClick(p) { for (var i = 0; i < 2; i++) if (UI['gtab' + i] && inside(UI['gtab' + i], p)) { game.gearTab = ['gear', 'arms'][i]; sfx2('ui'); return true; } return false; }
+function drawPerks(c, x, y, w) { // 124 tall
+  c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, x, y, w, 122, 16); c.fill(); var n = badgeStars(); uiStar(c, x + 20, y + 17, 9, true); fitText(c, T('perkHead', n), x + 36, y + 18, 15, w - 48, '#ffd75e', 'left');
+  PERKS.forEach(function (q, i) { var yy = y + 42 + i * 21, on = n >= q.at; fitText(c, (on ? '✓ ' : '') + q.at + '★', x + 14, yy, 14, 52, on ? '#7aff9a' : '#a89ac8', 'left', false); fitText(c, T('perk_' + q.id), x + 68, yy, 14, w - 78, on ? '#fff' : 'rgba(255,255,255,.6)', 'left', false); });
+}
+
 // ───────────── badges, mastery perks (second super, victory move) ─────────────
 var SUP2 = { hero: 'scooter', dad: 'quake', mei: 'soup', ace: 'boomer', kiddo: 'pearls' }, LV_SUP2 = 4, LV_FAST = 5, LV_VIC = 7, LV_GOLD = 10;
 function sup2On(id) { return masteryLevel(id) >= LV_SUP2 && !!(SAVE.sup2 || {})[id]; }
@@ -2411,7 +2523,7 @@ function stepShots() {
     s.x += s.vx * DT; s.y += s.vy * DT;
     foesNear(f, s.x, s.y - (s.kind === 'scooter' ? 24 : 0), s.r, function (o) {
       if (s.t - (s.hits[o.id] === undefined ? -9 : s.hits[o.id]) < s.again) return; s.hits[o.id] = s.t;
-      if (s.kind === 'pearl') { s.t = 99; hurt(o, 5 * f.pow, norm(s.vx, -220), 330 / o.wt, 0, 1); gainMeter(null, o, 4); sparks(s.x, s.y, '#c79be8', 6); sfx('splat'); }
+      if (s.kind === 'pearl') { s.t = 99; hurt(o, 5 * f.pow * (f.dmgMul || 1), norm(s.vx, -220), 330 / o.wt, 0, 1); gainMeter(null, o, 4); sparks(s.x, s.y, '#c79be8', 6); sfx('splat'); }
       else superHit(f, o, s.dmg, norm(sign(s.vx), s.kind === 'scooter' ? -0.8 : -0.45), s.kb, s.stun);
     });
     if (s.t > s.life || s.x < -200 || s.x > W + 200 || s.y > H + 60) game.shots.splice(i, 1);
@@ -2474,9 +2586,9 @@ function stepVictory(dt) {
 // ── screen: your vendor's mastery perks and all badges
 function openFeats() { gearInit(); game.state = 'feats'; checkBadges(); sfx2('ui'); }
 function featsBtn(c, b) { drawButton(c, b, '#f2a71f', '#a5630c', '', 18); icon(c, 'ui-trophy', b.x + b.w / 2, b.y + b.h * 0.38, b.h * 0.46); fitText(c, T('badges'), b.x + b.w / 2, b.y + b.h * 0.8, Math.min(20, b.h * 0.2), b.w - 12, '#fff', 'center', 'rgba(20,10,40,.5)'); }
-function drawMasteryPanel(c, x, y, w) { // 290 tall
+function drawMasteryPanel(c, x, y, w) { // 300 tall
   var id = SAVE.ch, ml = masteryLevel(id), xp = (SAVE.mastery || {})[id] || 0, lo = MASTERY[ml - 1], hi = MASTERY[ml], im = img(CHARS[id].head), q = w / 5;
-  c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, x, y, w, 290, 16); c.fill();
+  c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, x, y, w, 300, 16); c.fill();
   CHAR_ORDER.forEach(function (ch, i) { var b = UI['fch' + i] = { x: x + 8 + i * (w - 16) / 5, y: y + 8, w: (w - 16) / 5 - 6, h: 52 }, h = img(CHARS[ch].head), ok = has('char', ch); c.fillStyle = ch === id ? 'rgba(255,215,94,.35)' : 'rgba(60,45,100,.8)'; rr(c, b.x, b.y, b.w, b.h, 10); c.fill(); c.globalAlpha = ok ? 1 : 0.25; if (h) { var k = 40 / h.width; c.drawImage(h, b.x + b.w / 2 - 20, b.y + b.h / 2 - h.height * k / 2, 40, h.height * k); } c.globalAlpha = 1; });
   fitText(c, T('c_' + id) + ' · ' + T('masteryLv', ml), x + 14, y + 80, 18, w - 110, '#ffd75e', 'left'); fitText(c, hi ? xp + ' / ' + hi : 'MAX', x + w - 14, y + 80, 15, 90, '#d8c8f0', 'right');
   c.fillStyle = 'rgba(255,255,255,.15)'; rr(c, x + 14, y + 94, w - 28, 9, 4); c.fill(); var k2 = hi ? (xp - lo) / (hi - lo) : 1; if (k2 > 0) { c.fillStyle = '#ffd75e'; rr(c, x + 14, y + 94, Math.max(9, (w - 28) * k2), 9, 4); c.fill(); }
@@ -2487,7 +2599,8 @@ function drawMasteryPanel(c, x, y, w) { // 290 tall
     fitText(c, T('sup_' + d[0]), b.x + b.w / 2, b.y + 20, 16, b.w - 10, d[2] ? '#fff' : 'rgba(255,255,255,.55)', 'center'); fitText(c, d[2] ? (d[1] ? T('supUsing') : T('supUse')) : T('supAt', LV_SUP2), b.x + b.w / 2, b.y + 42, 14, b.w - 10, d[1] ? '#fff3a0' : '#d8c8f0', 'center', false);
   });
   fitText(c, T('supd_' + (on2 ? SUP2[id] : CHARS[id].sup)), x + w / 2, y + 188, 14, w - 24, '#9fe7ff', 'center', false);
-  [[LV_FAST, 'pkFast'], [LV_VIC, 'pkVic'], [LV_GOLD, 'pkGold']].forEach(function (d, i) { var yy = y + 214 + i * 24, ok = ml >= d[0]; uiStar(c, x + 24, yy, 8, ok); fitText(c, T('lvShort', d[0]) + '  ' + T(d[1]), x + 40, yy + 1, 15, w - 54, ok ? '#fff' : 'rgba(255,255,255,.55)', 'left', false); });
+  fitText(c, T('pkEach', Math.round(ML.hp * (ml - 1)), Math.round(ML.dmg * 100 * (ml - 1))), x + w / 2, y + 210, 14, w - 24, '#7aff9a', 'center', false);
+  [[LV_FAST, 'pkFast'], [LV_VIC, 'pkVic'], [LV_GOLD, 'pkGold']].forEach(function (d, i) { var yy = y + 233 + i * 22, ok = ml >= d[0]; uiStar(c, x + 24, yy, 8, ok); fitText(c, T('lvShort', d[0]) + '  ' + T(d[1]), x + 40, yy + 1, 15, w - 54, ok ? '#fff' : 'rgba(255,255,255,.55)', 'left', false); });
 }
 function drawBadge(c, b, x, y, w, h) {
   var t = badgeTier(b), n = badgeN(b), goal = b.at[Math.min(t, 2)], col = ['rgba(35,25,55,.95)', '#6a4426', '#5d6780', '#8a6512'][t];
@@ -2501,8 +2614,8 @@ function drawFeats(c) {
   dim(c, 'rgba(10,5,25,.9)'); var t = port ? insT : 0, m = (port ? VW : W) / 2;
   UI.featsBack = port ? { x: 12, y: t + 12, w: 112, h: 52 } : { x: 24, y: 18, w: 110, h: 44 }; drawButton(c, UI.featsBack, '#5a4a8a', '#2c2050', T('back'), port ? 20 : 18);
   fitText(c, T('badgesTitle'), m, t + (port ? 38 : 40), 30, 290, '#ffd75e', 'center', '#4a1a3a'); var cx = port ? VW - 98 : 808; coinIcon(c, cx, t + (port ? 38 : 40), 12); fitText(c, String(SAVE.coins), cx + 18, t + (port ? 39 : 41), 20, 76, '#fff', 'left');
-  if (port) { drawMasteryPanel(c, m - 258, t + 76, 516); var y0 = t + 378, h = Math.min(140, (VH - insB - 12 - y0) / 4), w = 172; BADGES.forEach(function (b, i) { drawBadge(c, b, m - 258 + (i % 3) * w, y0 + ((i / 3) | 0) * h, w - 6, h - 6); }); }
-  else { drawMasteryPanel(c, 24, 84, 316); fitText(c, T('featsTip'), 182, 400, 14, 300, '#d8c8f0', 'center', false); BADGES.forEach(function (b, i) { drawBadge(c, b, 356 + (i % 3) * 196, 84 + ((i / 3) | 0) * 111, 188, 103); }); }
+  if (port) { drawMasteryPanel(c, m - 258, t + 76, 516); var y0 = t + 388, h = Math.min(140, (VH - insB - 146 - y0) / 4), w = 172; BADGES.forEach(function (b, i) { drawBadge(c, b, m - 258 + (i % 3) * w, y0 + ((i / 3) | 0) * h, w - 6, h - 6); }); drawPerks(c, m - 258, y0 + 4 * h + 4, 510); }
+  else { drawMasteryPanel(c, 24, 84, 316);  drawPerks(c, 24, 392, 316); BADGES.forEach(function (b, i) { drawBadge(c, b, 356 + (i % 3) * 196, 84 + ((i / 3) | 0) * 111, 188, 103); }); }
 }
 function featsClick(p) {
   if (inside(UI.featsBack, p)) { game.state = 'title'; sfx2('ui'); return; }
@@ -2706,12 +2819,13 @@ function drawPortMap(c) {
   var by = VH - insB - 74, hw = (VW - 36) / 2, dDone = SAVE.daily === todayKey(); UI.mapDaily = { x: 12, y: by, w: hw, h: 56 }; UI.mapGear = { x: 24 + hw, y: by, w: hw, h: 56 };
   drawButton(c, UI.mapDaily, dDone ? '#5a4a8a' : '#3fa36b', dDone ? '#2c2050' : '#227a3a', T('daily'), 22); if (!dDone) fragIcon(c, UI.mapDaily.x + hw - 14, by + 8, 12, 'king'); drawButton(c, UI.mapGear, '#4a8ef0', '#25549c', T('gear'), 22);
 }
-function portGearStep() { return Math.min(96, (VH - insT - insB - 110 - 370) / 6); }
+function portGearStep() { return Math.min(96, (VH - insT - insB - 110 - 396) / 6); }
 function portGearCell(r, ci) { return { x: VW / 2 - 100 + ci * 90, y: insT + 106 + r * portGearStep(), w: 82, h: portGearStep() - 6 }; }
 function drawPortGear(c) {
+  if (game.gearTab === 'arms') { drawArms(c); return; }
   gearInit(); dim(c, 'rgba(10,5,25,.9)'); var t = insT, m = VW / 2, L = m - 258, WD = 516;
-  UI.gearBack = { x: 12, y: t + 12, w: 112, h: 52 }; drawButton(c, UI.gearBack, '#5a4a8a', '#2c2050', T('back'), 20);
-  fitText(c, T('gearTitle'), m, t + 38, 30, VW - 290, '#ffd75e', 'center', '#4a1a3a'); coinIcon(c, VW - 98, t + 38, 13); fitText(c, String(SAVE.coins), VW - 80, t + 39, 21, 74, '#fff', 'left');
+  UI.gearBack = { x: 12, y: t + 12, w: 100, h: 52 }; drawButton(c, UI.gearBack, '#5a4a8a', '#2c2050', T('back'), 20);
+  gearTabs(c, m, t + 14, 118, 48); coinIcon(c, VW - 98, t + 38, 13); fitText(c, String(SAVE.coins), VW - 80, t + 39, 21, 74, '#fff', 'left');
   SLOTS.forEach(function (sl, ci) { fitText(c, T('slot_' + sl), portGearCell(0, ci).x + 41, t + 90, 17, 86, '#d8c8f0', 'center', false); });
   GEAR_SETS.forEach(function (g, ri) {
     var b0 = portGearCell(ri, 0), y = b0.y + b0.h / 2, n = SAVE.frags[g.id] || 0;
@@ -2726,19 +2840,14 @@ function drawPortGear(c) {
     });
   });
   // what you wear now, and the set bonuses that are on
-  var e = equipped(), y1 = portGearCell(6, 0).y + 4, any = 0;
-  c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, L, y1, WD, 118, 16); c.fill(); fitText(c, T('wearing'), L + 14, y1 + 20, 18, 230, '#ffd75e', 'left');
-  SLOTS.forEach(function (sl, i) { var x = L + 40 + i * 60; c.fillStyle = 'rgba(60,45,100,.9)'; rr(c, x - 27, y1 + 40, 54, 64, 10); c.fill(); if (e[sl]) { var g = setInfo(e[sl]); slotIcon(c, sl, x, y1 + 68, 0.95, g.col, g.col2, e[sl]); for (var k = 0; k < 5; k++) uiStar(c, x - 20 + k * 10, y1 + 96, 4, k < partStars(e[sl], sl)); } });
-  var bx = L + 262, bw = WD - 274, by = y1 + 22;
-  GEAR_SETS.forEach(function (g) { var n = setCount(g.id); if (n < 2 || any >= 2) return; any++; fitText(c, T('set_' + g.id) + ' (' + n + '/4)', bx, by, 17, bw, '#7aff9a', 'left'); fitText(c, T('bonus2_' + g.id), bx, by + 21, 15, bw, '#c8ffd8', 'left', false); if (n >= 4) fitText(c, T('bonus4_' + g.id), bx, by + 41, 15, bw, '#c8ffd8', 'left', false); by += 46; });
-  if (!any) fitText(c, T('noSetBonus'), bx, y1 + 44, 16, bw, '#d8c8f0', 'left', false);
-  var ml = masteryLevel(SAVE.ch); if (any < 2) fitText(c, T('c_' + SAVE.ch) + ' · ' + T('masteryLv', ml), bx, y1 + 100, 16, bw, '#9fe7ff', 'left', false);
+  var y1 = portGearCell(6, 0).y + 4; drawWearPanel(c, L, y1, WD, 140);
   // the selected part
-  var S = game.gearSel, g0 = setInfo(S.set), st0 = partStars(S.set, S.slot), have = SAVE.frags[S.set] || 0, y2 = y1 + 128;
-  c.fillStyle = 'rgba(25,14,48,.97)'; rr(c, L, y2, WD, 226, 16); c.fill(); slotIcon(c, S.slot, L + 48, y2 + 42, 1.8, g0.col, g0.col2, S.set);
-  fitText(c, T('set_' + S.set) + ' · ' + T('slot_' + S.slot), L + 96, y2 + 28, 22, WD - 110, '#fff', 'left'); fitText(c, T('stat_' + S.slot, st0 || 1), L + 96, y2 + 56, 17, WD - 110, '#d8c8f0', 'left', false);
-  fitText(c, '2/4: ' + T('bonus2_' + S.set), L + 16, y2 + 90, 17, WD - 32, '#9fe7ff', 'left', false); fitText(c, '4/4: ' + T('bonus4_' + S.set), L + 16, y2 + 114, 17, WD - 32, '#9fe7ff', 'left', false); fitText(c, T('dropsFrom_' + S.set), L + 16, y2 + 138, 16, WD - 32, '#d8c8f0', 'left', false);
-  UI.gearAct = { x: L + 14, y: y2 + 156, w: st0 ? 318 : WD - 28, h: 56 }; UI.gearWear = { x: L + 344, y: y2 + 156, w: WD - 358, h: 56 };
+  var S = game.gearSel, g0 = setInfo(S.set), st0 = partStars(S.set, S.slot), have = SAVE.frags[S.set] || 0, y2 = y1 + 148;
+  c.fillStyle = 'rgba(25,14,48,.97)'; rr(c, L, y2, WD, 238, 16); c.fill(); slotIcon(c, S.slot, L + 48, y2 + 42, 1.8, g0.col, g0.col2, S.set);
+  fitText(c, T('set_' + S.set) + ' · ' + T('slot_' + S.slot), L + 96, y2 + 24, 21, WD - 110, '#fff', 'left'); fitText(c, T('dropsFrom_' + S.set), L + 96, y2 + 48, 15, WD - 110, '#d8c8f0', 'left', false);
+  drawDiff(c, L + 16, y2 + 82, WD - 32, 16, 19, 2);
+  fitText(c, '2/4: ' + T('bonus2_' + S.set), L + 16, y2 + 142, 15, WD - 32, '#9fe7ff', 'left', false); fitText(c, '4/4: ' + T('bonus4_' + S.set), L + 16, y2 + 161, 15, WD - 32, '#9fe7ff', 'left', false);
+  UI.gearAct = { x: L + 14, y: y2 + 176, w: st0 ? 318 : WD - 28, h: 56 }; UI.gearWear = { x: L + 344, y: y2 + 176, w: WD - 358, h: 56 };
   if (!st0) { var can = have >= CRAFT; drawButton(c, UI.gearAct, can ? '#3fa36b' : '#4a4060', can ? '#227a3a' : '#2c2540', T('craft', have, CRAFT), 22); }
   else if (st0 < 5) { var cost = upCost(st0), can2 = have >= cost.frags && SAVE.coins >= cost.coins; drawButton(c, UI.gearAct, can2 ? '#ff7a3a' : '#4a4060', can2 ? '#a8401a' : '#2c2540', T('upgrade', cost.frags, cost.coins), 19); }
   else drawButton(c, UI.gearAct, '#4a4060', '#2c2540', T('maxed'), 21);
@@ -2768,7 +2877,7 @@ function frame(ts) {
 
 // test hooks (no gameplay effect)
 window.NMB_DEBUG = {
-  game: function () { return game; }, save: function () { return SAVE; }, start: startMatch, level: startLevel, map: openMap, get levels() { return LV(); }, streets: function () { return STREETS; }, daily: startDaily, craft: craftPart, upgrade: upgradePart, gear: function () { openGear('title'); }, feats: openFeats, badges: function () { return BADGES.map(function (b) { return [b.id, badgeN(b), badgeTier(b)]; }); }, toasts: TOASTS, streetOpen: streetOpen,
+  game: function () { return game; }, save: function () { return SAVE; }, start: startMatch, level: startLevel, map: openMap, get levels() { return LV(); }, streets: function () { return STREETS; }, daily: startDaily, craft: craftPart, upgrade: upgradePart, arms: function () { openGear('title'); game.gearTab = 'arms'; }, armUp: upgradeWeapon, diff: partDiff, doll: dollWith, gear: function () { openGear('title'); game.gearTab = 'gear'; }, feats: openFeats, badges: function () { return BADGES.map(function (b) { return [b.id, badgeN(b), badgeTier(b)]; }); }, toasts: TOASTS, streetOpen: streetOpen,
   kb: function (v, d, fd) { KB_SCALE = v; if (d) DMG_SCALE = d; if (fd !== undefined) FALL_DMG = fd; },
   audio: function () { return { names: SFX_NAMES, loaded: Object.keys(BUF).filter(function (k) { return k !== 'music' && k !== 'title'; }), music: !!BUF.music, title: !!BUF.title, track: musicSrc ? musicTrack : null, playing: !!musicSrc, ext: AUDIO_EXT }; },
   view: function () { return { scale: scale, offX: offX, offY: offY, cam: { x: game.cam.x, y: game.cam.y, z: game.cam.z }, W: port ? VW : W, H: port ? viewH() : H, port: port }; },

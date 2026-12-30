@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>选音乐</title>
+<style>body{margin:0 auto;max-width:640px;padding:16px;font:17px/1.6 sans-serif;background:#fff7e0;color:#2c2050}h1{font-size:22px;margin:0}h2{font-size:19px;margin:22px 0 4px}.t{border:2px solid #2c2050;border-radius:12px;padding:10px 12px;margin:10px 0;background:#fff}.t.on{background:#d9f5e4;border-color:#2f9a63}audio{width:100%;display:block;margin:6px 0}button{font:bold 16px sans-serif;padding:9px 16px;border:2px solid #2c2050;border-radius:10px;background:#fff;cursor:pointer;color:#2c2050}.on button{background:#2f9a63;color:#fff}#c{background:#ff7a3a;color:#fff}textarea{width:100%;box-sizing:border-box;font:16px sans-serif;margin-top:10px}small{color:#6a5a8a}</style></head><body>
+<h1>夜市大乱斗 · 选音乐</h1><p>每组挑一首，最后点「复制结果」发给我。都可以免费商用（CC0，不用署名）。都不喜欢也告诉我，我再找。</p><div id="l"></div><button id="c">复制结果</button><textarea id="o" rows="3" readonly hidden></textarea>
+<script>
+var G = [['打斗时放', 'fight', [['现在用的', 'Looping Japanese fight track'], ['Prepare your swords', 'bojidar-bg'], ['Short Battle Loop', 'Some Weirdo'], ['Self Discipline', 'Tsorthan Grove'], ['Neon Night Market', 'Synth-thetic']]],
+  ['标题和菜单放', 'menu', [['现在用的', 'Tyhosi Asian Style 1'], ['Kimono Market Zone', 'Tozan'], ['Hot Springs Town', 'Kistol'], ['Town theme · Market', 'Geomancer'], ['Chipnese', 'Spring Spring']]]], P = {};
+var l = document.getElementById('l'), c = document.getElementById('c'), o = document.getElementById('o');
+G.forEach(function (g) {
+  var h = document.createElement('h2'); h.textContent = g[0]; l.appendChild(h);
+  g[2].forEach(function (t, i) {
+    var d = document.createElement('div'); d.className = 't'; d.dataset.g = g[1]; d.innerHTML = '<b></b> <small></small><audio controls preload="none" loop></audio><button>选这首</button>';
+    d.querySelector('b').textContent = (i + 1) + '. ' + t[0]; d.querySelector('small').textContent = t[1];
+    var a = d.querySelector('audio'); a.src = 'music/' + g[1] + (i + 1) + '.mp3'; a.onplay = function () { document.querySelectorAll('audio').forEach(function (x) { if (x !== a) x.pause(); }); };
+    d.querySelector('button').onclick = function () { P[g[1]] = (i + 1) + ' ' + t[0]; document.querySelectorAll('.t[data-g=' + g[1] + ']').forEach(function (x) { x.classList.remove('on'); }); d.classList.add('on'); };
+    l.appendChild(d);
+  });
+});
+c.onclick = function () { o.hidden = false; o.value = '选音乐：打斗 ' + (P.fight || '没选') + '；菜单 ' + (P.menu || '没选'); o.select(); if (navigator.clipboard) navigator.clipboard.writeText(o.value).then(function () { c.textContent = '已复制，发给我就行'; }, function () { c.textContent = '请长按下面的文字复制'; }); };
+</script></body></html>
