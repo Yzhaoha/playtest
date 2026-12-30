@@ -112,7 +112,8 @@ FF.STRINGS = {
     gset_canvas: 'Canvas', gset_leather: 'Leather', gset_copper: 'Copper', gset_royal: 'Royal', gset_star: 'Starlight', gear_hat: 'Hat', gear_apron: 'Apron', gear_gloves: 'Gloves', gear_boots: 'Boots',
     gs_rare: 'Rare finds {n}', gs_price: 'Prices {n}', gs_speed: 'Tool speed {n}', gs_bids: 'Bidding wars {n}',
     gb_rare: 'More rare finds', gb_price: 'Prices +{n}%', gb_speed: 'Speed +{n}%', gb_bids: 'Bids +{n}%', gb_par: '3-star time +{n}%', gb_frags: '+{n} fragment per item', gb_orders: 'Orders pay +{n}%', gb_lucky: '{n}% chance to sell for x3',
-    hub_tools: 'Tools', hub_shop: 'Shop', hub_team: 'Team', hub_store: 'Store', hub_book: 'Book',
+    unpacking: 'Unpacking the next find',
+    unpacking: 'Unpacking the next find', hub_tools: 'Tools', hub_shop: 'Shop', hub_team: 'Team', hub_store: 'Store', hub_book: 'Book',
     pg_tools: 'Tools', pg_master: 'Master', pg_parts: 'Parts', pg_skills: 'Skills', pg_shopup: 'Upgrades', pg_depts: 'Sections', pg_decor: 'Decor', pg_craft: 'Crafted', pg_hall: 'Hall', pg_staff: 'Staff', pg_train: 'Training', pg_supplies: 'Supplies', pg_specials: 'Specials', pg_gems: 'Gems', pg_story: 'Story', pg_tasks: 'Tasks', pg_found: 'Collection', pg_ach: 'Awards',
     gain_speed: 'Speed {v}', gain_price: 'Prices {v}', gain_bids: 'Bidding wars {v}', bidding: 'Bidding war! +50%', gain_help: 'Helper power {v}', gain_stick: 'Stickers per pull {v}', gain_away: 'Away {v}', gain_rare: 'Rare finds {v}',
     set_bonus_on: 'Set bonus on!',
@@ -1453,42 +1454,44 @@ window.FF = window.FF || {};
   FF.artVersion = 0; // goes up whenever a picture finishes loading, so cached drawings get redrawn
   // Loading. What is on screen (getImg) starts at once; everything else (FF.preload) waits in a line, four at a time,
   // and only after the opening pictures are in, so a slow phone gets the important ones first.
-  // A picture that fails is asked for again a few times; only then (`dead`) do the plain code drawings stand in for it.
-  const imgCache = {}, line = [];
-  const onOpen = [];
-  let running = 0, held = true, lastNews = Date.now();
-  const entry = (src) => imgCache[src] || (imgCache[src] = new Image());
-  const settled = (src) => { const im = imgCache[src]; return !!im && (im.ok || im.dead); };
-  function fetchImg(im, src) {
-    if (im.started) return;
-    im.started = true; im.tries = 0; running++;
-    // no answer at all: ask again on a fresh request instead of waiting for ever
-    const ask = () => {
-      clearTimeout(im.timer);
-      im.timer = setTimeout(() => { if (!im.ok && !im.dead) im.onerror(); }, 10000 * (im.tries + 1));
-      im.src = im.tries ? src + '?r=' + im.tries : src;
-    };
-    im.onload = () => { clearTimeout(im.timer); if (im.ok || im.dead) return; im.ok = true; running--; lastNews = Date.now(); FF.artVersion++; pump(); };
-    im.onerror = () => {
-      clearTimeout(im.timer);
-      if (im.ok || im.dead) return;
-      if (++im.tries > 5) { im.dead = true; running--; FF.artVersion++; pump(); return; }
-      im.timer = setTimeout(ask, 400 * 2 ** (im.tries - 1));
-    };
-    ask();
+  // On a shaky line single requests hang for half a minute. One hanging picture must never stop the game: a request that is
+  // overtaken by others, or gets no answer while the line is silent, is asked again beside the first; whichever comes first wins.
+  // Only when every attempt has failed (`dead`) do the plain code drawings stand in for a picture.
+  const imgCache = {}, line = [], open = new Set(), onOpen = [];
+  let running = 0, held = true, lastNews = Date.now(), landed = 0;
+  const entry = (src) => imgCache[src] || (imgCache[src] = { src, im: null, ok: false, dead: false, started: false, tries: 0, out: 0 });
+  const settled = (src) => { const e = imgCache[src]; return !!e && (e.ok || e.dead); };
+  function finish(e) { open.delete(e); if (e.slot) { e.slot = false; running--; } lastNews = Date.now(); FF.artVersion++; pump(); }
+  function ask(e) {
+    const q = new Image(), n = e.tries++;
+    e.out++; e.at = Date.now(); e.mark = landed;
+    q.onload = () => { e.out--; if (e.ok) return; e.ok = true; e.dead = false; e.im = q; landed++; finish(e); };
+    q.onerror = () => { e.out--; if (e.ok || e.dead) return; if (e.tries < 6) setTimeout(() => { if (!e.ok && e.tries === n + 1) ask(e); }, 300 * 2 ** n); else if (!e.out) { e.dead = true; finish(e); } };
+    q.src = n ? e.src + '?r=' + n : e.src;
   }
-  function pump() { while (!held && running < 4 && line.length) { const src = line.shift(); fetchImg(entry(src), src); } }
+  function fetchImg(e) { if (e.started) return; e.started = e.slot = true; running++; open.add(e); ask(e); }
+  setInterval(() => {
+    const now = Date.now();
+    open.forEach((e) => {
+      const age = now - e.at;
+      if (e.tries >= 6 || !e.out || !((age > 2500 && landed - e.mark >= 6) || (age > 3500 && now - lastNews > 2500) || age > 9000)) return;
+      if (e.slot) { e.slot = false; running--; pump(); } // the rest of the line does not wait behind it
+      ask(e);
+    });
+  }, 400);
+  function pump() { while (!held && running < 4 && line.length) fetchImg(entry(line.shift())); }
   function getImg(src) {
     if (!src) return null;
-    const im = entry(src);
-    if (!im.started) fetchImg(im, src);
-    return im.ok ? im : null;
+    const e = entry(src);
+    if (!e.started) fetchImg(e);
+    return e.ok ? e.im : null;
   }
   FF.getImg = getImg;
   FF.preload = (srcs) => { srcs.forEach((src) => { if (src && !imgCache[src]) { entry(src); line.push(src); } }); pump(); };
   // still on its way: draw nothing for now, never a stand-in
   const coming = (src) => !!src && !settled(src);
   FF.imgComing = coming;
+  FF.imgWaiting = () => [...open].slice(0, 4).map((e) => e.src.split('/').pop() + ' ' + Math.round((Date.now() - e.at) / 1000) + 's');
   const itemPics = (it) => ['clean', 'dirty', 'rare', 'legendary'].map((k) => it.art[k]).filter(Boolean);
   FF.warmItem = (it) => FF.preload(itemPics(it));
   FF.preloadItemImages = function () {
@@ -1498,18 +1501,20 @@ window.FF = window.FF || {};
   };
   FF.whenOpen = (f) => { if (held) onOpen.push(f); else f(); }; // after the opening pictures: the sounds wait for this
   FF.allLoaded = (srcs) => srcs.every((src) => !src || settled(src));
-  // call cb once the listed pictures are really here. Gives up only on pictures that keep failing,
-  // or when nothing at all has arrived for 30 s (the connection is gone).
-  FF.whenLoaded = function (srcs, cb, onProgress) {
-    const list = srcs.filter(Boolean);
+  // call cb once the listed pictures are really here; `nice` ones are only waited for as long as the others take, plus 2.5 s.
+  // Gives up only on pictures that keep failing, or when nothing at all has arrived for 30 s (the connection is gone).
+  FF.whenLoaded = function (srcs, cb, onProgress, nice) {
+    const must = srcs.filter(Boolean), list = must.concat((nice || []).filter(Boolean));
     list.forEach(getImg);
-    if (!FF.allLoaded(list)) held = true; // the background line stands still while the player is waiting for these
+    if (!FF.allLoaded(must)) held = true; // the background line stands still while the player is waiting for these
     lastNews = Date.now();
+    let ready = 0;
     (function check() {
-      const left = list.filter((src) => !settled(src));
-      if (left.length && Date.now() - lastNews > 30000) { left.forEach((src) => { imgCache[src].dead = true; }); left.length = 0; }
+      const left = list.filter((src) => !settled(src)), now = Date.now(), need = left.filter((src) => must.includes(src));
+      if (need.length && now - lastNews > 30000) { need.forEach((src) => { imgCache[src].dead = true; }); need.length = 0; }
+      if (!need.length && !ready) ready = now;
       if (onProgress) onProgress(list.length ? 1 - left.length / list.length : 1);
-      if (left.length) setTimeout(check, 80);
+      if (need.length || (left.length && now - ready < 2500)) setTimeout(check, 80);
       else { held = false; pump(); cb(); onOpen.splice(0).forEach((f) => f()); }
     })();
   };
@@ -1519,7 +1524,7 @@ window.FF = window.FF || {};
   FF.bgImage = (k) => {
     const im = getImg(FF.BG_FILES[k]), n = +k.slice(4);
     if (im || !coming(FF.BG_FILES[k])) return im;
-    for (let i = n - 1; i >= 0; i--) { const o = imgCache[FF.BG_FILES['shop' + i]]; if (o && o.ok) return o; }
+    for (let i = n - 1; i >= 0; i--) { const o = imgCache[FF.BG_FILES['shop' + i]]; if (o && o.ok) return o.im; }
     return null; // a new shop shows the old walls until its own are here
   };
   // rare = recoloured, legendary = gold. Done on the pixels (canvas filters are missing in some browsers).
@@ -2580,7 +2585,9 @@ window.FF = window.FF || {};
     };
   }
 
+  let seenW = 0, seenH = 0;
   function resize() {
+    seenW = window.innerWidth; seenH = window.innerHeight;
     const ww = window.innerWidth, wh = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     dpr = Math.min(dpr, Math.max(1, Math.sqrt(3.7e6 / (ww * wh)))); // big retina screens: at most ~2560x1440 real pixels, so it stays smooth
@@ -3452,10 +3459,21 @@ window.FF = window.FF || {};
   }
 
   let C = null; // current job
+  function jobPics(spec) {
+    const def = itemById(spec.id), steps = spec.steps || def.steps;
+    return [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(FF.grimeFor(steps), steps.map((k) => FF.ICON_FILES[FF.STEPS[k].tool]));
+  }
+  // the pieces that are certain to come next are fetched while this one is being cleaned
+  function fetchAhead() {
+    const n = S.itemsDone, list = S.queue.slice(0, 2).concat(FF.SCRIPTED.slice(n + 1, n + 4), S.order ? [{ id: S.order.id, rarity: 'common' }] : []);
+    // later on the next piece is drawn by lot: have two of this source ready to choose from
+    if (n >= FF.SCRIPTED.length) ITEMS.filter((i) => curSource().sets.includes(i.set) && i.unlockAt <= n && i.id !== S.lastId).sort(() => Math.random() - 0.5).filter((i, k, all) => all.slice(0, k).filter((q) => !FF.allLoaded(jobPics(q))).length < 2).slice(0, 6).forEach((i) => list.push({ id: i.id, rarity: 'common' }));
+    list.forEach((q) => jobPics(q).forEach(FF.getImg));
+  }
   function newJob(spec, startStep) {
     // hold the job until its pictures are here: never start on a stand-in drawing 
     const def = itemById(spec.id), steps = spec.steps || def.steps;
-    const need = [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(FF.grimeFor(steps), steps.map((k) => FF.ICON_FILES[FF.STEPS[k].tool]));
+    const need = jobPics(spec);
     if (!FF.allLoaded(need)) {
       C = null;
       S.cur = { id: spec.id, rarity: spec.rarity, daily: spec.daily, steps: spec.steps, step: startStep || 0 };
@@ -3468,6 +3486,7 @@ window.FF = window.FF || {};
   }
   let jobWait = null;
   function startJob(spec, startStep) {
+    setTimeout(fetchAhead, 1500);
     resetGesture();
     G.grab = null;
     const def = itemById(spec.id);
@@ -4031,7 +4050,9 @@ window.FF = window.FF || {};
     markSave();
     const wanted = wantedSpec();
     if (!wanted && curSource().auction && S.itemsDone >= FF.SCRIPTED.length) { startAuction(); return; }
-    const next = wanted || nextSpec();
+    let next = wanted || nextSpec();
+    // nobody waits for a picture when something else is ready to be cleaned
+    if (!wanted && S.itemsDone >= FF.SCRIPTED.length) for (let i = 0; i < 25 && !FF.allLoaded(jobPics(next)); i++) next = nextSpec();
     newJob(next);
   }
   // ---------- auction: pick one of three dirty lots, sparkles hint at rarity ----------
@@ -4946,7 +4967,8 @@ window.FF = window.FF || {};
       if (pd || inWork(p)) { ptr.drag = true; if (!pd && !grabSticker(p.x, p.y)) tapAt(p.x, p.y); }
     }
   });
-  cv.addEventListener('pointermove', (e) => {
+  let heardMove = 0;
+  const onMove = (e) => {
     if (FF.Ads.frozen) return;
     // the button came up somewhere we never heard about: let go, or hovering stays dead
     if (ptr.down && e.pointerType !== 'touch' && e.buttons === 0) { pressedHit = null; pressedKey = null; endPtr({ pointerId: ptr.primaryId, clientX: e.clientX, clientY: e.clientY }); }
@@ -4961,7 +4983,14 @@ window.FF = window.FF || {};
     else if (ptr.drag && !modal) rub(ptr.x, ptr.y, p.x, p.y);
     else if (!ptr.touch && !ptr.down && !modal && inWork(ptr) && inWork(p) && !findHit(p.x, p.y)) rub(ptr.x, ptr.y, p.x, p.y);
     ptr.x = p.x; ptr.y = p.y;
-  });
+  };
+  cv.addEventListener('pointermove', (e) => { heardMove = performance.now(); onMove(e); });
+  // the older mouse events as a second ear, in case the browser stops sending the newer ones
+  window.addEventListener('mousemove', (e) => { if (performance.now() - heardMove > 250) onMove({ clientX: e.clientX, clientY: e.clientY, buttons: e.buttons, pointerType: 'mouse', pointerId: ptr.primaryId }); });
+  // coming back to the page: nothing is still held down
+  const letGo = () => { if (ptr.down) { pressedHit = null; pressedKey = null; endPtr({ pointerId: ptr.primaryId, clientX: -999, clientY: -999 }); } };
+  window.addEventListener('blur', letGo);
+  window.addEventListener('pageshow', letGo);
   function endPtr(e) {
     if (e.pointerId !== ptr.primaryId) return;
     const p = toLogical(e);
@@ -6940,6 +6969,7 @@ window.FF = window.FF || {};
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (FF.Ads.frozen) { FF.Ads.playing(false); FF.Audio.tool(null, 0); return; } // an ad, or the platform paused us: the last picture stays
+    if (window.innerWidth !== seenW || window.innerHeight !== seenH) resize(); // some browsers settle their bars without a resize event
     perfNow = now / 1000;
     const time = perfNow;
     FF.Ads.playing(booted && !!C && !modal);
@@ -7064,7 +7094,10 @@ window.FF = window.FF || {};
     drawToasts(dt, time);
     drawToolCursor();
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + flash * 0.6 + ')'; ctx.fillRect(0, 0, W, H); }
-    if (jobWait && !C && !modal) txt(t('loading'), STAGE.cx, STAGE.cy, 26, '#fff', 'center', { stroke: OL, sw: 6 });
+    if (jobWait && !C && !modal) { // says plainly that it is the line, not the mouse
+      const w = Math.sin(time * 5) * 0.08; ctx.save(); ctx.translate(STAGE.cx, STAGE.cy + 10); ctx.rotate(w); FF.icon('crate', ctx, 0, 0, 130); ctx.restore();
+      txt(t('unpacking') + '.'.repeat(1 + (Math.floor(time * 2) % 3)), STAGE.cx, STAGE.cy + 104, 24, '#fff', 'center', { stroke: OL, sw: 6 });
+    }
     if (modal === 'upgrades') drawUpgrades();
     else if (modal === 'collection') drawCollection();
     else if (modal === 'workshop') drawWorkshop(time);
@@ -7082,6 +7115,7 @@ window.FF = window.FF || {};
     else if (modal === 'auction' && lots) drawAuction(time);
     else if (modal === 'daily') drawDaily(time);
     else if (modal === 'offline' && offline) drawOffline();
+    else if (modal) modal = null; // a window with nothing in it would swallow the mouse
     if (!booted) drawLoading(time);
     ctx.restore();
     const portrait = window.innerHeight > window.innerWidth * 1.1 && ('ontouchstart' in window) && !FF.ENV.noRotate;
@@ -7130,9 +7164,10 @@ window.FF = window.FF || {};
   // The shop opens only when the first screen is really here, and that list is kept short: it is the player's waiting time.
   const first = S.cur && S.cur.id ? { id: S.cur.id, rarity: S.cur.rarity, daily: S.cur.daily, steps: S.cur.steps } : nextSpec();
   const now = itemById(first.id), fresh = !S.itemsDone, nowSteps = first.steps || now.steps;
-  const firstArt = [now.art.clean, now.art.dirty].concat(fresh ? [itemById('radio').art.dirty, itemById('teapot').art.dirty] : [])
-    .concat(['coin', 'star', 'hand'].concat(nowSteps.map((k) => FF.STEPS[k].tool), fresh ? [] : ['gem', 'wrench', 'book', 'chest', 'chest_gold', 'gift', 'm_tools']).map((n) => FF.ICON_FILES[n]))
-    .concat([FF.BG_FILES.workbench, FF.BG_FILES['shop' + S.tier]], FF.lookPics(Math.floor(Math.random() * 6)), FF.skinFirst(S.tier, fresh), FF.grimeFor(nowSteps), [FF.picUrl('people/alder_0')]);
+  const firstArt = [now.art.clean, now.art.dirty, FF.ICON_FILES.hand, FF.BG_FILES.workbench, FF.BG_FILES['shop' + S.tier], FF.picUrl('ui/plank')].concat(nowSteps.map((k) => FF.ICON_FILES[FF.STEPS[k].tool]), FF.grimeFor(nowSteps));
+  const niceArt = (fresh ? [itemById('radio').art.dirty, itemById('teapot').art.dirty] : [])
+    .concat(['coin', 'star'].concat(fresh ? [] : ['gem', 'wrench', 'book', 'chest', 'chest_gold', 'gift', 'm_tools', 'shop', 'staff_rosa', 'm_supplies']).map((n) => FF.ICON_FILES[n]))
+    .concat(FF.lookPics(Math.floor(Math.random() * 6)), FF.skinFirst(S.tier, fresh), [FF.picUrl('people/alder_0')], S.gear ? [FF.picUrl('gear/body')].concat(FF.GEAR_SLOTS.filter((q) => S.gear.on[q.id]).map((q) => FF.picUrl('gear/' + q.id + '_' + S.gear.on[q.id]))) : []);
   const soon = ['radio', 'teapot'].map(itemById);
   FF.whenLoaded(firstArt, () => {
     FF.Ads.ready();
@@ -7141,7 +7176,7 @@ window.FF = window.FF || {};
     else begin();
     if (fresh) soon.forEach((it) => { FF.warmItem(it); FF.preload(FF.grimeFor(it.steps)); });
     FF.preload(FF.CUSTOMER_FILES); FF.preloadSkin(); FF.preloadItemImages(); FF.preloadLast();
-  }, (k) => { artSeen = k; });
+  }, (k) => { artSeen = k; }, niceArt);
   function begin() {
     if (booted) return;
     booted = true;
