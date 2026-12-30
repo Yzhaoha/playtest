@@ -1029,7 +1029,7 @@ var Snd = (function(){
     swing:['swing',0.5,0.12], hit:['hit',0.6,0.2], thud:['thud',0.7,0.25], bad:['bad',0.65,0.15], clank:['clank',0.5,0.3], spring:['spring',0.4,0.2],
     squish:['squish',0.55,0.15], sizzle:['sizzle',0.5,0.25], fill:['fill',0.45,0.2], horn:['horn',0.5,0.3], boss:['boss',0.75,0.3], door:['door',0.6,0.3],
     coin:['coin',0.45,0.2], buy:['buy',0.45,0.2], win:['win',0.5,0.25], hoof:['hoof',0.45,0.1]};
-  var raw={}, buf={}, MUS={n:'music/floor', b:'music/boss'};
+  var raw={}, buf={}, MUS={n:'music/floor', b:'music/boss'}, MUSD={n:60.472, b:42.478};
   // download everything straight away (no context needed); decode once the context exists
   function want(f){ if (raw[f]!==undefined) return; raw[f]=null;
     try{ fetch('../audio/'+f+'.'+EXT).then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(a){ raw[f]=a; decode(f); }).catch(function(){}); }catch(e){} }
@@ -1056,7 +1056,7 @@ var Snd = (function(){
     var t=a.currentTime+(delay||0), s=a.createBufferSource(), g=a.createGain(); s.buffer=b; if (rate) s.playbackRate.value=rate;
     g.gain.value=e[1]*(v==null?1:v); s.connect(g); g.connect(dry); if (e[2]){ var w=a.createGain(); w.gain.value=e[2]; g.connect(w); w.connect(wet); } s.start(t);
   }
-  // ---------- music: normal floors "Medieval: The Bard's Tale", boss floors "Medieval: Battle" (both RandomMind, CC0) ----------
+  // ---------- music: normal floors "Unchained Destiny", boss floors "Boss Battle #9" (both nene, CC0; founder's pick 12-31) ----------
   var mus=null, musOn=false, mode='n', cur=null, curMode=null;
   function bgm(){
     var on=!(muted||pmuted||off||document.hidden);
@@ -1067,7 +1067,9 @@ var Snd = (function(){
     if (b && curMode!==mode){
       // switch tracks: fade the old one out, start the new one from the top
       if (cur){ var old=cur.s, og=cur.g; og.gain.setTargetAtTime(0, ac.currentTime, 0.25); try{ old.stop(ac.currentTime+1.5); }catch(e){} }
-      var s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; s.loop=true; g.gain.value=0; g.connect(mus); s.connect(g); s.start();
+      var s=ac.createBufferSource(), g=ac.createGain(); s.buffer=b; s.loop=true; g.gain.value=0; g.connect(mus); s.connect(g);
+      // an mp3 can decode with silence at both ends (encoder padding): loop only the music, so the seam is not heard
+      var dur=MUSD[mode], pad=b.duration>dur+0.015? Math.min(0.0251, b.duration-dur) : 0; if (pad){ s.loopStart=pad; s.loopEnd=pad+dur; } s.start(0, pad);
       g.gain.setTargetAtTime(1, ac.currentTime, 0.3); cur={s:s,g:g}; curMode=mode;
     }
     mus.gain.cancelScheduledValues(ac.currentTime); mus.gain.setTargetAtTime(musOn?(mode==='b'?0.36:0.4):0, ac.currentTime, 0.2);
