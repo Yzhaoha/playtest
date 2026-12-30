@@ -108,6 +108,8 @@ FF.STRINGS = {
     dsb_antique: 'Set: more rare finds',
     dsb_grand: 'Set: offline coins +50%',
     dsb_all: 'All 4 sets: prices +10% more',
+    hub_tools: 'Tools', hub_shop: 'Shop', hub_team: 'Team', hub_store: 'Store', hub_book: 'Book',
+    pg_tools: 'Tools', pg_master: 'Master', pg_parts: 'Parts', pg_skills: 'Skills', pg_shopup: 'Upgrades', pg_depts: 'Sections', pg_decor: 'Decor', pg_craft: 'Crafted', pg_hall: 'Hall', pg_staff: 'Staff', pg_train: 'Training', pg_supplies: 'Supplies', pg_specials: 'Specials', pg_gems: 'Gems', pg_story: 'Story', pg_tasks: 'Tasks', pg_found: 'Collection', pg_ach: 'Awards',
     gain_speed: 'Speed {v}', gain_price: 'Prices {v}', gain_bids: 'Bidding wars {v}', bidding: 'Bidding war! +50%', gain_help: 'Helper power {v}', gain_stick: 'Stickers per pull {v}', gain_away: 'Away {v}', gain_rare: 'Rare finds {v}',
     set_bonus_on: 'Set bonus on!',
     show_in_shop: 'Shown in shop',
@@ -150,14 +152,14 @@ FF.STRINGS = {
     backroom: 'Backroom {n}',
     upgrades: 'Mall',
     tab_supplies: 'Supplies', tab_depts: 'Sections',
-    unlock_supplies: 'New in the mall: Supplies', unlock_depts: 'New in the mall: Sections',
+    unlock_supplies: 'New in the Store: Supplies', unlock_depts: 'New in Shop: Sections',
     sup_wax: 'Polishing Wax', sup_wax_d: 'Prices +25%', sup_foam: 'Power Foam', sup_foam_d: 'Tools 30% faster', sup_gloves: 'Lucky Gloves', sup_gloves_d: 'More rare finds',
     sup_oil: 'Fine Oil', sup_oil_d: '3 stars are easier', sup_glitter: 'Glitter Dust', sup_glitter_d: 'Double fragments', sup_flyer: 'Flyers', sup_flyer_d: 'New order, pays double',
     sup_lasts: 'Next {n} items', sup_lasts_one: 'Next item', sup_left: '{n} left', sup_hint: 'Prices follow what your items earn.',
     dept_name: '{name} Section', dept_d: 'Sells for +{n}%', dept_cap: 'More after chapter {n}', dept_cap_end: 'More soon', dept_hint: 'Each section raises prices for its theme.', dept_open: 'Open its source first',
     src_chapter: 'Finish chapter {n}',
     // achievements, mastery, ranks, training
-    achievements: 'Achievements', unlock_achievements: 'Achievements: look in the Collection', unlock_mastery: 'Mastery: restore an item again and again', unlock_train: 'Staff training is open',
+    achievements: 'Achievements', unlock_achievements: 'Awards: look in the Book', unlock_mastery: 'Mastery: restore an item again and again', unlock_train: 'Staff training is open',
     ach_restore: 'Restoring', ach_collect: 'Collecting', ach_business: 'Business', ach_tools: 'Tools', ach_people: 'People', ach_explore: 'Exploring', ach_hidden: 'Secrets',
     al_clean: 'Items restored', al_star3: '3-star restores', al_gold: 'Golden finds', al_rare: 'Rare finds', al_steps: 'Steps finished', al_parts: 'Parts replaced',
     al_found: 'Collection slots', al_sets: 'Sets completed', al_newitems: 'Kinds of items', al_mastery: 'Mastery levels', al_mastered: 'Items mastered', al_story: 'Chapters finished',
@@ -215,7 +217,7 @@ FF.STRINGS = {
     say_13a_hugo: 'To the best hands in town!', say_13b_clara: 'My last page says: and the door stayed open.', say_13c_sunny: 'So... what do we fix tomorrow?',
     the_end: 'The Grand Emporium', the_end_d: 'All twelve stories told. The shop is yours, and the door stays open.', keep_playing: 'Keep playing', story_all: 'All twelve chapters done!', story_all_d: 'New: the golden shop sign. Tap a chapter to hear it again.',
     // mall: decor, display hall, crates, deals, town fair
-    tab_decor: 'Decor', tab_hall: 'Hall', tab_crates: 'Specials', unlock_decor: 'New in the mall: Decor', unlock_hall: 'New in the mall: Display Hall', unlock_crates: 'New in the mall: Mystery Crates', unlock_deals: 'New in the mall: Deals',
+    tab_decor: 'Decor', tab_hall: 'Hall', tab_crates: 'Specials', unlock_decor: 'New in Shop: Decor', unlock_hall: 'New in Shop: Display Hall', unlock_crates: 'New in the Store: Mystery Crates', unlock_deals: 'New in the Store: Deals',
     ds_garden: 'Garden', ds_seaside: 'Seaside', ds_royal: 'Royal', ds_starlight: 'Starlight', dsb_coins: 'Set: prices +{n}%', decor_hint: 'Pieces show up in your shop. Each full set raises prices for good.',
     hall_d: 'Prices +{n}%', hall_next: 'Next piece', hall_hint: 'Each piece: prices +1.5%. Each polish: +0.4%.', hall_shine: 'Polish', hall_perfect: 'Perfect!', hall_new: 'New in the hall!',
     hall_vase: 'Porcelain Vase', hall_pocketwatch: 'Silver Watch', hall_elephant: 'Wood Elephant', hall_snowglobe: 'Snow Globe', hall_hourglass: 'Hourglass', hall_frog: 'Jade Frog', hall_musicdisc: 'Music Disc', hall_swan: 'Glass Swan', hall_helmet: 'Knight Helmet', hall_owl: 'Bronze Owl', hall_foldfan: 'Painted Fan', hall_chessking: 'Crystal King',
@@ -427,7 +429,7 @@ FF.STRINGS = {
     collect: 'Collect',
     // unlocks
     new_unlock: 'New!',
-    unlock_upgrades: 'The mall is open: buy upgrades',
+    unlock_upgrades: 'Tools can be upgraded',
     unlock_collection: 'Collection unlocked',
     unlock_daily: "Today's Find unlocked",
     unlock_item: 'New item: {name}',
@@ -5487,35 +5489,7 @@ window.FF = window.FF || {};
         ctx.restore();
       }
     });
-    // buttons
-    const by = 486;
-    if (has('upgrades')) {
-      const wide = !has('workshop');
-      const bw = wide ? 150 : 100;
-      const dy = button(648, by, bw, 48, '#ef8a3c', () => openModal('upgrades'), 'btn_up');
-      FF.icon('wrench', ctx, 670, by + 24 + dy, 30);
-      txt(t('upgrades'), wide ? 732 : 712, by + 24 + dy, wide ? 17 : 14, '#fff', 'center', { maxW: wide ? 104 : 60 });
-      if (anyAffordable() || staffAnyReady() || !S.seen.upgrades || (has('supplies') && !S.seen.tab5) || [['depts', 6], ['decor', 7], ['hall', 8], ['crates', 9]].some((q) => has(q[0]) && !S.seen['tab' + q[1]])) dot(648 + bw - 6, by + 4, time);
-      if (!S.seen.upgrades && S.coins >= 25 && !modal) {
-        const ay = by - 40 + Math.sin(time * 8) * 8;
-        FF.icon('arrow', ctx, 722, ay, 46);
-        txt(t('tut_upgrade'), 722, ay - 40, 17, '#fff', 'center', { stroke: OL, sw: 5 });
-      }
-    }
-    if (has('collection')) {
-      const wide = !has('workshop');
-      const bx = wide ? 804 : 752, bw = wide ? 150 : 100;
-      const dy = button(bx, by, bw, 48, '#c24a6a', () => openModal('collection'), 'btn_col');
-      FF.icon('book', ctx, bx + 22, by + 24 + dy, 30);
-      txt(t('collection'), wide ? 888 : bx + 64, by + 24 + dy, wide ? 17 : 14, '#fff', 'center', { maxW: wide ? 104 : 60 });
-      if (!S.seen.collection || marketReady() || achReady()) dot(bx + bw - 6, by + 4, time);
-    }
-    if (has('workshop')) {
-      const dy = button(856, by, 100, 48, '#2f8fd8', () => openModal('workshop'), 'btn_ws');
-      FF.icon('frag_gear', ctx, 878, by + 24 + dy, 30);
-      txt(t('workshop'), 920, by + 24 + dy, 14, '#fff', 'center', { maxW: 60 });
-      if (wsReady() || !S.seen.workshop) dot(950, by + 4, time);
-    }
+    drawHubButtons(time);
   }
   // a waiting customer thinks of the piece on your bench, all shiny
   function drawWish(cu, time) {
@@ -5751,25 +5725,108 @@ window.FF = window.FF || {};
   }
 
   // ---------- modals ----------
+  // ---------- where everything about growing lives: five groups, one button each, bookmarks down the side of the window ----------
+  // page: [name, icon, window, tab, feature that opens it, staff mode]
+  const HUBS = [
+    { id: 'tools', icon: 'm_tools', col: '#ef8a3c', at: 'upgrades', pages: [['tools', 'm_tools', 'upgrades', 0, 'upgrades'], ['master', 'hose:gold', 'workshop', 1, 'workshop'], ['parts', 'part_handle', 'workshop', 0, 'workshop'], ['skills', 'm_skills', 'upgrades', 3, 'skills']] },
+    { id: 'shop', icon: 'shop', col: '#36a98f', at: 'shelf', pages: [['shopup', 'm_plan', 'upgrades', 1, 'shelf'], ['depts', 'm_depts', 'upgrades', 6, 'depts'], ['decor', 'm_decor', 'upgrades', 7, 'decor'], ['craft', 'part_lacquer', 'workshop', 2, 'workshop'], ['hall', 'm_hall', 'upgrades', 8, 'hall']] },
+    { id: 'team', icon: 'staff_rosa', col: '#2f8fd8', at: 'staff', pages: [['staff', 'staff_rosa', 'upgrades', 2, 'staff', 0], ['train', 'm_train', 'upgrades', 2, 'train', 1]] },
+    { id: 'store', icon: 'm_supplies', col: '#7b58c8', at: 'daily', pages: [['supplies', 'm_supplies', 'upgrades', 5, 'supplies'], ['specials', 'm_deals', 'upgrades', 9, 'crates'], ['gems', 'gem', 'upgrades', 4, 'daily']] },
+    { id: 'book', icon: 'book', col: '#c24a6a', at: 'collection', pages: [['story', 'm_story', 'story', 0, 'collection'], ['tasks', 'task', 'story', 1, 'collection'], ['found', 'book', 'collection', 0, 'collection'], ['ach', 'm_goldsign', 'ach', 0, 'achievements']] },
+  ];
+  // an old save: what is open already is not news
+  if (!S.hubs) { S.hubs = 1; if (S.itemsDone > 12) HUBS.forEach((h) => h.pages.forEach((p) => { if (has(p[4])) S.seen['pg_' + p[0]] = 1; })); }
+  const pagesOf = (h) => h.pages.filter((p) => has(p[4]));
+  function hereNow() { // the group and page on screen, if the open window belongs to one
+    for (const h of HUBS) for (const p of h.pages) {
+      if (p[2] !== modal) continue;
+      if (modal === 'upgrades' ? p[3] === upTab && (p[5] === undefined || p[5] === staffMode) : modal === 'workshop' ? p[3] === wsTab : modal === 'story' ? p[3] === storyTab : true) return { h, p };
+    }
+    return null;
+  }
+  function openPage(p) {
+    modal = p[2]; upPage = 0;
+    if (modal === 'upgrades') { upTab = p[3]; if (p[5] !== undefined) staffMode = p[5]; } else if (modal === 'workshop') wsTab = p[3]; else if (modal === 'story') storyTab = p[3];
+    S.seen['pg_' + p[0]] = 1; if (p[0] === 'tools') S.seen.upgrades = 1; if (p[0] === 'found') S.seen.collection = 1;
+    markSave(); FF.Audio.click();
+  }
+  // 2: something new, or a reward to collect (red dot). 1: something to buy with what you have (green arrow). 0: nothing
+  const news = {}; let newsT = -9;
+  function pageNews(p) {
+    const k = p[0];
+    if (!S.seen['pg_' + k] && !(k === 'tasks')) return 2;
+    const cs = (cost) => S.coins >= cost;
+    if (k === 'ach') return achReady() ? 2 : 0;
+    if (k === 'staff') return staffAnyReady() ? 1 : 0;
+    const ok = k === 'tools' || k === 'shopup' ? UPG.some((u) => u.tab === (k === 'tools' ? 0 : 1) && canBuy(u))
+      : k === 'master' ? FF.MASTER.some((m) => !S.ws.master[m.tool] && masterOpen(m) && canPay(m.cost, S.ws.parts))
+      : k === 'craft' ? FF.DECOR_SETS.some((d) => FF.DECOR_SLOTS.some((sl) => !S.ws.deco[d.id + ':' + sl] && canPay(d.cost, S.ws.parts)))
+      : k === 'depts' ? FF.MARKETS.some((m) => S.markets[m.id] && (S.dept[m.id] || 0) < deptCap() && cs(deptCost(m.id)))
+      : k === 'decor' ? FF.DECOR2.some((d) => cs(d.cost) && FF.DECOR_SLOTS.some((sl) => !S.ws.deco[d.id + ':' + sl]))
+      : k === 'hall' ? S.hall.length < hallCap() && cs(hallCost(S.hall.length))
+      : k === 'train' ? FF.STAFF.some((st) => crewStar(st.id) && (S.train[st.id] || 0) < crewStar(st.id) * FF.TRAIN.perStar && cs(trainCost(st))) : false;
+    return ok ? 1 : 0;
+  }
+  function newsOf(p) { // looked at twice a second, not every frame
+    if (perfNow - newsT > 0.5 || perfNow < newsT) { newsT = perfNow; HUBS.forEach((h) => h.pages.forEach((q) => { news[q[0]] = has(q[4]) ? pageNews(q) : 0; })); }
+    return news[p[0]] || 0;
+  }
+  function mark(n, x, y) {
+    if (n === 2) { dot(x, y, perfNow); return; }
+    if (n !== 1) return;
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fillStyle = '#36a98f'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y + 1); ctx.lineTo(x + 2, y + 1); ctx.lineTo(x + 2, y + 5); ctx.lineTo(x - 2, y + 5); ctx.lineTo(x - 2, y + 1); ctx.lineTo(x - 5, y + 1); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill();
+  }
+  // the row under the shop: same size, same order, always the same place; a group appears when its first page opens
+  function drawHubButtons(time) {
+    HUBS.forEach((h, i) => {
+      if (!has(h.at)) return;
+      const x = 645 + i * 63, w = 60, y = 480, ps = pagesOf(h), n = ps.length ? Math.max(...ps.map(newsOf)) : 0;
+      const dy = button(x, y, w, 56, h.col, () => { const want = ps.find((p) => newsOf(p) === 2) || ps[0]; openPage(want); }, 'hub_' + h.id);
+      FF.icon(h.icon, ctx, x + w / 2, y + 21 + dy, 34);
+      txt(t('hub_' + h.id), x + w / 2, y + 44 + dy, 14, '#fff', 'center', { maxW: w - 8, stroke: OL, sw: 4 });
+      mark(n, x + w - 5, y + 5);
+      if (h.id === 'tools' && !S.seen.upgrades && S.coins >= 25 && !modal) {
+        const ay = y - 34 + Math.sin(time * 8) * 8;
+        FF.icon('arrow', ctx, x + w / 2 + 14, ay, 46);
+        txt(t('tut_upgrade'), 722, ay - 40, 17, '#fff', 'center', { stroke: OL, sw: 5 });
+      }
+    });
+  }
+  // the bookmarks of the open group
+  function drawBookmarks(h, cur, x, y) {
+    pagesOf(h).forEach((p, i) => {
+      const on = p === cur, w = on ? 102 : 92, by = y + i * 76, bx = x - w + 8;
+      const dy = button(bx, by, w, 68, on ? h.col : '#d9c7a8', () => openPage(p), 'pg_' + p[0]);
+      const cx = bx + (w - 8) / 2;
+      FF.icon(p[1], ctx, cx, by + 25 + dy, 36);
+      txt(t('pg_' + p[0]), cx, by + 54 + dy, 15, on ? '#fff' : OL, 'center', on ? { maxW: w - 18, stroke: OL, sw: 4 } : { maxW: w - 18 });
+      if (!on) mark(newsOf(p), bx + 9, by + 8);
+    });
+  }
   function modalFrame(title, w, h, color, noClose, back) {
+    const here = hereNow();
     hit(0, 0, W, H, () => {}, 'blocker');
     ctx.fillStyle = 'rgba(30,20,14,0.6)';
     ctx.fillRect(0, 0, W, H);
     const wall = back && FF.pic(back);
     if (wall) { ctx.drawImage(wall, 0, -26, W, W * wall.naturalHeight / wall.naturalWidth); ctx.fillStyle = 'rgba(30,20,14,0.12)'; ctx.fillRect(0, 0, W, H); }
-    const x = (W - w) / 2, y = (H - h) / 2 + 10;
+    const inner = w;
+    if (here) { w = 822; h = 452; title = t('pg_' + here.p[0]); }
+    const x = here ? 114 : (W - w) / 2, y = (H - h) / 2 + 10, mid = x + w / 2;
+    if (here) drawBookmarks(here.h, here.p, x, y + 34);
     rrect(x, y + 6, w, h, 24, 'rgba(0,0,0,0.3)');
-    if (FF.nine(ctx, 'panel', x - 8, y - 8, w + 16, h + 16)) FF.nine(ctx, 'title', W / 2 - Math.min(w - 130, 380) / 2, y - 27, Math.min(w - 130, 380), 58) || rrect(x + 20, y - 22, w - 40, 48, 18, color || '#ef8a3c', OL, 4);
+    if (FF.nine(ctx, 'panel', x - 8, y - 8, w + 16, h + 16)) FF.nine(ctx, 'title', mid - Math.min(w - 130, 380) / 2, y - 27, Math.min(w - 130, 380), 58) || rrect(x + 20, y - 22, w - 40, 48, 18, color || '#ef8a3c', OL, 4);
     else {
       rrect(x, y, w, h, 24, '#fff7e0', OL, 5);
       rrect(x + 20, y - 22, w - 40, 48, 18, color || '#ef8a3c', OL, 4);
     }
-    txt(title, W / 2, y + 2, 26, '#fff', 'center', { stroke: OL, sw: 5 });
+    txt(title, mid, y + 2, 26, '#fff', 'center', { stroke: OL, sw: 5 });
     const close = () => { modal = null; FF.Audio.click(); };
-    if (noClose) return { x, y, w, h };
+    if (noClose) return here ? { x: x + (w - Math.min(inner, w)) / 2, y, w: Math.min(inner, w), h } : { x, y, w, h };
     if (FF.sprite(ctx, 'ui/close', x + w - 12, y + 2 + (pressedKey === 'btn_close' ? 3 : 0), 56)) hit(x + w - 42, y - 28, 60, 60, close, 'btn_close');
     else { const dy = button(x + w - 40, y - 26, 56, 56, '#e2563f', close, 'btn_close'); FF.icon('close', ctx, x + w - 12, y + 2 + dy, 36); }
-    return { x, y, w, h };
+    return here ? { x: x + (w - Math.min(inner, w)) / 2, y, w: Math.min(inner, w), h } : { x, y, w, h };
   }
   let upTab = 0;
   const GEM_ITEMS = [
@@ -5814,21 +5871,15 @@ window.FF = window.FF || {};
     txt(req, bx + bw / 2, y + 56, 12, OL, 'center', { maxW: bw - 10 });
   }
   function drawUpgrades() {
-    const f = modalFrame(t('upgrades'), 780, 452, '#ef8a3c', false, 'bg/mall');
-    const TB = [[0, 'tab_tools', 0, 'm_tools'], [1, 'tab_shop', 0, 'm_plan'], [2, 'tab_staff', 0, 'm_train'], [3, 'tab_skills', 0, 'm_skills'], [4, 'tab_gems', 0, 'gem'], [5, 'tab_supplies', 'supplies', 'm_supplies'], [6, 'tab_depts', 'depts', 'm_depts'], [7, 'tab_decor', 'decor', 'm_decor'], [9, 'tab_crates', 'crates', 'm_deals'], [8, 'tab_hall', 'hall', 'm_hall']].filter((q) => !q[2] || has(q[2]));
-    if (!TB.some((q) => q[0] === upTab)) upTab = 0;
-    // five sections fit in one row; after that two rows of five
-    const two = TB.length > 5, per = two ? 5 : TB.length, tw = Math.floor((732 + 8) / per) - 8, Y0 = two ? 28 : 0;
-    const go = (i) => { const n = TB[i][0]; if (upTab !== n) upPage = 0; upTab = n; if (n > 4) { S.seen['tab' + n] = 1; markSave(); } };
-    for (let q = 0; q < TB.length; q += per) tabs(TB.slice(q, q + per).map((x) => t(x[1])), TB.findIndex((x) => x[0] === upTab) - q, f.x + 24, f.y + (two ? 28 + (q / per) * 39 : 34), tw, (i) => go(q + i), '#ef8a3c', two ? 36 : 40, TB.slice(q, q + per).map((x) => x[3]));
-    TB.forEach((q, i) => { if (q[2] && !S.seen['tab' + q[0]]) dot(f.x + 24 + (i % per) * (tw + 8) + tw - 6, f.y + (two ? 32 + Math.floor(i / per) * 39 : 38), perfNow); });
-    const pos0 = (i) => ({ x: f.x + 24 + (i % 2) * 372, y: f.y + 84 + Y0 + Math.floor(i / 2) * 88 });
+    const f0 = modalFrame(t('upgrades'), 780, 452, '#ef8a3c', false, 'bg/mall');
+    const f = Object.assign({}, f0, { y: f0.y - 52, h: f0.h + 52 }), two = true, Y0 = 28; // the bookmarks took the place of the old tab rows
+    const pos0 = (i) => ({ x: f.x + 24 + (i % 2) * 372, y: f.y + 84 + Y0 + Math.floor(i / 2) * 97 });
     // long lists (tools, skills) show 6 cards per page
     const pager = (n, dotOther) => {
       const pages = Math.ceil(n / 6);
       if (pages < 2) return;
       if (upPage >= pages) upPage = pages - 1;
-      const cx = f.x + f.w / 2 + (two && upTab === 2 ? 190 : 0), y = f.y + (two ? 377 : 352);
+      const cx = f.x + f.w / 2 + 0, y = f.y + 408;
       const d1 = button(cx - 110, y, 64, 38, upPage > 0 ? '#ef8a3c' : '#d9c7a8', () => { if (upPage > 0) { upPage--; FF.Audio.click(); } }, 'pg_prev');
       FF.icon('arrowL', ctx, cx - 78, y + 19 + d1, 24);
       txt((upPage + 1) + ' / ' + pages, cx, y + 20, 18, OL);
@@ -5886,10 +5937,6 @@ window.FF = window.FF || {};
       return;
     }
     if (upTab === 2) {
-      if (has('train')) {
-        [t('hire_stars'), t('training')].forEach((lb, i) => { const on = (staffMode === 1) === (i === 1), dy = button(two ? f.x + 24 + i * 162 : f.x + f.w / 2 - 158 + i * 162, f.y + (two ? 377 : 398), 154, 40, on ? '#ef8a3c' : '#d9c7a8', () => { staffMode = i; FF.Audio.click(); }, 'smode' + i); txt(lb, two ? f.x + 101 + i * 162 : f.x + f.w / 2 - 81 + i * 162, f.y + (two ? 398 : 419) + dy, 18, on ? '#fff' : OL, 'center'); });
-        if (!S.seen.train && staffMode === 1) { S.seen.train = 1; markSave(); }
-      }
       pager(FF.STAFF.length);
       FF.STAFF.forEach((st, i) => {
         if (!onPage(i)) return;
@@ -5967,8 +6014,7 @@ window.FF = window.FF || {};
     });
   }
   function drawWorkshop(time) {
-    const f = modalFrame(t('workshop'), 820, 452, '#2f8fd8');
-    tabs([t('ws_tab_parts'), t('ws_tab_master'), t('ws_tab_decor')], wsTab, f.x + 24, f.y + 34, 180, (i) => { wsTab = i; }, '#2f8fd8');
+    const f0 = modalFrame(t('workshop'), 820, 452, '#2f8fd8'), f = Object.assign({}, f0, { y: f0.y - 30, h: f0.h + 30 });
     const W2 = S.ws;
     if (wsTab === 0) {
       // fragments, each with a 3-for-1 trade button
@@ -6103,7 +6149,7 @@ window.FF = window.FF || {};
         drawCell(it.id, 'legendary', got, x, y, 75, 44);
       });
       setCard(set, f.x + 584, gy, 216, 244);
-      achButton(f);
+
       return;
     }
     const m = FF.MARKETS[colTab];
@@ -6142,7 +6188,7 @@ window.FF = window.FF || {};
       txt(next ? n + '/' + next : t('mastery_max'), x + cw - 4, gy + 263, 13, '#6b5446', 'right', { maxW: 52 });
     });
     if (has('mastery')) txt(t('mastery'), gx - 10, gy + 263, 15, '#a1572a', 'right', { maxW: 84 });
-    achButton(f);
+
     txt(t('found', { n: foundN, m: ITEMS.filter((q) => !q.story).length * 3 }) + '   ·   ' + t('stars_hint'), f.x + (has('achievements') ? 290 : f.w / 2), f.y + f.h - 22, 15, '#6b5446', 'center', { weight: 'normal', maxW: has('achievements') ? 520 : f.w - 40 });
   }
   function drawCell(id, r, got, x, y, w, h) {
@@ -6344,12 +6390,11 @@ window.FF = window.FF || {};
     if (v > 0) rrect(50, 36, Math.max(11, (112 * v) / n), 11, 5, g && g.special ? '#9b4fd1' : '#36a98f', OL, 2);
     txt(fmt(v) + '/' + fmt(n), 168, 42, 13, '#6b5446', 'left', { maxW: 40 });
     ctx.restore();
-    if (S.itemsDone > 0) hit(8, 56, 224, 62, () => openModal('story'), 'btn_story');
+    if (S.itemsDone > 0) hit(8, 56, 224, 62, () => openPage(HUBS[4].pages[0]), 'btn_story');
   }
   let storyTab = 0;
   function drawStory(time) {
-    const f = modalFrame(t('story'), 800, 446, '#ef8a3c');
-    tabs([t('story'), t('side_tasks')], storyTab, f.x + 24, f.y + 34, 170, (i) => { storyTab = i; }, '#ef8a3c');
+    const f0 = modalFrame(t('story'), 800, 446, '#ef8a3c'), f = Object.assign({}, f0, { y: f0.y - 34, h: f0.h + 34 });
     if (storyTab === 1) {
       const from = Math.floor(S.task / 3) * 3;
       FF.TASKS.slice(from, from + 6).forEach((tk, i) => {
@@ -6426,13 +6471,6 @@ window.FF = window.FF || {};
       hit(x, y, 240, 216, () => takeTalent(id), 'tal_' + id);
     });
   }
-  function achButton(f) {
-    if (!has('achievements')) return;
-    const x = f.x + f.w - 246, y = f.y + f.h - 50, dy = button(x, y, 226, 40, '#ef8a3c', () => { modal = 'ach'; FF.Audio.click(); }, 'btn_ach');
-    FF.icon('star', ctx, x + 26, y + 20 + dy, 26);
-    txt(t('achievements'), x + 126, y + 21 + dy, 18, '#fff', 'center', { maxW: 170 });
-    if (achReady()) dot(x + 220, y + 4, perfNow);
-  }
   const RING = ['#c9b48f', '#c07a3e', '#c9d3da', '#f2b632', '#8fd6e8', '#ff8fd0']; // none, bronze, silver, gold, platinum, jewelled
   let achTab = 0, lookT = 0;
   // painted medal: the category's wooden medal; from level 1 a metal frame covers its rim (small enough that the
@@ -6481,16 +6519,16 @@ window.FF = window.FF || {};
         const y = f.y + 36 + i * 56, lv = achGot(id), open = achOpen(id), more = lv >= top, v = achVal(id), goal = need[Math.min(lv, 4)];
         rrect(X, y, WW, 52, 12, open ? '#fff3c4' : '#f3e3c3', OL, 3);
         medal(FF.ACH[achTab][0], FF.ACH[achTab][1], X + 33, y + 26, 46, lv);
-        txt(t('al_' + id), X + 68, y + 18, 17, OL, 'left', { maxW: 210 });
+        txt(t('al_' + id), X + 68, y + 18, 17, OL, 'left', { maxW: 176 });
         for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(X + 75 + k * 15, y + 37, 5.5, 0, 7); ctx.fillStyle = k < lv ? RING[k + 1] : '#e0d0b0'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.stroke(); }
         if (more) { txt(top >= 5 ? t('all_done') : t('more_soon'), X + WW - 100, y + 27, 17, top >= 5 ? '#1f8a70' : '#8a7060', 'center', { maxW: 170 }); return; }
-        rrect(X + 276, y + 14, 150, 14, 7, '#e6d6b8', OL, 2);
-        if (v > 0) rrect(X + 276, y + 14, Math.max(14, 150 * Math.min(1, v / goal)), 14, 7, '#36a98f', OL, 2);
-        txt(fmt(Math.min(v, goal)) + ' / ' + fmt(goal), X + 351, y + 40, 14, '#6b5446', 'center', { maxW: 150 });
-        const [ic, key] = achReward(lv + 1), rx = X + WW - 206;
-        if (open) { const dy = button(X + WW - 108, y + 7, 98, 38, '#36a98f', () => achClaim(id), 'ac_' + id); txt(t('claim'), X + WW - 59, y + 27 + dy, 18, '#fff', 'center', { maxW: 86 }); }
+        rrect(X + 252, y + 14, 140, 14, 7, '#e6d6b8', OL, 2);
+        if (v > 0) rrect(X + 252, y + 14, Math.max(14, 140 * Math.min(1, v / goal)), 14, 7, '#36a98f', OL, 2);
+        txt(fmt(Math.min(v, goal)) + ' / ' + fmt(goal), X + 322, y + 40, 14, '#6b5446', 'center', { maxW: 140 });
+        const [ic, key] = achReward(lv + 1), rx = X + WW - 168;
+        if (open) { const dy = button(X + WW - 92, y + 7, 84, 38, '#36a98f', () => achClaim(id), 'ac_' + id); txt(t('claim'), X + WW - 50, y + 27 + dy, 18, '#fff', 'center', { maxW: 86 }); }
         FF.icon(ic, ctx, rx + 14, y + 26, 26);
-        txt(t(key), rx + 32, y + 27, 14, '#6b5446', 'left', { maxW: open ? 62 : 162 });
+        txt(t(key), rx + 32, y + 27, 14, '#6b5446', 'left', { maxW: open ? 34 : 126 });
       });
     }
     const ready = achReady(), dy = button(X + WW / 2 - 100, f.y + 386, 200, 44, ready ? '#36a98f' : '#b8aa98', achClaimAll, 'ac_all');
