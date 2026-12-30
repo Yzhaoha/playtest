@@ -34,7 +34,7 @@ h2{margin:0 0 8px;font-size:26px;font-weight:900}
 .cn{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--y);border:2px solid var(--ink);vertical-align:-.06em;margin:0 .22em 0 .1em;box-shadow:inset -2px -2px 0 #e09a00}
 .skgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}.skgrid.items{grid-template-columns:1fr 1fr}.skb.item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px}.skb.item small{font-size:11px;font-weight:800;opacity:.75}.skb.item .buy{margin-top:2px}.skb.item .use{margin-top:4px;border:2px solid var(--ink);border-radius:999px;padding:2px 8px;font-size:11px;background:#eee}.skb.item .use.on{background:#bff0d4}#shopTabs .tab{flex:1 1 18%;font-size:12px;padding:6px 2px}
 .skb{border:3px solid var(--ink);border-radius:14px;background:#fff;font-weight:900;font-size:14px;color:var(--ink);font-family:inherit;box-shadow:0 4px 0 var(--ink);cursor:pointer;padding:6px 2px 4px;line-height:1.1}
-.skgrid.ups{display:flex;gap:10px;align-items:flex-start}.upTop{flex:0 0 112px;text-align:center;font-size:14px}.upTop canvas,.upIc canvas,.upCmp canvas{position:static;display:block}.upList{flex:1;min-width:0;display:grid;gap:6px}.skb.upRow{display:flex;align-items:center;gap:8px;padding:5px 8px;text-align:left;aspect-ratio:auto;width:100%}.upIc{flex:0 0 40px;height:40px;display:block}.upTx{flex:1;min-width:0}.upTx b{font-size:14px}.upTx small{display:block;font-size:11px;line-height:1.2;font-weight:700}.pips{display:inline-flex;gap:3px;margin:0 0 0 6px;vertical-align:middle}.pips u{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:#fff}.upPay{flex:0 0 auto;font-size:14px;white-space:nowrap;text-align:center}.upCmp{display:flex;align-items:center;gap:6px}.stat.fx{color:#17644a}@media(orientation:portrait){.skgrid.ups{flex-direction:column;align-items:stretch;gap:6px}.upTop{flex:none;display:flex;align-items:center;justify-content:center;gap:10px}}@media(orientation:portrait) and (max-height:760px){.upTop canvas{display:none}}@media(orientation:landscape){.upList{grid-template-columns:1fr 1fr}}.upWin .upIc{flex:0 0 36px;height:36px}.upWin small{font-size:11px;line-height:1.15;display:block}.upWin.got{background:#d9f7e8}
+.skgrid.ups{display:flex;gap:10px;align-items:flex-start}.upTop canvas,.upIc canvas,.upCmp canvas{position:static;display:block}.upList{flex:1;min-width:0;display:grid;gap:6px}.skb.upRow{display:flex;align-items:center;gap:8px;padding:5px 8px;text-align:left;aspect-ratio:auto;width:100%}.upIc{flex:0 0 40px;height:40px;display:block}.upTx{flex:1;min-width:0}.upTx b{font-size:14px}.upTx small{display:block;font-size:11px;line-height:1.2;font-weight:700}.pips{display:inline-flex;gap:3px;margin:0 0 0 6px;vertical-align:middle}.pips u{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);background:#fff}.upPay{flex:0 0 auto;font-size:14px;white-space:nowrap;text-align:center}.upCmp{display:flex;align-items:center;gap:6px}.stat.fx{color:#17644a}.upWin .upIc{flex:0 0 36px;height:36px}.upWin small{font-size:11px;line-height:1.15;display:block}.upWin.got{background:#d9f7e8}
 .skb svg{display:block;margin:0 auto 2px}.skb.own{background:#eef9f3}.skb.on{background:#ffe08a;transform:translateY(-2px)}.skb.no{animation:nope .3s}
 @keyframes nope{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}#fScore{font-size:20px;opacity:1}#fScore b{color:var(--o)}
 .btn small{display:block;font-size:13px;opacity:.9}
@@ -177,6 +177,45 @@ html:lang(zh) #title .tb small:empty{display:none}
  #title .tw{overflow-y:auto}
 }
 .chips{align-items:center}
+/* growth screens: one header (back, title, purse, ad), four tabs with a picture, a second row only for the wardrobe */
+.shHead{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:6px;margin:2px 0 4px}
+.shHead h2{margin:0;font-size:22px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shHead .tab{min-height:40px;padding:4px 10px 7px;font-size:13px;white-space:nowrap}
+.panel .shHead #sBack{--control:var(--art-mint)}.panel .shHead #sAd{--control:var(--art-plum)}
+.purse{background:#fff4d9;border:2px solid #633f45;border-radius:999px;padding:3px 10px;font-weight:900;font-size:15px;white-space:nowrap}
+#shopTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 4px}
+#shopTabs .tab{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:46px;padding:4px 4px 7px;font-size:14px;font-weight:900;line-height:1.1}
+#shopTabs .tab .tIc{flex:0 0 24px;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+#shopTabs .tab .tIc canvas,#shopTabs .tab .tIc img,#shopTabs .tab .tIc svg{position:static;width:24px;height:24px;object-fit:contain;display:block;margin:0}
+#shopSub{display:flex;gap:5px;margin:0 0 2px}#shopSub[hidden]{display:none}#shopSub .tab{flex:1 1 0;min-width:0;min-height:36px;font-size:12px;padding:3px 2px 6px}
+.dot{position:absolute;top:-2px;right:2px;width:14px;height:14px;border-radius:50%;background:#e8404f;border:2px solid #fff;box-shadow:0 0 0 1.5px #370a20;animation:dotp 1.6s infinite}
+.dot[hidden]{display:none}@keyframes dotp{50%{transform:scale(1.18)}}
+.upTop{flex:0 0 128px;display:flex;flex-direction:column;align-items:center;gap:4px;background:radial-gradient(circle at 50% 45%,#fff8e0,#f6dfb0);border-radius:16px;padding:8px 4px;font-weight:900}
+.upTop .tot{font-size:13px;white-space:nowrap}
+.bar{display:block;height:9px;border-radius:6px;background:#fff;border:2px solid #633f45;overflow:hidden}.bar u{display:block;height:100%;background:linear-gradient(#ffd05e,#f39a2b)}
+.upTop .bar{width:88px}
+.skb.upRow{min-height:62px;padding:5px 10px 8px}.panel .skb.upRow.on{--control:var(--art-mint)}
+.upRow .upIc{flex:0 0 42px;height:42px;border-radius:12px;background:#fff4d9;border:2px solid #633f4555}.upRow .upIc canvas{margin:-1px}
+.upTx b{font-size:15px}.upTx small{font-size:11.5px;color:#5a4652}
+.upPay{border-radius:999px;padding:5px 10px;font-weight:900;background:#ffd05e;border:2px solid #633f45;color:#37263b}.upPay.no{background:#eee3cf;color:#8b7a80}.upPay.lock{background:#e6ddf3}.upPay.max{background:none;border:0;padding:0;font-size:12px}
+.upWin{position:relative}.panel .wardrobe.upWin button{--control:var(--art-mint);white-space:nowrap}
+.upSlot:empty{display:none}#fUp .upWin{margin:4px 0 6px}
+#title .tb #tUp,html:lang(zh) #title .tb #tUp{grid-column:1/-1;position:relative;display:flex;align-items:center;gap:10px;width:calc(100% - 8px);height:auto;aspect-ratio:auto;min-height:50px;margin:3px 4px 2px;box-sizing:border-box;padding:4px 14px 8px;font-size:18px;line-height:1.1;color:#37263b;background:none;border:12px solid transparent;border-width:0;border-image:var(--art-mint) 47 50 fill/14px/0 stretch}
+#title .tb #tUp[hidden]{display:none}
+#tUp .upIc{flex:0 0 36px;height:36px}#tUp .upIc canvas{position:static;display:block}
+#tUp .tuTx{flex:1;text-align:left}#tUp .tuTx b{font-size:18px}#tUp .bar{margin-top:3px;height:8px}
+#tUp em{font-style:normal;font-size:14px;font-weight:900}#tUp .dot{top:-3px;right:4px}
+@media(max-height:520px){#title .tb .kbd[data-t=how]{display:none}#title .tb #tUp,html:lang(zh) #title .tb #tUp{min-height:42px;padding:2px 12px 6px}#shopTabs .tab{min-height:40px}.skb.upRow{min-height:56px}}
+@media(min-aspect-ratio:6/5) and (min-height:521px){
+ #shopL .panel{width:min(860px,94vw)!important;height:min(640px,100%)}
+ #shopL .skgrid:not(.ups):not(.items):not(.sets){grid-template-columns:repeat(6,minmax(0,1fr))}
+ #shopL .skgrid.sets{grid-template-columns:1fr 1fr}
+ .upTop{flex-basis:210px;padding:16px 8px}.upTop .bar{width:150px}.upTop .tot{font-size:16px}.skb.upRow{min-height:74px}.upTx b{font-size:17px}.upTx small{font-size:13px}.upPay{font-size:16px}
+}
+@media(max-width:420px) and (orientation:portrait){.shHead h2{font-size:18px}.shHead .tab{padding:4px 7px 7px;font-size:12px}.purse{font-size:13px;padding:3px 8px}#shopTabs .tab{flex-direction:column;gap:1px;font-size:12px;min-height:54px}html:lang(ru) #shopTabs .tab,html:lang(fr) #shopTabs .tab,html:lang(it) #shopTabs .tab{font-size:10px;letter-spacing:-.3px}.upGo .w{display:block;font-size:11px}.upGo .s{display:none}.wardrobe.upWin{padding:4px 6px;gap:6px}.wardrobe.upWin .upIc{flex-basis:32px}}
+@media(orientation:portrait){.skgrid.ups{flex-direction:column;align-items:stretch;gap:6px}.upTop{flex:none;flex-direction:row;justify-content:center;gap:14px;padding:4px 8px}.upTop canvas{height:112px!important;width:95px!important}}
+@media(orientation:portrait) and (max-height:760px){.upTop canvas{display:none}}
+@media(max-height:520px) and (orientation:landscape){.upList{grid-template-columns:1fr 1fr}}
 /* Keep the shop frame stationary when tab content changes height. */
 #shopL .panel{display:flex;flex-direction:column;height:min(650px,100%);overflow:hidden;filter:none}
 #shopL .panel>*{flex-shrink:0}
@@ -202,14 +241,9 @@ html:lang(zh) #title .tb small:empty{display:none}
  /* fail: buttons two by two */
  #failL .panel{display:grid;grid-template-columns:1fr 1fr;column-gap:10px}
  #failL .panel>:not(.btn){grid-column:1/-1}
- /* shop: one line for the tabs, the two buttons side by side, the rest for the goods */
- #shopL .panel{display:grid;width:min(780px,100%)!important;height:100%;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:10px}
- #shopL h2{margin:0;font-size:22px;text-align:right}
- #shopL .panel>.sub{align-self:center;text-align:left}
- #shopL #shopTabs{grid-column:1/-1;flex-wrap:nowrap;margin:4px 0 2px}
- #shopL #shopTabs .tab{flex:1 1 0;min-width:0;padding:5px 2px}
- #shopL #skGrid{grid-column:1/-1;margin:0}
- #shopL #sAd[hidden]+#sBack{grid-column:1/-1}
+ #shopL .panel{width:min(780px,100%)!important;height:100%}
+ #shopL .shHead{margin:0}#shopL h2{font-size:21px}#shopL #skGrid{margin:0}
+ #failL .upWin{margin:2px 0 0;padding:3px 10px}
 }
 /* upright phones with little height (small ones, or the browser bar showing): the rewards part of the win panel shrinks and scrolls, the buttons stay */
 @media(max-height:760px) and (max-aspect-ratio:6/5){
@@ -233,6 +267,7 @@ html:lang(zh) #title .tb small:empty{display:none}
   <button id="tPlay" class="btn"><span data-t="play"></span><small id="tLv"></small></button>
   <button id="tEnd" class="btn y"><span data-t="endless"></span><small id="tEb"></small></button>
   <div class="row"><button id="tMap" class="btn sec" data-t="levels"></button><button id="tShop" class="btn sec"><span data-t="shop"></span> · <i class="cn"></i><span id="tCoins"></span></button></div>
+  <button id="tUp" class="btn" hidden><span class="upIc"></span><span class="tuTx"><b data-t="tabUp"></b><i class="bar"><u></u></i></span><em id="tUpN"></em><i class="dot" hidden></i></button>
   <p class="kbd" data-t="how"></p><p class="kbd" id="tGift" style="margin-top:6px"></p></div>
 </div></div>
 
@@ -242,9 +277,8 @@ html:lang(zh) #title .tb small:empty{display:none}
 </div></div>
 
 <div id="shopL" class="layer dim" hidden><div class="panel" style="width:min(440px,100%)">
-  <h2 data-t="shop"></h2><p class="sub" style="margin:0;opacity:1"><i class="cn"></i><span id="sCoins"></span></p>
-  <div class="tabs" id="shopTabs"></div><div class="skgrid" id="skGrid"></div>
-  <button id="sAd" class="btn ad"><span class="ic" data-ic="tv"></span> +60 <i class="cn"></i></button><button id="sBack" class="btn sec" data-t="back"></button>
+  <div class="shHead"><button id="sBack" class="tab" data-t="back"></button><h2 id="sTitle"></h2><span class="purse"><i class="cn"></i><span id="sCoins"></span></span><button id="sAd" class="tab"><span class="ic" data-ic="tv"></span> +60 <i class="cn"></i></button></div>
+  <div class="tabs" id="shopTabs"></div><div class="tabs" id="shopSub" hidden></div><div class="skgrid" id="skGrid"></div>
 </div></div>
 
 <div id="pauseL" class="layer dim" hidden><div class="panel">
@@ -262,7 +296,7 @@ html:lang(zh) #title .tb small:empty{display:none}
 </div></div>
 
 <div id="failL" class="layer" hidden><div class="panel">
-  <h2 data-t="fail"></h2><p class="quip" id="fQuip"></p><p class="sub" id="fScore" hidden></p>
+  <h2 data-t="fail"></h2><p class="quip" id="fQuip"></p><p class="sub" id="fScore" hidden></p><div id="fUp" class="upSlot"></div>
   <button id="fRetry" class="btn" data-t="retry"></button>
   <button id="fRevive" class="btn ad"></button>
   <button id="fSkip" class="btn y"></button>
@@ -449,7 +483,7 @@ const pickQ=k=>{const a=T(k);return Array.isArray(a)?a[Math.random()*a.length|0]
 
 Object.assign(TXT.en,{"guardOn": "Box shield: parcel saved!", "tabUp": "Upgrades", "upPad": "Wide foot", "upSpr": "Tough spring", "upWing": "Balance wings", "upRack": "Parcel rack", "upLamp": "Path lamp", "ePad": "Lands even {n} cm past the roof edge", "eSpr": "Hits the wall up to {n} cm too low? It bounces you onto the roof", "eWing": "Straightens you {n}% on the way down", "eRack": "Parcels stay on up to {n}° of lean", "eLamp": "Shows {n}% of the jump while you charge", "upBtn": "Upgrade", "upMax": "MAX", "upStars": "{n} stars needed", "gPf": "Perfect landing {n}% easier", "gBull": "Bullseyes {n}% bigger", "gFrag": "Keeps {n} parcel(s) safe per level", "sk4": "3 perfect landings in a row = a golden shield that saves you from a fall", "shieldOn": "Golden shield ready!", "shieldUsed": "The golden shield saved you!", "upNow": "now"});
 Object.assign(TXT.zh,{"guardOn": "箱子护住了一件！", "tabUp": "改装", "upPad": "宽脚垫", "upSpr": "强力弹簧", "upWing": "平衡翼", "upRack": "包裹托架", "upLamp": "探路灯", "ePad": "离屋顶边 {n} 厘米也能站住", "eSpr": "差 {n} 厘米没跳上，会把你弹上屋顶", "eWing": "下落时自动扶正 {n}%", "eRack": "包裹塔歪到 {n}° 才会掉", "eLamp": "蓄力时能看到 {n}% 的路线", "upBtn": "升级", "upMax": "满级", "upStars": "需要 {n} 颗星", "gPf": "完美落地容易 {n}%", "gBull": "靶心变大 {n}%", "gFrag": "每关护住 {n} 个包裹不丢", "sk4": "连续 3 次完美落地，得到金盾，能挡一次摔倒", "shieldOn": "金盾准备好了！", "shieldUsed": "金盾救了你一次！", "upNow": "现在"});
-Object.assign(TXT.fr,{"guardOn": "Colis protégé !", "tabUp": "Améliorations", "upPad": "Pied large", "upSpr": "Ressort costaud", "upWing": "Ailes d’équilibre", "upRack": "Porte-colis", "upLamp": "Lampe de route", "ePad": "Tient même à {n} cm du bord du toit", "eSpr": "Trop court de {n} cm ? Il te fait rebondir sur le toit", "eWing": "Te redresse de {n} % en descendant", "eRack": "Les colis tiennent jusqu’à {n}°", "eLamp": "Montre {n} % du saut pendant la charge", "upBtn": "Améliorer", "upMax": "MAX", "upStars": "{n} étoiles requises", "gPf": "Atterrissage parfait {n} % plus facile", "gBull": "Cibles {n} % plus grandes", "gFrag": "Protège {n} colis par niveau", "sk4": "3 atterrissages parfaits d’affilée = un bouclier doré qui évite une chute", "shieldOn": "Bouclier doré prêt !", "shieldUsed": "Le bouclier doré t’a sauvé !", "upNow": "actuel"});
+Object.assign(TXT.fr,{"guardOn": "Colis protégé !", "tabUp": "Atelier", "upPad": "Pied large", "upSpr": "Ressort costaud", "upWing": "Ailes d’équilibre", "upRack": "Porte-colis", "upLamp": "Lampe de route", "ePad": "Tient même à {n} cm du bord du toit", "eSpr": "Trop court de {n} cm ? Il te fait rebondir sur le toit", "eWing": "Te redresse de {n} % en descendant", "eRack": "Les colis tiennent jusqu’à {n}°", "eLamp": "Montre {n} % du saut pendant la charge", "upBtn": "Améliorer", "upMax": "MAX", "upStars": "{n} étoiles requises", "gPf": "Atterrissage parfait {n} % plus facile", "gBull": "Cibles {n} % plus grandes", "gFrag": "Protège {n} colis par niveau", "sk4": "3 atterrissages parfaits d’affilée = un bouclier doré qui évite une chute", "shieldOn": "Bouclier doré prêt !", "shieldUsed": "Le bouclier doré t’a sauvé !", "upNow": "actuel"});
 Object.assign(TXT.it,{"guardOn": "Pacco protetto!", "tabUp": "Potenziamenti", "upPad": "Piede largo", "upSpr": "Molla robusta", "upWing": "Ali d’equilibrio", "upRack": "Portapacchi", "upLamp": "Lampada guida", "ePad": "Atterri anche a {n} cm dal bordo del tetto", "eSpr": "Ti mancano {n} cm? Ti fa rimbalzare sul tetto", "eWing": "Ti raddrizza del {n}% in discesa", "eRack": "I pacchi reggono fino a {n}°", "eLamp": "Mostra il {n}% del salto mentre carichi", "upBtn": "Potenzia", "upMax": "MAX", "upStars": "Servono {n} stelle", "gPf": "Atterraggio perfetto {n}% più facile", "gBull": "Bersagli {n}% più grandi", "gFrag": "Protegge {n} pacchi per livello", "sk4": "3 atterraggi perfetti di fila = uno scudo d’oro che evita una caduta", "shieldOn": "Scudo d’oro pronto!", "shieldUsed": "Lo scudo d’oro ti ha salvato!", "upNow": "ora"});
 Object.assign(TXT.de,{"guardOn": "Paket geschützt!", "tabUp": "Tuning", "upPad": "Breiter Fuß", "upSpr": "Starke Feder", "upWing": "Balance-Flügel", "upRack": "Paketträger", "upLamp": "Weglampe", "ePad": "Hält noch {n} cm neben der Dachkante", "eSpr": "Bis zu {n} cm zu tief? Sie federt dich aufs Dach", "eWing": "Richtet dich beim Fallen {n} % auf", "eRack": "Pakete halten bis {n}° Neigung", "eLamp": "Zeigt beim Aufladen {n} % des Sprungs", "upBtn": "Verbessern", "upMax": "MAX", "upStars": "{n} Sterne nötig", "gPf": "Perfekte Landung {n} % leichter", "gBull": "Zielscheiben {n} % größer", "gFrag": "Schützt {n} Paket(e) pro Level", "sk4": "3 perfekte Landungen in Folge = ein Goldschild, der einen Sturz abfängt", "shieldOn": "Goldschild bereit!", "shieldUsed": "Der Goldschild hat dich gerettet!", "upNow": "jetzt"});
 Object.assign(TXT.es,{"guardOn": "¡Paquete protegido!", "tabUp": "Mejoras", "upPad": "Pie ancho", "upSpr": "Muelle resistente", "upWing": "Alas de equilibrio", "upRack": "Portapaquetes", "upLamp": "Lámpara guía", "ePad": "Aguanta hasta {n} cm fuera del borde", "eSpr": "¿Te faltan {n} cm? Te rebota hasta el tejado", "eWing": "Te endereza un {n}% al bajar", "eRack": "Los paquetes aguantan hasta {n}°", "eLamp": "Muestra el {n}% del salto al cargar", "upBtn": "Mejorar", "upMax": "MÁX", "upStars": "Faltan estrellas: {n}", "gPf": "Aterrizaje perfecto {n}% más fácil", "gBull": "Dianas {n}% más grandes", "gFrag": "Protege {n} paquete(s) por nivel", "sk4": "3 aterrizajes perfectos seguidos = un escudo dorado que evita una caída", "shieldOn": "¡Escudo dorado listo!", "shieldUsed": "¡El escudo dorado te salvó!", "upNow": "ahora"});
@@ -999,7 +1033,7 @@ function upNext(L){
 const buyAndWear={en:'Buy & wear',zh:'购买并穿上',fr:'Acheter et porter',it:'Compra e indossa',de:'Kaufen & anziehen',es:'Comprar y vestir',tr:'Satın al ve giy',ja:'購入して着替える',ko:'구매 후 착용',pt:'Comprar e vestir',ru:'Купить и надеть'};
 function upOffer(){if(GS.L.endless||GS.L.i<1)return null;return UPS.map(k=>[k,upNextOf(k)]).filter(([,q])=>q&&q.open&&q.cost<=COINS).sort((a,b)=>a[1].cost-b[1].cost)[0]||null}
 function goalLine(){
- const up=upOffer();if(up){const [k,q]=up;return '<div class="wardrobe upWin"><span class="upIc" data-k="'+k+'" data-l="'+(q.l+1)+'"></span><div><b>'+upName(k)+' '+(q.l+1)+'/5</b><br><small>'+upText(k,q.l+1)+'</small></div><button id="upReward" class="tab">'+T('upBtn')+' · <i class="cn"></i>'+q.cost+'</button></div>'}
+ const up=upOffer();if(up)return upStrip(up[0],up[1]);
  const cost=nextSkinCost();
  if(!cost)return '';
  const k=SKINS.findIndex((skin,i)=>!OWN[i]&&skin.c===cost);
@@ -1660,14 +1694,15 @@ function drawSideGag(c,q){
 const LAYERS=['title','mapL','shopL','pauseL','winL','failL'];
 function showLayer(id){LAYERS.forEach(l=>$(l).hidden=l!==id);$('lang').hidden=id!=='title';if(id)$('pauseB').hidden=true}
 function applyText(){document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T(e.dataset.t));document.title=T('name');document.documentElement.lang=LANG==='zh'?'zh-CN':LANG;$('lang').value=LANG;
- const c=curLevel();$('tPlay').firstElementChild.textContent=T(LP[0]?'continueDelivery':'play');$('tLv').textContent=T('lvN',{n:c+1});$('tEb').textContent=EB?T('best',{n:EB}):'';$('tCoins').textContent=COINS;$('muteB').setAttribute('aria-pressed',String(muted));$('muteB').innerHTML=ic(muted?'mute':'sound');document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=icInner(e.dataset.ic))}
+ const c=curLevel();$('tPlay').firstElementChild.textContent=T(LP[0]?'continueDelivery':'play');$('tLv').textContent=T('lvN',{n:c+1});$('tEb').textContent=EB?T('best',{n:EB}):'';$('tCoins').textContent=COINS;titleUp();$('muteB').setAttribute('aria-pressed',String(muted));$('muteB').innerHTML=ic(muted?'mute':'sound');document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=icInner(e.dataset.ic))}
+function titleUp(){const b=$('tUp');b.hidden=!LP[0];if(b.hidden)return;const e=b.querySelector('.upIc');e.innerHTML='';e.appendChild(upIcon('wing',Math.max(1,UPG.wing),36));b.querySelector('.bar u').style.width=upTotal()*4+'%';$('tUpN').textContent=upTotal()+'/25';b.querySelector('.dot').hidden=!upReady()}
 function goTitle(){GS.finale=null;gp(false);GS.mode='title';GS.L=LEVELS[0];GS.s=newState(GS.L,1);GS.s.stack=['box','frag','cake'].map(t=>({t,crack:0}));GS.debris=[];GS.fx=[];GS.cam.z=1;showLayer('title');$('pauseB').hidden=true;applyText();$('tGift').innerHTML=ic('gift')+' '+T('dailyNext',{n:dailyAmt(Math.min(7,DL.s+1))});showGift()}
 function showWin(){hideTip();const r=GS.result,L=GS.L;$('wT').textContent=T(GS.finale?'finaleTitle':'win');
  $('wStars').innerHTML=[0,1,2].map(k=>`<span class="${k<r.st?'on':''}" style="animation-delay:${0.1+k*0.25}s">${ART2.i_star?ic(k<r.st?'star':'staroff'):'★'}</span>`).join('');
  [0,1,2].forEach(k=>{if(k<r.st)setTimeout(()=>SFX.star(k),150+k*250)});
  $('wQuip').textContent=pickQ(r.lost?'q_drop':'q_win');
  $('wChips').innerHTML=[[T('st1'),1],[T('st2'),!r.lost],[T('st3',{n:L.par})+' · '+T('time',{n:r.time.toFixed(1)}),r.time<=L.par]].concat([['<i class="cn"></i>+'+r.coins,1,1]],r.nb?[[ic('target')+' '+r.hits+'/'+r.nb,r.hits>=r.nb,1]]:[]).map(([t,on,raw])=>`<span class="chip${on?' on':''}">${raw?'':ic(on?'star':'staroff')+' '}${t}</span>`).join('')+(r.shards?'<div class="gift">'+shardIco(r.shards.i)+' +'+r.shards.n+' '+T('set'+r.shards.i)+' '+T('shards')+'</div>':'')+giftLine(L)+goalLine()+upNext(L);
- const upB=$('upReward');if(upB){const el=upB.parentNode.querySelector('.upIc'),k=el.dataset.k;el.appendChild(upIcon(k,+el.dataset.l,36));upB.onclick=()=>{if(GS.mode!=='win')return;clearInterval(GS.anT);$('wNext').textContent=T('next');if(!buyUp(k))return;const w=upB.parentNode;upB.disabled=true;upB.innerHTML=ic('check');w.classList.add('got');$('tCoins').textContent=COINS;GS.wallet=COINS;gearUp(GS.s)}}
+ bindUpStrip($('wChips'),()=>{if(GS.mode!=='win')return false;clearInterval(GS.anT);$('wNext').textContent=T('next')});
  const wear=$('wearReward');
  if(wear){
   const cost=nextSkinCost(),k=SKINS.findIndex((q,i)=>!OWN[i]&&q.c===cost);
@@ -1689,7 +1724,7 @@ function hasReward(){return BUILD==='test'||!!(window.PokiSDK&&PokiSDK.rewardedB
 function rewardOffer(){return hasReward()||HOST.freeReward!==false} // no rewarded ads and nothing for free: don't offer it at all
 function adText(x){return hasReward()?ic('tv')+' '+(HOST.adLabel?T('adFor',{x}):x):x}
 function showFail(){hideTip();$('fRevive').disabled=$('fSkip').disabled=false;$('fQuip').textContent=GS.quip;const fs=$('fScore');fs.hidden=!GS.L.endless;$('fMap').textContent=GS.L.endless?T('back'):T('levels');if(GS.L.endless)fs.innerHTML='<b>'+T('pts',{n:GS.endScore})+'</b> · '+(GS.newBest?ic('trophy')+' '+T('newBest'):T('best',{n:EB}))+(GS.endCoins?' · <i class="cn"></i>+'+GS.endCoins:'');const fr=$('fRevive');fr.innerHTML=adText(T('revive'));fr.hidden=!rewardOffer()||GS.revived||!GS.s.safe||GS.s.safe.on===0&&GS.s.jumps<2;
- const sk=$('fSkip');sk.innerHTML=adText(T('skip'));sk.hidden=!rewardOffer()||GS.L.endless||failsHere<3||GS.L.i>=LEVELS.length-1;showLayer('failL')}
+ const sk=$('fSkip');sk.innerHTML=adText(T('skip'));sk.hidden=!rewardOffer()||GS.L.endless||failsHere<3||GS.L.i>=LEVELS.length-1;const fo=failOffer();$('fUp').innerHTML=fo?upStrip(fo[0],fo[1]):'';bindUpStrip($('fUp'));showLayer('failL')}
 function nextDelivery(manual){
  if(frozen()||adWait||$('winL').hidden)return;
  clearInterval(GS.anT);const i=GS.L.i;if(i>=LEVELS.length-1){openMap();return}
@@ -1729,6 +1764,20 @@ function skSvg(k){const q=SKINS[k];
  if(q.sprite)return '<img class="riderThumb" alt="'+riderName(q)+'" src="'+riderUrls[q.sprite]+'">';
  const o='stroke="#2b2340" stroke-width="2"';return`<svg viewBox="0 0 40 58" width="40" height="58"><rect x="18" y="30" width="4" height="26" rx="2" fill="${q.pg}" ${o}/><rect x="8" y="47" width="24" height="5" rx="2" fill="#c9d3e6" ${o}/><rect x="13" y="38" width="5" height="10" rx="2" fill="${q.lg}" ${o}/><rect x="22" y="38" width="5" height="10" rx="2" fill="${q.lg}" ${o}/><rect x="9" y="21" width="22" height="20" rx="7" fill="${q.jk}" ${o}/><path d="M11 24 28 39" stroke="${q.st}" stroke-width="2.5"/><rect x="15" y="28" width="9" height="6" rx="2" fill="${q.pk}" stroke="#2b2340" stroke-width="1.5"/><ellipse cx="11.5" cy="14" rx="4" ry="6.5" fill="#7a4526" ${o}/><circle cx="20" cy="12" r="10" fill="#ffd2b0" ${o}/><path d="M10 11a10 10 0 0 1 20 0q-5-4-9-1-5-3-11 1z" fill="#7a4526" ${o}/>${hatSvg(q,o)}<circle cx="17" cy="15" r="1.6" fill="#2b2340"/><circle cx="24" cy="15" r="1.6" fill="#2b2340"/></svg>`}
 let shopTab='up';
+const DRESS=['skin','pogo','trail','box'];
+const upTotal=()=>UPS.reduce((a,k)=>a+UPG[k],0),upReady=()=>UPS.some(k=>{const q=upNextOf(k);return q&&q.open&&q.cost<=COINS}),setReady=()=>SETS.some((q,i)=>PARTS.some((pt,j)=>!SETOWN[i][j]&&SHARD[i]>=PART_COST[j]));
+function tabIcon(id){const e=document.createElement('span');e.className='tIc';if(id==='up')e.appendChild(upIcon('wing',Math.max(2,UPG.wing),24));else if(id==='set'){const im=a2('set_sun_emblem');e.innerHTML=im?'<img src="'+im.src+'" alt="">':ic('star')}else e.innerHTML=id==='dress'?skSvg(SKI):shopIcon('item',ITEMS[0]);return e}
+function shopTabsUI(g){const main=DRESS.includes(shopTab)?'dress':shopTab,tabs=$('shopTabs');tabs.innerHTML='';
+ [['up','tabUp',upReady()],['set','tabSet',setReady()],['dress','shop',false],['item','tabItem',false]].forEach(([id,key,dot])=>{const t=document.createElement('button');t.className='tab'+(main===id?' on':'');t.appendChild(tabIcon(id));t.appendChild(document.createTextNode(T(key)));if(dot&&main!==id){const d=document.createElement('i');d.className='dot';t.appendChild(d)}t.onclick=()=>{SFX.click();shopTab=id==='dress'?'skin':id;openShop();g.scrollTop=0};tabs.appendChild(t)});
+ const sub=$('shopSub');sub.innerHTML='';sub.hidden=main!=='dress';if(main==='dress')[['skin','tabSkin'],['pogo','tabPogo'],['trail','tabTrail'],['box','tabBox']].forEach(([id,key])=>{const t=document.createElement('button');t.className='tab'+(shopTab===id?' on':'');t.textContent=T(key);t.onclick=()=>{SFX.click();shopTab=id;openShop();g.scrollTop=0};sub.appendChild(t)});
+ $('sTitle').textContent=T(main==='up'?'tabUp':main==='set'?'tabSet':main==='item'?'tabItem':'shop')}
+// the one-line upgrade offer: win and fail panels
+const upStrip=(k,q)=>'<div class="wardrobe upWin"><span class="upIc" data-k="'+k+'" data-l="'+(q.l+1)+'"></span><div><b>'+upName(k)+' '+(q.l+1)+'/5</b><br><small>'+upText(k,q.l+1)+'</small></div><button class="tab upGo"><span class="w">'+T('upBtn')+'</span><span class="s"> · </span><i class="cn"></i>'+q.cost+'</button></div>';
+function bindUpStrip(root,before){const b=root.querySelector('.upGo');if(!b)return;const w=b.parentNode,el=w.querySelector('.upIc'),k=el.dataset.k;el.appendChild(upIcon(k,+el.dataset.l,36));
+ b.onclick=()=>{if(before&&before()===false)return;if(!buyUp(k))return;b.disabled=true;b.innerHTML=ic('check');w.classList.add('got');$('tCoins').textContent=COINS;GS.wallet=COINS;if(GS.s)gearUp(GS.s)}}
+// after a fall: the part that helps against just this kind of fall, if the player can pay for it
+const UP_FOR={wall:['spr','pad','lamp'],fall:['pad','lamp','spr'],face:['wing','pad'],empty:['rack','wing'],rope:['lamp'],dog:['lamp']};
+function failOffer(){if(!GS.s||!GS.L||(!GS.L.endless&&GS.L.i<1))return null;const can=UPS.map(k=>[k,upNextOf(k)]).filter(([,q])=>q&&q.open&&q.cost<=COINS);for(const k of UP_FOR[GS.s.dead]||[]){const x=can.find(c=>c[0]===k);if(x)return x}return can.sort((a,b)=>a[1].cost-b[1].cost)[0]||null}
 function shopIcon(tab,q){
  const i=tab==='item'?21+ITEMS.indexOf(q):({pogo:0,trail:8,box:15})[tab]+COS[tab].list.indexOf(q);
  return '<img class="riderThumb" alt="" src="'+propImages[i].src+'">'
@@ -1739,9 +1788,10 @@ function partIcon(i,pt){const q=SETS[i],im=a2('set_'+q.id+'_'+pt);if(im)return '
  if(pt==='box')return '<svg viewBox="0 0 40 40" width="40" height="40"><rect x="7" y="10" width="26" height="22" rx="3" fill="'+q.col+'" stroke="#2b2340" stroke-width="2.5"/><rect x="17" y="10" width="6" height="22" fill="'+q.col2+'" stroke="#2b2340" stroke-width="2"/></svg>';
  return '<svg viewBox="0 0 40 40" width="40" height="40"><path d="M8 24a12 12 0 0 1 24 0z" fill="'+q.col+'" stroke="#2b2340" stroke-width="2.5"/><rect x="5" y="23" width="30" height="5" rx="2.5" fill="'+q.col2+'" stroke="#2b2340" stroke-width="2.5"/></svg>'}
 const partName=pt=>T({hat:'partHat',pogo:'tabPogo',trail:'tabTrail',box:'tabBox'}[pt]);
-function upPage(g){const top=document.createElement('div');top.className='upTop';top.appendChild(upPicture(UPG,112,132));const st=document.createElement('b');st.innerHTML=ic('star')+' '+starSum();top.appendChild(st);g.appendChild(top);
+function upPage(g){const big=innerHeight>520&&innerWidth>innerHeight*1.2,top=document.createElement('div');top.className='upTop';top.appendChild(upPicture(UPG,big?190:112,big?236:132));
+ const st=document.createElement('div');st.innerHTML='<div class="tot">'+T('tabUp')+' '+upTotal()+'/25</div><i class="bar"><u style="width:'+upTotal()*4+'%"></u></i><div class="tot">'+ic('star')+' '+starSum()+'</div>';top.appendChild(st);g.appendChild(top);
  const box=document.createElement('div');box.className='upList';UPS.forEach(k=>{const l=UPG[k],q=upNextOf(k),b=document.createElement('button');b.className='skb upRow'+(q?'':' on');
-  b.innerHTML='<span class="upIc"></span><span class="upTx"><b>'+upName(k)+'</b><i class="pips">'+[1,2,3,4,5].map(i=>'<u'+(i<=l?' style="background:'+UP_COL[l-1]+'"':'')+'></u>').join('')+'</i><small>'+(l?upText(k,l)+(q?' → '+upVal(k,l+1):''):upText(k,1))+'</small></span><span class="upPay">'+(!q?ic('check')+'<br>'+T('upMax'):!q.open?ic('star')+q.star:'<i class="cn"></i>'+q.cost)+'</span>';
+  b.innerHTML='<span class="upIc"></span><span class="upTx"><b>'+upName(k)+'</b><i class="pips">'+[1,2,3,4,5].map(i=>'<u'+(i<=l?' style="background:'+UP_COL[l-1]+'"':'')+'></u>').join('')+'</i><small>'+(l?upText(k,l)+(q?' → '+upVal(k,l+1):''):upText(k,1))+'</small></span><span class="upPay'+(!q?' max':!q.open?' lock':q.cost>COINS?' no':'')+'">'+(!q?ic('check')+' '+T('upMax'):!q.open?ic('lock')+' '+ic('star')+q.star:'<i class="cn"></i>'+q.cost)+'</span>';
   b.querySelector('.upIc').appendChild(upIcon(k,l,40));b.onclick=()=>{if(!q)return;if(!q.open){buyFx(b);showTip(T('upStars',{n:q.star}),2);return}askUp(k)};box.appendChild(b)});g.appendChild(box)}
 function askUp(k,after){const q=upNextOf(k);askBuy('<div class="upCmp"></div><small>'+upName(k)+' '+(q.l+1)+'/5</small>',q.cost,'<span class="stat">'+(q.l?upText(k,q.l)+'<br>↓<br>':'')+'<b>'+upText(k,q.l+1)+'</b></span>',()=>{if(buyUp(k)){if(after)after();else openShop()}});
  const m=$('buyBox').querySelector('.upCmp');const pw=innerHeight<520?82:128,ph=innerHeight<520?118:184;m.appendChild(upPicture(UPG,pw,ph));const a=document.createElement('b');a.textContent='→';m.appendChild(a);m.appendChild(upPicture(Object.assign({},UPG,{[k]:q.l+1}),pw,ph))}
@@ -1765,7 +1815,7 @@ function askBuy(html,price,stat,ok,cur){ // preview + confirm before any purchas
   '<div class="row"><button class="btn sec" id="bbNo">'+T('cancel')+'</button><button class="btn" id="bbYes"'+(short>0?' disabled':'')+'>'+T(cur?'craft':'buyBtn')+'</button></div>';
  bx.hidden=false;SFX.click();$('bbNo').onclick=()=>{SFX.click();bx.hidden=true};$('bbYes').onclick=()=>{if((cur?cur.have:COINS)<price){SFX.nomoney();return}bx.hidden=true;ok()}}
 function openShop(){{const bx=$('buyBox');if(bx)bx.hidden=true}gp(false);if(!Ads.busy)$('sAd').disabled=false;$('sCoins').textContent=COINS;const g=$('skGrid');g.innerHTML='';
- const tabs=$('shopTabs');tabs.innerHTML='';[['up','tabUp'],['set','tabSet'],['skin','tabSkin'],['pogo','tabPogo'],['trail','tabTrail'],['box','tabBox'],['item','tabItem']].forEach(([id,key])=>{const t=document.createElement('button');t.className='tab'+(shopTab===id?' on':'');t.textContent=T(key);t.onclick=()=>{SFX.click();shopTab=id;openShop();g.scrollTop=0};tabs.appendChild(t)});
+ shopTabsUI(g);
  if(shopTab==='up')upPage(g);
  else if(shopTab==='set')SETS.forEach((q,i)=>g.appendChild(setCard(q,i)));
  else if(shopTab==='skin')SKINS.map((q,k)=>k).sort((a,b)=>SKINS[a].c-SKINS[b].c).forEach(k=>{const q=SKINS[k],b=document.createElement('button'),own=!!OWN[k];b.className='skb'+(own?' own':'')+(k===SKI?' on':'');b.innerHTML=skSvg(k)+(q.sprite?'<small class="riderName">'+riderName(q)+'</small>':'')+statHtml('skin',q)+(k===SKI?ic('check'):own?'&nbsp;':'<i class="cn"></i>'+q.c);
@@ -1780,7 +1830,7 @@ function openShop(){{const bx=$('buyBox');if(bx)bx.hidden=true}gp(false);if(!Ads
    b.onclick=()=>{if(C.own[k]){SFX.click();use();return}askBuy(shopIcon(tab,q),q.c,statHtml(tab,q)||'<span class="stat">'+T('stBase')+'</span>',()=>{COINS-=q.c;store.set(coinKey,COINS);C.own[k]=1;store.set('own'+C.k,C.own);SFX.star(2);use()})};g.appendChild(b)})}
  g.className='skgrid'+(shopTab==='item'?' items':'')+(shopTab==='set'?' sets':shopTab==='up'?' ups':'');
  $('sAd').hidden=!hasReward();if(HOST.adLabel)$('sAd').innerHTML=adText('+60 <i class="cn"></i>');showLayer('shopL')}
-$('tShop').onclick=()=>{SFX.click();openShop()};$('sBack').onclick=()=>goTitle();$('sAd').onclick=()=>Ads.rewarded(ok=>{if(ok){addCoins(60);SFX.star(1);openShop()}},$('sAd'));
+$('tShop').onclick=()=>{SFX.click();if(!DRESS.includes(shopTab))shopTab='skin';openShop()};$('tUp').onclick=()=>{SFX.click();shopTab='up';openShop()};$('sBack').onclick=()=>goTitle();$('sAd').onclick=()=>Ads.rewarded(ok=>{if(ok){addCoins(60);SFX.star(1);openShop()}},$('sAd'));
 $('tPlay').onclick=()=>{SFX.click();startLevel(curLevel())};$('tMap').onclick=()=>openMap();$('tEnd').onclick=()=>{SFX.click();startEndless()};
 function pause(background=false){if(GS.mode!=='play')return;GS.mode='paused';cancelHold();gp(false);$('pSub').textContent=background?T('resumePrompt'):GS.L.endless?T('endless'):T('lvN',{n:GS.L.i+1});showLayer('pauseL')}
 function resume(){if(GS.mode!=='paused')return;GS.mode='play';GS.s.needRel=true;showLayer(null);$('pauseB').hidden=false;gp(true)}
@@ -2786,8 +2836,8 @@ function upPicture(U,w,h,part){const cv2=document.createElement('canvas'),q=2;cv
  c.translate(w*q/2,h*q-10*z);c.fillStyle='#0002';c.beginPath();c.ellipse(0,0,26*z,5*z,0,0,7);c.fill();drawUpBack(c,U,z,0.6,1);
  if(frame&&(outfitPoses[key]||chapterArt).naturalWidth){const k=102/frame[3],[tx,ty]=tipAnchor[SK.sprite][0],[hx,hy]=parcelSeat[key];drawEquippedPose(c,key,frame,-tx*k*z,-ty*k*z,102*frame[2]/frame[3]*z,102*z,0);drawUpFront(c,U,z,0);c.translate((hx-tx)*k*z,(hy-ty)*k*z);drawUpRack(c,U,z);for(const t of ['box','frag']){const ph=PK[t].h*z;c.save();c.translate(0,-ph/2);drawParcel(c,t,z,0,0);c.restore();c.translate(0,-ph+2.5*z)}}
  else drawUpFront(c,U,z,0);return cv2}
-function upIcon(k,l,w){const cv2=document.createElement('canvas'),q=2;cv2.width=cv2.height=w*q;cv2.style.width=cv2.style.height=w+'px';const c=cv2.getContext('2d'),U={[k]:Math.max(1,l)},z=w*q/(k==='wing'?86:k==='rack'?64:48);if(!l)c.globalAlpha=0.45;
- if(k==='wing'){c.translate(w*q/2,w*q/2+30*z);drawUpBack(c,U,z,0.4,0)}else if(k==='rack'){c.translate(w*q/2,w*q/2+9*z);drawUpRack(c,U,z)}else if(k==='lamp'){c.translate(w*q/2-12*z,w*q/2+32*z);drawUpBack(c,U,z,0,0.8);drawUpFront(c,U,z,0)}else{c.translate(w*q/2,w*q/2+(k==='spr'?16:3)*z);drawUpFront(c,U,z,0)}return cv2}
+function upIcon(k,l,w){const cv2=document.createElement('canvas'),q=2;cv2.width=cv2.height=w*q;cv2.style.width=cv2.style.height=w+'px';const c=cv2.getContext('2d'),U={[k]:Math.max(1,l)},z=w*q/(k==='wing'?66:k==='rack'?50:k==='pad'?38:34);if(!l)c.globalAlpha=0.45;
+ if(k==='wing'){c.translate(w*q/2,w*q/2+31*z);drawUpBack(c,U,z,0.4,0)}else if(k==='rack'){c.translate(w*q/2,w*q/2+9*z);drawUpRack(c,U,z)}else if(k==='lamp'){c.translate(w*q/2-12*z,w*q/2+32*z);drawUpBack(c,U,z,0,0.8);drawUpFront(c,U,z,0)}else{c.translate(w*q/2,w*q/2+(k==='spr'?14.5:2.5)*z);drawUpFront(c,U,z,0)}return cv2}
 function drawCourier(c,s,dead){const z=S*GS.cam.z,A=GS.anim;const X=W(s.x),Y=H(s.y)-(GS.mode==='win'&&GS.hopT>0?Math.abs(Math.sin(GS.hopT*11))*16*z:0);
  const ch=s.on>=0&&s.charging?s.charge:0;const sq=Math.max(-0.3,Math.min(0.3,A.sq));const spring=Math.max(0.35,1-ch*0.55+sq*0.6);
  c.save();c.translate(X,Y);
