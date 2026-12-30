@@ -18,7 +18,7 @@
   var streets = JSON.parse(JSON.stringify(late)); streets.streets.dock = { at: 5, stars: full(5) };
   var base = { trophies: 60, street: 30, stars: full(30), wins: 40, matches: 60, tutDone: true, ch: 'hero', tossTips: 9, coins: 0, frags: {}, streets: { snack: { at: 30, stars: full(30) }, sea: { at: 12, stars: full(12) } }, badges: { wins: 1 } }, copy = function (x, y) { x = JSON.parse(JSON.stringify(x)); for (var k in y) x[k] = y[k]; return x; };
   var setOf = function (s, n) { return { parts: ['hat', 'apron', 'gloves', 'shoes'].reduce(function (o, k) { o[s + ':' + k] = n; return o; }, {}), equip: { hat: s, apron: s, gloves: s, shoes: s } }; };
-  var SAVES = { home: copy(mid, { trophies: 5, coins: 420, frags: { bbq: 24, sweet: 7 }, wl: { wok: 2 }, parts: { 'bbq:hat': 2, 'bbq:gloves': 1 }, equip: { hat: 'bbq', gloves: 'bbq' } }), before: base, after: copy(base, copy(setOf('king', 5), { wl: { wok: 5, skewer: 5, fish: 5, durian: 5, pin: 5, cracker: 5, chili: 5 }, badges: { wins: 3, combo: 3 } })), set: copy(base, setOf('bbq', 1)), wear: copy(rich, setOf('sea', 2)), arms: copy(rich, { wl: { wok: 4, skewer: 2 } }), meter: mid, stats: rich, perks: perks, sea: streets, fair: streets, dock: streets, counter: mid, rooftop: mid, kitchen: mid, gear: rich, boss: late, daily: late, duo: mid, coop: mid };
+  var SAVES = { home: copy(mid, { trophies: 5, coins: 420, frags: { bbq: 24, sweet: 7 }, wl: { wok: 2 }, parts: { 'bbq:hat': 2, 'bbq:gloves': 1 }, equip: { hat: 'bbq', gloves: 'bbq' } }), shop: copy(rich, { coins: 3000, sign: 9, frags: { bbq: 12, sea: 5 } }), before: base, after: copy(base, copy(setOf('king', 5), { wl: { wok: 5, skewer: 5, fish: 5, durian: 5, pin: 5, cracker: 5, chili: 5 }, badges: { wins: 3, combo: 3 } })), set: copy(base, setOf('bbq', 1)), wear: copy(rich, setOf('sea', 2)), arms: copy(rich, { wl: { wok: 4, skewer: 2 } }), meter: mid, stats: rich, perks: perks, sea: streets, fair: streets, dock: streets, counter: mid, rooftop: mid, kitchen: mid, gear: rich, boss: late, daily: late, duo: mid, coop: mid };
   if (at === 'new') localStorage.removeItem('nmb_save'); else if (SAVES[at]) localStorage.setItem('nmb_save', JSON.stringify(SAVES[at])); else at = null;
   window.__at = at; window.__menu = !at && !/[?&]play=/.test(location.search);
   // a later refresh keeps what was played
@@ -37,9 +37,9 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 </head>
 <body>
 <canvas id="game"></canvas>
-<script src="src/strings.js?b=c806ad3"></script>
-<script src="src/ads.js?b=c806ad3"></script>
-<script src="src/brawl.js?b=c806ad3"></script>
+<script src="src/strings.js?b=fa180ab"></script>
+<script src="src/ads.js?b=fa180ab"></script>
+<script src="src/brawl.js?b=fa180ab"></script>
 <style>
 #tm{position:fixed;inset:0;z-index:9;margin:auto;width:min(640px,96vw);height:max-content;max-height:96vh;overflow:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:12px 14px;font:15px/1.5 sans-serif;color:#2c2050;background:#fff7e0;border:3px solid #2c2050;border-radius:14px}
 #tm[hidden]{display:none}#tm h1{font-size:19px;margin:0 0 4px}#tm p{margin:4px 0}
@@ -52,8 +52,8 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
 </style>
 <button id="tt" aria-label="试玩菜单">☰</button>
 <div id="tm" hidden>
-<h1>夜市大乱斗 v20 · 试玩单</h1>
-<p><b>时间不多就只试带「新」的，约 6 分钟。</b> 还有一件：<a href="test/music.html">去选音乐</a></p>
+<h1>夜市大乱斗 v21 · 试玩单</h1>
+<p><b>时间不多就只试带「新」的，约 7 分钟。</b> 还有一件：<a href="test/music.html">去选音乐</a></p>
 <p><b>手机请竖着拿。</b>点「开始」直接跳到那一段。玩完点左边的 ☰ 回到这里，按「没问题」或「有问题」。这里单独存档，不影响你平时的进度。</p>
 <div id="tl"></div>
 <p style="border-top:1px solid #d9c7a8;padding-top:8px"><b>最后：</b>写上机型和看到的问题，点「复制结果」发给我。</p>
@@ -67,6 +67,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   var LIST = [
     ['port', '★ 竖屏手感（手机，边玩边留意）', '不另花时间', '左右、跳、攻击、扔，拇指都够得着，不会按错。镜头拉近拉远不晃眼。三个对手时看得清自己。'],
     ['home', '★ 新：标题页重排', '1 分钟', '上面选人，中间是开打的大按钮，下面一排是行头、武器、徽章、每日挑战。有东西能升级就亮红点。每个点进去再退出来。'],
+    ['shop', '★ 新：商店', '1 分钟', '开几样小吃，升几级招牌，买点碎片。然后返回，点「快速对战」：左上角有吃了什么，场地上挂着你的招牌，金币按局扣。'],
     ['before', '★ 新 A：什么都没穿', '1 分钟', '难一点的一关（海鲜街第 13 关），没有任何成长。记住打起来多费劲。'],
     ['after', '★ 新 B：同一关，全套满级', '1 分钟', '穿夜市之王满套，武器全满级。应该看得出：金光、金色武器、金币暴击；而且明显好打。'],
     ['set', '★ 新 C：普通套装 1 星', '1 分钟', '还是同一关，只穿刚合成的烧烤套。身边有火苗，打中会着火，比 A 好打。'],
@@ -111,7 +112,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   $('tt').onclick = function () { m.hidden = !m.hidden; this.blur(); }; $('tclose').onclick = function () { m.hidden = true; this.blur(); };
   var fps = 0, f = 0; (function tick() { f++; requestAnimationFrame(tick); })(); setInterval(function () { fps = f; f = 0; }, 1000);
   $('tcopy').onclick = function () {
-    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v20 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
+    var o = $('tout'), b = this; o.value = ['夜市大乱斗 v21 试玩结果', '机型：' + (R.dev || '没写')].concat(LIST.map(function (d) { return d[1] + '：' + (R[d[0]] === 1 ? '没问题' : R[d[0]] === 2 ? '有问题' : '没试'); }),
       ['问题：' + (R.note || '没写'), '画面 ' + innerWidth + '×' + innerHeight + '，每秒 ' + fps + ' 帧，报错：' + (__errs.slice(-3).join(' / ') || '无'), navigator.userAgent]).join('\n');
     o.hidden = false; o.select(); var done = function () { b.textContent = '已复制，发给我就行'; };
     if (navigator.clipboard) navigator.clipboard.writeText(o.value).then(done, function () { b.textContent = '请长按下面的文字复制'; }); else { document.execCommand('copy'); done(); }
@@ -120,7 +121,7 @@ canvas { display: block; position: fixed; inset: 0; outline: none; }
   var at = window.__at, JUMP = { counter: 4, rooftop: 5, kitchen: 13 };
   if (at && at !== 'new') var iv = setInterval(function () {
     var D = window.NMB_DEBUG; if (!D || D.game().state !== 'title' || !D.game().f.length) return; // fighters exist only after loading clearInterval(iv);
-    if (at in JUMP) D.level(JUMP[at]); else if (at === 'gear') D.gear(); else if (at === 'perks') D.feats(); else if (at === 'meter') D.start('quick'); else if (at === 'arms') D.arms(); else if (at === 'wear') D.gear(); else if (at === 'before' || at === 'after' || at === 'set') { D.game().streetIdx = 1; D.level(12); } else if (['sea', 'fair', 'dock'].indexOf(at) >= 0) { D.game().streetIdx = ['', 'sea', 'fair', 'dock'].indexOf(at); D.level(1); } else if (at === 'boss') { D.game().streetIdx = 3; D.level(29); } else if (at === 'daily') D.daily(); else if (at === 'coop') { D.game().picks = ['hero', 'mei']; D.start('coop'); } else if (at === 'duo') { D.game().picks = ['hero', 'dad']; D.start('pvp'); }
+    if (at in JUMP) D.level(JUMP[at]); else if (at === 'gear') D.gear(); else if (at === 'perks') D.feats(); else if (at === 'meter') D.start('quick'); else if (at === 'arms') D.arms(); else if (at === 'shop') D.shop(); else if (at === 'wear') D.gear(); else if (at === 'before' || at === 'after' || at === 'set') { D.game().streetIdx = 1; D.level(12); } else if (['sea', 'fair', 'dock'].indexOf(at) >= 0) { D.game().streetIdx = ['', 'sea', 'fair', 'dock'].indexOf(at); D.level(1); } else if (at === 'boss') { D.game().streetIdx = 3; D.level(29); } else if (at === 'daily') D.daily(); else if (at === 'coop') { D.game().picks = ['hero', 'mei']; D.start('coop'); } else if (at === 'duo') { D.game().picks = ['hero', 'dad']; D.start('pvp'); }
   }, 100);
 })();
 </script>

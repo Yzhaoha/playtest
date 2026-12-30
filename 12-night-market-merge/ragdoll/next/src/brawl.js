@@ -148,8 +148,9 @@ function applyGear(f) {
   if (S.bbq) dmg += 0.1; if (S.sea) hp += 15;
   if (S.porter) { f.wt *= 1.25; }
   if (S.king) { dmg += 0.18; take -= 0.15; }
-  if (S.lion) { f.jumpMul = 1.12; meter *= 1.35; } if (S.lion >= 4) f.meter = 50;
+  if (S.lion) { f.jumpMul = 1.12; meter *= 1.35; } if (S.lion >= 4) f.meter += 50;
   if (S.sweet >= 4) fall *= 0.5;
+  var sg = signBonus(signLv()), ate = f.menu ? {} : game.ate || {}; hp += sg.hp + (ate.noodle ? 20 : 0); dmg += sg.dmg + (ate.spicy ? 0.15 : 0); if (ate.tea) { f.meter = 100; meter *= 1.4; } f.spicy = !!ate.spicy;
   if (lv >= LV_FAST) meter *= 1.1; if (perkOn('meter')) f.meter = Math.min(100, f.meter + 30); if (perkOn('fall')) fall *= 0.7;
   f.hp = f.maxHp = Math.round(f.maxHp + hp); f.dmgMul = dmg; f.hurtMul = Math.max(0.5, take); f.kbTaken = (f.kbTaken || 1) * kb; f.spdMul = spd; f.fallMul = fall; f.meterMul = meter;
   f.mastery = lv; if (sup2On(f.chId)) f.sup2 = SUP2[f.chId]; f.wl = SAVE.wl || {};
@@ -168,10 +169,12 @@ function awardDrops(r, won) {
   var pool = game.mode === 'street' && !game.daily ? STREETS[game.streetIdx || 0].sets : STREETS.filter(function (s0, k) { return streetOpen(k); }).reduce(function (a, s0) { return a.concat(s0.sets); }, []);
   var n = game.mode === 'street' && !game.daily ? ((r.stars || 1) >= 3 ? 2 : 1) : 1; // pacing: first part ≈ 20 min, first full set ≈ 1–1.5 h, all 5★ ≈ 20+ h
   if (game.mode === 'street') r.coins += 10 * (r.stars || 1);
-  if (game.mode === 'street' && !game.daily && game.level && game.level.boss) { n += 4; r.chest = true; }
-  for (var i = 0; i < n; i++) { var sid = pick(pool); r.frags[sid] = (r.frags[sid] || 0) + 1; }
-  if (game.mode === 'street' && STREETS[game.streetIdx || 0].legend && game.level && game.level.boss) r.frags.king = (r.frags.king || 0) + 2;
-  if (game.daily && !r.dailyDone) { r.frags.king = (r.frags.king || 0) + 1; r.coins += 40; var extra = pick(['bbq', 'sweet', 'sea', 'lion', 'porter']); r.frags[extra] = (r.frags[extra] || 0) + 3; }
+  if (game.mode === 'street' && !game.daily && !r.trophy && !r.newBest) r.coins = Math.round(r.coins * 0.6); // playing a level again without a new record
+  if (game.mode === 'street' && !game.daily && game.level && game.level.boss) { var ck = STREETS[game.streetIdx || 0].id + game.levelIdx, cd = SAVE.chest && SAVE.chest.day === todayKey() ? SAVE.chest : (SAVE.chest = { day: todayKey() }); if (r.trophy || !cd[ck]) { n += 4; r.chest = true; } cd[ck] = 1; }
+  var open = pool.filter(function (q) { return setNeeds(q) > 0; }); // fragments go to sets that still need them
+  if (!open.length) r.coins += n * SPARE_COINS; else for (var i = 0; i < n; i++) { var sid = pick(open); r.frags[sid] = (r.frags[sid] || 0) + 1; }
+  if (game.mode === 'street' && STREETS[game.streetIdx || 0].legend && r.chest) { if (setNeeds('king')) r.frags.king = (r.frags.king || 0) + 2; else r.coins += 40; }
+  if (game.daily && !r.dailyDone) { if (setNeeds('king')) r.frags.king = (r.frags.king || 0) + 1; else r.coins += 40; r.coins += 40; var left = ['bbq', 'sweet', 'sea', 'lion', 'porter'].filter(function (q) { return setNeeds(q) > 0; }); if (left.length) { var extra = pick(left); r.frags[extra] = (r.frags[extra] || 0) + 3; } else r.coins += 15; }
   if (perkOn('coin')) r.coins = Math.round(r.coins * 1.2);
   SAVE.coins += r.coins; for (var k in r.frags) SAVE.frags[k] = (SAVE.frags[k] || 0) + r.frags[k];
 }
@@ -1124,6 +1127,7 @@ function startMatch(mode, opp) {
   game.mode = mode; game.round = 1; game.wins = [0, 0]; game.best = null; game.reward = null;
   game.opp = opp || (mode === 'tour' || mode === 'coop' ? tourOpp() : mode === 'quick' ? { ch: pick(CHAR_ORDER.filter(function (c) { return c !== SAVE.ch; })), skill: 0.55 } : null);
   game.cpuSkill = mode === 'demo' ? 0.7 : game.opp ? game.opp.skill : 0.6;
+  game.ate = eatSnacks();
   setupRound(); sfx('bell');
   if (mode !== 'demo') gpArm();
 }
@@ -1139,7 +1143,7 @@ function startLevel(i) {
   i = clamp(i, 0, LV().length - 1); game.levelIdx = i; game.level = LV()[i];
   startMatch('street', { ch: LV()[i].f[0][0], skill: LV()[i].f[0][1] });
 }
-function startTutorial() { startLevel(0); game.tut = { step: 0, t: 0, x0: null }; }
+function startTutorial() { game.tutNext = true; startLevel(0); game.tutNext = false; game.tut = { step: 0, t: 0, x0: null }; }
 // steps: 0 move · 1 hold-and-release attack (lands a hit) · 2 grab the skewer · 3 throw it · 4 done
 function stepTutorial(dt) {
   var T0 = game.tut; if (!T0 || game.mode !== 'street') { game.tut = null; return; }
@@ -1484,7 +1488,7 @@ function clickUI(p) {
   if (game.state === 'title') {
     for (var i = 0; i < CHAR_ORDER.length; i++) if (UI['ch' + i] && inside(UI['ch' + i], p)) { if (has('char', CHAR_ORDER[i])) { SAVE.ch = CHAR_ORDER[i]; save(); sfx2('ui'); } else sfx2('no'); return true; }
     if (inside(UI.tourNow || UI.tour, p)) { openMap(); return true; }
-    if (growClick(p, 'title', ['gear', 'arms', 'feats', 'daily'])) return true;
+    if (growClick(p, 'title', ['gear', 'arms', 'shop', 'feats', 'daily'])) return true;
     if (inside(UI.quickNow || UI.quick, p)) { startMatch('quick'); return true; }
     if (!isTouch && !port && inside(UI.pvp, p)) { openLobby('pvp'); return true; }
     if (!isTouch && !port && inside(UI.coop, p)) { openLobby('coop'); return true; }
@@ -1687,7 +1691,7 @@ function drawWeaponShape(c, type) {
 }
 function drawWeaponAt(c, f, noHand) {
   var t = f.tip, hand = P(f, 4), ang = Math.atan2(t.dy, t.dx);
-  if (f.weapon !== 'fist') { c.save(); c.translate(hand.x, hand.y); c.rotate(ang); drawLevelWeapon(c, f.weapon, (f.wl || {})[f.weapon] || 0); c.restore(); }
+  if (f.weapon !== 'fist') { c.save(); c.translate(hand.x, hand.y); c.rotate(ang); if (f.spicy) glow(c, 22, 0, 34, '#ff4a2a', 0.55 + Math.sin(game.time * 9) * 0.2); drawLevelWeapon(c, f.weapon, (f.wl || {})[f.weapon] || 0); c.restore(); }
   if (noHand) return;
   c.fillStyle = f.ch.skin; c.beginPath(); c.arc(hand.x, hand.y, f.weapon === 'fist' ? 7.5 : 7, 0, 7); c.fill();
 }
@@ -1900,6 +1904,7 @@ function drawHud(c) {
   if (game.mod === 'wind') { var wd = game.wind; c.fillStyle = 'rgba(159,231,255,.7)'; c.beginPath(); c.moveTo(480 + sign(wd) * 40, 138); c.lineTo(480 - sign(wd) * 10, 128); c.lineTo(480 - sign(wd) * 10, 148); c.fill(); }
   btnIcon(c, UI.pause, function (cx, cy) { if (!icon(c, 'ui-pause', cx, cy, 28)) { c.fillStyle = '#fff'; c.fillRect(cx - 8, cy - 9, 6, 18); c.fillRect(cx + 2, cy - 9, 6, 18); } });
   btnIcon(c, UI.mute, speaker); btnIcon(c, UI.music, noteIcon);
+  if (game.mode !== 'pvp') drawAte(c, 216, game.mode === 'coop' ? 118 : 80, 26);
 }
 function btnIcon(c, b, fn) { c.fillStyle = 'rgba(15,8,35,.7)'; rr(c, b.x, b.y, b.w, b.h, 10); c.fill(); fn(b.x + b.w / 2, b.y + b.h / 2); }
 function noteIcon(cx, cy) {
@@ -1995,17 +2000,19 @@ function drawVendorStats(c, id, x, y, w, cols) {
 }
 // ───────────── one look for every growth entry: dark card, painted icon, name, a line that says what is waiting, and a red dot with the count ─────────────
 // Order everywhere: play buttons first (big, orange / violet), growth cards below them in one row, nothing growth-related during a fight.
-var GROW = [{ id: 'gear', col: '#ff8a3a' }, { id: 'arms', col: '#5ac8ff' }, { id: 'feats', col: '#ffd75e' }, { id: 'daily', col: '#7ae08a' }];
+var GROW = [{ id: 'gear', col: '#ff8a3a' }, { id: 'arms', col: '#5ac8ff' }, { id: 'shop', col: '#ff8ad0' }, { id: 'feats', col: '#ffd75e' }, { id: 'daily', col: '#7ae08a' }];
 function growInfo(id) {
   gearInit(); var n = 0;
   if (id === 'gear') { GEAR_SETS.forEach(function (g) { var fr = SAVE.frags[g.id] || 0, make = 0; SLOTS.forEach(function (sl) { var st = partStars(g.id, sl), u = upCost(st); if (!st) make = fr >= CRAFT ? 1 : make; else if (st < 5 && SAVE.equip[sl] === g.id && fr >= u.frags && SAVE.coins >= u.coins) n++; }); n += make; }); var own = countParts(1); return { n: n, sub: n ? T('gwReady') : own + ' / 24' }; }
   if (id === 'arms') { WL_ORDER.forEach(function (w) { var l = weaponLv(w); if (has('weapon', w) && l < 5 && SAVE.coins >= WL_COST[l]) n++; }); var lv = WL_ORDER.reduce(function (a, w) { return a + weaponLv(w); }, 0); return { n: n, sub: n ? T('gwReady') : lv + ' / 35' }; }
+  if (id === 'shop') { var so = SNACKS.filter(function (q) { return snackOn(q.id); }).length, sn = SAVE.coins >= signCost(signLv()) ? 1 : 0; return { n: sn, sub: so ? T('gwSnack', so) : T('gwSign', signLv()) }; }
   if (id === 'feats') return { n: 0, sub: '★ ' + badgeStars() + ' / 36' };
   var done = SAVE.daily === todayKey(); return { n: done || (SAVE.wins || 0) < 3 ? 0 : 1, sub: done ? T('gwDone') : T('gwDaily') };
 }
 function growIcon(c, id, x, y, s) {
   if (id === 'gear') slotIcon(c, 'hat', x, y, s / 34, '#ffd75e', '#a8401a', equipped().hat || 'bbq');
   else if (id === 'arms') { [['w-skewer', 0.75], ['w-wok', -0.7]].forEach(function (d) { c.save(); c.translate(x, y); c.rotate(d[1]); badgeIcon(c, d[0], 0, 0, s * 1.05); c.restore(); }); }
+  else if (id === 'shop') { badgeIcon(c, 'prop-bowl', x - s * 0.12, y + s * 0.12, s * 0.85); badgeIcon(c, 'prop-cup', x + s * 0.32, y - s * 0.14, s * 0.62); }
   else if (id === 'feats') badgeIcon(c, 'ui-trophy', x, y, s); else badgeIcon(c, 'ui-chest', x, y, s);
 }
 function redDot(c, x, y, n) { var k = 1 + Math.sin(game.time * 5) * 0.06; c.save(); c.translate(x, y); c.scale(k, k); c.fillStyle = '#ff3b30'; c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, 0, 12, 0, 7); c.fill(); c.stroke(); text(c, n > 9 ? '9+' : String(n), 0, 1, 14, '#fff', 'center', false); c.restore(); }
@@ -2015,7 +2022,7 @@ function growTile(c, b, id, tall) {
   c.save(); rr(c, b.x, b.y, b.w, b.h, 16); c.clip(); c.fillStyle = g.col; if (tall) c.fillRect(b.x, b.y, b.w, 6); else c.fillRect(b.x, b.y, 6, b.h); c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(b.x, b.y, b.w, b.h * 0.42); c.restore();
   c.strokeStyle = f.n ? g.col : 'rgba(255,255,255,.16)'; c.lineWidth = f.n ? 3 : 2; rr(c, b.x, b.y, b.w, b.h, 16); c.stroke();
   if (tall) { growIcon(c, id, b.x + b.w / 2, b.y + b.h * 0.36, b.h * 0.44); fitText(c, T('grow_' + id), b.x + b.w / 2, b.y + b.h * 0.7, 20, b.w - 10, '#fff', 'center'); fitText(c, f.sub, b.x + b.w / 2, b.y + b.h * 0.88, 15, b.w - 10, f.n ? '#7aff9a' : '#c8bce8', 'center', false); }
-  else { var ic = Math.min(b.h * 0.68, 54), tx = b.x + 16 + ic + 8, tw = b.x + b.w - tx - 8; growIcon(c, id, b.x + 14 + ic / 2, b.y + b.h / 2, ic); fitText(c, T('grow_' + id), tx, b.y + b.h * 0.35, port ? 20 : b.h > 70 ? 21 : 18, tw, '#fff', 'left'); fitText(c, f.sub, tx, b.y + b.h * 0.7, port ? 15 : 14, tw, f.n ? '#7aff9a' : '#c8bce8', 'left', false); }
+  else { var ic = Math.min(b.h * 0.68, b.w * 0.3), tx = b.x + 14 + ic + 7, tw = b.x + b.w - tx - 8; growIcon(c, id, b.x + 14 + ic / 2, b.y + b.h / 2, ic); fitText(c, T('grow_' + id), tx, b.y + b.h * 0.35, port ? 20 : b.h > 70 ? 21 : 18, tw, '#fff', 'left'); fitText(c, f.sub, tx, b.y + b.h * 0.7, port ? 15 : 14, tw, f.n ? '#7aff9a' : '#c8bce8', 'left', false); }
   if (f.n) redDot(c, b.x + b.w - 8, b.y + 6, f.n);
 }
 function growOpen(id, from) { if (id === 'daily') { startDaily(); return; } if (id === 'feats') { openFeats(from); return; } openGear(from); game.gearTab = id; }
@@ -2051,7 +2058,7 @@ function drawTitle(c) {
     text(c, d[0] === 'pvp' ? 'VS' : '+', b.x + b.w / 2, y + 20, 15, '#fff'); fitText(c, d[3], b.x + b.w / 2, b.y + 61, 17, b.w - 10, '#fff', 'center', 'rgba(20,10,40,.5)');
   });
   // 3) grow
-  GROW.forEach(function (g, i) { growTile(c, { x: X + i * 213, y: 398, w: 201, h: 78 }, g.id, false); });
+  GROW.forEach(function (g, i) { growTile(c, { x: X + i * 169.5, y: 398, w: 162, h: 78 }, g.id, false); });
   if (!isTouch) text(c, T('keys1'), 480, 514, 13, 'rgba(255,255,255,.8)', 'center', false);
 }
 // ── 2-player vendor pick (one keyboard): P1 A/D + F, P2 ←/→ + L
@@ -2254,7 +2261,7 @@ function slotIcon(c, slot, x, y, s, col, col2, set) {
   c.restore();
 }
 function drawGear(c) {
-  if (game.gearTab === 'arms') { drawArms(c); return; }
+  if (game.gearTab === 'arms') { drawArms(c); return; } if (game.gearTab === 'shop') { drawShop(c); return; }
   gearInit();
   c.fillStyle = 'rgba(10,5,25,.9)'; c.fillRect(0, 0, W, H);
   gearTabs(c, 480, 18, 118, 44);
@@ -2293,7 +2300,7 @@ function drawGear(c) {
   if (st0) drawButton(c, UI.gearWear, SAVE.equip[S.slot] === S.set ? '#5a4a8a' : '#4a8ef0', SAVE.equip[S.slot] === S.set ? '#2c2050' : '#25549c', SAVE.equip[S.slot] === S.set ? T('takeOff') : T('wear'), 16);
 }
 function gearClick(p) {
-  if (tabClick(p)) return; if (game.gearTab === 'arms') { armsClick(p); return; }
+  if (tabClick(p)) return; if (game.gearTab === 'arms') { armsClick(p); return; } if (game.gearTab === 'shop') { shopClick(p); return; }
   if (inside(UI.gearBack, p)) { closeGear(); return; }
   for (var r = 0; r < GEAR_SETS.length; r++) for (var ci = 0; ci < SLOTS.length; ci++) { var b = UI['gc' + r + '_' + ci]; if (b && inside(b, p)) { game.gearSel = { set: GEAR_SETS[r].id, slot: SLOTS[ci] }; sfx2('ui'); return; } }
   var S = game.gearSel, st0 = partStars(S.set, S.slot);
@@ -2301,7 +2308,7 @@ function gearClick(p) {
   if (st0 && UI.gearWear && inside(UI.gearWear, p)) { SAVE.equip[S.slot] = SAVE.equip[S.slot] === S.set ? null : S.set; save(); sfx2('pickup'); return; }
 }
 function gearKey(code) {
-  if (code === 'Tab' || code === 'KeyT') { game.gearTab = game.gearTab === 'arms' ? 'gear' : 'arms'; sfx2('ui'); return; } if (game.gearTab === 'arms') { if (code === 'Escape' || code === 'KeyG') closeGear(); return; }
+  if (code === 'Tab' || code === 'KeyT') { game.gearTab = { gear: 'arms', arms: 'shop', shop: 'gear' }[game.gearTab || 'gear']; sfx2('ui'); return; } if (game.gearTab === 'arms' || game.gearTab === 'shop') { if (code === 'Escape' || code === 'KeyG') closeGear(); return; }
   var S = game.gearSel, r = GEAR_SETS.map(function (g) { return g.id; }).indexOf(S.set), ci = SLOTS.indexOf(S.slot);
   if (code === 'ArrowRight' || code === 'KeyD') ci = Math.min(3, ci + 1); else if (code === 'ArrowLeft' || code === 'KeyA') ci = Math.max(0, ci - 1);
   else if (code === 'ArrowDown' || code === 'KeyS') r = Math.min(GEAR_SETS.length - 1, r + 1); else if (code === 'ArrowUp' || code === 'KeyW') r = Math.max(0, r - 1);
@@ -2330,7 +2337,7 @@ function render() {
   if (port) drawFarScenery(c, VX, VY);
   c.translate(VX / 2, VY / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
   c.drawImage(bg, 0, 0, W, port ? PORT_BH : H);
-  drawDynamicStage(c); drawMachines(c);
+  drawDynamicStage(c); if (signLv() && game.mode !== 'pvp' && game.mode !== 'demo' && (inFight() || game.state === 'matchEnd')) drawSign(c, 250, 240, 0.95, signLv()); drawMachines(c);
   game.fires.forEach(function (fr) { var a = 1 - fr.t / 2.2; c.fillStyle = 'rgba(255,' + (120 + Math.sin(game.time * 30 + fr.x) * 40 | 0) + ',40,' + a + ')'; c.beginPath(); c.ellipse(fr.x, fr.y - 6, 10, 8 + Math.sin(game.time * 20 + fr.x) * 3, 0, 0, 7); c.fill(); });
   game.props.forEach(function (pr) { drawProp(c, pr); });
   game.items.forEach(function (it) { drawItem(c, it); });
@@ -2427,7 +2434,7 @@ function drawLevelWeapon(c, id, lv) {
   if (lv >= 5) { twinkle(c, L * 0.8, -8, 0.1); twinkle(c, L * 0.35, 8, 0.55); }
 }
 // a vendor standing still in what you wear, for the menus
-function dollWith(equip, wl) { var keep = SAVE.equip; SAVE.equip = equip || keep; var f = makeFighter(0, 480, 1, SAVE.ch, 'p1', { team: 0 }); applyGear(f); SAVE.equip = keep; f.doll = true; f.ground = true; f.weapon = wl ? wl : 'fist'; return f; }
+function dollWith(equip, wl) { var keep = SAVE.equip; SAVE.equip = equip || keep; var f = makeFighter(0, 480, 1, SAVE.ch, 'p1', { team: 0 }); f.menu = true; applyGear(f); SAVE.equip = keep; f.doll = true; f.ground = true; f.weapon = wl ? wl : 'fist'; return f; }
 function drawDoll(c, f, x, y, s) {
   var pel = P(f, 0), b = Math.sin(game.time * 2.2) * 1.2, x0 = pel.x, y0 = pel.y; c.save(); c.translate(x, y); c.scale(s, s); c.translate(-x0, -(y0 + LEG)); [1, 2, 3, 4, 5, 6].forEach(function (i) { P(f, i).y += b; }); f.shade = true; drawFighter(c, f); c.restore();
 }
@@ -2457,7 +2464,7 @@ function drawWearPanel(c, x, y, w, h) {
 }
 function gearTabs(c, m, y, w, h) { // the three growth pages share one header
   var now = game.state === 'feats' ? 'feats' : game.gearTab || 'gear'; if (port) m += 4;
-  ['gear', 'arms', 'feats'].forEach(function (id, i) { var b = UI['gtab' + i] = { x: m - (3 * w + 12) / 2 + i * (w + 6), y: y, w: w, h: h }, on = now === id, f = growInfo(id); c.fillStyle = on ? '#ff7a3a' : 'rgba(90,74,138,.9)'; rr(c, b.x, b.y, b.w, b.h, 14); c.fill(); if (on) { c.strokeStyle = '#ffd75e'; c.lineWidth = 3; c.stroke(); } fitText(c, T('grow_' + id), b.x + b.w / 2, b.y + b.h / 2 + 1, port ? 19 : 18, b.w - 12, '#fff', 'center'); if (f.n && !on) redDot(c, b.x + b.w - 6, b.y + 5, f.n); });
+  w = port ? 75 : 95; if (port) m -= 7; ['gear', 'arms', 'shop', 'feats'].forEach(function (id, i) { var b = UI['gtab' + i] = { x: m - (4 * w + 18) / 2 + i * (w + 6), y: y, w: w, h: h }, on = now === id, f = growInfo(id); c.fillStyle = on ? '#ff7a3a' : 'rgba(90,74,138,.9)'; rr(c, b.x, b.y, b.w, b.h, 14); c.fill(); if (on) { c.strokeStyle = '#ffd75e'; c.lineWidth = 3; c.stroke(); } fitText(c, T('grow_' + id), b.x + b.w / 2, b.y + b.h / 2 + 1, port ? 19 : 18, b.w - 12, '#fff', 'center'); if (f.n && !on) redDot(c, b.x + b.w - 6, b.y + 5, f.n); });
 }
 function drawArms(c) {
   gearInit(); dim(c, 'rgba(10,5,25,.9)'); var t = port ? insT : 0, m = (port ? VW : W) / 2, cols = port ? 2 : 4, cw = port ? 254 : 224, top = t + (port ? 80 : 78), chh = port ? Math.min(236, (VH - insB - top - 10) / 4) : 222;
@@ -2481,11 +2488,77 @@ function armsClick(p) {
   for (var i = 0; i < WL_ORDER.length; i++) if (UI['arm' + i] && inside(UI['arm' + i], p)) { sfx2(upgradeWeapon(WL_ORDER[i]) ? 'unlock' : 'no'); return true; }
   return true;
 }
-function tabClick(p) { for (var i = 0; i < 3; i++) if (UI['gtab' + i] && inside(UI['gtab' + i], p)) { growOpen(['gear', 'arms', 'feats'][i], game.gearFrom); return true; } return false; }
+function tabClick(p) { for (var i = 0; i < 4; i++) if (UI['gtab' + i] && inside(UI['gtab' + i], p)) { growOpen(['gear', 'arms', 'shop', 'feats'][i], game.gearFrom); return true; } return false; }
 function drawPerks(c, x, y, w) { // 124 tall
   c.fillStyle = 'rgba(25,14,48,.95)'; rr(c, x, y, w, 122, 16); c.fill(); var n = badgeStars(); uiStar(c, x + 20, y + 17, 9, true); fitText(c, T('perkHead', n), x + 36, y + 18, 15, w - 48, '#ffd75e', 'left');
   PERKS.forEach(function (q, i) { var yy = y + 42 + i * 21, on = n >= q.at; fitText(c, (on ? '✓ ' : '') + q.at + '★', x + 14, yy, 14, 52, on ? '#7aff9a' : '#a89ac8', 'left', false); fitText(c, T('perk_' + q.id), x + 68, yy, 14, w - 78, on ? '#fff' : 'rgba(255,255,255,.6)', 'left', false); });
 }
+
+// ───────────── shop: where coins keep being useful ─────────────
+// 1) snacks: eaten automatically before each fight while switched on, paid per fight · 2) the stall sign: no last level
+// 3) fragments for coins (dearer with every buy, cheap again tomorrow) and spare fragments of finished sets back into coins
+var SNACKS = [{ id: 'noodle', ic: 'prop-bowl', cost: 25, col: '#7ae08a' }, { id: 'tea', ic: 'prop-cup', cost: 30, col: '#ffb0e0' }, { id: 'spicy', ic: 'w-chili', cost: 40, col: '#ff6a4a' }];
+var SIGN = { base: 150, step: 25, hpTo: 30, dmg: 0.002 }, FRAG_PACK = 3, SPARE_COINS = 5;
+function snackOn(id) { return !!(SAVE.snack || {})[id]; }
+function eatSnacks() { gearInit(); var ate = {}; if (game.mode === 'demo' || game.mode === 'pvp' || game.tutNext) return ate; SNACKS.forEach(function (q) { if (snackOn(q.id) && SAVE.coins >= q.cost) { SAVE.coins -= q.cost; ate[q.id] = 1; } }); if (Object.keys(ate).length) save(); return ate; }
+function signLv() { return SAVE.sign || 0; }
+function signCost(l) { return SIGN.base + SIGN.step * l; }
+function buySign() { gearInit(); var c = signCost(signLv()); if (SAVE.coins < c) return false; SAVE.coins -= c; SAVE.sign = signLv() + 1; save(); return true; }
+function signBonus(l) { return { hp: Math.min(l, SIGN.hpTo), dmg: SIGN.dmg * Math.max(0, l - SIGN.hpTo) }; }
+function setDone(id) { return SLOTS.every(function (sl) { return partStars(id, sl) >= 5; }); }
+function setNeeds(id) { var n = 0; SLOTS.forEach(function (sl) { var st = partStars(id, sl); if (!st) { n += CRAFT; st = 1; } for (; st < 5; st++) n += upCost(st).frags; }); return Math.max(0, n - ((SAVE.frags || {})[id] || 0)); }
+function fragBuys(id) { var f = SAVE.fragDay; return f && f.day === todayKey() ? f[id] || 0 : 0; }
+function fragPrice(id) { return (id === 'king' ? 200 : 60) * (1 + fragBuys(id) * 0.5); }
+function fragCountOf(id) { return id === 'king' ? 1 : FRAG_PACK; }
+function buyFrag(id) { gearInit(); var c = Math.round(fragPrice(id)); if (!setNeeds(id) || SAVE.coins < c) return false; var n = fragBuys(id); if (!SAVE.fragDay || SAVE.fragDay.day !== todayKey()) SAVE.fragDay = { day: todayKey() }; SAVE.fragDay[id] = n + 1; SAVE.coins -= c; SAVE.frags[id] = (SAVE.frags[id] || 0) + fragCountOf(id); save(); return true; }
+function spareFrags() { var n = 0; GEAR_SETS.forEach(function (g) { if (setDone(g.id)) n += (SAVE.frags || {})[g.id] || 0; }); return n; }
+function sellSpare() { var n = spareFrags(); if (!n) return false; gearInit(); GEAR_SETS.forEach(function (g) { if (setDone(g.id)) SAVE.frags[g.id] = 0; }); SAVE.coins += n * SPARE_COINS; save(); return true; }
+var SIGN_COL = [['#6b4426', '#e0a564', '#fff2dc'], ['#1d4a63', '#5ac8ff', '#e8fbff'], ['#5a2670', '#d99aff', '#fbeaff'], ['#7a1f1a', '#ff7a5a', '#ffe9d8'], ['#6a4a08', '#ffd23a', '#fff8d0']];
+function drawSign(c, x, y, s, l) { // wood → blue neon → violet → red → gold, a new look every 10 levels
+  var t = Math.min(4, Math.floor(l / 10)), q = SIGN_COL[t]; c.save(); c.translate(x, y); c.scale(s, s); if (t) glow(c, 0, 0, 92, q[1], 0.35 + Math.sin(game.time * 4) * 0.08);
+  c.strokeStyle = '#3a2a1a'; c.lineWidth = 3; c.beginPath(); c.moveTo(-50, -44); c.lineTo(-50, -24); c.moveTo(50, -44); c.lineTo(50, -24); c.stroke(); c.fillStyle = q[0]; rr(c, -72, -26, 144, 52, 10); c.fill(); c.strokeStyle = q[1]; c.lineWidth = 4; c.stroke();
+  fitText(c, T('c_' + SAVE.ch) + T('signOf'), 0, -7, 20, 128, q[2], 'center', 'rgba(20,10,30,.6)'); fitText(c, 'Lv ' + l, 0, 14, 14, 120, q[1], 'center', false);
+  if (t) for (var i = 0; i < 14; i++) { var on = (i + Math.floor(game.time * 5)) % 3 === 0; c.fillStyle = on ? '#fff8d0' : q[1]; c.beginPath(); c.arc(-66 + (i % 7) * 22, i < 7 ? -30 : 30, 3, 0, 7); c.fill(); } if (t >= 4) { drawStar(c, -72, -26, 11, '#ffd75e'); drawStar(c, 72, -26, 11, '#ffd75e'); } c.restore();
+}
+function card(c, x, y, w, h, on) { c.fillStyle = 'rgba(25,14,48,.96)'; rr(c, x, y, w, h, 16); c.fill(); c.strokeStyle = on || 'rgba(255,255,255,.14)'; c.lineWidth = on ? 3 : 2; c.stroke(); }
+function drawShop(c) {
+  gearInit(); dim(c, 'rgba(10,5,25,.9)'); var t = port ? insT : 0, m = (port ? VW : W) / 2, fs = port ? 16 : 14;
+  UI.gearBack = port ? { x: 12, y: t + 12, w: 92, h: 52 } : { x: 24, y: 18, w: 110, h: 44 }; drawButton(c, UI.gearBack, '#5a4a8a', '#2c2050', T('back'), port ? 20 : 18); gearTabs(c, m, port ? t + 14 : 18, port ? 93 : 118, port ? 48 : 44); drawCoinsTop(c, t);
+  // snacks
+  var X = port ? m - 258 : 30, Y = t + (port ? 82 : 80), sw = port ? 172 : 290, sh = port ? 218 : 138;
+  fitText(c, T('shopSnack'), X + 4, Y + 10, port ? 19 : 17, 500, '#ffd75e', 'left'); Y += 26;
+  SNACKS.forEach(function (q, i) {
+    var x = port ? X + i * sw : X, y = port ? Y : Y + i * (sh + 6), w = port ? sw - 6 : sw, h = sh, on = snackOn(q.id), poor = SAVE.coins < q.cost; card(c, x, y, w, h, on ? q.col : null);
+    var ix = port ? x + w / 2 : x + 46, iy = port ? y + 44 : y + 42; glow(c, ix, iy, 40, q.col, on ? 0.7 : 0.25); badgeIcon(c, q.ic, ix, iy, 62);
+    if (port) { fitText(c, T('sn_' + q.id), ix, y + 90, 19, w - 12, '#fff', 'center'); fitText(c, T('snd_' + q.id), ix, y + 114, 15, w - 12, '#7aff9a', 'center', false); fitText(c, T('perFight', q.cost), ix, y + 138, 15, w - 12, poor ? '#ff9a8a' : '#ffd75e', 'center', false); }
+    else { fitText(c, T('sn_' + q.id), x + 92, y + 22, 18, w - 100, '#fff', 'left'); fitText(c, T('snd_' + q.id), x + 92, y + 44, 14, w - 100, '#7aff9a', 'left', false); fitText(c, T('perFight', q.cost), x + 92, y + 64, 14, w - 100, poor ? '#ff9a8a' : '#ffd75e', 'left', false); }
+    var b = UI['snack' + i] = port ? { x: x + 8, y: y + h - 58, w: w - 16, h: 46 } : { x: x + 12, y: y + h - 52, w: w - 24, h: 40 }; drawButton(c, b, on ? '#3fa36b' : '#5a4a8a', on ? '#227a3a' : '#2c2050', on ? T('snOn') : T('snOff'), port ? 18 : 17);
+  });
+  // stall sign
+  var l = signLv(), now = signBonus(l), nx = signBonus(l + 1), gx = port ? m - 258 : 332, gy = port ? Y + sh + 14 : 80, gw = port ? 510 : 290, gh = port ? 188 : 446, cost = signCost(l), can = SAVE.coins >= cost;
+  card(c, gx, gy, gw, gh, l >= 10 ? SIGN_COL[Math.min(4, Math.floor(l / 10))][1] : null); fitText(c, T('shopSign'), gx + 16, gy + 22, port ? 19 : 17, gw - 30, '#ffd75e', 'left');
+  if (port) drawSign(c, gx + 124, gy + 104, 1.35, l); else drawSign(c, gx + gw / 2, gy + 142, 1.6, l);
+  var lx = port ? gx + 246 : gx + 20, ly = port ? gy + 48 : gy + 236, lw = port ? 250 : gw - 40, st = port ? 22 : 25; [[T('statHp'), '+' + now.hp, '+' + nx.hp], [T('gvDmg'), '+' + (now.dmg * 100).toFixed(1) + '%', '+' + (nx.dmg * 100).toFixed(1) + '%']].forEach(function (r, i) { var chg = r[1] !== r[2]; fitText(c, r[0], lx, ly + i * st, fs, lw * 0.35, '#d8c8f0', 'left', false); fitText(c, r[1] + (chg ? ' → ' + r[2] : ''), lx + lw * 0.38, ly + i * st, fs + 1, lw * 0.6, chg ? '#7aff9a' : '#fff', 'left', false); });
+  fitText(c, T('signNext', 10 - l % 10), lx, ly + 2 * st + 2, fs - 1, lw, '#9fe7ff', 'left', false); if (!port) fitText(c, T('signTip'), lx, ly + 3 * st + 2, fs - 1, lw, '#d8c8f0', 'left', false);
+  UI.signBtn = port ? { x: lx, y: gy + gh - 64, w: 248, h: 50 } : { x: gx + 16, y: gy + gh - 68, w: gw - 32, h: 50 }; drawButton(c, UI.signBtn, can ? '#ff7a3a' : '#4a4060', can ? '#a8401a' : '#2c2540', T('armUp', cost), 19);
+  // fragments
+  var fx = port ? m - 258 : 634, fy = port ? gy + gh + 12 : 80, fw = port ? 510 : 296, cols = port ? 2 : 1, rh = port ? 52 : 53, cw = fw / cols; card(c, fx, fy, fw, port ? 252 : 446, null); fitText(c, T('shopFrag'), fx + 16, fy + 21, port ? 19 : 17, fw - 30, '#ffd75e', 'left');
+  GEAR_SETS.forEach(function (g, i) {
+    var x = fx + (i % cols) * cw + 12, y = fy + 40 + ((i / cols) | 0) * rh, w = cw - 20, need = setNeeds(g.id), price = Math.round(fragPrice(g.id)), ok = need && SAVE.coins >= price, b = UI['fragBuy' + i] = { x: x + w - 104, y: y + 2, w: 104, h: 40 };
+    fragIcon(c, x + 14, y + 22, 13, g.id); fitText(c, T('set_' + g.id), x + 34, y + 13, 14, w - 144, g.legend ? '#ffd75e' : '#fff', 'left', false); fitText(c, need ? T('fragNeed', need) : T('fragFull'), x + 34, y + 32, 13, w - 144, need ? '#d8c8f0' : '#7aff9a', 'left', false);
+    if (need) { drawButton(c, b, ok ? '#4a8ef0' : '#4a4060', ok ? '#25549c' : '#2c2540', '', 15); fitText(c, '+' + fragCountOf(g.id), b.x + 10, b.y + 21, 16, 26, '#fff', 'left'); coinIcon(c, b.x + 46, b.y + 20, 8); fitText(c, String(price), b.x + 58, b.y + 21, 16, 42, '#ffd75e', 'left'); } else drawStar(c, b.x + 80, b.y + 20, 11, '#ffd75e');
+  });
+  var sp = spareFrags(); UI.spareBtn = { x: fx + 14, y: fy + (port ? 200 : 392), w: fw - 28, h: port ? 42 : 40 }; drawButton(c, UI.spareBtn, sp ? '#3fa36b' : '#3a3054', sp ? '#227a3a' : '#241c3c', sp ? T('spare', sp, sp * SPARE_COINS) : T('spareNone'), 15); if (!port) fitText(c, T('fragTip'), fx + 14, fy + 374, 12, fw - 28, '#a89ac8', 'left', false);
+}
+function drawCoinsTop(c, t) { var cx = port ? VW - 98 : 808; coinIcon(c, cx, t + (port ? 38 : 40), 12); fitText(c, String(SAVE.coins), cx + 18, t + (port ? 39 : 41), 20, port ? 76 : 120, '#fff', 'left'); }
+function shopClick(p) {
+  if (inside(UI.gearBack, p)) { closeGear(); return; } var i;
+  for (i = 0; i < SNACKS.length; i++) if (UI['snack' + i] && inside(UI['snack' + i], p)) { SAVE.snack = SAVE.snack || {}; SAVE.snack[SNACKS[i].id] = snackOn(SNACKS[i].id) ? 0 : 1; save(); sfx2('pickup'); return; }
+  if (UI.signBtn && inside(UI.signBtn, p)) { sfx2(buySign() ? 'unlock' : 'no'); return; }
+  for (i = 0; i < GEAR_SETS.length; i++) if (UI['fragBuy' + i] && inside(UI['fragBuy' + i], p)) { sfx2(buyFrag(GEAR_SETS[i].id) ? 'pickup' : 'no'); return; }
+  if (UI.spareBtn && inside(UI.spareBtn, p)) sfx2(sellSpare() ? 'unlock' : 'no');
+}
+function drawAte(c, x, y, s) { var n = 0; SNACKS.forEach(function (q) { if ((game.ate || {})[q.id]) { c.fillStyle = 'rgba(15,8,35,.8)'; c.beginPath(); c.arc(x + n * s * 1.25, y, s * 0.56, 0, 7); c.fill(); badgeIcon(c, q.ic, x + n * s * 1.25, y, s * 0.85); n++; } }); }
 
 // ───────────── badges, mastery perks (second super, victory move) ─────────────
 var SUP2 = { hero: 'scooter', dad: 'quake', mei: 'soup', ace: 'boomer', kiddo: 'pearls' }, LV_SUP2 = 4, LV_FAST = 5, LV_VIC = 7, LV_GOLD = 10;
@@ -2758,6 +2831,7 @@ function drawPortHud(c) {
   if (game.mod !== 'none') fitText(c, T('mod_' + game.mod), 14, hudBottom() + 14, 16, 200, '#9fe7ff', 'left');
   if (game.mod === 'wind') { var wd = sign(game.wind), wx = 40, wy = hudBottom() + 40; c.fillStyle = 'rgba(159,231,255,.8)'; c.beginPath(); c.moveTo(wx + wd * 26, wy); c.lineTo(wx - wd * 12, wy - 11); c.lineTo(wx - wd * 12, wy + 11); c.fill(); }
   UI.ppause.y = hudBottom() + 4; btnIcon(c, UI.ppause, function (cx, cy) { if (!icon(c, 'ui-pause', cx, cy, 30)) { c.fillStyle = '#fff'; c.fillRect(cx - 9, cy - 10, 7, 20); c.fillRect(cx + 2, cy - 10, 7, 20); } });
+  if (game.mode !== 'pvp') drawAte(c, 30, hudBottom() + (game.mod !== 'none' ? 62 : 30), 32);
   drawEdgeMarkers(c);
 }
 // someone (or a weapon you could grab) outside the picture: a badge on the edge points the way
@@ -2807,7 +2881,7 @@ function drawPortTitle(c) {
   drawVendorStats(c, SAVE.ch, m - 252, y0 + 292 * u + 138, 502, 4);
   var tb = UI.tourNow = { x: m - 252, y: y0 + 292 * u + 234, w: 504, h: 92 }, qb = UI.quickNow = { x: m - 252, y: tb.y + 104, w: 504, h: 62 }, gy = Math.min(VH - insB - 142, qb.y + 62 + 22 * u * u);
   drawButton(c, tb, '#ff7a3a', '#a8401a', T('onePlayer') + ' · ' + T('streetBtn', Math.min(SAVE.street || 0, 29) + 1, 30), 30); drawButton(c, qb, '#8b5bd6', '#55308f', T('quick'), 25);
-  GROW.forEach(function (g, i) { growTile(c, { x: m - 252 + i * 128, y: gy, w: 120, h: 122 }, g.id, true); });
+  GROW.forEach(function (g, i) { growTile(c, { x: m - 254 + i * 103, y: gy, w: 96, h: 122 }, g.id, true); });
   btnIcon(c, UI.ptmute, speaker); btnIcon(c, UI.ptmusic, noteIcon);
 }
 function portMapNode(i) {
@@ -2836,7 +2910,7 @@ function drawPortMap(c) {
 function portGearStep() { return Math.min(96, (VH - insT - insB - 110 - 396) / 6); }
 function portGearCell(r, ci) { return { x: VW / 2 - 100 + ci * 90, y: insT + 106 + r * portGearStep(), w: 82, h: portGearStep() - 6 }; }
 function drawPortGear(c) {
-  if (game.gearTab === 'arms') { drawArms(c); return; }
+  if (game.gearTab === 'arms') { drawArms(c); return; } if (game.gearTab === 'shop') { drawShop(c); return; }
   gearInit(); dim(c, 'rgba(10,5,25,.9)'); var t = insT, m = VW / 2, L = m - 258, WD = 516;
   UI.gearBack = { x: 12, y: t + 12, w: 92, h: 52 }; drawButton(c, UI.gearBack, '#5a4a8a', '#2c2050', T('back'), 20);
   gearTabs(c, m, t + 14, 93, 48); coinIcon(c, VW - 98, t + 38, 13); fitText(c, String(SAVE.coins), VW - 80, t + 39, 21, 74, '#fff', 'left');
@@ -2895,6 +2969,10 @@ window.NMB_DEBUG = {
   kb: function (v, d, fd) { KB_SCALE = v; if (d) DMG_SCALE = d; if (fd !== undefined) FALL_DMG = fd; },
   audio: function () { return { names: SFX_NAMES, loaded: Object.keys(BUF).filter(function (k) { return k !== 'music' && k !== 'title'; }), music: !!BUF.music, title: !!BUF.title, track: musicSrc ? musicTrack : null, playing: !!musicSrc, ext: AUDIO_EXT }; },
   view: function () { return { scale: scale, offX: offX, offY: offY, cam: { x: game.cam.x, y: game.cam.y, z: game.cam.z }, W: port ? VW : W, H: port ? viewH() : H, port: port }; },
+  snack: eatSnacks, sign: buySign, signCost: function () { return signCost(signLv()); }, fragBuy: buyFrag, fragPrice: fragPrice, needs: setNeeds, spare: sellSpare, shop: function () { openGear('title'); game.gearTab = 'shop'; },
+  // economy checks: settle one match with the real reward code, without playing it
+  settle: function (o) { TOASTS.length = 0; game.mode = o.mode || 'street'; game.daily = !!o.daily; game.streetIdx = o.street || 0; game.levelIdx = o.level || 0; game.level = o.daily ? dailyLevel() : LV()[game.levelIdx]; var f = game.f[0] = makeFighter(0, 300, 1, SAVE.ch, 'p1', { team: 0 }); f.maxHp = 100; f.hp = o.won ? [0, 10, 40, 80][o.stars] : 0; f.fell = !o.clean; game.combos = 0; finishMatch(!!o.won); return game.reward; },
+  today: todayKey,
   boxes: function () { return UI; }, overlay: function () { return overlay(); },
   ui: function (k) { var b = UI.P && UI.P[k] || UI[k]; return [b.x + b.w / 2, b.y + b.h / 2]; }, // centre of a button, for touch tests
   step: function (secs) { var t = 0; while (t < secs && game.state !== 'matchEnd') { if (game.state === 'roundEnd') game.endReal = (game.endReal || 0) + DT; stepGame(DT); stepFx(DT); if (game.freeze > 0) game.freeze = 0; t += DT; } return t; }, force: function (o) { game.force = o; },
