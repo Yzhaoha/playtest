@@ -150,9 +150,9 @@ Object.assign(window.STRINGS.en, {
   x_cash: 'Cash', xd_cash: 'A pile of cash',
   r_armsnote: 'Mastery is permanent. Evolutions found give +{n}% weapon damage.', r_mast: '+{n}% damage', r_unlock: 'Unlock',
   r_yardnote: 'Build up your yard with scrap from the sites.',
-  f_hq: 'Headquarters', fd_hq: 'Raises the level limit of truck upgrades by 5', f_smelter: 'Smelter', fd_smelter: '+10% materials from every block', f_scrap: 'Scrapyard', fd_scrap: 'Collects materials while you are away (up to 8 hours)', f_market: 'Market', fd_market: '3% cheaper shop, more items every 2 levels', f_radar: 'Radar', fd_radar: '+5% part drops, +1 reroll every 2 levels',
+  f_hq: 'Headquarters', fd_hq: 'Raises the level limit of truck upgrades by 5', f_smelter: 'Smelter', fd_smelter: '+10% materials from every block', f_scrap: 'Scrapyard', fd_scrap: 'Collects materials while you are away (up to 8 hours)', f_market: 'Market', fd_market: '3% cheaper shop, more items every 2 levels', f_radar: 'Radar', fd_radar: '+10% part drops, +1 reroll every 2 levels',
   r_boosts: 'Boosts for the next run', r_stock: "In stock", r_restock: 'New stock in: {n} run(s)', r_refresh: 'Refresh', r_trade: 'Trade', r_gems: 'gems', r_gemsd: 'Swap cash for gems', r_crate: 'Parts Crate', r_crated: '{n} random parts, may be Legend', r_sold: 'Sold',
-  b_fuel: 'Spare Fuel', bd_fuel: '+15 seconds', b_head: 'Head Start', bd_head: '2 picks at the start', b_scrap: 'Double Scrap', bd_scrap: 'x2 materials', b_gold: 'Gold Permit', bd_gold: '4x gold buildings', b_tnt: 'Dynamite Kit', bd_tnt: 'Start with Dynamite Lv 2',
+  b_fuel: 'Spare Fuel', bd_fuel: '+15 seconds', b_head: 'Head Start', bd_head: '2 picks at the start', b_scrap: 'Double Scrap', bd_scrap: 'x2 materials', b_gold: 'Gold Permit', bd_gold: '6x gold buildings', b_tnt: 'Dynamite Kit', bd_tnt: 'Start with Dynamite Lv 2',
   r_on: 'Equipped', r_deals: 'Deliveries', r_dealsd: 'Hand over materials for rare rewards', r_deliver: 'Deliver', r_daily: 'Daily orders', r_claim: 'Claim',
   r_labnote: 'Landmarks and new stars give blueprints. All blueprints earned: +{n}% cash.',
   l_cash: 'Investors', ld_cash: '+10% cash', l_dmg: 'Hardened Steel', ld_dmg: '+5% damage', l_time: 'Long Shift', ld_time: '+3 seconds per run', l_start: 'Prepared', ld_start: 'Start each run with +1 pick', l_shard: 'Scrap Sorting', ld_shard: '+15% part drops', l_crew: 'Crew Training', ld_crew: '+20% crew power', l_gold: 'Gold Nose', ld_gold: '+3% gold building chance',
@@ -215,3 +215,4 @@ Object.assign(STRINGS.en, {"b4_goldrush": "rammed buildings may turn to gold; go
 Object.assign(STRINGS.en, {"uh_size": "You hit heavier and wider, weapons reach further: {n}", "uh_speed": "You drive faster and weapons fire faster: {n}", "b4_crusher": "every heavy step shakes the street; extra damage to stone & steel", "r_crew": "Small trucks that wreck with you and grow stronger as you level up"});
 Object.assign(STRINGS.en, {"next_site": "Go to site {n}", "need_boss": "Knock down the {name} to open site {n}"});
 Object.assign(STRINGS.en, {"claim_next": "Loot, then site {n}", "keep_on": "Keep wrecking ({n}s left)", "keep_sub": "More wrecking, more loot"});
+Object.assign(STRINGS.en, {"b4_hunter": "runaways freeze in fear; each one caught: +15% power this run (up to 5x) and +1 Sneaker part"});

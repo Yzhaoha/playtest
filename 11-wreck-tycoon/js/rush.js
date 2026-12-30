@@ -127,13 +127,13 @@ function stat() {
   statT = now;
   statCache = {
     R: (11 + 0.66 * lv('size')) * V.R * (1 + G.size) * (1 + 0.08 * P('size')) * (1 + Math.min(0.5, (run ? run.lvl - 1 : 0) * 0.015)) * (giantOn() ? 1.55 : 1),
-    power: Math.pow(1.12, lv('power')) * V.pow * (1 + G.power) * (1 + 0.15 * P('power')) * (1 + 0.05 * perk('dmg')) * (giantOn() ? 1.5 : 1) * (rageOn() ? 1 + RAGE[ms('time') - 1] : 1),
+    power: Math.pow(1.12, lv('power')) * V.pow * (1 + G.power) * (1 + 0.15 * P('power')) * (1 + 0.05 * perk('dmg')) * (giantOn() ? 1.5 : 1) * (rageOn() ? 1 + RAGE[ms('time') - 1] : 1) * (run ? 1 + 0.15 * run.hunt : 1),
     maxSpd: (150 + 7.5 * lv('speed')) * V.spd * (1 + G.speed) * (1 + 0.08 * P('engine')) * (nitroOn() ? 1.3 : 1),
     value: Math.pow(1.08, lv('value')) * bpMul() * (1 + G.value) * (1 + 0.15 * P('greed')) * (nitroOn() ? 1.3 : 1)
   };
   return statCache;
 }
-var HARD = 1.08, HARD2 = 1, LATE = 1.33, MATG = 1.165, ENDLESS = 1.25; // makes up for everything the garage now does; tuned with the bot runs
+var HARD = 1.11, HARD2 = 1, LATE = 1.33, MATG = 1.165, ENDLESS = 1.25; // makes up for everything the garage now does; tuned with the bot runs
 function stageCfg(s, wave) {
   var sizes = [[3, 2], [3, 3], [3, 3], [4, 3], [4, 3], [5, 3]];
   var sz = sizes[Math.min(s, 6) - 1];
@@ -1394,7 +1394,22 @@ function setAura(e, over, F) {
   }
   ctx.globalAlpha = 1; ctx.lineCap = 'butt'; toWorld();
 }
+// what the garage bought, strapped to the truck: fuel, money and know-how show at levels 5 / 10 / 15, one-run boosts all run long
+var CARGO = [['time', 'u_time', -1.02, -0.86, 0.5], ['value', 'u_value', -1.02, 0.86, 0.5], ['xp', 'u_xp', -0.15, 0, 2]];
+function cargo(e, over) {
+  if (!Art.ready) return;
+  var R = e.R, s = cam.scale, z = R * s, list = [], c = Math.cos(e.a), q = Math.sin(e.a);
+  CARGO.forEach(function (g) { var m = ms(g[0]); if (m) list.push([g[1], g[2], g[3], g[4], 0.95 + 0.24 * m]); });
+  if (run) { var b = Object.keys(run.boost); b.forEach(function (k, i) { var a = now * 0.9 + i / b.length * 6.283; list.push(['b_' + k, Math.cos(a) * 2.3, Math.sin(a) * 2.3, 1.1 + 0.15 * Math.sin(now * 3 + i), 1.35, true]); }); }
+  toScreen();
+  list.forEach(function (o) {
+    var dx = o[5] ? o[1] : o[1] * c - o[2] * q, dy = o[5] ? o[2] : o[1] * q + o[2] * c; if ((dy > -0.05 || o[3] >= 2) !== over) return;
+    var p = scr(e.x + dx * R, e.y + dy * R, o[3] * R * 0.62); Art.icon(ctx, o[0], p.x, p.y - (o[5] ? 0 : Math.abs(Math.sin(now * 11 + o[1])) * z * 0.03 * clamp(e.spd / 60, 0, 1)), o[4] * z);
+  });
+  toWorld();
+}
 function truckGlow(e, over) {
+  cargo(e, over);
   var FS = fullSet(); if (FS) setAura(e, over, FS);
   var g = gear(), R = e.R, s = cam.scale, p, best = null, n = 0, k;
   for (k in g.cnt) if (g.cnt[k] > n) { n = g.cnt[k]; best = setDef(k); }
@@ -1426,8 +1441,8 @@ function wdmg(id, base, grow) {
   var L = run.w[id] || 1;
   return stat().power * base * 0.62 * (1 + grow * (L - 1)) * (1 + 0.1 * mastery(id)) * (1 + codexBonus()) * (run.evo[id] ? EVOP[id] || 1.35 : 1);
 }
-function warea() { return (1 + 0.12 * P('area')) * (1 + 0.02 * lv('size') + 0.6 * gear().size); }
-function tempo() { return 1 + 0.015 * lv('speed') + 0.6 * gear().speed; }
+function warea() { return (1 + 0.12 * P('area')) * (1 + 0.03 * lv('size') + gear().size); }
+function tempo() { return 1 + 0.035 * lv('speed') + 1.8 * gear().speed; }
 // damage every block in a circle; gate > 0 limits how often one block can be hit by continuous weapons
 function blast(x, y, R, dmg, o) {
   o = o || {};
@@ -1794,6 +1809,7 @@ function hitRunners(x, y, R) {
 }
 function catchRunner(r) {
   var b = r.b, gold = b.gold, val = Math.max(12, r.n) * MAT[KINDS[b.kind].mat].val * curCfg.valMul * stat().value * (gold ? 8 : 4), n = gold ? 70 : 38, k;
+  if (gear().hunter && run.hunt < 5) { run.hunt++; statCache = null; pops.push({ x: truck.x, y: truck.y - truck.R * 2.6, text: t('st_power') + ' +' + run.hunt * 15 + '%', c: '#8effa0', size: 20, t: 0, life: 1.5, vy: -20 }); rings.push({ x: truck.x, y: truck.y, r: truck.R * 3.5, t: 0, c: '94,224,122' }); }
   run.caught++; run.blds++; bump('runner', 1); bump('collapses', 1); orderProgress('runner', 1);
   S.coll[b.kind] = (S.coll[b.kind] || 0) + 1; S.coll.runner = (S.coll.runner || 0) + 1; if (gold) { S.coll.gold = (S.coll.gold || 0) + 1; bump('gold', 1); }
   var isNew = !S.flee[r.st]; S.flee[r.st] = (S.flee[r.st] || 0) + 1; dirty();
@@ -1907,7 +1923,7 @@ function startRun(pre) {
   var boost = {};
   BOOST.forEach(function (b) { if ((S.boosts[b.id] || 0) > 0 && !S.boostOff[b.id]) { S.boosts[b.id]--; boost[b.id] = true; } });
   bump('runs', 1);
-  run = { site: S.stage, time: runTime() + (boost.fuel ? 15 : 0), xp: 0, lvl: 1, need: S.st.runs === 1 ? 8 : xpNeed(1), picks: S.st.runs > 1 ? 1 : 0, extra: perk('start') + (boost.head ? 2 : 0), lvAt: S.st.runs > 1 ? 6 : 4, w: {}, p: {}, evo: {}, cd: {}, mats: {}, coins: 0, blocks: 0, blds: 0, parts: 0, wave: 0, boss: false, bossLeft: 0, cleared: false, caught: 0, lost: 0, rerolls: 1 + Math.floor(fac('radar') / 2), by: {}, boost: boost, first: S.st.runs === 1, pickT: 0 };
+  run = { site: S.stage, time: runTime() + (boost.fuel ? 15 : 0), xp: 0, lvl: 1, need: S.st.runs === 1 ? 8 : xpNeed(1), picks: S.st.runs > 1 ? 1 : 0, extra: perk('start') + (boost.head ? 2 : 0), lvAt: S.st.runs > 1 ? 6 : 4, w: {}, p: {}, evo: {}, cd: {}, mats: {}, coins: 0, blocks: 0, blds: 0, parts: 0, wave: 0, boss: false, bossLeft: 0, cleared: false, caught: 0, lost: 0, hunt: 0, rerolls: 1 + Math.floor(fac('radar') / 2), by: {}, boost: boost, first: S.st.runs === 1, pickT: 0 };
   if (boost.tnt) run.w.tnt = 2;
   statCache = null; clearFx(); chunks.length = 0; pops.length = 0; dusts.length = 0; loot.length = 0; combo = 0; freeze = 0;
   input.thr = 0; input.active = false;
@@ -2266,7 +2282,7 @@ function step(dt) {
 }
 
 // ---------- permanent growth ----------
-var SLOTS = [{ id: 'blade', stat: 'power', per: 0.06 }, { id: 'engine', stat: 'speed', per: 0.05 }, { id: 'tracks', stat: 'size', per: 0.035 }, { id: 'plate', stat: 'value', per: 0.06 }];
+var SLOTS = [{ id: 'blade', stat: 'power', per: 0.06 }, { id: 'engine', stat: 'speed', per: 0.05 }, { id: 'tracks', stat: 'size', per: 0.05 }, { id: 'plate', stat: 'value', per: 0.14 }];
 var SETS = [
   { id: 'wrecker', col: '#ff8a3d', from: 1, b2: { power: 0.2 }, b4: 'shock', mat: 'wood' },
   { id: 'gold', col: '#ffd23f', from: 1, b2: { value: 0.2 }, b4: 'goldrush', mat: 'brick' },
@@ -2277,7 +2293,7 @@ var SETS = [
   { id: 'runner', col: '#5ee07a', from: 1, only: true, b2: { speed: 0.1, shard: 0.25 }, b4: 'hunter', mat: 'wood' } // parts only drop from buildings that ran away
 ];
 var PAINT = { wrecker: '#4a5168', gold: '#3b3346', titan: '#46608f', turbo: '#eef6ff', magnet: '#f0453c', legend: '#ffc628', runner: '#f6f7ee' }; // bodywork once all four parts of a set are on
-var NEED = [10, 25, 60, 110, 180], MAXSTAR = 5, GEMS = [5, 10, 20, 40, 80];
+var NEED = [10, 25, 60, 150, 270], MAXSTAR = 5, GEMS = [5, 10, 20, 40, 80];
 var ACH = [
   { id: 'blocks', tiers: [500, 5000, 50000, 250000, 1000000] }, { id: 'collapses', tiers: [20, 200, 1000, 5000, 20000] }, { id: 'gold', tiers: [1, 15, 80, 300, 1000] },
   { id: 'combo', tiers: [50, 150, 400, 800, 1500] }, { id: 'maxStage', tiers: [2, 4, 7, 12, 20] }, { id: 'stages', tiers: [1, 5, 20, 60, 150] }, { id: 'bosses', tiers: [1, 5, 20, 60, 150] },
@@ -2323,11 +2339,11 @@ function gear() {
   SLOTS.forEach(function (sl) { var set = S.eq[sl.id], st = set ? starOf(set, sl.id) : 0; if (!st) return; g[sl.stat] += sl.per * st; g.cnt[set] = (g.cnt[set] || 0) + 1; });
   SETS.forEach(function (st) { var n = g.cnt[st.id] || 0; if (n >= 2) for (var k in st.b2) g[k] += st.b2[k]; if (n >= 4) g[st.b4] = true; });
   g.value += collBonus() + achClaimed() * 0.01 + 0.1 * perk('cash');
-  g.shard += 0.03 * Object.keys(S.flee).length + 0.15 * perk('shard') + 0.05 * fac('radar');
+  g.shard += 0.03 * Object.keys(S.flee).length + 0.15 * perk('shard') + 0.1 * fac('radar');
   g.gold += 0.03 * perk('gold');
   return (gearCache = g);
 }
-function goldChance() { var g = gear(); return (0.05 * (g.goldrush ? 3 : 1) + g.gold) * (run && run.boost.gold ? 4 : 1); }
+function goldChance() { var g = gear(); return Math.min(0.6, (0.05 * (g.goldrush ? 3 : 1) + g.gold) * (run && run.boost.gold ? 6 : 1)); }
 function nitroOn() { return combo >= 30 && gear().nitro; }
 function sum(o) { var n = 0; for (var k in o) n += +o[k]; return n; }
 function statVal(id) {
@@ -2365,7 +2381,7 @@ function onCollapse(B, cx, cy) {
   if (B.boss) {
     bump('bosses', 1);
     for (k = 0; k < 3; k++) dropShard('legend', cx, cy, z, k * 0.08);
-    for (k = 0; k < 4 + Math.min(6, Math.floor(run.site / 4)); k++) dropShard(rollSet(), cx, cy, z, 0.3 + k * 0.08);
+    for (k = 0; k < Math.round((4 + Math.min(6, Math.floor(run.site / 4))) * (1 + g.shard * 0.6)); k++) dropShard(rollSet(), cx, cy, z, 0.3 + k * 0.08);
     bossDown(B); return;
   }
   if (!S.firstDrop) { S.firstDrop = true; for (k = 0; k < NEED[0]; k++) dropShard('wrecker', cx, cy, z, k * 0.06, 'blade'); return; }
@@ -2875,7 +2891,7 @@ function boot() {
 // debug/test hook
 window.__WT = {
   get S() { return S; }, get run() { return run; }, truck: truck, get boss() { return boss; }, get now() { return now; }, progress: progress, stat: stat, save: save, step: step, draw: draw,
-  start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { if (!clearEl.hidden) leaveClear(true, true); else choose(i, true); }, tab: function (x) { openHub(x); }, get picking() { return !pick.hidden || !clearEl.hidden; }, get clear() { return !clearEl.hidden; }, get result() { return !result.hidden; }, get hub() { return !home.hidden; }, get panel() { return !hub.hidden; }, home: goHome, homeTick: homeTick, tabs: tabsOpen, best: bestBuy, might: might, ms: ms,
+  get at() { return worldToScreen(truck.x, truck.y); }, start: startRun, end: endRun, yard: toYard, act: hubAct, can: can, get offers() { return offers; }, choose: function (i) { if (!clearEl.hidden) leaveClear(true, true); else choose(i, true); }, tab: function (x) { openHub(x); }, get picking() { return !pick.hidden || !clearEl.hidden; }, get clear() { return !clearEl.hidden; }, get result() { return !result.hidden; }, get hub() { return !home.hidden; }, get panel() { return !hub.hidden; }, home: goHome, homeTick: homeTick, tabs: tabsOpen, best: bestBuy, might: might, ms: ms,
   get runners() { return runners; }, get crews() { return crews; }, get buildings() { return buildings; }, flee: startRunner, tantrum: tantrum, styles: STYLES,
   upg: UPG, wep: WEP, fac: FAC, lab: LAB, sets: SETS, slots: SLOTS, ach: ACH, boost: BOOST, upCost: upCost, upCap: upCap, facCost: facCost, masterCost: masterCost, canCraft: canCraft, wpos: function () { var t0 = nearestCellFrom(truck.x, truck.y, 0); return t0; },
   drive: function (x, y) { var d = Math.hypot(x - truck.x, y - truck.y) || 1; input.dx = (x - truck.x) / d; input.dy = (y - truck.y) / d; input.thr = 1; }, CELL: CELL
