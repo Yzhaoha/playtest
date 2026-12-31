@@ -870,7 +870,7 @@ function bigMsg(s){ const b=$('banner'); b.textContent=s; b.hidden=false; clearT
 function addFloat(s,c){ const o=S.floats.find(f=>f.s===s); if(o){ o.t=1.1; return; } S.floats.push({s,c,t:1.1}); if(S.floats.length>2) S.floats.shift(); }
 let AC=null, MG=null; const MUTE=new Set();
 function setMute(why,on){ if(on) MUTE.add(why); else MUTE.delete(why); applyMute(); }
-function applyMute(){ if(MG) MG.gain.value=MUTE.size?0:1; if(AC){ if(MUTE.has('ad')) AC.suspend().catch(()=>{}); else if(AC.state==='suspended') AC.resume().catch(()=>{}); }
+function applyMute(){ if(MG) MG.gain.value=MUTE.size?0:1; if(AC){ if(MUTE.has('ad')||MUTE.has('away')) AC.suspend().catch(()=>{}); else if(AC.state==='suspended') AC.resume().catch(()=>{}); }
   const b=$('bMute'), mu=MUTE.has('user')||MUTE.has('platform'); b.textContent=mu?'🔇':'🔊'; b.dataset.m=mu?1:0; }
 // sounds: recorded CC0 files in audio/ (sources in docs/音频来源.md); nothing is synthesized any more.
 // sound effects ogg where the browser plays it, else mp3; music is one mp3 (loop points skip the mp3 padding so the loop has no gap)
@@ -895,7 +895,7 @@ function setKeys(w,quiet){ WASD=w; const t=w?L('换成方向键移动','Switch t
   if(!quiet) try{ localStorage.setItem('nmrun-keys',w?'wasd':'arrows'); }catch(e){} }
 function setMusic(on,quiet){ musOn=on; $('bMusic').textContent=on?L('音乐：开','Music: On'):L('音乐：关','Music: Off'); if(quiet) return; try{ localStorage.setItem('nmrun-music',on?'1':'0'); }catch(e){} if(on){ initAudio(); startMusic(); } }
 function buzz(ms){ try{ if(TOUCH&&!MUTE.has('user')&&navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
-function unlockAudio(){ try{ initAudio(); if(AC.state==='suspended'&&!MUTE.has('ad')) AC.resume().catch(()=>{}); }catch(e){} }
+function unlockAudio(){ try{ initAudio(); if(MUTE.has('away')) setMute('away',false); if(AC.state==='suspended'&&!MUTE.has('ad')) AC.resume().catch(()=>{}); }catch(e){} }
 SDK.onMute=on=>setMute('ad',on); SDK.onPlatformMute=on=>setMute('platform',on);
 // a platform ad that starts on its own during a run pauses the game, and its end resumes it
 let adPaused=false; SDK.onAdPause=()=>{ if(running&&!paused){ pause(); adPaused=true; } }; SDK.onAdResume=()=>{ if(adPaused){ adPaused=false; resume(); } };
@@ -1301,8 +1301,10 @@ function start(){ unlockAudio(); loadObs(); let head=headNext; headNext=false; i
   $('intro').hidden=true; $('over').hidden=true; $('pauseOv').hidden=true; paused=false; running=true; lastH=''; hud(); if(S.tut==null) bigMsg(S.dash>0?L('开局冲刺！','Dash!'):L('捡小吃，扔给路边的顾客！','Grab snacks, throw them to customers!')); if(head){ power('lantern'); S.pows=0; } last=performance.now(); SDK.gameplayStart(); }
 function pause(){ if(!running||paused) return; paused=true; $('pauseOv').hidden=false; SDK.gameplayStop(); }
 function resume(){ if(!paused) return; paused=false; $('pauseOv').hidden=true; last=performance.now(); SDK.gameplayStart(); }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); });
-addEventListener('blur',pause);
+// leaving the page silences everything, also on the start and end cards where there is no run to pause; coming back (or touching the game) brings the sound back
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) pause(); setMute('away',document.hidden); });
+addEventListener('blur',()=>{ pause(); setMute('away',true); }); addEventListener('focus',()=>setMute('away',false)); addEventListener('pagehide',()=>setMute('away',true)); addEventListener('pageshow',()=>{ if(!document.hidden) setMute('away',false); });
+for(const t of ['pointerdown','keydown']) addEventListener(t,()=>{ if(MUTE.has('away')) setMute('away',false); },true);
 addEventListener('keydown',e=>{ const k=e.key;
   if(adBusy){ if(k===' '||k.startsWith('Arrow')) e.preventDefault(); return; }
   if(!$('shopOv').hidden||!$('dailyOv').hidden||!$('chestOv').hidden){ if(k==='Escape'&&!$('shopOv').hidden) closeShop(); return; }
