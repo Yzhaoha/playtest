@@ -103,11 +103,20 @@ FF.STRINGS = {
     mb_price: '10: prices +15%',
     ds_rustic: 'Rustic', ds_retro: 'Retro', ds_antique: 'Antique', ds_grand: 'Grand',
     deco_sign: 'Sign', deco_counter: 'Counter', deco_lamp: 'Lamp', deco_rug: 'Rug',
-    dsb_rustic: 'Set: more customers',
+    dsb_rustic: 'More bidding wars',
     dsb_retro: 'Set: prices +10%',
     dsb_antique: 'Set: more rare finds',
     dsb_grand: 'Set: offline coins +50%',
     dsb_all: 'All 4 sets: prices +10% more',
+    pg_gear: 'Outfit', unlock_gear: 'New: your outfit! Look in Tools', wear: 'Wear', take_off: 'Take off', lucky_sale: 'Lucky sale x3!',
+    gset_canvas: 'Canvas', gset_leather: 'Leather', gset_copper: 'Copper', gset_royal: 'Royal', gset_star: 'Starlight', gear_hat: 'Hat', gear_apron: 'Apron', gear_gloves: 'Gloves', gear_boots: 'Boots',
+    gs_rare: 'Rare finds {n}', gs_price: 'Prices {n}', gs_speed: 'Tool speed {n}', gs_bids: 'Bidding wars {n}',
+    gb_rare: 'More rare finds', gb_price: 'Prices +{n}%', gb_speed: 'Speed +{n}%', gb_bids: 'Bids +{n}%', gb_par: '3-star time +{n}%', gb_frags: '+{n} fragment per item', gb_orders: 'Orders pay +{n}%', gb_lucky: '{n}% chance to sell for x3',
+    unpacking: 'Unpacking the next find',
+    unpacking: 'Unpacking the next find',     pg_trades: 'Swaps', trades_hint: 'Swap what you have too much of. No limit, as often as you like.', tw_frags: 'fragments', tw_gold: 'gold frags', tw_cards: 'spare cards', tw_stars: 'stars', tr_rare: 'Rare tip', tr_rare_d: 'One of the next finds is rare', tr_gold: 'Golden tip', tr_gold_d: 'One of the next finds is gold', tr_party: 'Team party', tr_party_d: 'Next 10 items: prices +25%, tools 30% faster', tr_chest: 'Thank-you gift', tr_chest_d: 'A golden chest. Opens when every source is yours', tr_have: 'You have {n}', tr_go: 'Swap', tr_wait: 'Later',
+hub_tools: 'Tools', hub_shop: 'Shop', hub_team: 'Team', hub_store: 'Store', hub_book: 'Book',
+    pg_tools: 'Tools', pg_master: 'Master', pg_parts: 'Parts', pg_skills: 'Skills', pg_shopup: 'Upgrades', pg_depts: 'Sections', pg_decor: 'Decor', pg_craft: 'Crafted', pg_hall: 'Hall', pg_staff: 'Staff', pg_train: 'Training', pg_supplies: 'Supplies', pg_specials: 'Specials', pg_gems: 'Gems', pg_story: 'Story', pg_tasks: 'Tasks', pg_found: 'Collection', pg_ach: 'Awards',
+    gain_speed: 'Speed {v}', gain_price: 'Prices {v}', gain_bids: 'Bidding wars {v}', bidding: 'Bidding war! +50%', gain_help: 'Helper power {v}', gain_stick: 'Stickers per pull {v}', gain_away: 'Away {v}', gain_rare: 'Rare finds {v}',
     set_bonus_on: 'Set bonus on!',
     show_in_shop: 'Shown in shop',
     loading: 'Loading...',
@@ -149,14 +158,14 @@ FF.STRINGS = {
     backroom: 'Backroom {n}',
     upgrades: 'Mall',
     tab_supplies: 'Supplies', tab_depts: 'Sections',
-    unlock_supplies: 'New in the mall: Supplies', unlock_depts: 'New in the mall: Sections',
+    unlock_supplies: 'New in the Store: Supplies', unlock_depts: 'New in Shop: Sections',
     sup_wax: 'Polishing Wax', sup_wax_d: 'Prices +25%', sup_foam: 'Power Foam', sup_foam_d: 'Tools 30% faster', sup_gloves: 'Lucky Gloves', sup_gloves_d: 'More rare finds',
     sup_oil: 'Fine Oil', sup_oil_d: '3 stars are easier', sup_glitter: 'Glitter Dust', sup_glitter_d: 'Double fragments', sup_flyer: 'Flyers', sup_flyer_d: 'New order, pays double',
     sup_lasts: 'Next {n} items', sup_lasts_one: 'Next item', sup_left: '{n} left', sup_hint: 'Prices follow what your items earn.',
     dept_name: '{name} Section', dept_d: 'Sells for +{n}%', dept_cap: 'More after chapter {n}', dept_cap_end: 'More soon', dept_hint: 'Each section raises prices for its theme.', dept_open: 'Open its source first',
     src_chapter: 'Finish chapter {n}',
     // achievements, mastery, ranks, training
-    achievements: 'Achievements', unlock_achievements: 'Achievements: look in the Collection', unlock_mastery: 'Mastery: restore an item again and again', unlock_train: 'Staff training is open',
+    achievements: 'Achievements', unlock_achievements: 'Awards: look in the Book', unlock_mastery: 'Mastery: restore an item again and again', unlock_train: 'Staff training is open',
     ach_restore: 'Restoring', ach_collect: 'Collecting', ach_business: 'Business', ach_tools: 'Tools', ach_people: 'People', ach_explore: 'Exploring', ach_hidden: 'Secrets',
     al_clean: 'Items restored', al_star3: '3-star restores', al_gold: 'Golden finds', al_rare: 'Rare finds', al_steps: 'Steps finished', al_parts: 'Parts replaced',
     al_found: 'Collection slots', al_sets: 'Sets completed', al_newitems: 'Kinds of items', al_mastery: 'Mastery levels', al_mastered: 'Items mastered', al_story: 'Chapters finished',
@@ -214,7 +223,7 @@ FF.STRINGS = {
     say_13a_hugo: 'To the best hands in town!', say_13b_clara: 'My last page says: and the door stayed open.', say_13c_sunny: 'So... what do we fix tomorrow?',
     the_end: 'The Grand Emporium', the_end_d: 'All twelve stories told. The shop is yours, and the door stays open.', keep_playing: 'Keep playing', story_all: 'All twelve chapters done!', story_all_d: 'New: the golden shop sign. Tap a chapter to hear it again.',
     // mall: decor, display hall, crates, deals, town fair
-    tab_decor: 'Decor', tab_hall: 'Hall', tab_crates: 'Specials', unlock_decor: 'New in the mall: Decor', unlock_hall: 'New in the mall: Display Hall', unlock_crates: 'New in the mall: Mystery Crates', unlock_deals: 'New in the mall: Deals',
+    tab_decor: 'Decor', tab_hall: 'Hall', tab_crates: 'Specials', unlock_decor: 'New in Shop: Decor', unlock_hall: 'New in Shop: Display Hall', unlock_crates: 'New in the Store: Mystery Crates', unlock_deals: 'New in the Store: Deals',
     ds_garden: 'Garden', ds_seaside: 'Seaside', ds_royal: 'Royal', ds_starlight: 'Starlight', dsb_coins: 'Set: prices +{n}%', decor_hint: 'Pieces show up in your shop. Each full set raises prices for good.',
     hall_d: 'Prices +{n}%', hall_next: 'Next piece', hall_hint: 'Each piece: prices +1.5%. Each polish: +0.4%.', hall_shine: 'Polish', hall_perfect: 'Perfect!', hall_new: 'New in the hall!',
     hall_vase: 'Porcelain Vase', hall_pocketwatch: 'Silver Watch', hall_elephant: 'Wood Elephant', hall_snowglobe: 'Snow Globe', hall_hourglass: 'Hourglass', hall_frog: 'Jade Frog', hall_musicdisc: 'Music Disc', hall_swan: 'Glass Swan', hall_helmet: 'Knight Helmet', hall_owl: 'Bronze Owl', hall_foldfan: 'Painted Fan', hall_chessking: 'Crystal King',
@@ -222,7 +231,7 @@ FF.STRINGS = {
     crate: 'Mystery Crate', crate_odds: "What's inside:", crate_pity: 'Golden find for sure in {n} crates', crate_pity_one: 'The next crate is gold for sure!', open_: 'Open', next_in: 'New in {n} items', next_in_one: 'New in {n} item',
     cr_frags: 'Fragments x12', cr_shards: 'Staff shards x10', cr_goldfrag: 'Gold fragments x3', cr_rare: 'A rare find', cr_gold: 'A golden find', cr_coming: 'Comes to your bench next',
     deals: 'Deals', deals_new: 'New deals in {n} items', deals_new_one: 'New deals in {n} item', dl_frags: '20 fragments', dl_shards: '12 staff shards', dl_chest: 'Golden chest', dl_goldfrag: '4 gold fragments', dl_parts: '4 workshop parts', dl_rare: 'Rare delivery', sold_out: 'Bought',
-    fair: 'Town Fair', fair_d: 'Invite the whole town: prices +1% for good.', fair_n: 'Fairs held: {n}', fair_go: 'Start', fair_on: 'The whole town is here!',
+    fair: 'Town Fair', fair_d: 'Invite the whole town: +1 fame. Each fame: prices +1% for good.', fair_n: 'Fame: {n}', fair_go: 'Start', fair_on: 'The whole town is here!',
     al_hall: 'Hall pieces', al_crates: 'Crates opened', al_deals: 'Deals bought',
     collection: 'Collection',
     daily: "Today's Find",
@@ -426,7 +435,7 @@ FF.STRINGS = {
     collect: 'Collect',
     // unlocks
     new_unlock: 'New!',
-    unlock_upgrades: 'The mall is open: buy upgrades',
+    unlock_upgrades: 'Tools can be upgraded',
     unlock_collection: 'Collection unlocked',
     unlock_daily: "Today's Find unlocked",
     unlock_item: 'New item: {name}',
@@ -753,11 +762,11 @@ FF.SOURCE_CHAPTER = { auction: 2, overseas: 4, estate: 7, museum: 9 };      // c
 FF.DEPT = { k: 1.235, bonus: 0.02, cap: [5, 5, 5, 5, 5, 8, 11, 14, 17, 21, 25, 28, 30], base: { street: 1500, parlor: 1700, garden: 2000, kitchen: 2600, workshop: 3200, toys: 4200, clocks: 5200, travel: 7500, music: 9500, electric: 11000, royal: 30000, games: 36000, science: 70000, sea: 82000 } };
 // supplies: priced in items' worth of coins, each lasts for the next few items
 FF.SUPPLIES = [
-  { id: 'wax', items: 1.6, lasts: 5, icon: 'm_wax' },     // prices +25%
-  { id: 'foam', items: 1.2, lasts: 5, icon: 'm_foam' },      // tools 30% faster
-  { id: 'gloves', items: 1.8, lasts: 5, icon: 'm_gloves' },    // rare finds more likely
-  { id: 'oil', items: 1.2, lasts: 5, icon: 'm_oil' },       // more time for 3 stars
-  { id: 'glitter', items: 1.5, lasts: 5, icon: 'm_glitter' },    // twice the fragments
+  { id: 'wax', items: 1.0, lasts: 5, icon: 'm_wax' },     // prices +25%
+  { id: 'foam', items: 0.8, lasts: 5, icon: 'm_foam' },      // tools 30% faster
+  { id: 'gloves', items: 1.2, lasts: 5, icon: 'm_gloves' },    // rare finds more likely
+  { id: 'oil', items: 0.8, lasts: 5, icon: 'm_oil' },       // more time for 3 stars
+  { id: 'glitter', items: 1.0, lasts: 5, icon: 'm_glitter' },    // twice the fragments
   { id: 'flyer', items: 1.4, lasts: 1, icon: 'm_flyer' }, // a new order now, pays double
 ];
 // decor bought with coins: four more sets, prices +8% each.
@@ -776,7 +785,9 @@ FF.CRATE = { every: 60, items: 9, pity: 5, odds: [['frags', 40], ['shards', 30],
 // three offers, new ones every `every` items; each can be bought once
 FF.DEALS = { every: 80, list: [{ id: 'frags', items: 5, icon: 'm_fragbag' }, { id: 'shards', items: 6, icon: 'm_train' }, { id: 'chest', items: 7, icon: 'chest_gold' }, { id: 'goldfrag', items: 6, icon: 'frag_gold' }, { id: 'parts', items: 7, icon: 'm_partbox' }, { id: 'rare', items: 5, icon: 'm_find' }] };
 // the town fair: from chapter 7 on, prices +1% for good, as often as you like to throw one
-FF.FAIR = { chapter: 6, every: 60, items: 16, grow: 1, max: 45, price: 0.01 };
+FF.FAIR = { chapter: 5, every: 3, items: 14, grow: 0.75, price: 0.01 }; // never ends and never gets cheaper: there is always something to save for (docs/经济系统检测.md)
+// left-over things can always be swapped for something useful: [id, what, how many, icon]
+FF.TRADES = [['rare', 'frags', 30, 'm_fragbag'], ['gold', 'gold', 9, 'frag_gold'], ['party', 'cards', 40, 'm_train'], ['chest', 'stars', 40, 'star']];
 
 </script>
 <script>
@@ -794,10 +805,33 @@ FF.ACH_HIDDEN = ['streak10', 'rip5', 'dents', 'theme6', 'crowd', 'aldergold', 'q
 // what a level gives: 1 fragments (coins before the workshop), 2 prices +0.5%, 3 gold chest, 4 prices +1%, 5 gems and a jewelled badge
 FF.ACH_TITLES = [0, 10, 25, 45, 70, 100, 130, 160]; // levels claimed for title_0 .. title_7
 
-FF.MASTERY = { need: [3, 7, 14, 25, 40], price: 0.03 };
+FF.MASTERY = { need: [3, 7, 13, 20, 28], price: 0.03 };
 // tools past level 10: slower growth, a limit set by the story, parts at each rank, one of two talents
 FF.TOOL2 = { max: 30, k: 1.25, cap: [10, 10, 10, 10, 10, 13, 16, 20, 22, 24, 26, 28, 30], parts: { 10: { handle: 1, head: 1 }, 20: { handle: 2, head: 2, lacquer: 1 } }, talents: { 10: ['wide', 'strong'], 20: ['bright', 'thrifty'] } };
 FF.TRAIN = { k: 1.29, perStar: 6, price: 0.004, role: 0.1, base: { common: 2500, rare: 6000, epic: 15000 } };
+
+</script>
+<script>
+// The craftsman's outfit: four slots, five sets, every piece can be worn with any other.
+// A piece does one thing by itself; two and four pieces of one set add something more. Pictures: tools/slice_gear.py.
+window.FF = window.FF || {};
+FF.GEAR_SLOTS = [ // v: what set 1..5 gives in this slot; every star adds a fifth of it
+  { id: 'hat', stat: 'gs_rare', v: [3, 6, 10, 15, 21], unit: '' },          // weight added to rare finds (the common ones weigh about 70)
+  { id: 'apron', stat: 'gs_price', v: [3, 6, 9, 13, 18], unit: '%' },
+  { id: 'gloves', stat: 'gs_speed', v: [5, 10, 15, 21, 28], unit: '%' },
+  { id: 'boots', stat: 'gs_bids', v: [3, 6, 9, 12, 16], unit: '%' },
+];
+FF.GEAR_SETS = [ // two / four: [what, how much]
+  { id: 'canvas', color: '#a8894f', cost: 150, chapter: 0, parts: null, two: ['par', 10], four: ['price', 4] },
+  { id: 'leather', color: '#8a4a24', cost: 3500, chapter: 2, parts: { handle: 1 }, two: ['speed', 6], four: ['frags', 1] },
+  { id: 'copper', color: '#c26a2a', cost: 60000, chapter: 4, parts: { handle: 1, head: 1 }, two: ['bids', 5], four: ['speed', 15] },
+  { id: 'royal', color: '#7a2f95', cost: 900000, chapter: 7, parts: { lacquer: 2, trim: 1 }, two: ['price', 6], four: ['orders', 50] },
+  { id: 'star', color: '#2b3f8f', cost: 9000000, chapter: 9, parts: { head: 3, trim: 3 }, two: ['rare', 8], four: ['lucky', 6] },
+];
+FF.GEAR_STARS = 3;
+FF.GEAR_UP = [0.6, 1, 1.5]; // price of each star, in prices of the piece
+// where each picture sits on the 330x478 body
+FF.GEAR_BOX = {"hat_canvas":[62,0,204,158],"apron_canvas":[96,204,136,212],"gloves_canvas":[48,304,234,107],"boots_canvas":[78,336,174,140],"hat_leather":[62,0,204,152],"apron_leather":[96,204,136,212],"gloves_leather":[48,304,234,106],"boots_leather":[78,338,174,138],"hat_copper":[62,0,204,161],"apron_copper":[96,204,136,212],"gloves_copper":[48,304,234,104],"boots_copper":[78,337,174,139],"hat_royal":[62,0,204,146],"apron_royal":[96,204,136,212],"gloves_royal":[48,304,234,104],"boots_royal":[78,334,174,142],"hat_star":[62,0,204,150],"apron_star":[96,204,136,212],"gloves_star":[48,304,234,107],"boots_star":[78,336,174,140]};
 
 </script>
 <script>
@@ -1423,42 +1457,44 @@ window.FF = window.FF || {};
   FF.artVersion = 0; // goes up whenever a picture finishes loading, so cached drawings get redrawn
   // Loading. What is on screen (getImg) starts at once; everything else (FF.preload) waits in a line, four at a time,
   // and only after the opening pictures are in, so a slow phone gets the important ones first.
-  // A picture that fails is asked for again a few times; only then (`dead`) do the plain code drawings stand in for it.
-  const imgCache = {}, line = [];
-  const onOpen = [];
-  let running = 0, held = true, lastNews = Date.now();
-  const entry = (src) => imgCache[src] || (imgCache[src] = new Image());
-  const settled = (src) => { const im = imgCache[src]; return !!im && (im.ok || im.dead); };
-  function fetchImg(im, src) {
-    if (im.started) return;
-    im.started = true; im.tries = 0; running++;
-    // no answer at all: ask again on a fresh request instead of waiting for ever
-    const ask = () => {
-      clearTimeout(im.timer);
-      im.timer = setTimeout(() => { if (!im.ok && !im.dead) im.onerror(); }, 10000 * (im.tries + 1));
-      im.src = im.tries ? src + '?r=' + im.tries : src;
-    };
-    im.onload = () => { clearTimeout(im.timer); if (im.ok || im.dead) return; im.ok = true; running--; lastNews = Date.now(); FF.artVersion++; pump(); };
-    im.onerror = () => {
-      clearTimeout(im.timer);
-      if (im.ok || im.dead) return;
-      if (++im.tries > 5) { im.dead = true; running--; FF.artVersion++; pump(); return; }
-      im.timer = setTimeout(ask, 400 * 2 ** (im.tries - 1));
-    };
-    ask();
+  // On a shaky line single requests hang for half a minute. One hanging picture must never stop the game: a request that is
+  // overtaken by others, or gets no answer while the line is silent, is asked again beside the first; whichever comes first wins.
+  // Only when every attempt has failed (`dead`) do the plain code drawings stand in for a picture.
+  const imgCache = {}, line = [], open = new Set(), onOpen = [];
+  let running = 0, held = true, lastNews = Date.now(), landed = 0;
+  const entry = (src) => imgCache[src] || (imgCache[src] = { src, im: null, ok: false, dead: false, started: false, tries: 0, out: 0 });
+  const settled = (src) => { const e = imgCache[src]; return !!e && (e.ok || e.dead); };
+  function finish(e) { open.delete(e); if (e.slot) { e.slot = false; running--; } lastNews = Date.now(); FF.artVersion++; pump(); }
+  function ask(e) {
+    const q = new Image(), n = e.tries++;
+    e.out++; e.at = Date.now(); e.mark = landed;
+    q.onload = () => { e.out--; if (e.ok) return; e.ok = true; e.dead = false; e.im = q; landed++; finish(e); };
+    q.onerror = () => { e.out--; if (e.ok || e.dead) return; if (e.tries < 6) setTimeout(() => { if (!e.ok && e.tries === n + 1) ask(e); }, 300 * 2 ** n); else if (!e.out) { e.dead = true; finish(e); } };
+    q.src = n ? e.src + '?r=' + n : e.src;
   }
-  function pump() { while (!held && running < 4 && line.length) { const src = line.shift(); fetchImg(entry(src), src); } }
+  function fetchImg(e) { if (e.started) return; e.started = e.slot = true; running++; open.add(e); ask(e); }
+  setInterval(() => {
+    const now = Date.now();
+    open.forEach((e) => {
+      const age = now - e.at;
+      if (e.tries >= 6 || !e.out || !((age > 2500 && landed - e.mark >= 6) || (age > 3500 && now - lastNews > 2500) || age > 9000)) return;
+      if (e.slot) { e.slot = false; running--; pump(); } // the rest of the line does not wait behind it
+      ask(e);
+    });
+  }, 400);
+  function pump() { while (!held && running < 4 && line.length) fetchImg(entry(line.shift())); }
   function getImg(src) {
     if (!src) return null;
-    const im = entry(src);
-    if (!im.started) fetchImg(im, src);
-    return im.ok ? im : null;
+    const e = entry(src);
+    if (!e.started) fetchImg(e);
+    return e.ok ? e.im : null;
   }
   FF.getImg = getImg;
   FF.preload = (srcs) => { srcs.forEach((src) => { if (src && !imgCache[src]) { entry(src); line.push(src); } }); pump(); };
   // still on its way: draw nothing for now, never a stand-in
   const coming = (src) => !!src && !settled(src);
   FF.imgComing = coming;
+  FF.imgWaiting = () => [...open].slice(0, 4).map((e) => e.src.split('/').pop() + ' ' + Math.round((Date.now() - e.at) / 1000) + 's');
   const itemPics = (it) => ['clean', 'dirty', 'rare', 'legendary'].map((k) => it.art[k]).filter(Boolean);
   FF.warmItem = (it) => FF.preload(itemPics(it));
   FF.preloadItemImages = function () {
@@ -1468,18 +1504,20 @@ window.FF = window.FF || {};
   };
   FF.whenOpen = (f) => { if (held) onOpen.push(f); else f(); }; // after the opening pictures: the sounds wait for this
   FF.allLoaded = (srcs) => srcs.every((src) => !src || settled(src));
-  // call cb once the listed pictures are really here. Gives up only on pictures that keep failing,
-  // or when nothing at all has arrived for 30 s (the connection is gone).
-  FF.whenLoaded = function (srcs, cb, onProgress) {
-    const list = srcs.filter(Boolean);
+  // call cb once the listed pictures are really here; `nice` ones are only waited for as long as the others take, plus 2.5 s.
+  // Gives up only on pictures that keep failing, or when nothing at all has arrived for 30 s (the connection is gone).
+  FF.whenLoaded = function (srcs, cb, onProgress, nice) {
+    const must = srcs.filter(Boolean), list = must.concat((nice || []).filter(Boolean));
     list.forEach(getImg);
-    if (!FF.allLoaded(list)) held = true; // the background line stands still while the player is waiting for these
+    if (!FF.allLoaded(must)) held = true; // the background line stands still while the player is waiting for these
     lastNews = Date.now();
+    let ready = 0;
     (function check() {
-      const left = list.filter((src) => !settled(src));
-      if (left.length && Date.now() - lastNews > 30000) { left.forEach((src) => { imgCache[src].dead = true; }); left.length = 0; }
+      const left = list.filter((src) => !settled(src)), now = Date.now(), need = left.filter((src) => must.includes(src));
+      if (need.length && now - lastNews > 30000) { need.forEach((src) => { imgCache[src].dead = true; }); need.length = 0; }
+      if (!need.length && !ready) ready = now;
       if (onProgress) onProgress(list.length ? 1 - left.length / list.length : 1);
-      if (left.length) setTimeout(check, 80);
+      if (need.length || (left.length && now - ready < 2500)) setTimeout(check, 80);
       else { held = false; pump(); cb(); onOpen.splice(0).forEach((f) => f()); }
     })();
   };
@@ -1489,7 +1527,7 @@ window.FF = window.FF || {};
   FF.bgImage = (k) => {
     const im = getImg(FF.BG_FILES[k]), n = +k.slice(4);
     if (im || !coming(FF.BG_FILES[k])) return im;
-    for (let i = n - 1; i >= 0; i--) { const o = imgCache[FF.BG_FILES['shop' + i]]; if (o && o.ok) return o; }
+    for (let i = n - 1; i >= 0; i--) { const o = imgCache[FF.BG_FILES['shop' + i]]; if (o && o.ok) return o.im; }
     return null; // a new shop shows the old walls until its own are here
   };
   // rare = recoloured, legendary = gold. Done on the pixels (canvas filters are missing in some browsers).
@@ -2060,6 +2098,35 @@ window.FF = window.FF || {};
     x.fillRect(0, 0, 128, 128);
     return c; // code drawing: not cached, the picture may still arrive
   }
+  // How a tool looks at each rank: 1 from level 5, 2 from 10, 3 from 20. The coloured parts take the rank's colour, the bare
+  // metal turns brass and then gold. A master tool is gold all over, with the grips in the rank's colour.
+  FF.TOOL_LOOK = [null, { hue: 28, sat: 0.95, col: '#ff9a3c' }, { hue: 152, sat: 0.75, col: '#39d39a' }, { hue: 282, sat: 0.72, col: '#b86bff' }];
+  const lookCache = {};
+  function toolLook(name, rank, gold) {
+    const key = name + rank + (gold ? 'g' : '');
+    if (lookCache[key]) return lookCache[key];
+    const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
+    if (!im) return null;
+    const c = document.createElement('canvas'), n = c.width = c.height = im.naturalWidth, x = c.getContext('2d');
+    x.drawImage(im, 0, 0, n, n);
+    const g = gold ? document.createElement('canvas') : null;
+    if (g) { g.width = g.height = n; g.getContext('2d').drawImage(tinted(im, 'legendary', name + ':gold' + n), 0, 0); }
+    const d = x.getImageData(0, 0, n, n), p = d.data, gp = g && g.getContext('2d').getImageData(0, 0, n, n).data, L = FF.TOOL_LOOK[rank];
+    const metal = rank === 1 ? [1.12, 0.98, 0.74] : rank === 2 ? [1.2, 1.0, 0.6] : [1.28, 1.02, 0.46];
+    const f = (l, q, s) => { const k = (q + L.hue / 30) % 12, a = s * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+    for (let i = 0; i < p.length; i += 4) {
+      if (!p[i + 3]) continue;
+      const mx = Math.max(p[i], p[i + 1], p[i + 2]), mn = Math.min(p[i], p[i + 1], p[i + 2]), l = (mx + mn) / 510, s = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255));
+      const line = Math.max(0, Math.min(1, (mx - 50) / 40)); // the drawn outline stays
+      const grip = Math.max(0, Math.min(1, (s - 0.3) / 0.15)), lc = Math.min(0.9, l * 1.04 + 0.02);
+      for (let q = 0; q < 3; q++) {
+        const col = f(lc, [0, 8, 4][q], L.sat), bare = gp ? gp[i + q] : Math.min(255, p[i + q] * metal[q]);
+        p[i + q] = p[i + q] * (1 - line) + (col * grip + bare * (1 - grip)) * line;
+      }
+    }
+    x.putImageData(d, 0, 0);
+    return (lookCache[key] = c);
+  }
   I.arrowL = function (c, x, y, s) {
     c.save(); c.translate(x, y); c.scale(s / 100, s / 100);
     shape(c, '#fff', () => { c.moveTo(30, -40); c.lineTo(-30, 0); c.lineTo(30, 40); c.closePath(); }, 8);
@@ -2085,6 +2152,8 @@ window.FF = window.FF || {};
   FF.LATE_FILES = {};
   if (ART_ON) FF.DECOR2.forEach((d) => FF.DECOR_SLOTS.forEach((sl) => { FF.LATE_FILES['deco_' + d.id + '_' + sl] = ART + 'workshop/deco_' + d.id + '_' + sl + '.webp'; }));
   FF.icon = function (name, c, x, y, s, extra) {
+    const lk = /^(\w+):r([123])(g?)$/.exec(name);
+    if (lk) { const im = toolLook(lk[1], +lk[2], !!lk[3]); if (im) { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; } name = lk[1]; }
     if (name.endsWith(':gold')) { c.drawImage(goldIcon(name.slice(0, -5)), x - s / 2, y - s / 2, s, s); return; }
     const im = FF.ICON_FILES[name] && getImg(FF.ICON_FILES[name]);
     if (im) { c.drawImage(im, x - s / 2, y - s / 2, s, s); return; }
@@ -2519,7 +2588,9 @@ window.FF = window.FF || {};
     };
   }
 
+  let seenW = 0, seenH = 0;
   function resize() {
+    seenW = window.innerWidth; seenH = window.innerHeight;
     const ww = window.innerWidth, wh = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     dpr = Math.min(dpr, Math.max(1, Math.sqrt(3.7e6 / (ww * wh)))); // big retina screens: at most ~2560x1440 real pixels, so it stays smooth
@@ -2685,6 +2756,7 @@ window.FF = window.FF || {};
     { key: 'daily', at: 11, text: 'unlock_daily', icon: 'gift' },
     { key: 'luck', at: 12, text: 'unlock_luck', icon: 'eye' },
     { key: 'skills', at: 13, text: 'unlock_skills', icon: 'task' },
+    { key: 'gear', at: 14, text: 'unlock_gear', icon: 'gift' },
     { key: 'achievements', at: 15, text: 'unlock_achievements', icon: 'star' },
     { key: 'staff', at: 17, text: 'unlock_staff', icon: 'staff' },
     { key: 'workshop', at: 20, text: 'unlock_workshop', icon: 'frag_gear' },
@@ -2788,17 +2860,55 @@ window.FF = window.FF || {};
     S.ws.gift = true;
     Object.keys(FF.WORKSHOP_GIFT).forEach((k) => { S.ws.frags[k] += FF.WORKSHOP_GIFT[k]; });
   }
+  // ---------- the outfit (js/gear.js): S.gear = { own: { 'hat:canvas': stars }, on: { hat: 'canvas' } } ----------
+  const gearSet = (id) => FF.GEAR_SETS.findIndex((q) => q.id === id);
+  const gearStars = (slot, set) => { const v = S.gear && S.gear.own[slot + ':' + set]; return v === undefined || !S.gear ? -1 : v; };
+  function gearValue(slot, set, stars) { return FF.GEAR_SLOTS.find((q) => q.id === slot).v[gearSet(set)] * (1 + 0.2 * Math.max(0, stars)); }
+  let gearSum = null; // recounted when something is bought or changed
+  function gear(what) {
+    if (!S.gear) return 0;
+    if (!gearSum) {
+      gearSum = { rare: 0, price: 0, speed: 0, bids: 0, par: 0, frags: 0, orders: 0, lucky: 0 };
+      const n = {}, key = { hat: 'rare', apron: 'price', gloves: 'speed', boots: 'bids' };
+      FF.GEAR_SLOTS.forEach(({ id }) => { const on = S.gear.on[id]; if (!on) return; n[on] = (n[on] || 0) + 1; gearSum[key[id]] += gearValue(id, on, gearStars(id, on)); });
+      FF.GEAR_SETS.forEach((q) => { if (n[q.id] >= 2) gearSum[q.two[0]] += q.two[1]; if (n[q.id] >= 4) gearSum[q.four[0]] += q.four[1]; });
+    }
+    return gearSum[what];
+  }
+  const gearCost = (slot, set) => { const q = FF.GEAR_SETS[gearSet(set)], st = gearStars(slot, set); return st < 0 ? q.cost : Math.round(q.cost * FF.GEAR_UP[st]); };
+  function gearCan(slot, set) { // 'chapter', 'parts', 'coins', 'max' or null when it can be bought or improved
+    const q = FF.GEAR_SETS[gearSet(set)], st = gearStars(slot, set);
+    if (st >= FF.GEAR_STARS) return 'max';
+    if (st < 0 && chaptersDone() < q.chapter) return 'chapter';
+    if (st < 0 && q.parts && !(S.ws && canPay(q.parts, S.ws.parts))) return 'parts';
+    return S.coins >= gearCost(slot, set) ? null : 'coins';
+  }
+  function gearBuy(slot, set) {
+    if (gearCan(slot, set)) { FF.Audio.deny(); return; }
+    const q = FF.GEAR_SETS[gearSet(set)], st = gearStars(slot, set);
+    spend(gearCost(slot, set)); if (st < 0 && q.parts) pay(q.parts, S.ws.parts);
+    S.gear.own[slot + ':' + set] = st + 1;
+    if (st < 0) S.gear.on[slot] = set;
+    gearSum = null; manHop = perfNow; FF.Audio.buy(); FF.Audio.gold(); sparkleBurst(230, 280, 30, 240); markSave();
+    if (st < 0) { const n = FF.GEAR_SLOTS.filter((w) => S.gear.on[w.id] === set).length; if (n === 2 || n === 4) { banner(t('set_bonus_on'), q.color, t('gset_' + set) + ' ' + n + '/4: ' + gearBonus(n === 2 ? q.two : q.four)); confetti(230, 260, 50); } }
+  }
+  function gearWear(slot, set) { S.gear.on[slot] = S.gear.on[slot] === set ? null : set; gearSum = null; manHop = perfNow; FF.Audio.pop(); sparkleBurst(230, 280, 14, 160); markSave(); }
+  // the real chance of a rare or golden find if the outfit gave this much
+  function rareChance(v) { gear('rare'); const keep = gearSum.rare; gearSum.rare = v; const w = rarityWeights(); gearSum.rare = keep; return Math.round((1000 * (w.rare + w.legendary)) / (w.common + w.rare + w.legendary)) / 10 + '%'; }
+  const gearBonus = (b) => t('gb_' + b[0], { n: b[1] });
+  // everybody starts with the plain cap
+  function gearStart() { if (!S.gear && has('gear')) { S.gear = { own: { 'hat:canvas': 0 }, on: { hat: 'canvas' } }; gearSum = null; markSave(); } }
   const masterCount = () => Object.keys(S.ws.master).length;
   const decoSetDone = (id) => FF.DECOR_SLOTS.every((sl) => S.ws.deco[id + ':' + sl]);
   const decoAll = () => FF.DECOR_SETS.every((d) => decoSetDone(d.id));
-  function toolBoost(tool) { return (S.ws.master[tool] ? 1.15 : 1) * (masterCount() >= 3 ? 1.1 : 1); }
+  function toolBoost(tool) { return (1 + gear('speed') / 100) * (S.ws.master[tool] ? 1.15 : 1) * (masterCount() >= 3 ? 1.1 : 1); }
   function canPay(cost, bag) { return Object.keys(cost).every((k) => (bag[k] || 0) >= cost[k]); }
   function pay(cost, bag) { Object.keys(cost).forEach((k) => { bag[k] -= cost[k]; }); }
   // fragments dropped by a finished item
   function rollDrops(def, rarity) {
     const out = {};
     const bias = FF.FRAG_BIAS[def.set] || ['gear', 'screw'];
-    let n = (supOn('glitter') ? 2 : 1) * 1 + (supOn('glitter') ? 1 : 0) + (rarity === 'rare' ? 1 : 0) + (rarity === 'legendary' ? 2 : 0) + (Math.random() < 0.3 + 0.12 * talCount('thrifty') ? 1 : 0);
+    let n = (supOn('glitter') ? 2 : 1) * 1 + (supOn('glitter') ? 1 : 0) + (rarity === 'rare' ? 1 : 0) + (rarity === 'legendary' ? 2 : 0) + (Math.random() < 0.3 + 0.12 * talCount('thrifty') ? 1 : 0) + gear('frags');
     while (n--) { const f = Math.random() < 0.7 ? bias[Math.floor(Math.random() * 2)] : FF.FRAGS[Math.floor(Math.random() * 5)]; out[f] = (out[f] || 0) + 1; }
     if (rarity === 'legendary' || (rarity === 'rare' && Math.random() < 0.08) || (['overseas', 'estate', 'museum'].includes(S.src) && Math.random() < 0.1)) out.gold = (out.gold || 0) + 1;
     Object.keys(out).forEach((k) => { S.ws.frags[k] += out[k]; });
@@ -2840,8 +2950,14 @@ window.FF = window.FF || {};
       || FF.DECOR_SETS.some((d) => FF.DECOR_SLOTS.some((sl) => !S.ws.deco[d.id + ':' + sl] && canPay(d.cost, S.ws.parts)));
   }
   // the gold version of a tool's picture once its master tool is crafted
-  const ti = (tool) => (S.ws && S.ws.master[tool] ? tool + ':gold' : tool);
+  // the picture of a tool as this player owns it: it changes at level 5, 10 and 20, and turns gold as a master tool
+  const rankOf = (tool, lv) => { const n = lv === undefined ? S.up[tool] || 0 : lv; return n >= 20 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; };
+  const ti = (tool, lv) => { const m = S.ws && S.ws.master[tool], r = rankOf(tool, lv); return r ? tool + ':r' + r + (m ? 'g' : '') : m ? tool + ':gold' : tool; };
 
+  const SHELF_PRICE = 0.02;
+  // more guests than goods: the chance that two of them want the same piece, and the higher bid
+  const guests = () => (1 + 0.15 * S.up.sign) * (decoSetDone('rustic') ? 1.3 : 1);
+  const bidChance = () => Math.min(0.75, 0.4 * (guests() - 1) + gear('bids') / 100), BID = 1.5;
   function priceOf(spec) {
     const def = itemById(spec.id);
     // later pieces take about 1.6 times as long to clean as they once did, and pay for it
@@ -2853,8 +2969,11 @@ window.FF = window.FF || {};
     p *= 1 + FF.DEPT.bonus * (S.dept[def.set] || 0);
     if (supOn('wax')) p *= 1.25;
     p *= (1 + FF.MASTERY.price * mastOf(def.id)) * (1 + achPrice() / 100 + FF.TRAIN.price * trainSum() + 0.02 * talCount('bright')
-      + FF.HALL.price * S.hall.length + FF.HALL.shinePrice * shineSum() + FF.FAIR.price * S.fairs + FF.DECOR2_BONUS * deco2Sets());
+      + FF.HALL.price * S.hall.length + FF.HALL.shinePrice * shineSum() + FF.DECOR2_BONUS * deco2Sets());
     if (decoSetDone('retro')) p *= 1.1;
+    p *= 1 + SHELF_PRICE * (S.shelves - 1); // more to choose from
+    p *= 1 + gear('price') / 100;
+    p *= 1 + FF.FAIR.price * S.fairs; // fame, on its own: the hundredth fair is worth as much as the first
     if (decoAll()) p *= 1.1;
     return Math.round(p);
   }
@@ -2937,18 +3056,20 @@ window.FF = window.FF || {};
     glue: { r: () => 20 + 1.5 * lvOf('glue'), power: () => 0.5 * (1 + 0.2 * lvOf('glue')) },
     mallet: { r: () => 44 + 2 * lvOf('mallet'), power: () => 0.05 * (1 + 0.2 * lvOf('mallet')), tap: () => 1.5 * (1 + 0.18 * lvOf('mallet')) },
   };
-  // Pace. Better tools get tougher dirt: without this a full tool cleans a whole step in 3-4 seconds. The toughness is fixed
-  // when a piece arrives, so a new upgrade is always felt.
+  // Pace. The dirt gets tougher with the story and with practice at a step, never because a tool was upgraded:
+  // someone who keeps up spends 7-10 s on a step, every extra level is time saved, falling behind costs time.
   const TOOL0 = {}; // reach and power of each tool at level 0
   [['hose', 30, 0.3], ['scraper', 24, 0.28], ['buffer', 36, 0.2], ['sander', 32, 0.24], ['spray', 36, 0.3], ['duster', 48, 0.2], ['heatgun', 30, 0.2], ['glue', 20, 0.5]].forEach((a) => { TOOL0[a[0]] = a; });
-  // how much of the tool's growth the dirt takes back, tuned with a mouse at a steady hand's speed to 7-10 s a step
-  const PACE = { hose: 1.2, glue: 1, scraper: 0.55, buffer: 0.72, duster: 0.75, sander: 0.4, spray: 0.6, heatgun: 0.8, max: 30 };
+  const PACE = { hose: 1.1, glue: 0.5, scraper: 0.42, buffer: 0.55, duster: 0.4, sander: 0.15, spray: 0.5, heatgun: 0.7, max: 30 };
+  const KEEP_UP = [0, 1, 3, 5, 7, 9, 11, 14, 17, 19, 21, 23, 25]; // tool level expected after so many chapters
   function toughness(tool, stepKey) {
-    const b = TOOL0[tool], T = TOOLS[tool];
+    const b = TOOL0[tool], T = TOOLS[tool], ch = Math.min(chaptersDone(), 12);
     if (!b) return 1;
-    const wide = T.spread ? 1 + Math.max(...T.spread()) : 1;
-    const v = (T.r() / b[1]) * wide * (T.power() / b[2]) * (has('skills') ? 1 + 0.05 * skillLv(stepKey) : 1);
-    return clamp(Math.pow(v, PACE[tool]), 1, PACE.max);
+    const own = S.up[tool], tal = S.tal[tool];
+    S.up[tool] = Math.min(KEEP_UP[ch], Math.floor(Math.max((S.xp[stepKey] || 0) / 900, (S.itemsDone - 20) / 12))); S.tal[tool] = null; // the same tool as it is expected to be by now
+    const wide = T.spread ? 1 + Math.max(...T.spread()) : 1, v = (T.r() / b[1]) * wide * (T.power() / toolBoost(tool) / b[2]) * (1 + 0.05 * Math.min(ch * 1.4, 16));
+    S.up[tool] = own; if (tal) S.tal[tool] = tal; else delete S.tal[tool];
+    return clamp(Math.pow(v, PACE[tool]) * (1 + 0.07 * ch), 1, PACE.max);
   }
   // master tools (workshop) make their tool stronger
   Object.keys(TOOLS).forEach((k) => {
@@ -2959,7 +3080,7 @@ window.FF = window.FF || {};
     if (tp0) T0.tap = () => tp0() * toolBoost(k);
   });
   function helperLevel(tool) { return tool === 'buffer' ? S.up.auto : tool === 'hose' ? roleStar('wash') * 0.8 : tool === 'scraper' ? roleStar('scrape') * 0.8 : 0; }
-  const lvOf = (k) => (S.up[k] <= 10 ? S.up[k] : 10 + (S.up[k] - 10) * 0.4);
+  const lvOf2 = (n) => (n <= 10 ? n : 10 + (n - 10) * 0.4), lvOf = (k) => lvOf2(S.up[k]);
   const hasTal = (k, id) => !!(S.tal[k] && S.tal[k].includes(id));
   const talCount = (id) => Object.values(S.tal).filter((q) => q.includes(id)).length;
   function formOn(tool) { return S.up[tool] >= 5; }
@@ -3342,10 +3463,21 @@ window.FF = window.FF || {};
   }
 
   let C = null; // current job
+  function jobPics(spec) {
+    const def = itemById(spec.id), steps = spec.steps || def.steps;
+    return [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(FF.grimeFor(steps), steps.map((k) => FF.ICON_FILES[FF.STEPS[k].tool]));
+  }
+  // the pieces that are certain to come next are fetched while this one is being cleaned
+  function fetchAhead() {
+    const n = S.itemsDone, list = S.queue.slice(0, 2).concat(FF.SCRIPTED.slice(n + 1, n + 4), S.order ? [{ id: S.order.id, rarity: 'common' }] : []);
+    // later on the next piece is drawn by lot: have two of this source ready to choose from
+    if (n >= FF.SCRIPTED.length) ITEMS.filter((i) => curSource().sets.includes(i.set) && i.unlockAt <= n && i.id !== S.lastId).sort(() => Math.random() - 0.5).filter((i, k, all) => all.slice(0, k).filter((q) => !FF.allLoaded(jobPics(q))).length < 2).slice(0, 6).forEach((i) => list.push({ id: i.id, rarity: 'common' }));
+    list.forEach((q) => jobPics(q).forEach(FF.getImg));
+  }
   function newJob(spec, startStep) {
     // hold the job until its pictures are here: never start on a stand-in drawing 
     const def = itemById(spec.id), steps = spec.steps || def.steps;
-    const need = [def.art.clean, def.art.dirty, def.art[spec.rarity]].concat(FF.grimeFor(steps), steps.map((k) => FF.ICON_FILES[FF.STEPS[k].tool]));
+    const need = jobPics(spec);
     if (!FF.allLoaded(need)) {
       C = null;
       S.cur = { id: spec.id, rarity: spec.rarity, daily: spec.daily, steps: spec.steps, step: startStep || 0 };
@@ -3358,6 +3490,7 @@ window.FF = window.FF || {};
   }
   let jobWait = null;
   function startJob(spec, startStep) {
+    setTimeout(fetchAhead, 1500);
     resetGesture();
     G.grab = null;
     const def = itemById(spec.id);
@@ -3466,6 +3599,7 @@ window.FF = window.FF || {};
     FF.Audio.pop();
     return true;
   }
+  const stickersPer = (lv) => 1 + 0.12 * lvOf2(lv);
   function pullSticker(x, y) {
     const g = G.grab, pc = g.pc;
     const d = Math.hypot(x - g.sx, y - g.sy);
@@ -3478,6 +3612,10 @@ window.FF = window.FF || {};
     if (pc.pull >= 1) {
       const k = 900 / Math.max(1, d);
       popPiece(g.L, pc, (x - g.sx) * k, (y - g.sy) * k - 200);
+      // a better heat gun loosens the neighbours too: they come off with the one you pull
+      let more = stickersPer(S.up.heatgun) - 1; more = Math.floor(more) + (Math.random() < more % 1 ? 1 : 0);
+      g.L.pieces.filter((q) => !q.gone && q !== pc && q.cells.length).sort((a, b) => Math.hypot(a.x - pc.x, a.y - pc.y) - Math.hypot(b.x - pc.x, b.y - pc.y)).slice(0, more)
+        .forEach((q) => popPiece(g.L, q, (x - g.sx) * k * rand(0.6, 1.2), (y - g.sy) * k - rand(80, 260)));
       G.grab = null;
       if (perfNow - G.niceT > 1.2) { G.niceT = perfNow; floatText(t('nice_rip'), x, y - 40, '#c9f27a', 26); }
       checkStep();
@@ -3619,7 +3757,9 @@ window.FF = window.FF || {};
     const kind = GESTURE[L.st.tool] || 'rub';
     if (G.grab || L.part) return; // pulling a sticker / fitting a part, not rubbing
     const q = gestureFit(kind, x1 - x0, y1 - y0, Math.hypot(x1 - x0, y1 - y0));
-    const pw = power * gestureMult(kind, q) * (supOn('foam') ? 1.3 : 1);
+    // by the way travelled, not by the number of mouse events: a 120 Hz screen must not clean twice as fast as a 60 Hz one
+    const way = Math.min(1, Math.hypot(x1 - x0, y1 - y0) / (n * (kind === 'slow' || L.st.tool === 'glue' ? 5 : 10)));
+    const pw = power * way * gestureMult(kind, q) * (supOn('foam') ? 1.3 : 1);
     for (let i = 1; i <= n; i++) for (const o of spread) removed += dab(L, lerp(lx0, lx1, i / n) + o * r, lerp(ly0, ly1, i / n), r, pw);
     // praise a good motion now and then
     if (kind !== 'rub' && q > 0.75 && removed > 0.05 && perfNow - G.niceT > 1.6) {
@@ -3701,7 +3841,7 @@ window.FF = window.FF || {};
     C.phase = 'stepdone';
     C.t = 0;
     flash = 0.7;
-    FF.Audio.stepDone(C.step);
+    FF.Audio.stepDone(C.step); manHop = perfNow;
     FF.Audio.tool(null, 0);
     for (let i = 0; i < 26; i++) {
       const a = Math.random() * Math.PI * 2, rr = Math.random() * 150;
@@ -3841,7 +3981,7 @@ window.FF = window.FF || {};
     C.phase = 'done';
     C.t = 0;
     // quality: how fast you restored it (better tools make 3 stars easier)
-    const par = 10 * C.layers.length * (1 + 0.15 * roleStar('master')) * (masterCount() >= 6 ? 1.25 : 1) * (supOn('oil') ? 1.35 : 1);
+    const par = 10 * C.layers.length * (1 + 0.15 * roleStar('master')) * (masterCount() >= 6 ? 1.25 : 1) * (supOn('oil') ? 1.35 : 1) * (1 + gear('par') / 100);
     const wt = C.workT || 0;
     C.quality = wt <= par ? 3 : wt <= par * 1.7 ? 2 : 1;
     C.price = Math.round(priceOf(C.spec) * [0, 0.85, 1, 1.25][C.quality]);
@@ -3916,7 +4056,9 @@ window.FF = window.FF || {};
     markSave();
     const wanted = wantedSpec();
     if (!wanted && curSource().auction && S.itemsDone >= FF.SCRIPTED.length) { startAuction(); return; }
-    const next = wanted || nextSpec();
+    let next = wanted || nextSpec();
+    // nobody waits for a picture when something else is ready to be cleaned
+    if (!wanted && S.itemsDone >= FF.SCRIPTED.length) for (let i = 0; i < 25 && !FF.allLoaded(jobPics(next)); i++) next = nextSpec();
     newJob(next);
   }
   // ---------- auction: pick one of three dirty lots, sparkles hint at rarity ----------
@@ -3978,8 +4120,11 @@ window.FF = window.FF || {};
     const def = pool[Math.floor(Math.random() * pool.length)] || ITEMS[0];
     return { id: def.id, rarity: rollRarity(false, src.rare) };
   }
+  function rarityWeights(minRare, bonus) {
+    return { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + (supOn('gloves') ? 16 : 0) + 4 * S.up.luck + (bonus || 0) + 3 * roleStar('appraise') + (decoSetDone('antique') ? 6 : 0) + gear('rare'), legendary: FF.RARITY.legendary.weight + 0.15 * gear('rare') + 1.5 * S.up.luck + roleStar('lucky') };
+  }
   function rollRarity(minRare, bonus) {
-    const w = { common: minRare ? 0 : FF.RARITY.common.weight, rare: FF.RARITY.rare.weight + (supOn('gloves') ? 16 : 0) + 4 * S.up.luck + (bonus || 0) + 3 * roleStar('appraise') + (decoSetDone('antique') ? 6 : 0), legendary: FF.RARITY.legendary.weight + 1.5 * S.up.luck + roleStar('lucky') };
+    const w = rarityWeights(minRare, bonus);
     let r = Math.random() * (w.common + w.rare + w.legendary);
     for (const k of FF.RARITY_ORDER) { if ((r -= w[k]) < 0) return k; }
     return 'common';
@@ -4014,6 +4159,7 @@ window.FF = window.FF || {};
   function checkOrder() {
     const o = S.order;
     if (!o || C.spec.id !== o.id || C.quality < o.minQ) return;
+    o.coins = Math.round(o.coins * (1 + gear('orders') / 100));
     S.coins += o.coins;
     S.earned += o.coins;
     S.ordersDone++;
@@ -4091,7 +4237,7 @@ window.FF = window.FF || {};
   function staffAnyReady() { return FF.STAFF.some((st) => staffCanUp(st)); }
   function roleText(st) {
     const n = Math.max(1, crewStar(st.id) + FF.TRAIN.role * (S.train[st.id] || 0)), r1 = (q) => Math.round(q * 10) / 10;
-    const v = { sales: r1(5 * n), guard: Math.round(50 * n), tips: r1(4 * n), master: Math.round(15 * n) }[st.role];
+    const v = { sales: r1(5 * n), guard: Math.round(10 * n), tips: r1(4 * n), master: Math.round(15 * n) }[st.role];
     return t('role_' + st.role, { n: v });
   }
   function drawChest(time) {
@@ -4539,7 +4685,8 @@ window.FF = window.FF || {};
   }
   function dealsNow() {
     if (!S.deals || S.itemsDone >= S.deals.at + FF.DEALS.every) {
-      const l = FF.DEALS.list.map((q) => q.id), out = [];
+      const useful = FF.MASTER.some((m) => !S.ws.master[m.tool]) || FF.DECOR_SETS.some((d) => !decoSetDone(d.id)) || UPG.some((u) => isTool(u) && S.up[u.id] < 21) || FF.GEAR_SETS.some((q) => q.parts && FF.GEAR_SLOTS.some((w) => gearStars(w.id, q.id) < 0));
+      const l = FF.DEALS.list.map((q) => q.id).filter((id) => id !== 'parts' || useful), out = [];
       while (out.length < 3) out.push(l.splice(Math.floor(Math.random() * l.length), 1)[0]);
       S.deals = { at: S.itemsDone, ids: out, got: {} };
       markSave();
@@ -4559,7 +4706,35 @@ window.FF = window.FF || {};
     else { queueFind('rare'); note = t('ad_rare_queued'); }
     FF.Audio.buy(); floatText(note || t('dl_' + id), 480, 260, '#ffe066', 28); markSave();
   }
-  const fairCost = () => worth(Math.min(FF.FAIR.max, FF.FAIR.items + FF.FAIR.grow * S.fairs));
+  // ---------- swaps: whatever piles up is worth something ----------
+  const spareCards = () => FF.STAFF.reduce((a, q) => a + (crewStar(q.id) >= FF.STAFF_MAX_STAR ? S.crew[q.id].shards : 0), 0);
+  function tradeHave(what) { return what === 'frags' ? FF.FRAGS.reduce((a, q) => a + (q === 'gold' ? 0 : S.ws.frags[q]), 0) : what === 'gold' ? S.ws.frags.gold : what === 'cards' ? spareCards() : nextSource() ? 0 : S.stars; }
+  function tradeBusy(id) { return id === 'party' ? supOn('wax') && S.sup.wax > 5 : (id === 'rare' || id === 'gold') && S.queue.length >= 3; }
+  function doTrade([id, what, n]) {
+    if (!S.ws || tradeHave(what) < n || tradeBusy(id)) { FF.Audio.deny(); return; }
+    if (what === 'frags') for (let i = 0; i < n; i++) { const f = FF.FRAGS.filter((q) => q !== 'gold').sort((a, b) => S.ws.frags[b] - S.ws.frags[a])[0]; S.ws.frags[f]--; }
+    else if (what === 'gold') S.ws.frags.gold -= n;
+    else if (what === 'cards') { let left = n; FF.STAFF.forEach((q) => { if (crewStar(q.id) >= FF.STAFF_MAX_STAR) { const k = Math.min(left, S.crew[q.id].shards); S.crew[q.id].shards -= k; left -= k; } }); }
+    else S.stars -= n;
+    if (id === 'rare') queueFind('rare'); else if (id === 'gold') queueFind('legendary'); else if (id === 'party') { S.sup.wax = 10; S.sup.foam = 10; } else giveChest('gold');
+    S.n.trades = (S.n.trades || 0) + 1;
+    FF.Audio.gold(); confetti(480, 260, 30); floatText(t('tr_' + id), 480, 240, '#ffe066', 28); markSave();
+  }
+  function drawTrades(f) {
+    txt(t('trades_hint'), f.x + f.w / 2, f.y + 96, 16, '#6b5446', 'center', { weight: 'normal', maxW: 700 });
+    FF.TRADES.forEach((q, i) => {
+      const [id, what, n, icon] = q, x = f.x + 24 + (i % 2) * 372, y = f.y + 118 + Math.floor(i / 2) * 146, have = tradeHave(what), ok = have >= n && !tradeBusy(id);
+      rrect(x, y, 360, 134, 16, '#f3e3c3', OL, 3);
+      rrect(x + 10, y + 12, 84, 84, 14, '#fff', OL, 3); FF.icon(icon, ctx, x + 52, y + 54, 66);
+      txt(n + ' ' + t('tw_' + what), x + 52, y + 114, 14, have >= n ? OL : '#d0342c', 'center', { maxW: 92 });
+      txt(t('tr_' + id), x + 108, y + 28, 20, OL, 'left', { maxW: 240 });
+      wrap(t('tr_' + id + '_d'), 14, 236).slice(0, 2).forEach((ln, k) => txt(ln, x + 108, y + 52 + k * 18, 14, '#6b5446', 'left', { weight: 'normal' }));
+      txt(t('tr_have', { n: fmt(have) }), x + 108, y + 108, 14, '#8a7060', 'left', { maxW: 110 });
+      const dy = button(x + 226, y + 84, 122, 42, ok ? '#36a98f' : '#b8aa98', () => doTrade(q), 'trade_' + id, !ok);
+      txt(t(tradeBusy(id) ? 'tr_wait' : 'tr_go'), x + 287, y + 105 + dy, 17, '#fff', 'center', { maxW: 110 });
+    });
+  }
+  const fairCost = () => worth(FF.FAIR.items + FF.FAIR.grow * S.fairs);
   const fairOpen = () => chaptersDone() >= FF.FAIR.chapter;
   let fairT = 0; // the crowd after a fair
   function holdFair() {
@@ -4642,6 +4817,7 @@ window.FF = window.FF || {};
       markSave();
     }
     for (let i = 0; i < S.shelves; i++) if (!S.shelf[i] && S.stock.length && !reserved[i]) { S.shelf[i] = S.stock.shift(); FF.Audio.pop(); markSave(); }
+    gearStart();
     settle();
     const free = [], out = onShelf(), shown = out + (S.win && !reserved[WIN] ? 1 : 0);
     if (shown > lowest()) {
@@ -4652,8 +4828,10 @@ window.FF = window.FF || {};
     if (free.length && spawnT <= 0 && customers.length < 4 && !customers.some((cu) => cu.slot === null)) { // whoever is already waiting goes first
       const slot = free[0] === WIN && Math.random() < 0.5 ? WIN : free[Math.floor(Math.random() * free.length)]; // the window catches the eye
       reserved[slot] = true;
-      customers.push({ x: 990, slot, tx: standBy(slot), state: 'in', t: 0, look: newLook(), face: -1 });
-      spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (fairT > 0 ? 3 : 1) / (1 + 0.25 * S.tier) / (1 + 0.15 * S.up.sign) / (decoSetDone('rustic') ? 1.3 : 1) * (!keepOut() || shown > keepOut() ? 1 : shown === keepOut() ? 2 : 3.5); // fewer people when there is less to see
+      const bid = customers.length < 3 && Math.random() < bidChance(), at = standBy(slot);
+      customers.push({ x: 990, slot, tx: at, state: 'in', t: 0, look: newLook(), face: -1, bid });
+      if (bid) customers.push({ x: 1050, slot: -1, tx: Math.min(930, at + 46), state: 'in', t: 0, look: newLook(), face: -1, fan: true }); // the one who bids against them
+      spawnT = S.sold < 2 ? 0.8 : rand(2.5, 5.5) / (fairT > 0 ? 3 : 1) / (1 + 0.25 * S.tier) / guests() * (!keepOut() || shown > keepOut() ? 1 : shown === keepOut() ? 2 : 3.5); // fewer people when there is less to see
     }
     // nothing for sale yet: someone still drops by and waits for the piece you are working on
     if (!free.length && !customers.length && spawnT <= 0 && !keepOut()) { // only the very first stall, with nothing on show
@@ -4669,20 +4847,22 @@ window.FF = window.FF || {};
         cu.face = -1;
         if (cu.x <= cu.tx) { cu.x = cu.tx; cu.state = cu.slot === null ? 'wait' : 'look'; cu.t = 0; }
       } else if (cu.state === 'look') {
-        if (cu.t > 1.0 / (1 + 0.3 * roleStar('sales'))) { buyer = cu.look.i; sell(cu.slot); buyer = -1; cu.state = 'out'; cu.t = 0; }
+        if (cu.t > 1.0 / (1 + 0.3 * roleStar('sales'))) { if (!cu.fan) { buyer = cu.look.i; sell(cu.slot, cu.bid); buyer = -1; } cu.state = 'out'; cu.t = 0; }
       } else {
         cu.x += 210 * dt;
         cu.face = 1;
       }
     });
-    customers = customers.filter((cu) => cu.x < 1010);
+    customers = customers.filter((cu) => cu.x < 1010 || cu.state === 'in');
   }
-  function sell(slot) {
+  function sell(slot, bid) {
     const item0 = getSlot(slot);
     reserved[slot] = false;
     if (!item0) return;
     setSlot(slot, null);
-    const item = { price: slotPrice(slot, item0) };
+    const item = { price: Math.round(slotPrice(slot, item0) * (bid ? BID : 1)) };
+    if (Math.random() * 100 < gear('lucky')) { item.price *= 3; const q = slotPos(slot); floatText(t('lucky_sale'), clamp(q.x, 720, 880), q.y - 84, '#ffd23f', 26); FF.Audio.gold(); }
+    if (bid) { const q = slotPos(slot); floatText(t('bidding'), clamp(q.x, 720, 880), q.y - 62, '#ff9a3c', 24); }
     S.coins += item.price;
     S.earned += item.price;
     S.sold++;
@@ -4721,7 +4901,7 @@ window.FF = window.FF || {};
       const need = rankNeed(u);
       if (need) { pay(need, S.ws.parts); talentPick = { tool: u.id, at: S.up[u.id] }; modal = 'talent'; FF.Audio.gold(); }
       S.up[u.id]++;
-      if (u.form && S.up[u.id] === 5) { banner(t('new_form'), '#ef8a3c', t(u.form)); FF.Audio.gold(); }
+      if (isTool(u) && [5, 10, 20].includes(S.up[u.id])) { banner(t('new_form'), FF.TOOL_LOOK[rankOf(u.id)].col, u.form && S.up[u.id] === 5 ? t(u.form) : t('up_' + u.id), ti(u.id)); FF.Audio.gold(); }
     }
     FF.Audio.buy();
     sparkleBurst(480, 280, 20, 200);
@@ -4729,13 +4909,27 @@ window.FF = window.FF || {};
     markSave();
   }
   function anyAffordable() { return has('upgrades') && UPG.some((u) => canBuy(u)); }
+  // what one more level really does, in numbers
+  function toolSpeed(id) { const T = TOOLS[id], b = TOOL0[id]; if (!b) return T.tap() / 1.5; return (T.r() / b[1]) * (T.spread ? 1 + Math.max(...T.spread()) : 1) * (T.power() / b[2]); }
+  function upGain(u, lvl, mx) {
+    const pc = (v) => Math.round(v * 100) + '%', to = (a, b) => (lvl >= mx ? a : a + ' > ' + b);
+    if (u.id === 'heatgun') return t('gain_stick', { v: to(stickersPer(lvl).toFixed(1), stickersPer(lvl + 1).toFixed(1)) });
+    if (isTool(u)) { const a = toolSpeed(u.id); S.up[u.id]++; const b = toolSpeed(u.id); S.up[u.id]--; return t('gain_speed', { v: to(pc(a), pc(b)) }); }
+    if (u.id === 'tags') return t('gain_price', { v: to('+' + lvl * 5 + '%', '+' + (lvl + 1) * 5 + '%') });
+    if (u.id === 'sign') { const q = (n) => { const s0 = S.up.sign; S.up.sign = n; const v = pc(bidChance()); S.up.sign = s0; return v; }; return t('gain_bids', { v: to(q(lvl), q(lvl + 1)) }); }
+    if (u.id === 'shelf') return t('gain_price', { v: to('+' + pc(SHELF_PRICE * lvl), '+' + pc(SHELF_PRICE * (lvl + 1))) });
+    if (u.id === 'auto') return t('gain_help', { v: to(lvl, lvl + 1) });
+    if (u.id === 'storage') return t('gain_away', { v: to(8 + 4 * lvl + 'h +' + lvl * 10 + '%', 12 + 4 * lvl + 'h +' + (lvl + 1) * 10 + '%') });
+    if (u.id === 'luck') { const q = (n) => { const S0 = S.up.luck; S.up.luck = n; const w = rarityWeights(); S.up.luck = S0; return Math.round((100 * (w.rare + w.legendary)) / (w.common + w.rare + w.legendary)) + '%'; }; return t('gain_rare', { v: to(q(lvl), q(lvl + 1)) }); }
+    return null;
+  }
   function upDesc(u) {
     if (u.id === 'window') return t('up_window_d', { n: Math.round((WIN_MULT[Math.min(3, S.window + 1)] - 1) * 100) });
     if (u.form && S.up[u.id] < 5) return t('form_at', { name: t(u.form) });
     if (u.form) return t(u.form);
     return upDesc0(u);
   }
-  function upDesc0(u) { return u.id === 'shop' ? t('up_shop_d', { n: Math.round(((TIERS[Math.min(3, S.tier + 1)].mult / tier().mult) - 1) * 100) }) : t('up_' + u.id + '_d'); }
+  function upDesc0(u) { return u.id === 'shop' && S.tier >= 3 ? t('gain_price', { v: 'x' + tier().mult }) : u.id === 'shop' ? t('up_shop_d', { n: Math.round(((TIERS[Math.min(3, S.tier + 1)].mult / tier().mult) - 1) * 100) }) : t('up_' + u.id + '_d'); }
 
   // ---------- daily / offline ----------
   function dailyAvailable() { return has('daily') && S.daily !== todayStr() && !S.queue.some((q) => q.daily) && !(C && C.spec.daily); }
@@ -4759,19 +4953,22 @@ window.FF = window.FF || {};
       S.shelf[i] = { id: def.id, rarity: 'common', price: Math.round(priceOf({ id: def.id, rarity: 'common' })), at: null };
     }
   }
+  // While away the shop earns about 0.4 pieces' worth an hour. A night must not bring more than a day of play, or nothing is left to earn.
+  function awayCoins(mins) {
+    const items = (mins / 60) * 0.4 * (1 + 0.1 * (S.up.storage || 0)) * (1 + 0.1 * roleStar('guard')) * (decoSetDone('grand') ? 1.5 : 1);
+    return Math.round(S.itemsDone > 60 ? items * S.avg : Math.min(items * S.avg, mins * S.shelves * (2 + 2 * S.tier)));
+  }
   (function calcOffline() {
     const away = Math.min((8 + 4 * ((S.up && S.up.storage) || 0)) * 3600, (Date.now() - (S.lastSeen || Date.now())) / 1000);
     if (away < 90 || S.itemsDone < 1) return;
     const mins = away / 60;
-    let coins = Math.floor(mins * S.shelves * (2 + 2 * S.tier) * (1 + 0.25 * (S.up.storage || 0)) * (1 + 0.5 * roleStar('guard')));
+    let coins = awayCoins(mins);
     const canSell = Math.floor(mins * 1.5 * S.shelves);
     let n = 0;
     if (S.win && n < canSell) { coins += slotPrice(WIN, S.win); S.win = null; n++; }
     while (S.stock.length && n < canSell) { coins += S.stock.shift().price; n++; }
     for (let i = S.shelves - 1; i >= 0 && n < canSell && onShelf() > keepOut(); i--) if (S.shelf[i]) { coins += S.shelf[i].price; S.shelf[i] = null; n++; }
     S.sold += n;
-    coins = keepUp(coins, mins * 0.08);
-    if (decoSetDone('grand')) coins = Math.round(coins * 1.5);
     if (coins > 0) { offline = { coins, items: n }; S.n.offline++; if (away >= 8 * 3600) S.hid.sleep = S.hid.sleep || 1; }
   })();
 
@@ -4808,7 +5005,8 @@ window.FF = window.FF || {};
       if (pd || inWork(p)) { ptr.drag = true; if (!pd && !grabSticker(p.x, p.y)) tapAt(p.x, p.y); }
     }
   });
-  cv.addEventListener('pointermove', (e) => {
+  let heardMove = 0;
+  const onMove = (e) => {
     if (FF.Ads.frozen) return;
     // the button came up somewhere we never heard about: let go, or hovering stays dead
     if (ptr.down && e.pointerType !== 'touch' && e.buttons === 0) { pressedHit = null; pressedKey = null; endPtr({ pointerId: ptr.primaryId, clientX: e.clientX, clientY: e.clientY }); }
@@ -4822,8 +5020,16 @@ window.FF = window.FF || {};
     } else if (G.grab && !modal) pullSticker(p.x, p.y);
     else if (ptr.drag && !modal) rub(ptr.x, ptr.y, p.x, p.y);
     else if (!ptr.touch && !ptr.down && !modal && inWork(ptr) && inWork(p) && !findHit(p.x, p.y)) rub(ptr.x, ptr.y, p.x, p.y);
+    /*TEST*/ window.__why = modal ? '有窗口 ' + modal : ptr.down ? '按着' : !inWork(p) ? '不在工作台上' : findHit(p.x, p.y) ? '在按钮上 ' + findHit(p.x, p.y).key : !C || C.phase !== 'clean' ? '不是擦的时候' : '在擦'; /*ENDTEST*/
     ptr.x = p.x; ptr.y = p.y;
-  });
+  };
+  cv.addEventListener('pointermove', (e) => { heardMove = performance.now(); onMove(e); });
+  // the older mouse events as a second ear, in case the browser stops sending the newer ones
+  window.addEventListener('mousemove', (e) => { if (performance.now() - heardMove > 250) onMove({ clientX: e.clientX, clientY: e.clientY, buttons: e.buttons, pointerType: 'mouse', pointerId: ptr.primaryId }); });
+  // coming back to the page: nothing is still held down
+  const letGo = () => { if (ptr.down) { pressedHit = null; pressedKey = null; endPtr({ pointerId: ptr.primaryId, clientX: -999, clientY: -999 }); } };
+  window.addEventListener('blur', letGo);
+  window.addEventListener('pageshow', letGo);
   function endPtr(e) {
     if (e.pointerId !== ptr.primaryId) return;
     const p = toLogical(e);
@@ -4996,7 +5202,7 @@ window.FF = window.FF || {};
     if (C.phase === 'clean' && L && helperLevel(L.st.tool)) {
       const rx = STAGE.cx + Math.sin(C.autoT * 1.3) * 120, ry = STAGE.cy + Math.sin(C.autoT * 2.1 + 1) * 110;
       if (L.st.tool === 'buffer') FF.icon('robot', ctx, rx, ry, 54);
-      else FF.icon(L.st.tool === 'hose' ? 'staff_pip' : 'staff_otto', ctx, rx, ry, 56, L.st.tool === 'hose' ? '#3f9fb0' : '#a8663a');
+      else FF.sprite(ctx, staffPic(L.st.tool === 'hose' ? 'pip' : 'otto'), rx, ry + 6, 86);
     }
     // item name
     const ny = C.phase === 'done' ? 74 : 82; // finished: make room for the "Shiny!" stamp
@@ -5090,7 +5296,7 @@ window.FF = window.FF || {};
   function drawToolbar(time) {
     if (!C || C.phase === 'done' || C.phase === 'fly') return;
     const n = C.layers.length;
-    const x0 = 62, gap = n > 3 ? 96 : 112, y = 476;
+    const x0 = 62, gap = n > 4 ? 84 : n > 3 ? 94 : 112, y = 476; // the craftsman stands to the right
     const px = x0 + gap * (n - 1) + 82;
     ctx.strokeStyle = OL;
     ctx.lineWidth = 6;
@@ -5122,7 +5328,7 @@ window.FF = window.FF || {};
       txt(Math.floor(progress() * 100) + '%', px, y, 32, '#fff7e0', 'center', { stroke: OL, sw: 7 });
       if (FF.Ads.rewardedAvailable() && C.phase === 'clean' && S.itemsDone >= 3) { // the first pieces teach the tools
         const mine = C, at = C.step;
-        adButton(486, y - 26, 146, 52, 'ad_skip', () => { if (C === mine && C.step === at) skipStep(); });
+        adButton(8, 240, 150, 46, 'ad_skip', () => { if (C === mine && C.step === at) skipStep(); });
       }
     }
   }
@@ -5204,7 +5410,7 @@ window.FF = window.FF || {};
     const L = curLayer();
     // the arrow only goes away when the tool that replaces it can really be drawn
     const inHand = G.grab || (L.part && !L.part.placed) ? 'hand' : L.part ? 'screwdriver' : L.st.tool;
-    cv.style.cursor = !ptr.touch && inWork(ptr) && !FF.imgComing(FF.ICON_FILES[inHand]) ? 'none' : 'default';
+    cv.style.cursor = !ptr.touch && inWork(ptr) && !FF.imgComing(FF.ICON_FILES[inHand]) /*TEST*/ && !window.__arrow /*ENDTEST*/ ? 'none' : 'default';
     if (!show) return;
     const r = TOOLS[L.st.tool].r() * STAGE.s;
     const sp = TOOLS[L.st.tool].spread ? TOOLS[L.st.tool].spread() : [0];
@@ -5216,6 +5422,11 @@ window.FF = window.FF || {};
       sp.forEach((o) => { ctx.moveTo(ptr.x + o * r + r, ptr.y); ctx.arc(ptr.x + o * r, ptr.y, r, 0, 7); });
       ctx.fill();
       ctx.restore();
+    }
+    if (!L.part && rankOf(L.st.tool)) { // a ranked tool glows in its colour, brighter while it works
+      const col = FF.TOOL_LOOK[rankOf(L.st.tool)].col, gr = r * 1.25, g = ctx.createRadialGradient(ptr.x, ptr.y, gr * 0.2, ptr.x, ptr.y, gr);
+      g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.save(); ctx.globalAlpha = (0.12 + 0.07 * rankOf(L.st.tool)) * (rubLevel > 0.05 ? 1.5 : 1); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ptr.x, ptr.y, gr, 0, 7); ctx.fill(); ctx.restore();
     }
     if (G.grab) { FF.icon('hand', ctx, ptr.x + 14, ptr.y + 22, 64); return; }
     if (L.part) {
@@ -5341,6 +5552,7 @@ window.FF = window.FF || {};
       ctx.restore();
     }
     txt(t('shop_' + S.tier), 800, 85, 18, '#fff7e0', 'center', { maxW: goldSign ? 150 : 176, stroke: OL, sw: 4 });
+    if (S.fairs) { FF.sprite(ctx, 'badges/laurel', 668, 84, 50); txt(String(S.fairs), 668, 83, S.fairs > 99 ? 14 : 18, '#ffe066', 'center', { stroke: OL, sw: 4 }); } // fame: fairs held
     // window (becomes a display case once bought)
     if (!S.window && sbg) {
       // the picture already has a painted window here
@@ -5395,6 +5607,7 @@ window.FF = window.FF || {};
       txt(String(S.stock.length), 701, 409, 14, '#fff');
     }
     if (S.tier === 0) drawToFix(time);
+    if (!modal) drawStroll(1 / 60);
     // customers
     customers.forEach((cu) => {
       FF.drawCustomer(ctx, cu.x, FLOOR_Y, cu.look, cu.state === 'look' || cu.state === 'wait' ? 0 : cu.t, cu.face);
@@ -5416,35 +5629,7 @@ window.FF = window.FF || {};
         ctx.restore();
       }
     });
-    // buttons
-    const by = 486;
-    if (has('upgrades')) {
-      const wide = !has('workshop');
-      const bw = wide ? 150 : 100;
-      const dy = button(648, by, bw, 48, '#ef8a3c', () => openModal('upgrades'), 'btn_up');
-      FF.icon('wrench', ctx, 670, by + 24 + dy, 30);
-      txt(t('upgrades'), wide ? 732 : 712, by + 24 + dy, wide ? 17 : 14, '#fff', 'center', { maxW: wide ? 104 : 60 });
-      if (anyAffordable() || staffAnyReady() || !S.seen.upgrades || (has('supplies') && !S.seen.tab5) || [['depts', 6], ['decor', 7], ['hall', 8], ['crates', 9]].some((q) => has(q[0]) && !S.seen['tab' + q[1]])) dot(648 + bw - 6, by + 4, time);
-      if (!S.seen.upgrades && S.coins >= 25 && !modal) {
-        const ay = by - 40 + Math.sin(time * 8) * 8;
-        FF.icon('arrow', ctx, 722, ay, 46);
-        txt(t('tut_upgrade'), 722, ay - 40, 17, '#fff', 'center', { stroke: OL, sw: 5 });
-      }
-    }
-    if (has('collection')) {
-      const wide = !has('workshop');
-      const bx = wide ? 804 : 752, bw = wide ? 150 : 100;
-      const dy = button(bx, by, bw, 48, '#c24a6a', () => openModal('collection'), 'btn_col');
-      FF.icon('book', ctx, bx + 22, by + 24 + dy, 30);
-      txt(t('collection'), wide ? 888 : bx + 64, by + 24 + dy, wide ? 17 : 14, '#fff', 'center', { maxW: wide ? 104 : 60 });
-      if (!S.seen.collection || marketReady() || achReady()) dot(bx + bw - 6, by + 4, time);
-    }
-    if (has('workshop')) {
-      const dy = button(856, by, 100, 48, '#2f8fd8', () => openModal('workshop'), 'btn_ws');
-      FF.icon('frag_gear', ctx, 878, by + 24 + dy, 30);
-      txt(t('workshop'), 920, by + 24 + dy, 14, '#fff', 'center', { maxW: 60 });
-      if (wsReady() || !S.seen.workshop) dot(950, by + 4, time);
-    }
+    drawHubButtons(time);
   }
   // a waiting customer thinks of the piece on your bench, all shiny
   function drawWish(cu, time) {
@@ -5680,25 +5865,132 @@ window.FF = window.FF || {};
   }
 
   // ---------- modals ----------
+  // ---------- where everything about growing lives: five groups, one button each, bookmarks down the side of the window ----------
+  // page: [name, icon, window, tab, feature that opens it, staff mode]
+  const HUBS = [
+    { id: 'tools', icon: 'm_tools', col: '#ef8a3c', at: 'upgrades', pages: [['tools', 'm_tools', 'upgrades', 0, 'upgrades'], ['master', 'hose:gold', 'workshop', 1, 'workshop'], ['parts', 'part_handle', 'workshop', 0, 'workshop'], ['skills', 'm_skills', 'upgrades', 3, 'skills'], ['gear', '', 'gear', 0, 'gear']] },
+    { id: 'shop', icon: 'shop', col: '#36a98f', at: 'shelf', pages: [['shopup', 'm_plan', 'upgrades', 1, 'shelf'], ['depts', 'm_depts', 'upgrades', 6, 'depts'], ['decor', 'm_decor', 'upgrades', 7, 'decor'], ['craft', 'part_lacquer', 'workshop', 2, 'workshop'], ['hall', 'm_hall', 'upgrades', 8, 'hall']] },
+    { id: 'team', icon: 'staff_rosa', col: '#2f8fd8', at: 'staff', pages: [['staff', 'staff_rosa', 'upgrades', 2, 'staff', 0], ['train', 'm_train', 'upgrades', 2, 'train', 1]] },
+    { id: 'store', icon: 'm_supplies', col: '#7b58c8', at: 'daily', pages: [['supplies', 'm_supplies', 'upgrades', 5, 'supplies'], ['specials', 'm_deals', 'upgrades', 9, 'crates'], ['trades', 'm_fragbag', 'upgrades', 10, 'crates'], ['gems', 'gem', 'upgrades', 4, 'daily']] },
+    { id: 'book', icon: 'book', col: '#c24a6a', at: 'collection', pages: [['story', 'm_story', 'story', 0, 'collection'], ['tasks', 'task', 'story', 1, 'collection'], ['found', 'book', 'collection', 0, 'collection'], ['ach', 'm_goldsign', 'ach', 0, 'achievements']] },
+  ];
+  // an old save: what is open already is not news
+  if (!S.hubs) { S.hubs = 1; if (S.itemsDone > 12) HUBS.forEach((h) => h.pages.forEach((p) => { if (has(p[4])) S.seen['pg_' + p[0]] = 1; })); }
+  const pagesOf = (h) => h.pages.filter((p) => has(p[4]));
+  function hereNow() { // the group and page on screen, if the open window belongs to one
+    for (const h of HUBS) for (const p of h.pages) {
+      if (p[2] !== modal) continue;
+      if (modal === 'upgrades' ? p[3] === upTab && (p[5] === undefined || p[5] === staffMode) : modal === 'workshop' ? p[3] === wsTab : modal === 'story' ? p[3] === storyTab : true) return { h, p };
+    }
+    return null;
+  }
+  function openPage(p) {
+    modal = p[2]; upPage = 0;
+    if (modal === 'upgrades') { upTab = p[3]; if (p[5] !== undefined) staffMode = p[5]; } else if (modal === 'workshop') wsTab = p[3]; else if (modal === 'story') storyTab = p[3];
+    S.seen['pg_' + p[0]] = 1; if (p[0] === 'tools') S.seen.upgrades = 1; if (p[0] === 'found') S.seen.collection = 1;
+    markSave(); FF.Audio.click();
+  }
+  // 2: something new, or a reward to collect (red dot). 1: something to buy with what you have (green arrow). 0: nothing
+  const news = {}; let newsT = -9;
+  function pageNews(p) {
+    const k = p[0];
+    if (!S.seen['pg_' + k] && !(k === 'tasks')) return 2;
+    const cs = (cost) => S.coins >= cost;
+    if (k === 'ach') return achReady() ? 2 : 0;
+    if (k === 'staff') return staffAnyReady() ? 1 : 0;
+    if (k === 'trades') return S.ws && FF.TRADES.some((q) => tradeHave(q[1]) >= 3 * q[2] && !tradeBusy(q[0])) ? 1 : 0;
+    if (k === 'specials') return fairOpen() && !waitFor(S.fairAt, FF.FAIR.every) && cs(fairCost()) ? 1 : 0;
+    if (k === 'gear') return S.gear && FF.GEAR_SETS.some((q) => FF.GEAR_SLOTS.some((w) => gearStars(w.id, q.id) < 0 && !gearCan(w.id, q.id))) ? 1 : 0;
+    const ok = k === 'tools' || k === 'shopup' ? UPG.some((u) => u.tab === (k === 'tools' ? 0 : 1) && canBuy(u))
+      : k === 'master' ? FF.MASTER.some((m) => !S.ws.master[m.tool] && masterOpen(m) && canPay(m.cost, S.ws.parts))
+      : k === 'craft' ? FF.DECOR_SETS.some((d) => FF.DECOR_SLOTS.some((sl) => !S.ws.deco[d.id + ':' + sl] && canPay(d.cost, S.ws.parts)))
+      : k === 'depts' ? FF.MARKETS.some((m) => S.markets[m.id] && (S.dept[m.id] || 0) < deptCap() && cs(deptCost(m.id)))
+      : k === 'decor' ? FF.DECOR2.some((d) => cs(d.cost) && FF.DECOR_SLOTS.some((sl) => !S.ws.deco[d.id + ':' + sl]))
+      : k === 'hall' ? S.hall.length < hallCap() && cs(hallCost(S.hall.length))
+      : k === 'train' ? FF.STAFF.some((st) => crewStar(st.id) && (S.train[st.id] || 0) < crewStar(st.id) * FF.TRAIN.perStar && cs(trainCost(st))) : false;
+    return ok ? 1 : 0;
+  }
+  function newsOf(p) { // looked at twice a second, not every frame
+    if (perfNow - newsT > 0.5 || perfNow < newsT) { newsT = perfNow; HUBS.forEach((h) => h.pages.forEach((q) => { news[q[0]] = has(q[4]) ? pageNews(q) : 0; })); }
+    return news[p[0]] || 0;
+  }
+  function mark(n, x, y) {
+    if (n === 2) { dot(x, y, perfNow); return; }
+    if (n !== 1) return;
+    ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fillStyle = '#36a98f'; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x + 5, y + 1); ctx.lineTo(x + 2, y + 1); ctx.lineTo(x + 2, y + 5); ctx.lineTo(x - 2, y + 5); ctx.lineTo(x - 2, y + 1); ctx.lineTo(x - 5, y + 1); ctx.closePath(); ctx.fillStyle = '#fff'; ctx.fill();
+  }
+  // the row under the shop: same size, same order, always the same place; a group appears when its first page opens
+  // the people you hired walk through the shop, in their splendid clothes once they have five stars
+  const staffPic = (id) => 'staffbody/' + id + '_' + (crewStar(id) >= FF.STAFF_MAX_STAR ? 1 : 0);
+  let stroll = null, strollT = 4, strollN = 0;
+  function drawStroll(dt) {
+    if (!stroll) {
+      strollT -= dt; if (strollT > 0) return;
+      const crew = FF.STAFF.filter((st) => crewStar(st.id)); if (!crew.length) return;
+      stroll = { st: crew[strollN++ % crew.length], x: 612, t: 0, to: rand(690, 880) };
+    }
+    const q = stroll; q.t += dt;
+    const walk = q.leave || q.x < q.to;
+    if (!q.leave && q.x < q.to) q.x += 62 * dt; else if (!q.leave) { q.stay = (q.stay || 0) + dt; if (q.stay > 7) q.leave = 1; } else q.x -= 62 * dt;
+    if (q.leave && q.x < 606) { stroll = null; strollT = 5; return; }
+    const im = FF.pic(staffPic(q.st.id)); if (!im) return;
+    const h = 112, w = (im.naturalWidth * h) / im.naturalHeight, bob = walk ? Math.abs(Math.sin(q.t * 8)) * 4 : 0;
+    ctx.save(); ctx.beginPath(); ctx.rect(642, 52, 318, 488); ctx.clip(); ctx.translate(q.x, 456 - bob); ctx.rotate(walk ? Math.sin(q.t * 8) * 0.03 : 0); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+    if (q.stay > 0.4 && !q.leave) { // says what good he does
+      const s = t(q.st.name) + ': ' + roleText(q.st), tw = Math.min(190, 24 + s.length * 6.6), cx = clamp(q.x, 646 + tw / 2, 954 - tw / 2);
+      rrect(cx - tw / 2, 316, tw, 26, 10, '#fff', OL, 2); txt(s, cx, 330, 13, OL, 'center', { maxW: tw - 12 });
+    }
+  }
+  function drawHubButtons(time) {
+    HUBS.forEach((h, i) => {
+      if (!has(h.at)) return;
+      const x = 645 + i * 63, w = 60, y = 480, ps = pagesOf(h), n = ps.length ? Math.max(...ps.map(newsOf)) : 0;
+      const dy = button(x, y, w, 56, h.col, () => { const want = ps.find((p) => newsOf(p) === 2) || ps[0]; openPage(want); }, 'hub_' + h.id);
+      FF.icon(h.icon, ctx, x + w / 2, y + 21 + dy, 34);
+      txt(t('hub_' + h.id), x + w / 2, y + 44 + dy, 14, '#fff', 'center', { maxW: w - 8, stroke: OL, sw: 4 });
+      mark(n, x + w - 5, y + 5);
+      if (h.id === 'tools' && !S.seen.upgrades && S.coins >= 25 && !modal) {
+        const ay = y - 34 + Math.sin(time * 8) * 8;
+        FF.icon('arrow', ctx, x + w / 2 + 14, ay, 46);
+        txt(t('tut_upgrade'), 722, ay - 40, 17, '#fff', 'center', { stroke: OL, sw: 5 });
+      }
+    });
+  }
+  // the bookmarks of the open group
+  function drawBookmarks(h, cur, x, y) {
+    pagesOf(h).forEach((p, i) => {
+      const on = p === cur, w = on ? 102 : 92, by = y + i * 76, bx = x - w + 8;
+      const dy = button(bx, by, w, 68, on ? h.col : '#d9c7a8', () => openPage(p), 'pg_' + p[0]);
+      const cx = bx + (w - 8) / 2;
+      if (p[0] === 'gear') FF.sprite(ctx, 'gear/hat_leather', cx, by + 25 + dy, 44); else FF.icon(p[1], ctx, cx, by + 25 + dy, 36);
+      txt(t('pg_' + p[0]), cx, by + 54 + dy, 15, on ? '#fff' : OL, 'center', on ? { maxW: w - 18, stroke: OL, sw: 4 } : { maxW: w - 18 });
+      if (!on) mark(newsOf(p), bx + 9, by + 8);
+    });
+  }
   function modalFrame(title, w, h, color, noClose, back) {
+    const here = hereNow();
     hit(0, 0, W, H, () => {}, 'blocker');
     ctx.fillStyle = 'rgba(30,20,14,0.6)';
     ctx.fillRect(0, 0, W, H);
     const wall = back && FF.pic(back);
     if (wall) { ctx.drawImage(wall, 0, -26, W, W * wall.naturalHeight / wall.naturalWidth); ctx.fillStyle = 'rgba(30,20,14,0.12)'; ctx.fillRect(0, 0, W, H); }
-    const x = (W - w) / 2, y = (H - h) / 2 + 10;
+    const inner = w;
+    if (here) { w = 822; h = 452; title = t('pg_' + here.p[0]); }
+    const x = here ? 114 : (W - w) / 2, y = (H - h) / 2 + 10, mid = x + w / 2;
+    if (here) drawBookmarks(here.h, here.p, x, y + 34);
     rrect(x, y + 6, w, h, 24, 'rgba(0,0,0,0.3)');
-    if (FF.nine(ctx, 'panel', x - 8, y - 8, w + 16, h + 16)) FF.nine(ctx, 'title', W / 2 - Math.min(w - 130, 380) / 2, y - 27, Math.min(w - 130, 380), 58) || rrect(x + 20, y - 22, w - 40, 48, 18, color || '#ef8a3c', OL, 4);
+    if (FF.nine(ctx, 'panel', x - 8, y - 8, w + 16, h + 16)) FF.nine(ctx, 'title', mid - Math.min(w - 130, 380) / 2, y - 27, Math.min(w - 130, 380), 58) || rrect(x + 20, y - 22, w - 40, 48, 18, color || '#ef8a3c', OL, 4);
     else {
       rrect(x, y, w, h, 24, '#fff7e0', OL, 5);
       rrect(x + 20, y - 22, w - 40, 48, 18, color || '#ef8a3c', OL, 4);
     }
-    txt(title, W / 2, y + 2, 26, '#fff', 'center', { stroke: OL, sw: 5 });
+    txt(title, mid, y + 2, 26, '#fff', 'center', { stroke: OL, sw: 5 });
     const close = () => { modal = null; FF.Audio.click(); };
-    if (noClose) return { x, y, w, h };
+    if (noClose) return here ? { x: x + (w - Math.min(inner, w)) / 2, y, w: Math.min(inner, w), h } : { x, y, w, h };
     if (FF.sprite(ctx, 'ui/close', x + w - 12, y + 2 + (pressedKey === 'btn_close' ? 3 : 0), 56)) hit(x + w - 42, y - 28, 60, 60, close, 'btn_close');
     else { const dy = button(x + w - 40, y - 26, 56, 56, '#e2563f', close, 'btn_close'); FF.icon('close', ctx, x + w - 12, y + 2 + dy, 36); }
-    return { x, y, w, h };
+    return here ? { x: x + (w - Math.min(inner, w)) / 2, y, w: Math.min(inner, w), h } : { x, y, w, h };
   }
   let upTab = 0;
   const GEM_ITEMS = [
@@ -5743,21 +6035,15 @@ window.FF = window.FF || {};
     txt(req, bx + bw / 2, y + 56, 12, OL, 'center', { maxW: bw - 10 });
   }
   function drawUpgrades() {
-    const f = modalFrame(t('upgrades'), 780, 452, '#ef8a3c', false, 'bg/mall');
-    const TB = [[0, 'tab_tools', 0, 'm_tools'], [1, 'tab_shop', 0, 'm_plan'], [2, 'tab_staff', 0, 'm_train'], [3, 'tab_skills', 0, 'm_skills'], [4, 'tab_gems', 0, 'gem'], [5, 'tab_supplies', 'supplies', 'm_supplies'], [6, 'tab_depts', 'depts', 'm_depts'], [7, 'tab_decor', 'decor', 'm_decor'], [9, 'tab_crates', 'crates', 'm_deals'], [8, 'tab_hall', 'hall', 'm_hall']].filter((q) => !q[2] || has(q[2]));
-    if (!TB.some((q) => q[0] === upTab)) upTab = 0;
-    // five sections fit in one row; after that two rows of five
-    const two = TB.length > 5, per = two ? 5 : TB.length, tw = Math.floor((732 + 8) / per) - 8, Y0 = two ? 28 : 0;
-    const go = (i) => { const n = TB[i][0]; if (upTab !== n) upPage = 0; upTab = n; if (n > 4) { S.seen['tab' + n] = 1; markSave(); } };
-    for (let q = 0; q < TB.length; q += per) tabs(TB.slice(q, q + per).map((x) => t(x[1])), TB.findIndex((x) => x[0] === upTab) - q, f.x + 24, f.y + (two ? 28 + (q / per) * 39 : 34), tw, (i) => go(q + i), '#ef8a3c', two ? 36 : 40, TB.slice(q, q + per).map((x) => x[3]));
-    TB.forEach((q, i) => { if (q[2] && !S.seen['tab' + q[0]]) dot(f.x + 24 + (i % per) * (tw + 8) + tw - 6, f.y + (two ? 32 + Math.floor(i / per) * 39 : 38), perfNow); });
-    const pos0 = (i) => ({ x: f.x + 24 + (i % 2) * 372, y: f.y + 84 + Y0 + Math.floor(i / 2) * 88 });
+    const f0 = modalFrame(t('upgrades'), 780, 452, '#ef8a3c', false, 'bg/mall');
+    const f = Object.assign({}, f0, { y: f0.y - 52, h: f0.h + 52 }), two = true, Y0 = 28; // the bookmarks took the place of the old tab rows
+    const pos0 = (i) => ({ x: f.x + 24 + (i % 2) * 372, y: f.y + 84 + Y0 + Math.floor(i / 2) * 97 });
     // long lists (tools, skills) show 6 cards per page
     const pager = (n, dotOther) => {
       const pages = Math.ceil(n / 6);
       if (pages < 2) return;
       if (upPage >= pages) upPage = pages - 1;
-      const cx = f.x + f.w / 2 + (two && upTab === 2 ? 190 : 0), y = f.y + (two ? 377 : 352);
+      const cx = f.x + f.w / 2 + 0, y = f.y + 408;
       const d1 = button(cx - 110, y, 64, 38, upPage > 0 ? '#ef8a3c' : '#d9c7a8', () => { if (upPage > 0) { upPage--; FF.Audio.click(); } }, 'pg_prev');
       FF.icon('arrowL', ctx, cx - 78, y + 19 + d1, 24);
       txt((upPage + 1) + ' / ' + pages, cx, y + 20, 18, OL);
@@ -5772,6 +6058,7 @@ window.FF = window.FF || {};
     if (upTab === 7) { drawDecorShop(f); return; }
     if (upTab === 8) { drawHall(f); return; }
     if (upTab === 9) { drawSpecials(f); return; }
+    if (upTab === 10) { drawTrades(f); return; }
     if (upTab === 4) {
       GEM_ITEMS.forEach((g, i) => {
         const { x, y } = pos(i);
@@ -5815,10 +6102,6 @@ window.FF = window.FF || {};
       return;
     }
     if (upTab === 2) {
-      if (has('train')) {
-        [t('hire_stars'), t('training')].forEach((lb, i) => { const on = (staffMode === 1) === (i === 1), dy = button(two ? f.x + 24 + i * 162 : f.x + f.w / 2 - 158 + i * 162, f.y + (two ? 377 : 398), 154, 40, on ? '#ef8a3c' : '#d9c7a8', () => { staffMode = i; FF.Audio.click(); }, 'smode' + i); txt(lb, two ? f.x + 101 + i * 162 : f.x + f.w / 2 - 81 + i * 162, f.y + (two ? 398 : 419) + dy, 18, on ? '#fff' : OL, 'center'); });
-        if (!S.seen.train && staffMode === 1) { S.seen.train = 1; markSave(); }
-      }
       pager(FF.STAFF.length);
       FF.STAFF.forEach((st, i) => {
         if (!onPage(i)) return;
@@ -5858,7 +6141,12 @@ window.FF = window.FF || {};
       if (!onPage(i)) return;
       const { x, y } = pos(i);
       const lvl = upLevel(u), mx = upMax(u);
-      card(x, y, u.icon, t('up_' + u.id), upDesc(u), t('level', { n: lvl + (u.id === 'shelf' ? 1 : 0) }), u.color);
+      const gain = upGain(u, lvl, mx), tool = isTool(u);
+      card(x, y, tool ? ti(u.id) : u.icon, t('up_' + u.id), gain || upDesc(u), t('level', { n: lvl + (u.id === 'shelf' ? 1 : 0) }), u.color);
+      if (tool && !upReq(u) && !rankNeed(u)) { // the next look, with the level that brings it
+        const nx = [5, 10, 20].find((q) => q > lvl);
+        if (nx) { FF.icon(ti(u.id, nx), ctx, x + 211, y + 64, 26); txt(String(nx), x + 194, y + 66, 12, '#8a7060', 'right'); }
+      }
       const req = upReq(u);
       if (req) { lockedOver(x, y, req); return; }
       const bx = x + 236, bw = 110;
@@ -5891,8 +6179,7 @@ window.FF = window.FF || {};
     });
   }
   function drawWorkshop(time) {
-    const f = modalFrame(t('workshop'), 820, 452, '#2f8fd8');
-    tabs([t('ws_tab_parts'), t('ws_tab_master'), t('ws_tab_decor')], wsTab, f.x + 24, f.y + 34, 180, (i) => { wsTab = i; }, '#2f8fd8');
+    const f0 = modalFrame(t('workshop'), 820, 452, '#2f8fd8'), f = Object.assign({}, f0, { y: f0.y - 30, h: f0.h + 30 });
     const W2 = S.ws;
     if (wsTab === 0) {
       // fragments, each with a 3-for-1 trade button
@@ -5931,7 +6218,7 @@ window.FF = window.FF || {};
         rrect(x, y, 148, 132, 16, own ? '#fff3c4' : '#f3e3c3', own ? '#e2a21b' : OL, 3);
         ctx.save();
         if (!open) { ctx.globalAlpha = 0.3; ctx.filter = 'grayscale(1)'; }
-        FF.icon(own ? m.tool + ':gold' : m.tool, ctx, x + 74, y + 40, 60);
+        FF.icon(own ? ti(m.tool) : m.tool, ctx, x + 74, y + 40, 60);
         ctx.restore();
         if (own) { FF.icon('check', ctx, x + 130, y + 16, 24); txt(t('up_' + m.tool) || m.tool, x + 74, y + 88, 13, '#8a6a12', 'center', { maxW: 136 }); txt('+15%', x + 74, y + 110, 16, '#8a6a12', 'center'); return; }
         if (!open) { txt(t('master_need_tool'), x + 74, y + 92, 12, '#6b5446', 'center', { maxW: 136, weight: 'normal' }); return; }
@@ -6027,7 +6314,7 @@ window.FF = window.FF || {};
         drawCell(it.id, 'legendary', got, x, y, 75, 44);
       });
       setCard(set, f.x + 584, gy, 216, 244);
-      achButton(f);
+
       return;
     }
     const m = FF.MARKETS[colTab];
@@ -6066,7 +6353,7 @@ window.FF = window.FF || {};
       txt(next ? n + '/' + next : t('mastery_max'), x + cw - 4, gy + 263, 13, '#6b5446', 'right', { maxW: 52 });
     });
     if (has('mastery')) txt(t('mastery'), gx - 10, gy + 263, 15, '#a1572a', 'right', { maxW: 84 });
-    achButton(f);
+
     txt(t('found', { n: foundN, m: ITEMS.filter((q) => !q.story).length * 3 }) + '   ·   ' + t('stars_hint'), f.x + (has('achievements') ? 290 : f.w / 2), f.y + f.h - 22, 15, '#6b5446', 'center', { weight: 'normal', maxW: has('achievements') ? 520 : f.w - 40 });
   }
   function drawCell(id, r, got, x, y, w, h) {
@@ -6268,12 +6555,11 @@ window.FF = window.FF || {};
     if (v > 0) rrect(50, 36, Math.max(11, (112 * v) / n), 11, 5, g && g.special ? '#9b4fd1' : '#36a98f', OL, 2);
     txt(fmt(v) + '/' + fmt(n), 168, 42, 13, '#6b5446', 'left', { maxW: 40 });
     ctx.restore();
-    if (S.itemsDone > 0) hit(8, 56, 224, 62, () => openModal('story'), 'btn_story');
+    if (S.itemsDone > 0) hit(8, 56, 224, 62, () => openPage(HUBS[4].pages[0]), 'btn_story');
   }
   let storyTab = 0;
   function drawStory(time) {
-    const f = modalFrame(t('story'), 800, 446, '#ef8a3c');
-    tabs([t('story'), t('side_tasks')], storyTab, f.x + 24, f.y + 34, 170, (i) => { storyTab = i; }, '#ef8a3c');
+    const f0 = modalFrame(t('story'), 800, 446, '#ef8a3c'), f = Object.assign({}, f0, { y: f0.y - 34, h: f0.h + 34 });
     if (storyTab === 1) {
       const from = Math.floor(S.task / 3) * 3;
       FF.TASKS.slice(from, from + 6).forEach((tk, i) => {
@@ -6350,13 +6636,6 @@ window.FF = window.FF || {};
       hit(x, y, 240, 216, () => takeTalent(id), 'tal_' + id);
     });
   }
-  function achButton(f) {
-    if (!has('achievements')) return;
-    const x = f.x + f.w - 246, y = f.y + f.h - 50, dy = button(x, y, 226, 40, '#ef8a3c', () => { modal = 'ach'; FF.Audio.click(); }, 'btn_ach');
-    FF.icon('star', ctx, x + 26, y + 20 + dy, 26);
-    txt(t('achievements'), x + 126, y + 21 + dy, 18, '#fff', 'center', { maxW: 170 });
-    if (achReady()) dot(x + 220, y + 4, perfNow);
-  }
   const RING = ['#c9b48f', '#c07a3e', '#c9d3da', '#f2b632', '#8fd6e8', '#ff8fd0']; // none, bronze, silver, gold, platinum, jewelled
   let achTab = 0, lookT = 0;
   // painted medal: the category's wooden medal; from level 1 a metal frame covers its rim (small enough that the
@@ -6375,6 +6654,58 @@ window.FF = window.FF || {};
     ctx.beginPath(); ctx.arc(x, y, size / 2 - 2, 0, 7); ctx.fillStyle = RING[lv]; ctx.fill();
     FF.sprite(ctx, 'ui/token', x, y, size - 11);
     ctx.globalAlpha = lv ? 1 : 0.45; FF.icon(icon, ctx, x, y, size * 0.46); ctx.globalAlpha = 1;
+  }
+  // the craftsman, dressed: feet at x, foot
+  let manHop = -9;
+  function drawMan(x, foot, h, on, time) {
+    const k = h / 478, hop = clamp(1 - (perfNow - manHop) / 0.5, 0, 1), up = Math.abs(Math.sin(hop * Math.PI * 2)) * 14 * hop, br = 1 + 0.008 * Math.sin(time * 2.4);
+    const b = FF.pic('gear/body'); if (!b) return;
+    ctx.save(); ctx.translate(x, foot - up); ctx.scale(k / br, k * br); ctx.translate(-165, -478);
+    ctx.drawImage(b, 0, 0, 330, 478);
+    ['boots', 'apron', 'gloves', 'hat'].forEach((sl) => { if (!on[sl]) return; const n = sl + '_' + on[sl], im = FF.pic('gear/' + n), q = FF.GEAR_BOX[n]; if (im) ctx.drawImage(im, q[0], q[1], q[2], q[3]); });
+    ctx.restore();
+    if (Object.keys(on).filter((q) => on[q]).length === 4 && new Set(Object.values(on)).size === 1 && Math.random() < 0.05) addPart({ kind: 'star', x: x + rand(-50, 50) * k * 2, y: foot - rand(20, h), vy: -20, life: 0.7, size: 8, color: '#fff7c2' });
+  }
+  let gearPick = ['hat', 'canvas'];
+  function drawGear(time) {
+    const f = modalFrame(t('pg_gear'), 780, 452, '#ef8a3c', false, 'bg/mall');
+    if (!S.gear) return;
+    // left: himself, and what the outfit adds up to
+    rrect(f.x + 16, f.y + 40, 204, 270, 16, '#f3e3c3', OL, 3);
+    FF.sprite(ctx, 'fx/rays', f.x + 118, f.y + 180, 210, time * 0.1);
+    drawMan(f.x + 118, f.y + 302, 252, S.gear.on, time);
+    [['price', 'gb_price'], ['speed', 'gb_speed'], ['rare', 'gain_rare'], ['bids', 'gb_bids']].forEach(([k, s0], i) => txt(t(s0, { n: Math.round(gear(k)), v: rareChance(gear('rare')) }), f.x + 20 + (i % 2) * 104, f.y + 328 + Math.floor(i / 2) * 19, 13, gear(k) ? '#1f8a70' : '#a08c78', 'left', { maxW: 98 }));
+    // right: slots down, sets across
+    const X = f.x + 232, cw = 104, ch = 68;
+    FF.GEAR_SETS.forEach((q, j) => {
+      const n = FF.GEAR_SLOTS.filter((w) => S.gear.on[w.id] === q.id).length;
+      txt(t('gset_' + q.id) + (n ? ' ' + n + '/4' : ''), X + j * (cw + 4) + cw / 2, f.y + 44, 15, q.color, 'center', { maxW: cw });
+      FF.GEAR_SLOTS.forEach((w, i) => {
+        const x = X + j * (cw + 4), y = f.y + 56 + i * (ch + 4), st = gearStars(w.id, q.id), on = S.gear.on[w.id] === q.id, sel = gearPick[0] === w.id && gearPick[1] === q.id, why = gearCan(w.id, q.id);
+        rrect(x, y, cw, ch, 12, on ? '#d7f0e4' : st >= 0 ? '#fff7e0' : '#e9dcc0', sel ? '#ef8a3c' : on ? '#36a98f' : '#b89a72', sel ? 5 : 3);
+        ctx.save(); if (st < 0) ctx.globalAlpha = why === 'chapter' ? 0.28 : 0.6;
+        FF.sprite(ctx, 'gear/' + w.id + '_' + q.id, x + cw / 2, y + (st >= 0 ? 30 : 33), w.id === 'apron' ? 54 : w.id === 'hat' ? 66 : 64); ctx.restore();
+        if (st >= 0) for (let k = 0; k < FF.GEAR_STARS; k++) { ctx.globalAlpha = k < st ? 1 : 0.22; FF.icon('star', ctx, x + cw / 2 - 16 + k * 16, y + ch - 9, 15); } ctx.globalAlpha = 1;
+        if (st < 0 && why === 'chapter') FF.icon('lock', ctx, x + cw - 16, y + 16, 20);
+        else if (st < 0 && !why) mark(1, x + cw - 12, y + 12);
+        if (on) FF.icon('check', ctx, x + 14, y + 14, 18);
+        hit(x, y, cw, ch, () => { gearPick = [w.id, q.id]; FF.Audio.click(); }, 'g_' + w.id + q.id);
+      });
+    });
+    // below: the chosen piece
+    const [sl, se] = gearPick, w = FF.GEAR_SLOTS.find((q) => q.id === sl), q = FF.GEAR_SETS[gearSet(se)], st = gearStars(sl, se), why = gearCan(sl, se), y = f.y + 350, wears = S.gear.on[sl], rest = gear('rare') - (sl === 'hat' && wears ? gearValue('hat', wears, gearStars('hat', wears)) : 0);
+    const v = (n) => (sl === 'hat' ? rareChance(rest + gearValue(sl, se, n)) : '+' + Math.round(gearValue(sl, se, n) * 10) / 10 + w.unit);
+    rrect(X, y, 536, 88, 14, '#fff7e0', q.color, 3);
+    txt(t('gset_' + se) + ' ' + t('gear_' + sl), X + 16, y + 18, 18, q.color, 'left', { maxW: 270 });
+    txt(t(w.stat, { n: st < 0 ? v(0) : st < FF.GEAR_STARS ? v(st) + ' > ' + v(st + 1) : v(st) }), X + 16, y + 37, 15, OL, 'left', { maxW: 280 });
+    txt('2: ' + gearBonus(q.two), X + 16, y + 54, 13, '#6b5446', 'left', { maxW: 280 }); txt('4: ' + gearBonus(q.four), X + 16, y + 70, 13, '#6b5446', 'left', { maxW: 280 });
+    if (st >= 0) { const on = S.gear.on[sl] === se, dy = button(X + 306, y + 20, 98, 48, on ? '#b8aa98' : '#2f8fd8', () => gearWear(sl, se), 'g_wear'); txt(t(on ? 'take_off' : 'wear'), X + 355, y + 44 + dy, 18, '#fff', 'center', { maxW: 86 }); }
+    const bx = X + 414, bw = 110;
+    if (why === 'max') { rrect(bx, y + 20, bw, 48, 14, '#36a98f', OL, 3); txt(t('max'), bx + bw / 2, y + 44, 20, '#fff'); return; }
+    if (why === 'chapter') { rrect(bx, y + 18, bw, 52, 14, '#d9c7a8', OL, 3); txt(t('dept_cap', { n: q.chapter }), bx + bw / 2, y + 44, 13, OL, 'center', { maxW: 100 }); return; }
+    if (st < 0 && q.parts) recipe(q.parts, S.ws ? S.ws.parts : {}, X + 306, y + 44, 26, (k) => 'part_' + k);
+    coinButton(bx, y + 20, bw, 48, gearCost(sl, se), () => gearBuy(sl, se), 'g_buy');
+    if (st >= 0) FF.icon('star', ctx, bx + bw - 4, y + 22, 24);
   }
   function drawAch(time) {
     const f = modalFrame(t('achievements'), 860, 452, '#ef8a3c');
@@ -6405,16 +6736,16 @@ window.FF = window.FF || {};
         const y = f.y + 36 + i * 56, lv = achGot(id), open = achOpen(id), more = lv >= top, v = achVal(id), goal = need[Math.min(lv, 4)];
         rrect(X, y, WW, 52, 12, open ? '#fff3c4' : '#f3e3c3', OL, 3);
         medal(FF.ACH[achTab][0], FF.ACH[achTab][1], X + 33, y + 26, 46, lv);
-        txt(t('al_' + id), X + 68, y + 18, 17, OL, 'left', { maxW: 210 });
+        txt(t('al_' + id), X + 68, y + 18, 17, OL, 'left', { maxW: 176 });
         for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(X + 75 + k * 15, y + 37, 5.5, 0, 7); ctx.fillStyle = k < lv ? RING[k + 1] : '#e0d0b0'; ctx.fill(); ctx.strokeStyle = OL; ctx.lineWidth = 2; ctx.stroke(); }
         if (more) { txt(top >= 5 ? t('all_done') : t('more_soon'), X + WW - 100, y + 27, 17, top >= 5 ? '#1f8a70' : '#8a7060', 'center', { maxW: 170 }); return; }
-        rrect(X + 276, y + 14, 150, 14, 7, '#e6d6b8', OL, 2);
-        if (v > 0) rrect(X + 276, y + 14, Math.max(14, 150 * Math.min(1, v / goal)), 14, 7, '#36a98f', OL, 2);
-        txt(fmt(Math.min(v, goal)) + ' / ' + fmt(goal), X + 351, y + 40, 14, '#6b5446', 'center', { maxW: 150 });
-        const [ic, key] = achReward(lv + 1), rx = X + WW - 206;
-        if (open) { const dy = button(X + WW - 108, y + 7, 98, 38, '#36a98f', () => achClaim(id), 'ac_' + id); txt(t('claim'), X + WW - 59, y + 27 + dy, 18, '#fff', 'center', { maxW: 86 }); }
+        rrect(X + 252, y + 14, 140, 14, 7, '#e6d6b8', OL, 2);
+        if (v > 0) rrect(X + 252, y + 14, Math.max(14, 140 * Math.min(1, v / goal)), 14, 7, '#36a98f', OL, 2);
+        txt(fmt(Math.min(v, goal)) + ' / ' + fmt(goal), X + 322, y + 40, 14, '#6b5446', 'center', { maxW: 140 });
+        const [ic, key] = achReward(lv + 1), rx = X + WW - 168;
+        if (open) { const dy = button(X + WW - 92, y + 7, 84, 38, '#36a98f', () => achClaim(id), 'ac_' + id); txt(t('claim'), X + WW - 50, y + 27 + dy, 18, '#fff', 'center', { maxW: 86 }); }
         FF.icon(ic, ctx, rx + 14, y + 26, 26);
-        txt(t(key), rx + 32, y + 27, 14, '#6b5446', 'left', { maxW: open ? 62 : 162 });
+        txt(t(key), rx + 32, y + 27, 14, '#6b5446', 'left', { maxW: open ? 34 : 126 });
       });
     }
     const ready = achReady(), dy = button(X + WW / 2 - 100, f.y + 386, 200, 44, ready ? '#36a98f' : '#b8aa98', achClaimAll, 'ac_all');
@@ -6681,6 +7012,7 @@ window.FF = window.FF || {};
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (FF.Ads.frozen) { FF.Ads.playing(false); FF.Audio.tool(null, 0); return; } // an ad, or the platform paused us: the last picture stays
+    if (window.innerWidth !== seenW || window.innerHeight !== seenH) resize(); // some browsers settle their bars without a resize event
     perfNow = now / 1000;
     const time = perfNow;
     FF.Ads.playing(booted && !!C && !modal);
@@ -6782,6 +7114,7 @@ window.FF = window.FF || {};
     ctx.clip();
     drawWorkArea(time);
     drawShop(time);
+    if (S.gear) drawMan(582, 531, 178, S.gear.on, time);
     drawToolbar(time);
     drawTaskCard(time);
     drawSourcePill(time);
@@ -6793,7 +7126,7 @@ window.FF = window.FF || {};
       ctx.globalAlpha = 1 - k * k;
       ctx.translate(STAGE.cx, STAGE.cy);
       ctx.scale(easeOutBack(Math.min(1, k * 3)) * 1.6, easeOutBack(Math.min(1, k * 3)) * 1.6);
-      FF.icon(curLayer().st.tool, ctx, 0, 0, 90);
+      FF.icon(ti(curLayer().st.tool), ctx, 0, 0, 90);
       ctx.restore();
     }
     drawDonePanel(time);
@@ -6804,13 +7137,17 @@ window.FF = window.FF || {};
     drawToasts(dt, time);
     drawToolCursor();
     if (flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + flash * 0.6 + ')'; ctx.fillRect(0, 0, W, H); }
-    if (jobWait && !C && !modal) txt(t('loading'), STAGE.cx, STAGE.cy, 26, '#fff', 'center', { stroke: OL, sw: 6 });
+    if (jobWait && !C && !modal) { // says plainly that it is the line, not the mouse
+      const w = Math.sin(time * 5) * 0.08; ctx.save(); ctx.translate(STAGE.cx, STAGE.cy + 10); ctx.rotate(w); FF.icon('crate', ctx, 0, 0, 130); ctx.restore();
+      txt(t('unpacking') + '.'.repeat(1 + (Math.floor(time * 2) % 3)), STAGE.cx, STAGE.cy + 104, 24, '#fff', 'center', { stroke: OL, sw: 6 });
+    }
     if (modal === 'upgrades') drawUpgrades();
     else if (modal === 'collection') drawCollection();
     else if (modal === 'workshop') drawWorkshop(time);
     else if (modal === 'sources') drawSources();
     else if (modal === 'story') drawStory(time);
     else if (modal === 'ach') drawAch(time);
+    else if (modal === 'gear') drawGear(time);
     else if (modal === 'talent') drawTalent(time);
     else if (modal === 'talk') drawTalk(time);
     else if (modal === 'chapter') drawChapterDone(time);
@@ -6821,6 +7158,7 @@ window.FF = window.FF || {};
     else if (modal === 'auction' && lots) drawAuction(time);
     else if (modal === 'daily') drawDaily(time);
     else if (modal === 'offline' && offline) drawOffline();
+    else if (modal) modal = null; // a window with nothing in it would swallow the mouse
     if (!booted) drawLoading(time);
     ctx.restore();
     const portrait = window.innerHeight > window.innerWidth * 1.1 && ('ontouchstart' in window) && !FF.ENV.noRotate;
@@ -6869,9 +7207,10 @@ window.FF = window.FF || {};
   // The shop opens only when the first screen is really here, and that list is kept short: it is the player's waiting time.
   const first = S.cur && S.cur.id ? { id: S.cur.id, rarity: S.cur.rarity, daily: S.cur.daily, steps: S.cur.steps } : nextSpec();
   const now = itemById(first.id), fresh = !S.itemsDone, nowSteps = first.steps || now.steps;
-  const firstArt = [now.art.clean, now.art.dirty].concat(fresh ? [itemById('radio').art.dirty, itemById('teapot').art.dirty] : [])
-    .concat(['coin', 'star', 'hand'].concat(nowSteps.map((k) => FF.STEPS[k].tool), fresh ? [] : ['gem', 'wrench', 'book', 'chest', 'chest_gold', 'gift', 'm_tools']).map((n) => FF.ICON_FILES[n]))
-    .concat([FF.BG_FILES.workbench, FF.BG_FILES['shop' + S.tier]], FF.lookPics(Math.floor(Math.random() * 6)), FF.skinFirst(S.tier, fresh), FF.grimeFor(nowSteps), [FF.picUrl('people/alder_0')]);
+  const firstArt = [now.art.clean, now.art.dirty, FF.ICON_FILES.hand, FF.BG_FILES.workbench, FF.BG_FILES['shop' + S.tier], FF.picUrl('ui/plank')].concat(nowSteps.map((k) => FF.ICON_FILES[FF.STEPS[k].tool]), FF.grimeFor(nowSteps));
+  const niceArt = (fresh ? [itemById('radio').art.dirty, itemById('teapot').art.dirty] : [])
+    .concat(['coin', 'star'].concat(fresh ? [] : ['gem', 'wrench', 'book', 'chest', 'chest_gold', 'gift', 'm_tools', 'shop', 'staff_rosa', 'm_supplies']).map((n) => FF.ICON_FILES[n]))
+    .concat(FF.lookPics(Math.floor(Math.random() * 6)), FF.skinFirst(S.tier, fresh), [FF.picUrl('people/alder_0')], S.gear ? [FF.picUrl('gear/body')].concat(FF.GEAR_SLOTS.filter((q) => S.gear.on[q.id]).map((q) => FF.picUrl('gear/' + q.id + '_' + S.gear.on[q.id]))) : []);
   const soon = ['radio', 'teapot'].map(itemById);
   FF.whenLoaded(firstArt, () => {
     FF.Ads.ready();
@@ -6880,7 +7219,7 @@ window.FF = window.FF || {};
     else begin();
     if (fresh) soon.forEach((it) => { FF.warmItem(it); FF.preload(FF.grimeFor(it.steps)); });
     FF.preload(FF.CUSTOMER_FILES); FF.preloadSkin(); FF.preloadItemImages(); FF.preloadLast();
-  }, (k) => { artSeen = k; });
+  }, (k) => { artSeen = k; }, niceArt);
   function begin() {
     if (booted) return;
     booted = true;
